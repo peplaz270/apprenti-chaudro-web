@@ -7621,13 +7621,13 @@ const JOURS41 = {
   USCM08m: '1007 1110 1112',
   USCM08t: '1005 1006 1008 1109 1113',
   USCM08x: '1007 1112',
-  USCM0B: '1117 1118 1207 1210 1215 1217 0118 0119 0126 0127 0128 0215 0217 0225 0324 0325 0330 0401 0519 0521 0525 0527 0622 0624 0630 0701',
+  USCM0B: '1117 1118 1207 1210 1215 1217 0118 0119 0126 0128 0215 0217 0225 0324 0325 0330 0401 0519 0521 0525 0527 0622 0624 0630 0701',
   USCN0B: '0402 0520 0528 0625 0629',
   USCN0Q: '1006 1008 1009 1110 1113 1116 1120 1207 1210 1214 0118 0125 0217 0222 0322 0323 0519 0524 0525 0621',
   USMC89: '0322 0330 0518 0524 0621 0630',
   USMC8A: '1208 1209 0120 0126 0127 0216 0224 0323 0324 0331 0521 0525 0526 0623',
   USMC8B: '1116 1207 1208 1214 1217 0624',
-  USME3K: '1117 1118 1209 1210 1215 1216 0121 0126 0128 0216 0218 0222 0223 0325 0330 0401 0518 0519 0525 0527 0622 0624 0701'
+  USME3K: '1117 1118 1209 1210 1215 1216 0121 0126 0127 0216 0218 0222 0223 0325 0330 0401 0518 0519 0525 0527 0622 0624 0701'
 };
 const AN41 = 2026; /* année de la rentrée du planning */
 const SUB41 = { USCM08m: ['USCM08', 'remise à niveau en mécanique', ['statique', 'bases']], USCM08x: ['USCM08', 'remise à niveau en maths', ['maths']], USCM08t: ['USCM08', 'remise à niveau en techno métier', ['plans', 'cotation', 'aerer']] };
@@ -7691,14 +7691,14 @@ const HOR42 = {
   USCM08t: '261005d 261006b 261008ab 261109cd 261113cd',
   USCM08x: '261007ab 261112ab',
   USCM09: '261005a 261006a 261109a 261112c 261117a 261118c 261208b 261215c 270118c 270125c 270215a 270223b 270325c 270401c',
-  USCM0A: '261005bc 261009c 261109b 261110d 261117b 261118d 261209c 261216bc 261217d 270119a 270121cd 270127d 270128cd 270216d 270218cd 270222d 270225cd 270324d 270401d 270518a 270527cd 270622cd 270630a 270701b',
-  USCM0B: '261117c 261118b 261207c 261210b 261215a 261217c 270118d 270119b 270126a 270127c 270128b 270215b 270217cd 270225ab 270324c 270325b 270330a 270401b 270519a 270521c 270525a 270527b 270622a 270624c 270630b 270701c',
+  USCM0A: '261005bc 261009c 261109b 261110d 261117b 261118d 261209c 261216bc 261217d 270119a 270121cd 270127d 270128cd 270216d 270218cd 270222d 270225cd 270324d 270401d 270518a 270527cd 270622cd 270630a 270701c',
+  USCM0B: '261117c 261118b 261207c 261210b 261215a 261217c 270118d 270119b 270126a 270128ab 270215b 270217cd 270225ab 270324c 270325b 270330a 270401b 270519a 270521c 270525a 270527b 270622a 270624c 270630b 270701b',
   USCN0B: '270402abcd 270520abcd 270528abcd 270625abcd 270629abcd',
   USCN0Q: '261006cd 261008cd 261009ab 261110ab 261113ab 261116ab 261120ab 261207ab 261210cd 261214ab 270118ab 270125ab 270217ab 270222ab 270322ab 270323cd 270519b 270524ab 270525d 270621ab',
   USMC89: '270322cd 270330cd 270518cd 270524cd 270621cd 270630cd',
   USMC8A: '261208cd 261209ab 270120ab 270126c 270127ab 270216ab 270224ab 270323ab 270324ab 270331ab 270521ab 270525c 270526ab 270623ab',
   USMC8B: '261116cd 261207d 261208a 261214cd 261217ab 270624ab',
-  USME3K: '261117d 261118a 261209d 261210a 261215b 261216a 270121ab 270126b 270128a 270216c 270218ab 270222c 270223a 270325ad 270330b 270401a 270518b 270519d 270525b 270527a 270622b 270624d 270701a'
+  USME3K: '261117d 261118a 261209d 261210a 261215b 261216a 270121ab 270126b 270127c 270216c 270218ab 270222c 270223a 270325ad 270330b 270401a 270518b 270519d 270525b 270527a 270622b 270624d 270701a'
 };
 /* UE sans module dans l'application : code affiché et intitulé */
 const UEX42 = { ACC: ['', 'Accueil'], UAME0Vp: ['UAME0V', 'Projet professionnel'], UAME0Vr: ['UAME0V', 'Rapport d’activité : accompagnement à la rédaction'], UAME0Vs: ['UAME0V', 'Soutenances'] };
@@ -7761,16 +7761,16 @@ const SAL43 = {
   USCM07: ['M-001', 'M. B.', {}],
   USCM08m: ['M-001', 'Mme O.', {}],
   USCM08t: ['M-001', 'M. W.', {}],
-  USCM08x: ['M-103', 'Mme R.', { '261112': ['M-001', 'Mme R.'] }],
-  USCM09: ['M-001', 'M. D.', { '261005': ['M-103', 'M. D.'], '261006': ['M-103', 'M. D.'], '261109': ['M-103', 'M. D.'], '261112': ['M-103', 'M. D.'] }],
+  USCM08x: ['M-103', 'Mme R.', { '261112': ['M-102', 'Mme R.'] }],
+  USCM09: ['M-001', 'M. D.', { '261005': ['M-103', 'M. D.'], '261006': ['M-103', 'M. D.'], '261109': ['M-103', 'M. D.'], '261112': ['M-103', 'M. D.'], '261117': ['M-103', 'M. D.'], '261118': ['M-103', 'M. D.'] }],
   USCM0A: ['M-001', 'Mme Z.', {}],
-  USCM0B: ['M-001', 'Mme R.', {}],
+  USCM0B: ['M-001', 'Mme R.', { '261117': ['M-102', 'Mme R.'], '261118': ['M-102', 'Mme R.'], '261207': ['M-103', 'Mme R.'], '261210': ['M-103', 'Mme R.'], '261215': ['M-103', 'Mme R.'] }],
   USCN0B: ['M-001', 'M. B.', {}],
   USCN0Q: ['M-001', 'M. P.', { '270519': ['M-001', 'M. W.'] }],
   USMC89: ['M-001', 'M. W.', {}],
   USMC8A: ['M-001', 'M. P.', {}],
   USMC8B: ['M-001', 'M. W.', {}],
-  USME3K: ['M-001', 'Mme O.', {}]
+  USME3K: ['M-001', 'Mme O.', { '261118': ['M-001, M-110', 'Mme O.'] }]
 };
 function sal43(k, d) { const s = SAL43[k]; if (!s) return { sal: '', ini: '' }; const x = s[2][d.slice(2, 4) + d.slice(5, 7) + d.slice(8)] || s; return { sal: x[0], ini: x[1] }; }
 const sal43Lab = s => !s ? '' : s === 'à distance' ? 'à distance' : 'salle ' + s.replace(/ - (.*)$/, ' ($1)');
@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V458';
+const APP_VER = 'V459';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -40250,6 +40250,1012 @@ AUDIT_ETAPES.push(au => function () {
   return R0;
 });
 window.V458 = { v: V458N, KIND458, URL458, G458 };
+
+/* ===== V459 — Première et Terminale calées sur le planning NetYParéo ; Seconde et licence mises à jour (05/12/2026) =====
+   Pep : « Il faut que tu fasses coller les différents cours avec les vraies dates des cours » (liens iCalendar des quatre sections,
+   gardés dans des fichiers privés, jamais dans la page). Choix : « Soudage à l'atelier », affichage et publication « comme la Seconde »
+   (dates, horaires, matières, salles, initiales ; jamais de nom en toutes lettres).
+   (1) Première et Terminale : même règle que la Seconde (V99) : chaque matière professionnelle du planning reçoit ses modules dans
+       l'ordre du parcours (V11.BACM), étalés sur ses séances (le module k sur n ouvre la séance floor(k × N / n)). Correspondance PRO459.
+       Ligne « Séance prévue au centre » en tête de chaque module ; Ma formation › Première / Terminale : colonne « Séance prévue »,
+       prochaine séance et calendrier de l'année par mois.
+   (2) Seconde : planning retéléchargé (mêmes séances, 23 salles changées) : D192.CAL99 refait dans donnees192.js.
+   (3) Licence : 3 créneaux déplacés (USCM0A, USCM0B, USME3K les 27, 28/01 et 01/07/2027) et 9 salles : HOR42, JOURS41, SAL43 changés sur place.
+   Données fabriquées par scripts/planning459.py (format de CAL99 : AAMMJJ + début HHMM + fin HHMM | matière | salle | initiales). */
+const V459N = 'V459';
+const CAL459 = { 1: `26090108151000|ACC|M-002|M. S.
+26090110151200|ACC|M-003 - Info 1|M. S.
+26090113001445|TM|M-104|M. P.
+26090115001645|TM|M-104|M. P.
+26090208151000|MA|M-104|Mme Z.
+26090210151200|FR|M-104|M. D.
+26090213001445|MA|M-104|Mme Z.
+26090215001645|EG|M-104|M. S.
+26090308151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26090308151000|TU5|M-002, M-003 - Info 1|M. M.
+26090310151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26090310151200|TU|M-003 - Info 1|M. M.
+26090313001445|PR|M-003 - Info 1, M-005 - Atelier Chaudronnerie|M. S.
+26090315001645|PR|M-003 - Info 1, M-005 - Atelier Chaudronnerie|M. S.
+26090408151000|JI|Salle en extérieur|équipe
+26090410151200|JI|Salle en extérieur|équipe
+26090413001445|JI|Salle en extérieur|équipe
+26090415001645|JI|Salle en extérieur|équipe
+26090708151000|FR|M-104|M. D.
+26090710151200|MA|M-104|Mme Z.
+26090808151000|IA|M-106 - Info|M. D.
+26090810151200|FR|M-104|M. D.
+26090813001445|SP|M-104|Mme R.
+26090815001645|EPS|M-104|M. C.
+26090908151000|AN|M-108|Mme Z.
+26090910151200|ME|M-104|M. M.
+26090913001445|MA|M-104|Mme Z.
+26090915001645|HG|M-104|M. D.
+26091008151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26091008151000|TSP|M-112 - Labo Chimie|Mme R.
+26091010151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26091010151200|TSP|M-112 - Labo Chimie|Mme R.
+26091013001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26091013001445|DI|M-003 - Info 1|M. P.
+26091015001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26091015001645|DI|M-003 - Info 1|M. P.
+26091108151000|TSP|M-112 - Labo Chimie|Mme R.
+26091108151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26091110151200|TSP|M-112 - Labo Chimie|Mme R.
+26091110151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26091113001445|DI|M-003 - Info 1|M. P.
+26091113001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26091115001645|DI|M-003 - Info 1|M. P.
+26091115001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26100508151000|SP|M-104|Mme R.
+26100510151200|EPS|M-Centre Sportif|M. C.
+26100513001445|FR|M-104|M. D.
+26100515001645|AA|M-104|Mme D.
+26100608151000|MA|M-104|Mme Z.
+26100610151200|MA|M-104|Mme Z.
+26100613001445|HG|M-104|M. D.
+26100708151000|AN|M-104, M-106 - Info|Mme Z.
+26100710151200|FR|M-104|M. D.
+26100713001445|TM|M-104|M. P.
+26100808151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26100808151000|CN|M-003 - Info 1|M. P.
+26100810151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26100810151200|TU|M-003 - Info 1|M. M.
+26100813001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26100813001445|DI|M-003 - Info 1|M. W.
+26100815001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26100815001645|DI|M-003 - Info 1|M. W.
+26100908151000|TSP|M-112 - Labo Chimie|Mme R.
+26100908151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26100910151200|TSP|M-112 - Labo Chimie|Mme R.
+26100910151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26100913001445|EG|M-104|M. S.
+26100915001645|AN|M-104|Mme Z.
+26101208151000|MA|M-104|Mme Z.
+26101210151200|EPS|M-Centre Sportif|M. C.
+26101213001445|PF|M-003 - Info 1|M. P.
+26101215001645|PF|M-003 - Info 1|M. P.
+26101308151000|FR|M-104|M. D.
+26101310151200|QSE|M-104|M. G.
+26101313001445|HG|M-104|M. D.
+26101315001645|TM|M-104|M. P.
+26101408151000|EG|M-104|M. S.
+26101410151200|FR|M-104|M. D.
+26101413001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26101413001445|TSP|M-112 - Labo Chimie|Mme R.
+26101415001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26101415001645|TSP|M-112 - Labo Chimie|Mme R.
+26101508151000|CN|M-003 - Info 1|M. P.
+26101508151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26101510151200|DI|M-003 - Info 1|M. W.
+26101510151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26101513001445|DI|M-003 - Info 1|M. W.
+26101513001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26101515001645|TU|M-003 - Info 1|M. M.
+26101515001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26101608151000|ME|M-104|M. S.
+26101610151200|AN|M-104, M-107|Mme Z.
+26110908151000|SP|M-104|Mme R.
+26110910151200|EPS|M-Centre Sportif|M. C.
+26110913001445|FR|M-104|M. D.
+26110915001645|AA|M-104|Mme D.
+26111008151000|MA|M-104|Mme Z.
+26111010151200|MA|M-104|Mme Z.
+26111013001445|ME|M-104|M. M.
+26111015001645|HG|M-104|M. D.
+26111208151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26111208151000|CN|M-003 - Info 1|M. P.
+26111210151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26111210151200|CN|M-003 - Info 1|M. P.
+26111213001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26111213001445|DI|M-003 - Info 1|M. W.
+26111215001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26111215001645|DI|M-003 - Info 1|M. W.
+26111308151000|TSP|M-112 - Labo Chimie|Mme R.
+26111308151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26111310151200|TSP|M-112 - Labo Chimie|Mme R.
+26111310151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26111313001445|TM|M-104|M. P.
+26111608151000|SP|M-104|Mme R.
+26111610151200|EPS|M-Centre Sportif|M. C.
+26111613001445|FR|M-104|M. D.
+26111615001645|PF|M-003 - Info 1|M. P.
+26111708151000|AN|M-106 - Info, M-107|Mme Z.
+26111710151200|MA|M-104|Mme Z.
+26111713001445|HG|M-104|M. D.
+26111715001645|LIB||
+26111808151000|EG|M-104|M. S.
+26111810151200|MA|M-104|Mme Z.
+26111813001445|MA|M-104|Mme Z.
+26111815001645|TM|M-104|M. P.
+26111908151000|CN|M-003 - Info 1|M. P.
+26111908151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26111910151200|CN|M-003 - Info 1|M. P.
+26111910151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26111913001445|DI|M-005 - Atelier Chaudronnerie|M. S.
+26111915001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26112008151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26112008151000|TSP|M-112 - Labo Chimie|Mme R.
+26112010151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26112010151200|TSP|M-112 - Labo Chimie|Mme R.
+26112013001445|FR|M-104|M. D.
+26120708151000|FR|M-003 - Info 1, M-104|M. D.
+26120710151200|EPS|M-Centre Sportif|M. C.
+26120713001445|TM|M-104|M. P.
+26120715001645|AA|M-104|Mme D.
+26120808151000|MA|M-104|Mme Z.
+26120810151200|MA|M-104|Mme Z.
+26120813001445|FR|M-104|M. D.
+26120815001645|SP|M-104|Mme R.
+26120910151200|EG|M-104|M. S.
+26120913001445|PSE|M-104|M. P.
+26120915001645|HG|M-104|M. D.
+26121008151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26121008151000|TU|M-003 - Info 1|M. M.
+26121010151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26121010151200|TU|M-003 - Info 1|M. M.
+26121013001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26121013001445|DI|M-003 - Info 1|M. W.
+26121015001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26121015001645|DI|M-003 - Info 1|M. W.
+26121408151000|AN|M-104|Mme Z.
+26121410151200|MA|M-104|Mme Z.
+26121413001445|FR|M-104|M. D.
+26121508151000|TU|M-003 - Info 1|M. M.
+26121508151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26121510151200|TU|M-003 - Info 1|M. M.
+26121510151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26121513001445|DI|M-003 - Info 1|M. W.
+26121513001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26121515001645|DI|M-003 - Info 1|M. W.
+26121515001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26121608151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26121608151000|TSP|M-112 - Labo Chimie|Mme R.
+26121610151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26121610151200|TSP|M-112 - Labo Chimie|Mme R.
+26121613001445|TSP|M-112 - Labo Chimie|Mme R.
+26121613001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26121615001645|TSP|M-112 - Labo Chimie|Mme R.
+26121615001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26121708151000|MA|M-104|Mme Z.
+26121710151200|MA|M-104|Mme Z.
+26121713001445|ME|M-104|M. M.
+26121715001645|HG|M-104|M. D.
+26121808151000|TM|M-104|M. P.
+26121810151200|EPS|M-Centre Sportif|M. C.
+26121813001445|PF|M-003 - Info 1|M. P.
+27011808151000|FR|M-104|M. D.
+27011810151200|AN|M-104|Mme Z.
+27011813001445|PSE|M-104|M. P.
+27011815001645|AA|M-104|Mme D.
+27011908151000|ME|M-003 - Info 1|M. M.
+27011910151200|TM|M-003 - Info 1|M. P.
+27011913001445|HG|M-106 - Info|M. D.
+27011915151700|EPS|M-106 - Info, M-Gymnase Kléber|M. C.
+27012008151000|SP|M-104|Mme R.
+27012010151200|MA|M-104|Mme Z.
+27012013001445|MA|M-104|Mme Z.
+27012108151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27012108151000|TU|M-003 - Info 1|M. M.
+27012110151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27012110151200|TU|M-003 - Info 1|M. M.
+27012113001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27012113001445|DI|M-003 - Info 1|M. W.
+27012115001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27012115001645|DI|M-003 - Info 1|M. W.
+27012208151000|TSP|M-112 - Labo Chimie|Mme R.
+27012208151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27012210151200|TSP|M-112 - Labo Chimie|Mme R.
+27012210151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27012213001445|FR|M-104|M. D.
+27012508151000|EG|M-104|M. S.
+27012510151200|EPS|M-Centre Sportif|M. C.
+27012513001445|TM|M-104|M. P.
+27012515001645|FR|M-104|M. D.
+27012608151000|FR|M-104|M. D.
+27012610151200|AN|M-104|Mme Z.
+27012613001445|HG|M-104|M. D.
+27012615001645|CA|M-104|
+27012708151000|AN|M-104|Mme Z.
+27012710151200|MA|M-104|Mme Z.
+27012713001445|MA|M-104|Mme Z.
+27012715001645|PSE|M-104|M. P.
+27012808151000|DI|M-003 - Info 1|M. W.
+27012808151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27012810151200|DI|M-003 - Info 1|M. W.
+27012810151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27012813001445|TU|M-003 - Info 1|M. M.
+27012813001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27012815001645|TU|M-003 - Info 1|M. M.
+27012815001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27012908151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27012908151000|TSP|M-112 - Labo Chimie|Mme R.
+27012910151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27012910151200|TSP|M-112 - Labo Chimie|Mme R.
+27012913001445|PF|M-003 - Info 1|M. P.
+27012915001645|AN|M-104|Mme Z.
+27021508151000|SP|M-104|Mme R.
+27021510151200|FR|M-104|M. D.
+27021513001445|AA|M-104|Mme D.
+27021515001645|EPS|M-Centre Sportif|M. C.
+27021608151000|ME|M-104|M. M.
+27021610151200|CA||
+27021613001445|HG|M-104|M. D.
+27021708151000|EG|Salle en extérieur - à distance|M. S.
+27021710151200|EG|Salle en extérieur - à distance|M. S.
+27021713001445|MA|Salle en extérieur - à distance|Mme Z.
+27021715001645|MA|Salle en extérieur - à distance|Mme Z.
+27021808151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27021808151000|CN|M-003 - Info 1|M. P.
+27021810151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27021810151200|TU|M-003 - Info 1|M. M.
+27021813001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27021813001445|DI|M-003 - Info 1|M. W.
+27021815001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27021815001645|DI|M-003 - Info 1|M. W.
+27021908151000|TSP|M-112 - Labo Chimie|Mme R.
+27021908151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27021910151200|TSP|M-112 - Labo Chimie|Mme R.
+27021910151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27021913001445|FR|M-104|M. D.
+27021915001645|AN|M-104|Mme Z.
+27022208151000|AN|M-104|Mme Z.
+27022210151200|CA||
+27022213001445|TM|M-104|M. P.
+27022308151000|FR|M-104|M. D.
+27022310151200|SP|M-104|Mme R.
+27022313001445|EG|M-104|M. S.
+27022315001645|HG|M-104|M. D.
+27022408151000|MA|M-104|Mme Z.
+27022410151200|MA|M-104|Mme Z.
+27022413001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27022413001445|TSP|M-112 - Labo Chimie|Mme R.
+27022415001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27022415001645|TSP|M-112 - Labo Chimie|Mme R.
+27022508151000|TU|M-003 - Info 1|M. M.
+27022508151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27022510151200|TU|M-003 - Info 1|M. M.
+27022510151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27022513001445|DI|M-003 - Info 1|M. W.
+27022513001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27022515001645|DI|M-003 - Info 1|M. W.
+27022515001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27022608151000|FR|M-105|M. D.
+27022610151200|AN|M-105|Mme Z.
+27022613001445|HG|M-104|M. D.
+27033008151000|FR|M-104|M. D.
+27033010151200|MA|M-104|Mme Z.
+27033013001445|PRAP|M-101|M. C.
+27033013001445|SST|M-104|M. M.
+27033015001645|PRAP|M-101|M. C.
+27033015001645|SST|M-104|M. M.
+27033108151000|TU|M-003 - Info 1|M. M.
+27033108151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27033110151200|TU|M-003 - Info 1|M. M.
+27033110151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27033113001445|TSP|M-112 - Labo Chimie|Mme R.
+27033113001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27033115001645|TSP|M-112 - Labo Chimie|Mme R.
+27033115001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27040108151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27040108151000|TU|M-003 - Info 1|M. M.
+27040110151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27040110151200|TU|M-003 - Info 1|M. M.
+27040113001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27040113001445|TSP|M-112 - Labo Chimie|Mme R.
+27040115001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27040115001645|TSP|M-112 - Labo Chimie|Mme R.
+27040208151000|SST|M-104|M. M.
+27040208151000|PRAP|M-102|M. C.
+27040210151200|SST|M-104|M. M.
+27040210151200|PRAP|M-102|M. C.
+27040213001445|PRAP|M-102|M. C.
+27040213001445|SST|M-104|M. M.
+27040215001645|PRAP|M-102|M. C.
+27040215001645|SST|M-104|M. M.
+27040508151000|SST|M-104|M. M.
+27040508151000|PRAP|M-101|M. C.
+27040510151200|SST|M-104|M. M.
+27040510151200|PRAP|M-101|M. C.
+27040513001445|PRAP|M-101|M. C.
+27040513001445|SST|M-104|M. M.
+27040515001645|PRAP|M-101|M. C.
+27040515001645|SST|M-104|M. M.
+27040608151000|FR|M-104|M. D.
+27040610151200|SP|M-104|Mme R.
+27040613001445|AA|M-104|Mme D.
+27040615001645|ME|M-104|M. M.
+27040708151000|FR|M-106 - Info|M. D.
+27040710151200|MA|M-106 - Info|Mme Z.
+27040713001445|MA|M-106 - Info|Mme Z.
+27040808151000|SST|M-104|M. M.
+27040808151000|PRAP|M-101|M. C.
+27040810151200|SST|M-104|M. M.
+27040810151200|PRAP|M-101|M. C.
+27040814001600|EPS|M-Centre Sportif|M. C.
+27040908151000|PRAP|M-101|M. C.
+27040908151000|SST|M-104|M. M.
+27040910151200|PRAP|M-101|M. C.
+27040910151200|SST|M-104|M. M.
+27040913001445|SST|M-104|M. M.
+27040913001445|PRAP|M-101|M. C.
+27040915001645|SST|M-104|M. M.
+27040915001645|PRAP|M-101|M. C.
+27050308151000|FR|M-104|M. D.
+27050310151200|EPS|M-Centre Sportif|M. C.
+27050313001445|SP|M-104|Mme R.
+27050315001645|AA|M-104|Mme D.
+27050408151000|MA|M-104|Mme Z.
+27050410151200|MA|M-104|Mme Z.
+27050413001445|ME|M-104|M. M.
+27050415001645|ME|M-104|M. M.
+27050508151000|EG|M-104|M. S.
+27050510151200|HG|M-104|M. D.
+27050513001445|AN|M-104|Mme Z.
+27051808151000|MA|M-104|Mme Z.
+27051810151200|PF|M-003 - Info 1|M. S.
+27051813001445|ME|M-104|M. M.
+27051815151700|EPS|M-Gymnase Kléber|M. C.
+27051908151000|FR|M-104|M. D.
+27051910151200|SP|M-104|Mme R.
+27051913001445|MA|M-105|Mme Z.
+27051915001645|HG|M-105|M. D.
+27052008151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27052008151000|DI|M-003 - Info 1|M. W.
+27052010151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27052010151200|DI|M-003 - Info 1|M. W.
+27052013001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27052013001445|TU|M-003 - Info 1|M. M.
+27052015001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27052015001645|TU|M-003 - Info 1|M. M.
+27052108151000|TSP|M-112 - Labo Chimie|Mme R.
+27052108151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27052110151200|TSP|M-112 - Labo Chimie|Mme R.
+27052110151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27052113001445|PSE|M-104|M. P.
+27052408151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27052408151000|TSP|M-112 - Labo Chimie|Mme R.
+27052410151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27052410151200|TSP|M-112 - Labo Chimie|Mme R.
+27052413001445|FR|M-104|M. D.
+27052415001645|AA|M-104|Mme D.
+27052508151000|TU|M-003 - Info 1|M. M.
+27052508151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27052510151200|CN|M-003 - Info 1|M. P.
+27052510151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27052513001445|DI|M-003 - Info 1|M. W.
+27052513001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27052515001645|DI|M-003 - Info 1|M. W.
+27052515001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27052608151000|FR|M-104|M. D.
+27052610151200|MA|M-104|Mme Z.
+27052613001445|MA|M-104|Mme Z.
+27052615001645|HG|M-104|M. D.
+27052708151000|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27052710151200|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27052713001445|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27052715001645|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27052808151000|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27052810151200|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27052813001445|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27052815001645|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27060708151000|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. S., M. P.
+27060710151200|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. S., M. P.
+27060713001445|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. S., M. P.
+27060715001645|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. S., M. P.
+27060808151000|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. S., M. P.
+27060810151200|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. S., M. P.
+27060813001445|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. S., M. P.
+27060815001645|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. S., M. P.
+27060908151000|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. S., M. P.
+27060910151200|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. S., M. P.
+27060913001445|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. S., M. P.
+27060915001645|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. S., M. P.
+27061008151000|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. S., M. P.
+27061010151200|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. S., M. P.
+27061013001445|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. S., M. P.
+27061015001645|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. S., M. P.
+27061108151000|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. S., M. P.
+27061110151200|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. S., M. P.
+27061113001445|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. S., M. P.
+27061115001645|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. S., M. P.
+27062108151000|MA|M-104|Mme Z.
+27062110151200|MA|M-104|Mme Z.
+27062113001445|PF|M-003 - Info 1|M. P.
+27062208151000|FR|M-105|M. D.
+27062210151200|SP|M-105|Mme R.
+27062213001445|PF|M-003 - Info 1|M. P.
+27062215151700|EPS|M-Gymnase Kléber|M. C.
+27062308151000|TSP|M-112 - Labo Chimie|Mme R.
+27062308151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27062310151200|TSP|M-112 - Labo Chimie|Mme R.
+27062310151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27062313001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27062313001445|DI|M-003 - Info 1|M. W.
+27062315001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27062315001645|DI|M-003 - Info 1|M. W.
+27062408151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27062408151000|CN|M-003 - Info 1|M. P.
+27062410151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27062410151200|CN|M-003 - Info 1|M. P.
+27062413001445|ME|M-104|M. M.
+27062415001645|ME|M-104|M. M.
+27062508151000|PSE|M-104|M. P.
+27062510151200|FR|M-104|M. D.
+27062513001445|HG|M-104|M. D.
+27062808151000|AN|M-105|Mme Z.
+27062810151200|EPS|M-Centre Sportif|M. C.
+27062908151000|MA|M-104|Mme Z.
+27062910151200|MA|M-104|Mme Z.
+27062913001445|AA|M-104|Mme D.
+27062915001645|SP|M-105|Mme R.
+27063008151000|FR|Salle en extérieur|M. D.
+27063010151200|FR|Salle en extérieur|M. D.
+27063013001445|HG|Salle en extérieur|M. D.
+27070108151000|PF|M-003 - Info 1|M. P.
+27070110151200|FR|M-104|M. D.
+27070113001445|CN|M-003 - Info 1|M. P.
+27070113001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27070115001645|CN|M-003 - Info 1|M. P.
+27070115001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27070208151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27070208151000|TSP|M-112 - Labo Chimie|Mme R.
+27070210151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27070210151200|TSP|M-112 - Labo Chimie|Mme R.
+27070213001445|DI|M-003 - Info 1|M. W.
+27070213001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27070215001645|DI|M-003 - Info 1|M. W.
+27070215001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27070508151000|AN|M-104|Mme Z.
+27070510151200|PF|M-106 - Info|M. P.
+27070513001445|FR|M-104|M. D.
+27070515001645|PSE|M-104|M. P.
+27070608151000|HG|M-104|M. D.
+27070610151200|AN|M-104|Mme Z.
+27070613001445|MA|M-105|Mme Z.
+27070615001645|MA|M-105|Mme Z.
+27070708151000|TM|Salle en extérieur - à distance|M. P.
+27070710151200|TM|Salle en extérieur - à distance|M. P.
+27070713001445|ME|Salle en extérieur - à distance|M. M.
+27070715001645|ME|Salle en extérieur - à distance|M. M.
+27070808151000|AN|M-104|Mme Z.
+27070810151200|FR|M-104|M. D.
+27070813001445|SP|M-104|Mme R.
+27070815001645|EPS||M. C.`, 2: `26081908151000|FR|M-108|M. D.
+26081910151200|SP|M-108|Mme R.
+26081913001445|DI|M-003 - Info 1|M. P.
+26081913001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26081915001645|DI|M-003 - Info 1|M. P.
+26081915001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26082008151000|MA|M-108|Mme Z.
+26082010151200|MA|M-108|Mme Z.
+26082013001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26082013001445|DI|M-003 - Info 1|M. P.
+26082015001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26082015001645|DI|M-003 - Info 1|M. P.
+26082108151000|ME|M-108|Mme O.
+26082110151200|HG|M-108|M. D.
+26082113001445|TE|M-002, M-003 - Info 1, M-005 - Atelier Chaudronnerie|M. P.
+26082115001645|AN|M-110, M-111|Mme Z.
+26082408151000|FR|M-108|M. D.
+26082410151200|SP|M-108|Mme R.
+26082413001445|HG|M-108|M. D.
+26082508151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26082508151000|DI|M-003 - Info 1|M. P.
+26082510151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26082510151200|DI|M-003 - Info 1|M. P.
+26082513001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26082513001445|TSP|M-112 - Labo Chimie|Mme R.
+26082515001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26082515001645|TSP|M-112 - Labo Chimie|Mme R.
+26082608151000|DI|M-003 - Info 1|M. P.
+26082608151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26082610151200|DI|M-003 - Info 1|M. P.
+26082610151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26082613001445|TSP|M-112 - Labo Chimie|Mme R.
+26082613001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26082615001645|TSP|M-112 - Labo Chimie|Mme R.
+26082615001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26082708151000|MA|M-108|Mme Z.
+26082710151200|MA|M-108|Mme Z.
+26082713001445|TE|M-003 - Info 1|M. P.
+26082715001645|HG|M-108|M. D.
+26082808151000|ME|M-108|Mme O.
+26082810151200|PSE|M-108|M. F.
+26082813001445|FR|M-108|M. D.
+26091408151000|FR|M-108|M. D.
+26091410151200|EPS|M-Centre Sportif|M. C.
+26091413001445|AA|M-108|Mme D.
+26091508151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26091508151000|DI|M-003 - Info 1|M. P.
+26091510151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26091510151200|DI|M-003 - Info 1|M. P.
+26091513001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26091513001445|DI|M-003 - Info 1|M. P.
+26091515001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26091515001645|DI|M-003 - Info 1|M. P.
+26091608151000|DI|M-003 - Info 1|M. W.
+26091608151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26091610151200|DI|M-003 - Info 1|M. W.
+26091610151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26091613001445|DI|M-003 - Info 1|M. W.
+26091613001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26091615001645|DI|M-003 - Info 1|M. W.
+26091615001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26091708151000|PSE|M-108|M. F.
+26091710151200|HG|M-108|M. D.
+26091713001445|AN|M-104, M-105|Mme Z.
+26091715001645|TE|M-003 - Info 1|M. P.
+26091808151000|MA|M-108|Mme Z.
+26091810151200|MA|M-108|Mme Z.
+26091813001445|HG|M-108|M. D.
+26092108151000|FR|M-108|M. D.
+26092110151200|TE|M-003 - Info 1|M. P.
+26092113001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26092113001445|PF|M-003 - Info 1|M. P.
+26092115001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26092115001645|PF|M-003 - Info 1|M. P.
+26092208151000|SP|M-108|Mme R.
+26092210151200|AN|M-104, M-105|Mme Z.
+26092213001445|PF|M-003 - Info 1|M. P.
+26092213001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26092215001645|PF|M-003 - Info 1|M. P.
+26092215001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26092308151000|QSE|M-108|M. G.
+26092310151200|QSE|M-108|M. G.
+26092313001445|HG|M-108|M. D.
+26092315001645|EG|M-108|M. S.
+26092408151000|FR|M-108|M. D.
+26092410151200|MA|M-108|Mme Z.
+26092413001445|MA|M-109|Mme Z.
+26092508151000|TE|M-108|M. P.
+26092510151200|HG|M-108|M. D.
+26092513001445|ME|M-108|Mme O.
+26092808151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26092808151000|PF|M-003 - Info 1|M. P.
+26092810151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26092810151200|PF|M-003 - Info 1|M. P.
+26092813001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26092813001445|TSP|M-112 - Labo Chimie|Mme R.
+26092815001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26092815001645|TSP|M-112 - Labo Chimie|Mme R.
+26092908151000|PF|M-003 - Info 1|M. P.
+26092908151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26092910151200|PF|M-003 - Info 1|M. P.
+26092910151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26092913001445|TSP|M-112 - Labo Chimie|Mme R.
+26092913001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26092915001645|TSP|M-112 - Labo Chimie|Mme R.
+26092915001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26093008151000|AN|M-102, M-108|Mme Z.
+26093010151200|FR|M-108|M. D.
+26093013001445|TE|M-003 - Info 1|M. P.
+26100108151000|FR|M-108|M. D.
+26100110151200|MA|M-108|Mme Z.
+26100113001445|MA|M-108|Mme Z.
+26100115001645|HG|M-108|M. D.
+26100208151000|ME|M-108|Mme O.
+26100210151200|EPS|M-Centre Sportif|M. C.
+26100213001445|HG|M-108|M. D.
+26102608151000|FR|M-108|M. D.
+26102610151200|SP|M-108|Mme R.
+26102613001445|AA|M-108|Mme D.
+26102615001645|ME|M-108|Mme O.
+26102708151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26102708151000|PF|M-003 - Info 1|M. P.
+26102710151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26102710151200|PF|M-003 - Info 1|M. P.
+26102713001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26102713001445|TSP|M-112 - Labo Chimie|Mme R.
+26102715001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26102715001645|TSP|M-112 - Labo Chimie|Mme R.
+26102808151000|DI|M-003 - Info 1|M. W.
+26102808151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26102810151200|DI|M-003 - Info 1|M. W.
+26102810151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26102813001445|AN|M-106 - Info, M-108|Mme Z.
+26102815001645|EG|M-108|M. S.
+26102908151000|MA|M-108|Mme Z.
+26102910151200|MA|M-108|Mme Z.
+26102913001445|HG|M-108|M. D.
+26102915001645|AN|M-108, M-109|Mme Z.
+26103008151000|HG|M-108|M. D.
+26103010151200|TE|M-108|M. P.
+26110208151000|FR|M-108|M. D.
+26110210151200|EPS|M-Centre Sportif|M. C.
+26110213001445|PSE|M-108|M. F.
+26110215001645|ME|M-108|Mme O.
+26110308151000|PF|M-003 - Info 1|M. P.
+26110308151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26110310151200|PF|M-003 - Info 1|M. P.
+26110310151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26110313001445|TSP|M-112 - Labo Chimie|Mme R.
+26110313001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26110315001645|TSP|M-112 - Labo Chimie|Mme R.
+26110315001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26110408151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26110408151000|DI|M-003 - Info 1|M. W.
+26110410151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26110410151200|DI|M-003 - Info 1|M. W.
+26110413001445|HG|M-108|M. D.
+26110415001645|TE|M-108|M. P.
+26110508151000|MA|M-108|Mme Z.
+26110510151200|MA|M-108|Mme Z.
+26110513001445|AN|M-106 - Info, M-108|Mme Z.
+26110515001645|HG|M-108|M. D.
+26110608151000|SP|M-108|Mme R.
+26110610151200|FR|M-108|M. D.
+26112308151000|EG|M-108|M. S.
+26112310151200|SP|M-108|Mme R.
+26112313001445|AA|M-108|Mme D.
+26112315001645|EPS|M-Centre Sportif|M. C.
+26112408151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26112408151000|DI|M-001|M. W.
+26112410151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26112410151200|DI|M-001|M. W.
+26112413001445|PR|M-005 - Atelier Chaudronnerie|Mme C.
+26112413001445|PF|M-003 - Info 1|M. P.
+26112415001645|PR|M-005 - Atelier Chaudronnerie|Mme C.
+26112415001645|PF|M-003 - Info 1|M. P.
+26112508151000|DI|M-003 - Info 1|M. W.
+26112508151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26112510151200|DI|M-003 - Info 1|M. W.
+26112510151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26112513001445|EG|M-108|M. S.
+26112515001645|AN|M-104, M-105|Mme Z.
+26112608151000|MA|M-106 - Info, M-108|Mme Z.
+26112610151200|MA|M-106 - Info, M-108|Mme Z.
+26112613001445|AN|M-104, M-105|Mme Z.
+26112615001645|HG|M-108|M. D.
+26112708151000|FR|M-108|M. D.
+26112710151200|ME|M-108|Mme O.
+26112713001445|HG|M-108|M. D.
+26113008151000|FR|M-108|M. D.
+26113010151200|EPS|M-Centre Sportif|M. C.
+26113013001445|EG|M-108|M. S.
+26113015001645|ME|M-108|Mme O.
+26120108151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26120108151000|TSP|M-112 - Labo Chimie|Mme R.
+26120110151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26120110151200|TSP|M-112 - Labo Chimie|Mme R.
+26120113001445|TSP|M-112 - Labo Chimie|Mme R.
+26120113001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+26120115001645|TSP|M-112 - Labo Chimie|Mme R.
+26120115001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+26120208151000|PF|M-003 - Info 1|M. P.
+26120208151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+26120210151200|PF|M-003 - Info 1|M. P.
+26120210151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+26120213001445|MA|M-108|Mme Z.
+26120215001645|MA|M-108|Mme Z.
+26120308151000|TE|M-108|M. P.
+26120310151200|HG|M-108|M. D.
+26120313001445|SP|M-108|Mme R.
+26120408151000|FR|M-108|M. D.
+26120410151200|PSE|M-108|M. F.
+26120413001445|HG|M-108|M. D.
+27010408151000|FR|M-108|M. D.
+27010410151200|EPS|M-Centre Sportif|M. C.
+27010413001445|TE|M-003 - Info 1|M. P.
+27010415001645|AA|M-108|Mme D.
+27010508151000|MA|M-108|Mme Z.
+27010510151200|MA|M-108|Mme Z.
+27010513001445|HG|M-108|M. D.
+27010608151000|AN|M-108|Mme Z.
+27010610151200|FR|M-108|M. D.
+27010613001445|HG|M-108|M. D.
+27010615001645|ME|M-108|Mme O.
+27010708151000|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27010710151200|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27010713001445|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27010715001645|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27010808151000|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27010810151200|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27010813001445|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. P., M. S.
+27010815001645|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. P., M. S.
+27011108151000|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. P., M. S.
+27011110151200|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. P., M. S.
+27011113001445|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. P., M. S.
+27011115001645|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. P., M. S.
+27011208151000|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. P., M. S.
+27011210151200|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. P., M. S.
+27011213001445|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. P., M. S.
+27011215001645|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. P., M. S.
+27011308151000|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. P., M. S.
+27011310151200|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. P., M. S.
+27011313001445|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. P., M. S.
+27011315001645|PJ|M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC, M-004.1 - Atelier robot soudage|M. P., M. S.
+27011408151000|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27011410151200|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27011413001445|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27011415001645|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27011508151000|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27011510151200|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27011513001445|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27011515001645|PJ|M-002, M-003 - Info 1, M-004 - Cabines soudure FL, M-005 - Atelier Chaudronnerie, M-006 - Zone chantier, M-004 - Cabines soudure FC|M. W., M. P., M. S.
+27020108151000|FR|M-108|M. D.
+27020110151200|SP|M-108|Mme R.
+27020113001445|AA|M-108|Mme D.
+27020115001645|EPS|M-Centre Sportif|M. C.
+27020208151000|MA|M-108|Mme Z.
+27020210151200|MA|M-108|Mme Z.
+27020213001445|AN|M-108, M-109|Mme Z.
+27020215001645|ME|M-108|Mme O.
+27020308151000|QSE|M-108|M. G.
+27020310151200|QSE|M-108|M. G.
+27020313001445|CO|M-003 - Info 1|M. W.
+27020315001645|CO|M-003 - Info 1|M. W.
+27020408151000|HG|Salle en extérieur - à distance|M. D.
+27020410151200|HG|Salle en extérieur - à distance|M. D.
+27020413001445|CO|Salle en extérieur - à distance|M. W.
+27020415001645|CO|Salle en extérieur - à distance|M. W.
+27020508151000|CO|M-003 - Info 1|M. W.
+27020510151200|AN|M-108|Mme Z.
+27020808151000|MA|M-108|Mme Z.
+27020810151200|MA|M-108|Mme Z.
+27020813001445|FR|M-108|M. D.
+27020908151000|PF|M-003 - Info 1|M. P.
+27020908151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27020910151200|PF|M-003 - Info 1|M. P.
+27020910151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27020913001445|TSP|M-112 - Labo Chimie|Mme R.
+27020913001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27020915001645|TSP|M-112 - Labo Chimie|Mme R.
+27020915001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27021008151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27021008151000|DI|M-003 - Info 1|M. W.
+27021010151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27021010151200|DI|M-003 - Info 1|M. W.
+27021013001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27021013001445|PF|M-003 - Info 1|M. P.
+27021015001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27021015001645|PF|M-003 - Info 1|M. P.
+27021108151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27021108151000|TSP|M-112 - Labo Chimie|Mme R.
+27021110151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27021110151200|TSP|M-112 - Labo Chimie|Mme R.
+27021113001445|DI|M-003 - Info 1|M. W.
+27021113001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27021115001645|DI|M-003 - Info 1|M. W.
+27021115001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27021208151000|TE|M-003 - Info 1|M. P.
+27021210151200|EPS|M-Centre Sportif|M. C.
+27021213001445|FR|M-108|M. D.
+27030808151000|FR|M-108|M. D.
+27030810151200|AN|M-108, M-110|Mme Z.
+27030813001445|AA|M-108|Mme D.
+27030815001645|EPS|M-Centre Sportif|M. C.
+27030908151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27030908151000|PF|M-003 - Info 1|M. P.
+27030910151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27030910151200|PF|M-003 - Info 1|M. P.
+27030913001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27030913001445|TSP|M-112 - Labo Chimie|Mme R.
+27030915001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27030915001645|TSP|M-112 - Labo Chimie|Mme R.
+27031008151000|DI|M-003 - Info 1|M. W.
+27031008151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27031010151200|DI|M-003 - Info 1|M. W.
+27031010151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27031013001445|QSE|M-108|M. G.
+27031015001645|QSE|M-108|M. G.
+27031108151000|MA|M-108|Mme Z.
+27031110151200|MA|M-108|Mme Z.
+27031113001445|SP|M-108|Mme R.
+27031115001645|HG|M-108|M. D.
+27031208151000|FR|M-108|M. D.
+27031210151200|PSE|M-108|M. F.
+27031213001445|PSE|M-108|M. F.
+27031508151000|SP|M-108|Mme R.
+27031510151200|EPS|M-Centre Sportif|M. C.
+27031513001445|HG|M-108|M. D.
+27031515001645|EG|M-108|M. S.
+27031608151000|PF|M-003 - Info 1|M. P.
+27031608151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27031610151200|PF|M-003 - Info 1|M. P.
+27031610151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27031613001445|TSP|M-112 - Labo Chimie|Mme R.
+27031613001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27031615001645|TSP|M-112 - Labo Chimie|Mme R.
+27031615001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27031708151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27031708151000|DI|M-003 - Info 1|M. W.
+27031710151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27031710151200|DI|M-003 - Info 1|M. W.
+27031713001445|TE|M-003 - Info 1|M. P.
+27031715001645|AN|M-108|Mme Z.
+27031808151000|FR|M-108|M. D.
+27031810151200|MA|M-108|Mme Z.
+27031813001445|HG|M-108|M. D.
+27031815001645|MA|M-108|Mme Z.
+27031908151000|AN|M-108|Mme Z.
+27031910151200|PSE|M-108|M. F.
+27031913001445|FR|M-108|M. D.
+27032208151000|EG|M-108|M. S.
+27032210151200|EPS|M-Centre Sportif|M. C.
+27032213001445|EG|M-108|M. S.
+27032215001645|FR|M-108|M. D.
+27032308151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27032308151000|TSP|M-112 - Labo Chimie|Mme R.
+27032310151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27032310151200|TSP|M-112 - Labo Chimie|Mme R.
+27032313001445|TSP|M-112 - Labo Chimie|Mme R.
+27032313001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27032315001645|TSP|M-112 - Labo Chimie|Mme R.
+27032315001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27032408151000|FR|M-108|M. D.
+27032410151200|QSA|M-108|Mme Z.
+27032413001445|PSE|M-108|M. F.
+27032415001645|AA|M-108|Mme D.
+27032508151000|MA|M-108|Mme Z.
+27032510151200|MA|M-108|Mme Z.
+27032514001600|EPS|M-Centre Sportif|M. C.
+27041208151000|FR|M-108|M. D.
+27041210151200|QSA|M-108|Mme Z.
+27041213001445|AN|M-108, M-110|Mme Z.
+27041215001645|HG|M-108|M. D.
+27041308151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27041308151000|PF|M-003 - Info 1|M. P.
+27041310151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27041310151200|PF|M-003 - Info 1|M. P.
+27041313001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27041313001445|TSP|M-112 - Labo Chimie|Mme R.
+27041315001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27041315001645|TSP|M-112 - Labo Chimie|Mme R.
+27041408151000|DI|M-003 - Info 1|M. W.
+27041408151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27041410151200|DI|M-003 - Info 1|M. W.
+27041410151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27041413001445|EG|M-108|M. S.
+27041415001645|EG|M-108|M. S.
+27041508151000|MA|M-108|Mme Z.
+27041510151200|MA|M-108|Mme Z.
+27041514001600|EPS|M-Centre Sportif|M. C.
+27041608151000|FR|M-108|M. D.
+27041610151200|PSE|M-108|M. F.
+27041613001445|SP|M-108|Mme R.
+27041908151000|FR|M-108|M. D.
+27041910151200|SP|M-108|Mme R.
+27041913001445|AA|M-108|Mme D.
+27041915001645|HG|M-108|M. D.
+27042008151000|PF|M-003 - Info 1|M. P.
+27042008151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27042010151200|PF|M-003 - Info 1|M. P.
+27042010151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27042013001445|TSP|M-112 - Labo Chimie|Mme R.
+27042013001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27042015001645|TSP|M-112 - Labo Chimie|Mme R.
+27042015001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27042108151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27042108151000|DI|M-003 - Info 1|M. W.
+27042110151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27042110151200|DI|M-003 - Info 1|M. W.
+27042113001445|HG|M-108|M. D.
+27042115001645|EG|M-108|M. S.
+27042208151000|MA|Salle en extérieur - à distance|Mme Z.
+27042210151200|MA|Salle en extérieur - à distance|Mme Z.
+27042213001445|AN|Salle en extérieur - à distance|Mme Z.
+27042215001645|QSA|Salle en extérieur - à distance|Mme Z.
+27042308151000|ME|M-108|Mme O.
+27042310151200|PSE|M-108|M. F.
+27051008151000|FR|M-108|M. D.
+27051010151200|EPS|M-Centre Sportif|M. C.
+27051013001445|AA|M-108|Mme D.
+27051015001645|TE|M-003 - Info 1|M. P.
+27051108151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27051108151000|PF|M-003 - Info 1|M. P.
+27051110151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27051110151200|PF|M-003 - Info 1|M. P.
+27051113001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27051113001445|TSP|M-112 - Labo Chimie|Mme R.
+27051115001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27051115001645|TSP|M-112 - Labo Chimie|Mme R.
+27051208151000|PF|M-003 - Info 1|M. P.
+27051208151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27051210151200|PF|M-003 - Info 1|M. P.
+27051210151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27051213001445|TSP|M-112 - Labo Chimie|Mme R.
+27051213001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27051215001645|TSP|M-112 - Labo Chimie|Mme R.
+27051215001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27051308151000|MA|M-108|Mme Z.
+27051310151200|MA|M-108|Mme Z.
+27051313001445|HG|M-108|M. D.
+27051315001645|ME|M-108|Mme O.
+27051408151000|FR|M-108|M. D.
+27051410151200|PSE|M-108|M. F.
+27053110151200|HG|M-108|M. D.
+27053113001445|AN|M-108|Mme Z.
+27053115001645|SP|M-108|Mme R.
+27060108151000|PF|M-003 - Info 1|M. P.
+27060108151000|PR|M-005 - Atelier Chaudronnerie|M. S.
+27060110151200|PF|M-003 - Info 1|M. P.
+27060110151200|PR|M-005 - Atelier Chaudronnerie|M. S.
+27060113001445|PR|M-005 - Atelier Chaudronnerie|M. S.
+27060113001445|PF|M-003 - Info 1|M. P.
+27060115001645|PR|M-005 - Atelier Chaudronnerie|M. S.
+27060115001645|PF|M-003 - Info 1|M. P.
+27060208151000|TE|M-003 - Info 1|M. P.
+27060210151200|PSE|M-108|M. F.
+27060213001445|EG|M-108|M. S.
+27060215001645|TE|M-003 - Info 1|M. P.
+27060308151000|MA|M-108|Mme Z.
+27060310151200|MA|M-108|Mme Z.
+27060314001600|EPS|M-Centre Sportif|M. C.
+27060408151000|HG||M. D.
+27060410151200|ME||Mme O.
+27060413001445|ME|M-108|Mme O.
+27061408151000|MA|M-108|Mme Z.
+27061410151200|MA|M-108|Mme Z.` };
+const MAT459 = Object.assign({}, MAT99, { PR: 'Préparation d\'un poste / réalisation', TSP: 'TP sciences physiques', PJ: 'Projet', TU: 'Tuyauterie industrielle', TU5: 'Tuyauterie industrielle (E5)', PRAP: 'Formation PRAP', SST: 'Formation SST', ME: 'Mécanique', CN: 'Programmation CN', AA: 'Arts appliqués', CA: 'Conduites addictives', IA: 'Acculturation à l\'IA', QSE: 'Qualité, sécurité, environnement', LIB: 'Libéré', TE: 'Technologie', CO: 'CODAP', QSA: 'Qualité, sécurité, environnement (anglais)' });
+const YR459 = {
+  1: { nom: 'Première', cls: 'Premières', h: /^Première\s*:/, pfx: /^1re · /, PRO: { DI: ['b1_fonction', 'b1_cotation', 'b1_cao'], ME: ['b1_statique'], PF: ['b1_gamme', 'b1_graphe', 'b1_implant'], TM: ['b1_pliage', 'b1_roulage', 'b1_controle', 'b1_maint'], CN: ['b1_cn', 'b1_fao', 'b1_cnpresse'], TU: ['b1_tuyiso', 'b1_tuypiq'], PR: ['b1_apport', 'b1_joints', 'b1_procedes', 'b1_inox'] } },
+  2: { nom: 'Terminale', cls: 'Terminales', h: /^Terminale\s*:/, pfx: /^Tle · /, PRO: { ME: ['bt_rdm'], CO: ['bt_pression'], TE: ['bt_dmos', 'bt_metallo', 'bt_auto', 'bt_cnd', 'bt_assemb'], PF: ['bt_debit', 'bt_devel', 'bt_charge', 'bt_cout', 'bt_iso'], DI: ['bt_e2'], QSE: ['bt_risques', 'bt_env'], PR: ['bt_robot', 'bt_levage', 'bt_chantier'] } } };
+const SEA459 = {}; Object.keys(YR459).forEach(y => { SEA459[y] = CAL459[y].trim().split('\n').map(l => { const [k, c, s, i] = l.split('|'); return { d: '20' + k.slice(0, 2) + '-' + k.slice(2, 4) + '-' + k.slice(4, 6), h1: k.slice(6, 8) + ':' + k.slice(8, 10), h2: k.slice(10, 12) + ':' + k.slice(12, 14), c, salle: s || '', ini: i || '' }; }).sort((a, b) => (a.d + a.h1).localeCompare(b.d + b.h1)); });
+function plan459(y) { /* même règle que plan99 : séance → module (début ou suite) ; module → première séance */
+  const ord = V11.BACM.map(M => M.id), mod = {}, sea = new Map(), PRO = YR459[y].PRO, SEA = SEA459[y];
+  Object.entries(PRO).forEach(([c, L0]) => { const L = L0.filter(id => ord.includes(id)).sort((a, b) => ord.indexOf(a) - ord.indexOf(b)), S = SEA.filter(x => x.c === c), n = L.length, N = S.length; if (!N || !n) return;
+    const st = L.map((id, k) => Math.floor(k * N / n)); L.forEach((id, k) => { const a = st[k], b = k + 1 < n ? st[k + 1] : N; mod[id] = { c, s: S[a], i: a, n: b - a, fin: S[b - 1] }; for (let j = a; j < b; j++) sea.set(S[j], { id, deb: j === a }); }); });
+  return { mod, sea };
+}
+const P459 = { 1: plan459(1), 2: plan459(2) };
+const ttl459 = id => { const c = COURS.find(x => x.id === id); return c ? c.titre.replace(/^(2nde|1re|Tle) · /, '') : id; };
+const next459 = (y, t = (typeof today === 'function' ? today() : new Date().toISOString().slice(0, 10))) => SEA459[y].find(s => s.d >= t) || null;
+function line459(y, id) { const m = P459[y].mod[id]; if (!m) return ''; const s = m.s;
+  return `<p class="sea99" data-sea459="${id}"><b>Séance prévue au centre :</b> ${esc(fd99(s.d))}, ${s.h1} – ${s.h2} · ${esc(MAT459[m.c])}${where99(s) ? ' · ' + esc(where99(s)) : ''}${/\.$/.test(where99(s)) ? '' : '.'}${m.n > 1 ? ` Puis ${m.n - 1} séance${m.n > 2 ? 's' : ''} de suite (exercices, outils, atelier) jusqu'au ${sd99(m.fin.d)}.` : ''} <small>Planning NetYParéo des ${YR459[y].cls} TCI 2026/2027.</small></p>`; }
+Object.keys(YR459).forEach(y => Object.keys(P459[y].mod).forEach(id => aft48(id, s => s.includes('data-sea459=') ? s : s.replace(/(<p><b>Objectif :<\/b>[\s\S]*?<\/p>)/, `$1${line459(y, id)}`))));
+function cal459Html(y) { const Y = YR459[y], P = P459[y], nx = next459(y), months = {}; SEA459[y].forEach(s => { const k = s.d.slice(0, 7); (months[k] = months[k] || []).push(s); });
+  const row = s => { const a = P.sea.get(s), pro = !!Y.PRO[s.c]; return `<tr class="${pro ? 'pro99' : ''}${nx === s ? ' nx99' : ''}"><td>${esc(fd99(s.d, { weekday: 'short', day: 'numeric' }))}</td><td>${s.h1}–${s.h2}</td><td>${esc(MAT459[s.c] || s.c)}</td><td>${a ? `<button type="button" class="lnk" data-act="cours" data-id="${a.id}">${a.deb ? '' : 'suite : '}${esc(ttl459(a.id))}</button>` : ''}</td><td>${esc(s.salle)}</td><td>${esc(s.ini)}</td></tr>`; };
+  const mo = Object.entries(months).map(([k, L]) => `<details class="mo99"${nx && nx.d.slice(0, 7) === k ? ' open' : ''}><summary><b>${esc(fd99(k + '-15', { month: 'long', year: 'numeric' }))}</b> · ${L.length} séances · ${new Set(L.map(s => s.d)).size} jours au centre</summary><div class="tw"><table class="t cal99t"><thead><tr><th>Jour</th><th>Horaire</th><th>Matière</th><th>Module</th><th>Salle</th><th>Formateur</th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div></details>`).join('');
+  const nxa = nx && P.sea.get(nx);
+  return `<section class="cal99 cal459" id="cal459-${y}"><h3>Calendrier de la ${Y.nom} au centre <small>· planning NetYParéo 2026/2027</small></h3>${nx ? `<div class="nx99b"><b>Prochaine séance :</b> ${esc(fd99(nx.d))}, ${nx.h1} – ${nx.h2} · ${esc(MAT459[nx.c] || nx.c)}${nxa ? ` · <button type="button" class="lnk" data-act="cours" data-id="${nxa.id}">${nxa.deb ? '' : 'suite : '}${esc(ttl459(nxa.id))}</button>` : ''}${where99(nx) ? ' · ' + esc(where99(nx)) : ''}</div>` : '<p class="hint">Plus de séance prévue cette année.</p>'}<p class="hint">Les modules sont étalés sur l'année dans leur matière : chacun ouvre un bloc de séances, les suivantes servent aux exercices, aux outils et à l'atelier. Les matières générales sont listées pour que le calendrier soit complet. Formateurs en initiales.</p>${mo}</section>`; }
+function dom459() { Object.keys(YR459).forEach(y => { const Y = YR459[y], h = [...document.querySelectorAll('#main h3')].find(x => Y.h.test(x.textContent)); if (!h) return; const blk = h.parentElement; if (!blk || blk.querySelector('.cal459')) return;
+  const tw = blk.querySelector(':scope > .tw'); if (tw) { const tb = tw.querySelector('table'); if (tb && !tb.querySelector('th.sea99h')) { const hr = tb.querySelector('thead tr'); if (hr) hr.insertAdjacentHTML('beforeend', '<th class="sea99h">Séance prévue</th>'); tb.querySelectorAll('tbody tr').forEach(tr => { const a = tr.querySelector('[data-act="cours"][data-id]'), m = a && P459[y].mod[a.dataset.id]; tr.insertAdjacentHTML('beforeend', `<td>${m ? esc(sd99(m.s.d)) + ' ' + m.s.h1 : ''}</td>`); }); } }
+  blk.insertAdjacentHTML('beforeend', cal459Html(y)); }); }
+{ let t = null; const run = () => { clearTimeout(t); t = setTimeout(() => { try { dom459(); } catch (e) { } }, 160); }; const go = () => { const m = document.getElementById('main'); if (m) new MutationObserver(run).observe(m, { childList: true, subtree: true }); run(); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); }
+
+CHG94.unshift([V459N, '05/12/2026', 'Première et Terminale calées sur les vraies dates des cours', [
+  ['Première et Terminale : chaque module affiche sa séance prévue au centre (date, horaire, matière, salle, initiales) et ses séances de suite, d\'après le planning NetYParéo 2026/2027 ; modules étalés sur l\'année dans leur matière (soudage de Première à l\'atelier : « Préparation d\'un poste / réalisation »).', 'Vérifiez la correspondance matière → modules et l\'ordre des modules de Première et de Terminale.', ['cours', 'b1_pliage']],
+  ['Ma formation › Première et Terminale : colonne « Séance prévue », prochaine séance et calendrier de l\'année par mois (479 et 466 séances).', 'Ma formation › onglets Première et Terminale : calendrier en bas du bloc de l\'année.', ['parcours']],
+  ['Seconde et licence : planning retéléchargé le 05/12/2026 : salles mises à jour (23 en Seconde, 9 en licence) et 3 créneaux de licence déplacés (27 et 28/01, 01/07/2027).', null, ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (l, c, d = '') => R0.push({ grp: 'Version 459', lib: l, ok: !!c, det: c ? '' : d });
+  /* contrôle V43 « Salle et formateur » : il attendait la salle M-001 le 17/11 pour la communication ; le planning du 05/12/2026 dit M-103 → repris ici */
+  for (let i = R0.length - 1; i >= 0; i--) if (R0[i].grp === 'Version 43' && /^Salle et formateur : chaque séance/.test(R0[i].lib)) R0.splice(i, 1);
+  try { const J = jours42(), at = (d, k) => J.find(e => e.d === d && e.k === k) || {}, full = /\b(M\.|Mme|Mlle) [A-ZÀ-Ý][a-zà-ÿ]{2,}/;
+    ok('Licence : salle et formateur de chaque séance d\'après le planning du 05/12/2026 (16/11 USCN0Q M-001, M. P. ; 17/11 et 07/12 salle M-103 ; transitions écologiques à distance ; formateurs en initiales)', !J.some(e => full.test(e.ini || '')) && at('2026-11-16', 'USCN0Q').sal === 'M-001' && at('2026-11-16', 'USCN0Q').ini === 'M. P.' && at('2026-10-05', 'USCM09').sal === 'M-103' && at('2026-11-17', 'USCM09').sal === 'M-103' && at('2026-12-07', 'USCM0B').sal === 'M-103' && sal43Txt(at('2027-01-22', 'TED001')) === 'à distance' && at('2027-05-19', 'USCN0Q').ini === 'M. W.', J.length + ' séances'); } catch (e) { ok('Licence salles V459', false, String(e)); }
+  ok('Numéro de version V459 en tête des nouveautés', APP_VER === V459N && CHG94[0][0] === V459N, APP_VER + ' / ' + CHG94[0][0]);
+  try { const n = { 1: SEA459[1].length, 2: SEA459[2].length }, full = /\b(M\.|Mme|Mlle) [A-ZÀ-Ý][a-zà-ÿ]{2,}/, bad = [1, 2].flatMap(y => SEA459[y].filter(s => !MAT459[s.c] || full.test(s.ini) || !/^\d{4}-\d\d-\d\d$/.test(s.d)).map(s => y + ':' + s.d + ' ' + s.c));
+    ok('Plannings de Première (479 séances) et de Terminale (466) : matières connues, initiales seulement', n[1] === 479 && n[2] === 466 && !bad.length && !full.test(CAL99), JSON.stringify(n) + ' ' + bad.slice(0, 5).join(', ')); } catch (e) { ok('Plannings V459', false, String(e)); }
+  try { const miss = [], out = []; V11.BACM.filter(M => M.y === 1 || M.y === 2).forEach(M => { const m = P459[M.y].mod[M.id]; if (!m) { miss.push(M.id); return; } if (!(YR459[M.y].PRO[m.c] || []).includes(M.id) || m.s.c !== m.c || m.n < 1) out.push(M.id); });
+    const c = COURS.find(x => x.id === 'b1_pliage'), h = c ? (typeof c.html === 'function' ? c.html() : c.html) : '';
+    ok('Chaque module de Première (20) et de Terminale (18) a sa séance prévue dans sa matière, et la ligne en tête du module', !miss.length && !out.length && Object.keys(P459[1].mod).length === 20 && Object.keys(P459[2].mod).length === 18 && h.includes('data-sea459="b1_pliage"'), (miss.length ? 'sans séance : ' + miss.join(', ') + ' ; ' : '') + out.join(', ') + (h.includes('data-sea459') ? '' : ' ; ligne absente de b1_pliage')); } catch (e) { ok('Modules V459', false, String(e)); }
+  try { const ok2 = SEA99.length === 429 && SEA99.some(s => s.d === '2026-11-23' && s.h1 === '13:00' && s.c === 'FR' && s.salle === 'M-106 - Info') && HOR42.USME3K.includes('270127c') && !HOR42.USME3K.includes('270128a') && HOR42.USCM0B.includes('270128ab') && HOR42.USCM0B.includes('270701b') && HOR42.USCM0A.includes('270701c') && JOURS41.USME3K.includes('0127') && !JOURS41.USCM0B.includes('0127') && SAL43.USCM0B[2]['261207'][0] === 'M-103' && SAL43.USME3K[2]['261118'][0] === 'M-001, M-110';
+    ok('Seconde et licence : planning du 05/12/2026 (salles et créneaux déplacés)', ok2); } catch (e) { ok('Seconde et licence V459', false, String(e)); }
+  return R0;
+});
+window.V459 = { v: V459N, YR459, SEA459, P459, plan459, cal459Html };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
