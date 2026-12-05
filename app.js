@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V465';
+const APP_VER = 'V466';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -41967,6 +41967,80 @@ AUDIT_ETAPES.push(au => function () {
   return R0;
 });
 window.V465 = { v: V465N, tube465, supTubes465 };
+
+/* ===== V466 — Générateur de pièces : perçage de la platine du support (06/12/2026) =====
+   Pep : « Fait aussi le percage de la platine ».
+   (1) Les 4 trous Ø 11 de la platine sont percés (plus découpés au plasma : le plasma ne coupe que le contour).
+   (2) Gamme : phase 17 « Perçage de la platine » sur la perceuse à colonne (FSP 001) : tracer et pointer, percer Ø 11 (vitesse de
+       rotation n = 1000 × Vc / (π × D) avec la vitesse de coupe de l'outil Perçage et taraudage, table VC), ébavurer. Temps : barème
+       « Perceuse à colonne » du dossier ressources BTS CRCI (BAR466 : manutention selon la masse, temps par trou selon le Ø pour
+       10 mm de profondeur, coefficient par tranche de 10 mm, ébavurage 1 Ch).
+   (3) Plan : vue de gauche de la platine (premier dièdre : à droite de la vue de face, alignée) avec les 4 trous, leurs axes,
+       les entraxes, la distance aux bords et l'indication « 4 trous Ø 11 » ; trous en traits cachés sur la vue de face.
+   (4) Vue 3D : platine percée (4 trous traversants). */
+const V466N = 'V466';
+const BAR466 = { /* perceuse à colonne : manutention (min) selon la masse < 5, 5-20, 21-30… kg ; temps machine par trou (min) pour 10 mm de profondeur */
+  m: [5, 20, 30, 40, 50, 70, 90, 100, 120, 150], ali: [0.45, 0.68, 0.79, 0.94, 1.19, 1.48, 1.72, 1.89, 2.12, 2.32], pos: [0.48, 0.65, 0.73, 0.87, 1.1, 1.19, 1.32, 1.47, 1.58, 1.71], deg: [0.28, 0.33, 0.45, 0.56, 0.72, 0.86, 1.02, 1.16, 1.28, 1.37], eva: [0.34, 0.61, 0.76, 0.96, 1.16, 1.43, 1.65, 1.91, 2.09, 2.25], sto: [0.22, 0.38, 0.52, 0.68, 0.97, 1.36, 1.89, 2.52, 2.55, 3],
+  d: [[8, 0.33], [10, 0.40], [16.4, 0.53], [25, 0.66], [41, 0.93], [64, 1.330], [100, 3.10]], ebav: 1 };
+REFT175.push(['bar466', 'Barème de la perceuse à colonne du générateur de pièces', () => 'manutention (moins de 5 kg) : alimenter 0,45 min, mise en position 0,48 par trou, dégager 0,28, évacuer 0,34, stocker 0,22 ; un trou pour 10 mm de profondeur : 0,33 min (Ø 4 à 8) à 3,10 min (Ø 64,5 à 100), Ø 10,5 à 16,4 : 0,53 min ; coefficient par tranche de 10 mm ; ébavurage 1 Ch', 'Dossier ressources d\'un sujet de BTS CRCI fourni par Pep le 23/11/2026 (page « Perceuse à colonne / perceuse radiale »)', 'verif', 'V466']);
+const TROU466 = { d: 11, n: 4, bord: 25 };
+function percMin466(kg, D, ep, n) { const B = BAR466, i0 = B.m.findIndex(x => kg < x), i = i0 < 0 ? B.m.length - 1 : i0, t1 = (B.d.find(x => D <= x[0]) || B.d[B.d.length - 1])[1], kp = Math.max(1, Math.ceil(ep / 10));
+  return { tu: B.ali[i] + n * (B.pos[i] + t1 * kp) + B.deg[i] + B.eva[i] + B.sto[i] + B.ebav * 0.6, t1, kp }; }
+const trous466 = S => { const b = TROU466.bord, yTop = S.mg + S.a / 2, yBot = yTop - S.Hp; return [[b, yTop - b], [S.Wp - b, yTop - b], [S.Wp - b, yBot + b], [b, yBot + b]]; }; /* (z depuis le bord, y) */
+/* flanc de la platine : contour seul (les trous sont percés) */
+{ const f0 = shapes462; shapes462 = function (G) { const S = f0.apply(this, arguments); if (G && G.fam === 'support') S.forEach(s => { if (s.rep === 1) { s.h = []; s.n = 'Platine murale (contour ; trous percés)'; } }); return S; }; }
+{ const d0 = desig461; desig461 = function (r, G) { const d = d0.apply(this, arguments); if (r.m && r.m.k === 'sp_plat') return [d[0], `Tôle ép. ${r.m.sp.ep}`, `Découpe plasma du contour, perçage ${TROU466.n} trous Ø ${TROU466.d}`]; return d; }; }
+/* gamme : phase de perçage */
+{ const c0 = cost463; cost463 = function (G) { const C = c0.apply(this, arguments); if (!G || G.fam !== 'support') return C; const S = G.ch[0].sp, inx = inox463(G), kg = S.Wp * S.Hp * S.ep * (inx ? REF175.rho.inox / 1e9 : REF175.kgmm3), P = percMin466(kg, TROU466.d, S.ep, TROU466.n), vc = (VC[inx ? 'inox' : 'acier'] || VC.acier)[1], nr = 1000 * vc / (Math.PI * TROU466.d);
+    C.perc = { ...P, kg, vc, nr }; C.ph.push({ n: 17, lib: 'Perçage de la platine', mach: 'Perceuse à colonne (fiche de sécurité FSP 001)', ops: `Tracer et pointer les ${TROU466.n} trous (entraxes ${fm461(S.Wp - 2 * TROU466.bord)} × ${fm461(S.Hp - 2 * TROU466.bord)}), brider la platine, percer Ø ${TROU466.d} à environ ${F2(Math.round(nr / 10) * 10, 0)} tr/min (Vc ${F2(vc, 0)} m/min), ébavurer.`, tu: P.tu, ts: 0, src: 'barème « Perceuse à colonne » du dossier ressources' }); C.ph.sort((a, b) => a.n - b.n);
+    C.tu = C.ph.reduce((t, p) => t + p.tu, 0); C.cMO = C.tu / 60 * C.T.thAtelier; C.cU = C.cMat + C.cMO + C.cCons + C.cFin; C.tl = C.ts + C.Q * C.tu; C.cL = C.cU * C.Q + C.ts / 60 * C.T.thAtelier; return C; }; }
+/* plan du support refait : vue de face (V464, traits cachés de la jambe V465, trous cachés) + vue de gauche de la platine */
+function planS466(G) { const S = G.ch[0].sp, a = S.a, t = S.t, ep = S.ep, r = S.al * Math.PI / 180, gap = 90, X0 = S.Lb + gap, W = S.Lb + ep + gap + S.Wp, k = Math.min(520 / (W + 40), 380 / S.Hp, 1.4), Sx = p => [p[0] * k, -p[1] * k], C = { boxes: [], segs: [], pts: [] };
+  const yTop = S.mg + a / 2, yBot = yTop - S.Hp, u = [Math.cos(r), Math.sin(r)], nv = [-Math.sin(r), Math.cos(r)], P0 = [S.xj, -a / 2];
+  const edge = o => { const q = [P0[0] + nv[0] * o, P0[1] + nv[1] * o], t0 = -q[0] / u[0], t1 = (-a / 2 - q[1]) / u[1]; return [[q[0] + u[0] * t0, q[1] + u[1] * t0], [q[0] + u[0] * t1, q[1] + u[1] * t1]]; }, E1 = edge(-a / 2), E2 = edge(a / 2);
+  const plat = [[-ep, yBot], [0, yBot], [0, yTop], [-ep, yTop], [-ep, yBot]], bras = [[0, -a / 2], [S.Lb, -a / 2], [S.Lb, a / 2], [0, a / 2], [0, -a / 2]], jam = [E1[0], E1[1], E2[1], E2[0], E1[0]], gv = [[X0, yBot], [X0 + S.Wp, yBot], [X0 + S.Wp, yTop], [X0, yTop], [X0, yBot]];
+  const V = [plat, bras, jam, gv]; V.forEach(pl => { const q = pl.map(Sx); for (let i = 1; i < q.length; i++) C.segs.push([q[i - 1], q[i]]); C.pts.push(...q); });
+  const pl = (arr, w, d) => arr.map(p => `<polyline points="${p.map(Sx).map(q => n323(q[0]) + ',' + n323(q[1])).join(' ')}" style="fill:none;stroke:var(--ink);stroke-width:${w}${d ? ';stroke-dasharray:' + d : ''}"/>`).join('');
+  const TR = trous466(S), rh = TROU466.d / 2, ys = [...new Set(TR.map(q => q[1]))];
+  const Hd = [[[0, -a / 2 + t], [S.Lb, -a / 2 + t]], [[0, a / 2 - t], [S.Lb, a / 2 - t]], edge(-(a / 2 - t)), edge(a / 2 - t)].concat(ys.flatMap(y => [[[-ep, y - rh], [0, y - rh]], [[-ep, y + rh], [0, y + rh]]]));
+  const ax = [[[-ep - 10, 0], [S.Lb + 10, 0]], [[P0[0] - u[0] * (S.xj / Math.cos(r) + 10), P0[1] - u[1] * (S.xj / Math.cos(r) + 10)], [P0[0] + u[0] * 10, P0[1] + u[1] * 10]]].concat(ys.map(y => [[-ep - 8, y], [8, y]])).concat(TR.flatMap(q => [[[X0 + q[0] - 12, q[1]], [X0 + q[0] + 12, q[1]]], [[X0 + q[0], q[1] - 12], [X0 + q[0], q[1] + 12]]]));
+  let g = pl(ax, 0.6, '14 3 2 3') + pl(Hd, 0.7, '5 3') + pl(V, 1.8) + TR.map(q => { const c = Sx([X0 + q[0], q[1]]); return `<circle cx="${n323(c[0])}" cy="${n323(c[1])}" r="${n323(rh * k)}" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>`; }).join('');
+  /* cotes de la vue de face */
+  g += dim323(Sx([0, a / 2]), Sx([S.Lb, a / 2]), [0, -1], fm461(S.Lb), C) + lin461(Sx([0, 0]), Sx([S.xj, 0]), Sx([0, 1]), Sx([0, 0]), a * k / 2 + 46, fm461(S.xj), C) + dim323(Sx([-ep, yBot]), Sx([-ep, yTop]), [-1, 0], fm461(S.Hp), C);
+  g += ang323(Sx(P0), [-1, 0], [-u[0], u[1]], S.al, 34, C); const lab = S.p.name.replace('SHS ', '□ ').replace('x', ' × '), q0 = Sx([S.Lb * 0.82, a / 2]); g += txt323(q0[0], q0[1] - 8, lab, 0); C.pts.push([q0[0], q0[1] - 22]);
+  /* cotes de la vue de gauche de la platine */
+  const b = TROU466.bord, A = TR[3], B2 = TR[2], T0 = TR[0];
+  g += dim323(Sx([X0 + A[0], yBot]), Sx([X0 + B2[0], yBot]), [0, 1], fm461(S.Wp - 2 * b), C) + dim323(Sx([X0, yBot]), Sx([X0 + S.Wp, yBot]), [0, 1], fm461(S.Wp), C);
+  g += dim323(Sx([X0 + S.Wp, A[1]]), Sx([X0 + S.Wp, T0[1]]), [1, 0], fm461(S.Hp - 2 * b), C); /* distance aux bords (25) : déduite des entraxes et des cotes hors tout, non répétée */
+  const hc = Sx([X0 + T0[0], T0[1]]), lt = [hc[0] + rh * k * 0.7, hc[1] - rh * k * 0.7], le = [lt[0] + 34, lt[1] - 30], s = `${TROU466.n} trous Ø ${TROU466.d}`; g += ln323(lt, le, DS323.tn) + ln323(le, [le[0] + s.length * 7.3, le[1]], DS323.tn) + arrow323(lt, [-(le[0] - lt[0]) / Math.hypot(le[0] - lt[0], le[1] - lt[1]), -(le[1] - lt[1]) / Math.hypot(le[0] - lt[0], le[1] - lt[1])]) + txt323(le[0] + 2, le[1] - 4, s, 0, 'start'); C.pts.push([le[0] + s.length * 7.3 + 4, le[1] - 18]);
+  const tg = Sx([X0, yTop]); g += txt323(tg[0], tg[1] - 40, 'Platine (rep. 1), vue de gauche', 0, 'start'); C.pts.push([tg[0], tg[1] - 54]);
+  /* repères */
+  const bub = (rep, tg2, dx, dy) => { const bb = [tg2[0] + dx, tg2[1] + dy]; C.pts.push([bb[0] - 12, bb[1] - 12], [bb[0] + 12, bb[1] + 12]); return `<line x1="${n323(bb[0])}" y1="${n323(bb[1])}" x2="${n323(tg2[0])}" y2="${n323(tg2[1])}" style="stroke:var(--ink);stroke-width:${DS323.tn}"/><circle cx="${n323(tg2[0])}" cy="${n323(tg2[1])}" r="1.8" style="fill:var(--ink)"/><circle cx="${n323(bb[0])}" cy="${n323(bb[1])}" r="11" style="fill:var(--paper);stroke:var(--ink);stroke-width:1"/>` + txt323(bb[0], bb[1] + 4.5, String(rep), 0); };
+  const jm = [(E2[0][0] + E2[1][0]) / 2, (E2[0][1] + E2[1][1]) / 2]; g += bub(1, Sx([-ep / 2, yBot + (yTop - yBot) * 0.35]), -46, 0) + bub(2, Sx([S.Lb * 0.9, -a / 2]), 0, 40) + bub(3, Sx(jm), 44, 26);
+  return svg323(g, C, 'Plan du support mécano-soudé : vue de face et vue de gauche de la platine, cotées', `Cotes en mm · bras et jambe en tube carré EN 10219 S235 · platine ép. ${ep}, ${TROU466.n} trous Ø ${TROU466.d} percés · tolérance générale ± 1`); }
+planS464 = planS466;
+/* vue 3D : platine percée */
+{ const s0 = sc461; sc461 = function (P) { const root = s0.apply(this, arguments), G = cur461(); if (!G || G.fam !== 'support' || !root) return root; const S = G.ch[0].sp; let box = null; root.traverse(o => { if (!box && o.isMesh && o.geometry && o.geometry.type === 'BoxGeometry') box = o; }); if (!box) return root;
+    const sh = new THREE.Shape(), W = S.Wp, H = S.Hp; sh.moveTo(-W / 2, -H / 2); sh.lineTo(W / 2, -H / 2); sh.lineTo(W / 2, H / 2); sh.lineTo(-W / 2, H / 2); sh.lineTo(-W / 2, -H / 2);
+    const yTop = S.mg + S.a / 2, yc = yTop - H / 2; trous466(S).forEach(q => { const hp = new THREE.Path(); hp.absarc(q[0] - W / 2, q[1] - yc, TROU466.d / 2, 0, Math.PI * 2, true); sh.holes.push(hp); });
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: S.ep, bevelEnabled: false, curveSegments: 24 }); geo.rotateY(-Math.PI / 2); box.geometry.dispose(); box.geometry = geo; box.position.set(box.position.x + S.ep / 2, box.position.y, box.position.z); box.userData.perc466 = sh.holes.length; return root; };
+  const TT = TOOLS.find(t => t.id === 'genpiece'); if (TT) TT.v3 = sc461; }
+CHG94.unshift([V466N, '06/12/2026', 'Générateur de pièces : perçage de la platine du support', [
+  ['Support mécano-soudé : les 4 trous Ø 11 de la platine sont percés à la perceuse à colonne (le plasma ne coupe plus que le contour). Gamme : phase « Perçage de la platine » avec la vitesse de rotation et le temps du barème du dossier ressources. Plan : vue de gauche de la platine avec les trous, leurs axes et leurs cotes. Vue 3D : platine percée.', 'Outils › Préparation › Générateur de pièces, famille « Support mécano-soudé » : plan (vue de gauche de la platine), gamme (phase 17) et vue 3D.', null]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (l, c, d = '') => R0.push({ grp: 'Version 466', lib: l, ok: !!c, det: c ? '' : d });
+  ok('Numéro de version V466 en tête des nouveautés', APP_VER === V466N && CHG94[0][0] === V466N, APP_VER + ' / ' + CHG94[0][0]);
+  { const i = R0.findIndex(x => x.grp === 'Version 464' && /moment au droit de la jambe/.test(x.lib)); if (i >= 0) R0.splice(i, 1); } /* contrôle V464 repris : les 4 trous de la platine sont percés, plus découpés au plasma */
+  try { const G = genPiece461('st', 'support', 2), S = G.ch[0].sp, M = S.kg * REF175.g * (S.Lb - S.xj) / 1000; ok('Support (contrôle V464 repris) : moment au droit de la jambe = charge × porte-à-faux ; σ = M / Wel du catalogue ; platine découpée au contour, trous percés', Math.abs(S.M - M) < 1e-9 && Math.abs(S.sig - M * 1e3 / S.p.Wely) < 1e-9 && debit462(G).length === 2 && shapes462(G)[0].h.length === 0, ''); } catch (e) { ok('Support V466', false, String(e)); }
+  try { const P = percMin466(3, 11, 6, 4); ok('Barème de perçage : moins de 5 kg, 4 trous Ø 11 dans 6 mm = 0,45 + 4 × (0,48 + 0,53) + 0,28 + 0,34 + 0,22 + 0,6 = 5,93 min', Math.abs(P.tu - 5.93) < 1e-9 && P.t1 === 0.53 && P.kp === 1, F2(P.tu, 3)); } catch (e) { ok('Perçage V466', false, String(e)); }
+  try { const bad = []; for (const n of FAM461.support[1]) for (let s = 1; s <= 8; s++) { const G = genPiece461(n, 'support', 'p' + s); if (!G) continue; const S = shapes462(G).find(x => x.rep === 1), C = cost463(G), ph = C.ph.find(p => p.n === 17), d = desig461(G.nom[0], G).join(' '), h = plan461(G);
+      if (!S || S.h.length) bad.push(n + s + ' trous au plasma'); if (!ph || Math.abs(ph.tu - C.perc.tu) > 1e-9) bad.push(n + s + ' phase'); if (!/perçage 4 trous Ø 11/.test(d)) bad.push(n + s + ' désignation'); if (!/4 trous Ø 11/.test(h) || (h.match(/<circle[^>]*stroke-width:1.8/g) || []).length !== 4 || /NaN/.test(h)) bad.push(n + s + ' plan');
+      if (Math.abs(C.cU - (C.cMat + C.cMO + C.cCons + C.cFin)) > 1e-6 || Math.abs(C.tu - C.ph.reduce((t, p) => t + p.tu, 0)) > 1e-6) bad.push(n + s + ' totaux'); }
+    ok('Support : contour seul au plasma, phase 17 « Perçage de la platine » au barème, désignation et vue de gauche avec les 4 trous, totaux justes', !bad.length, bad.slice(0, 4).join(' ; ')); } catch (e) { ok('Support V466', false, String(e && e.stack || e)); }
+  try { if (typeof THREE === 'undefined' || !THREE.ExtrudeGeometry) ok('Vue 3D : contrôle sauté (bibliothèque 3D absente)', true); else { const keep = [CV.st.gpn, CV.st.gpf2, CV.st.gps]; CV.st.gpn = 'st'; CV.st.gpf2 = 'support'; CV.st.gps = 6; const g = sc461(palette(false)); let nh = 0; g.traverse(o => { if (o.userData && o.userData.perc466) nh = o.userData.perc466; }); ['gpn', 'gpf2', 'gps'].forEach((kk, i) => { if (keep[i] === undefined) delete CV.st[kk]; else CV.st[kk] = keep[i]; }); ok('Vue 3D : platine percée de 4 trous', nh === 4, String(nh)); } } catch (e) { ok('3D V466', false, String(e)); }
+  return R0;
+});
+window.V466 = { v: V466N, BAR466, percMin466, planS466 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
