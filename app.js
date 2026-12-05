@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V460';
+const APP_VER = 'V463';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -41290,6 +41290,512 @@ AUDIT_ETAPES.push(au => function () {
   return R0;
 });
 window.V460 = { v: V460N, ueTxt460, mat460, dom460 };
+
+/* ===== V461 — Générateur de pièces réelles (05/12/2026) =====
+   Pep : « Améliore la partie générateur de pièces en fonction des différentes pièces dans ressources-pieces et ressources-projet.
+   L'objectif final sera de te créer un genre d'algorithme qui te fera générer des pièces réelles qu'on pourra utiliser comme thème
+   pour la fabrication. » Choix de Pep : remplacer l'outil ; sorties « thème + plan coté + 3D », « développés + mise en tôle »,
+   « gamme + temps + chiffrage » ; niveau au choix (Seconde à Licence) ; pas de GrabCAD pour l'instant.
+   V461 = moteur + thème + plan coté + 3D + nomenclature + contrôles machines (développés et mise en tôle : V462 ; gamme, temps et
+   chiffrage : V463).
+   Algorithme (genPiece461) :
+   (1) une famille relevée sur les pièces de l'atelier (FAM461) donne une chaîne de modules empilés le long d'un axe : bride, cadre,
+       virole (avec ou sans piquage), cône, carré-rond, coude en tronçons, trémie, fond ; chaque module a une entrée et une sortie
+       (rond Ø ou rectangle) et la sortie d'un module est l'entrée du suivant ;
+   (2) les cotes sont tirées dans les plages relevées sur les plans de l'atelier (RG461 : Ø 125 à 220, carrés 150 à 290, tôles 1,5
+       et 2 mm, brides 6 mm à collerette de 35 mm, cornières 20 et 25 ; plages plus larges en licence), arrondies comme sur un plan ;
+   (3) chaque module est recalculé par les moteurs déjà validés (PIECES.virole, cone, carrerond, coude, cylcyl, tremie) et contrôlé :
+       flanc dans une tôle de 2 000 × 1 000 (2 500 × 1 250 en licence), en 2 parties au plus ; roulage 3 mm au plus, largeur roulée
+       1 000 mm au plus, Ø 120 au moins (à vérifier) ; croquage dans la presse 40 t (force par fPli118) ; génératrice mini du coude
+       ≥ 15 mm ; génératrice mini du piquage ≥ 30 mm. Une pièce qui ne passe pas est tirée de nouveau (40 essais au plus).
+   Rien n'est recopié des plans : les pièces sont nouvelles, seules les plages de cotes viennent de l'atelier. */
+const V461N = 'V461';
+window.V461 = { v: V461N };
+/* ---------- plages relevées (pièces d'alternance V418-V456, sujets E2 V234-V277) ---------- */
+const RG461 = {
+  D: { b: [125, 130, 140, 150, 160, 180, 200, 220], lp: [150, 180, 200, 220, 250, 300, 350, 400] }, /* Ø extérieur des conduits roulés */
+  C: { b: [150, 180, 200, 220, 250, 270, 290], lp: [200, 250, 300, 350, 400, 450] }, /* côté intérieur d'une section carrée */
+  e: { s2: [1.5, 2], s1: [1.5, 2], st: [1.5, 2], lp: [2, 3] }, /* épaisseur des enveloppes */
+  tube: [[33.7, 2.6, 25], [42.4, 2.6, 32], [48.3, 2.9, 40], [60.3, 2.9, 50], [76.1, 2.9, 65], [88.9, 3.2, 80]], /* tube du commerce : Ø, ép., DN */
+  eb: 6, col: 35, jeu: 1, cor: { b: [20, 3], c: [25, 3], p: [40, 4] }, /* bride plate 6 mm ; cornières 20 × 20 × 3, 25 × 25 × 3, pieds 40 × 40 × 4 */
+  tole: { b: [2000, 1000], lp: [2500, 1250] }, roulE: 3, roulL: 1000, roulD: 120, presse: 400, presseL: 1250, gCoude: 15, gPiq: 30
+};
+const NIV461 = { s2: 'Seconde : un module simple', s1: 'Première : deux ou trois modules', st: 'Terminale : trois ou quatre modules', lp: 'Licence : ensembles plus grands' };
+const FAM461 = {
+  auto: ['Au hasard (selon le niveau)', ['s2', 's1', 'st', 'lp']],
+  virole: ['Virole à brides', ['s2', 's1']],
+  cone: ['Réduction conique', ['s2', 's1', 'st', 'lp']],
+  transfo: ['Transformation carré-rond', ['s2', 's1', 'st', 'lp']],
+  coude: ['Coude en tronçons', ['s1', 'st', 'lp']],
+  cuve: ['Cuve à fond plat', ['s1', 'st', 'lp']],
+  te: ['Té : piquage sur conduit', ['st', 'lp']],
+  tremie: ['Trémie sur piètement', ['st', 'lp']],
+  conduit: ['Conduit en plusieurs modules', ['st', 'lp']]
+};
+/* ---------- thèmes : clients et fonctions (types d'entreprises, aucun nom réel) ---------- */
+const TH461 = { /* chaque fonction porte un usage (air, fumées, liquide, vrac) ; le client et le lieu sont tirés dans le même usage */
+  cli: { air: ['Une scierie', 'Une menuiserie industrielle', 'Un fabricant de meubles', 'Un atelier de ponçage'], fum: ['Une chaufferie bois', 'Une boulangerie industrielle', 'Une fonderie d\'aluminium', 'Une serre maraîchère chauffée au bois'], liq: ['Une station de lavage de véhicules', 'Une fromagerie', 'Une cave viticole', 'Un atelier d\'usinage'], vrac: ['Une coopérative céréalière', 'Une usine d\'aliments pour animaux', 'Un fabricant de granulés de bois', 'Une malterie'] },
+  fct: {
+    virole: [['prolonger un conduit d\'aspiration', 'air'], ['remplacer un tronçon de cheminée usé', 'fum'], ['rehausser la sortie d\'un ventilateur', 'air']],
+    cone: [['réduire un conduit d\'aspiration avant un registre', 'air'], ['raccorder la sortie d\'un cyclone au conduit existant', 'air'], ['raccorder la buse d\'une chaudière à la cheminée', 'fum']],
+    transfo: [['raccorder la sortie carrée d\'un ventilateur à un conduit rond', 'air'], ['faire passer une hotte carrée sur une cheminée ronde', 'fum'], ['raccorder la sortie carrée d\'un silo à une goulotte ronde', 'vrac']],
+    coude: [['dévier un conduit d\'évacuation autour d\'une poutre', 'fum'], ['tourner une aspiration vers le mur', 'air'], ['faire passer une goulotte de transfert au-dessus d\'un convoyeur', 'vrac']],
+    cuve: [['recueillir les eaux de lavage avant le bac de décantation', 'liq'], ['servir de cuve de purge sous un séparateur', 'liq'], ['garder le liquide de refroidissement au pied d\'une machine', 'liq']],
+    te: [['ajouter une seconde aspiration sur un conduit existant', 'air'], ['piquer un poste de ponçage sur le réseau', 'air'], ['brancher une seconde chaudière sur le conduit de fumées', 'fum']],
+    tremie: [['alimenter une vis de transfert en granulés', 'vrac'], ['doser des plaquettes de bois vers une chaudière', 'vrac'], ['vider des sacs dans un convoyeur', 'vrac']],
+    conduit: [['acheminer les copeaux d\'un poste de travail jusqu\'à la centrale d\'aspiration', 'air'], ['relier la sortie d\'un séparateur au réseau d\'aspiration', 'air'], ['conduire les fumées d\'un four vers la cheminée', 'fum']]
+  },
+  env: { air: ['dans un atelier sec', 'près d\'une zone de passage', 'en hauteur, au-dessus des machines'], fum: ['à l\'intérieur du bâtiment, près du foyer', 'en extérieur, sous un auvent', 'en toiture'], liq: ['dans un local humide', 'en extérieur, sous un auvent', 'au sol, près d\'une évacuation'], vrac: ['dans un bâtiment de stockage', 'en extérieur, sous un auvent', 'dans un local poussiéreux'] },
+  fin: { b: ['acier S235JR brut', 'acier S235JR peint', 'acier S235JR galvanisé après fabrication'], lp: ['acier S235JR peint', 'acier S235JR galvanisé après fabrication', 'inox 304L brossé'] },
+  dl: ['2 semaines', '3 semaines', '4 semaines', '6 semaines'], q: [1, 2, 3, 5, 10, 20]
+};
+/* ---------- tirage ---------- */
+const r5461 = v => Math.round(v / 5) * 5;
+function rnd461(seed) { const r = rng(String(seed)); return { r, pk: a => a[Math.floor(r() * a.length)], uni: (a, b) => a + (b - a) * r() }; }
+const lp461 = n => n === 'lp';
+const dl461 = n => RG461.D[lp461(n) ? 'lp' : 'b'], cl461 = n => RG461.C[lp461(n) ? 'lp' : 'b'];
+/* modules : k, nom, L (longueur sur l'axe), e, in / out (interfaces), ty + p (moteur PIECES, cotes sur la fibre moyenne) */
+const rd461 = D => ({ s: 'r', D }), rq461 = (X, Z) => ({ s: 'q', X, Z: Z === undefined ? X : Z });
+function bride461(D) { const Di = D + RG461.jeu, De = D + 2 * RG461.col, nt = D <= 160 ? 4 : D <= 260 ? 6 : 8; return { k: 'bride', nom: 'Bride plate', L: RG461.eb, e: RG461.eb, Di, De, nt, dt: 9, Dt: Di + RG461.col, in: rd461(D), out: rd461(D), proc: 'plasma' }; }
+function cadre461(X, Z, t) { const c = t === 'plat' ? null : RG461.cor[t]; return c ? { k: 'cadre', nom: `Cadre en cornière ${c[0]} × ${c[0]} × ${c[1]}`, sub: 'corn', a: c[0], e: c[1], L: c[0], X, Z, in: rq461(X, Z), out: rq461(X, Z), proc: 'scie' } : { k: 'cadre', nom: 'Cadre plat', sub: 'plat', a: RG461.col, e: RG461.eb, L: RG461.eb, X, Z, in: rq461(X, Z), out: rq461(X, Z), proc: 'plasma' }; }
+function virole461(D, h, e, piq) { return { k: 'virole', nom: 'Virole', L: h, e, D, ty: 'virole', p: { di: D - 2 * e, e, h }, in: rd461(D), out: rd461(D), piq: piq || null, proc: 'roulage' }; }
+function cone461(Db, Dt, H, e) { const D = Math.max(Db, Dt), d = Math.min(Db, Dt); return { k: 'cone', nom: 'Réduction conique', L: H, e, Db, Dt, ty: 'cone', flip: Db < Dt, p: { D: D - e, d: d - e, H, be: 0 }, in: rd461(Db), out: rd461(Dt), proc: 'roulage' }; }
+function crr461(C, D, H, e, sqBot) { return { k: 'carrerond', nom: 'Transformation carré-rond', L: H, e, C, D, sqBot, ty: 'carrerond', flip: sqBot, p: { A: C + e, B: C + e, D: D - e, H, dx: 0, n: 6 }, in: sqBot ? rq461(C) : rd461(D), out: sqBot ? rd461(D) : rq461(C), proc: 'pliage', parts: 2 }; }
+function coude461(D, al, np, Rc, Lp, e, side) { return { k: 'coude', nom: `Coude ${al}° en ${np} tronçons`, L: 0, e, D, al, np, Rc, Lp, side, ty: 'coude', p: { D: D - e, R: Rc, al, np, Lp, sg: 15 }, in: rd461(D), out: rd461(D), proc: 'roulage' }; }
+function trem461(a, b, A, B, H, e) { return { k: 'tremie', nom: 'Trémie', L: H, e, a, b, A, B, ty: 'tremie', p: { A: A + e, B: B + e, a: a + e, b: b + e, H, dx: 0, dz: 0 }, in: rq461(a, b), out: rq461(A, B), proc: 'pliage', parts: 2 }; }
+function fond461(D, e) { return { k: 'fond', nom: 'Fond plat', L: e, e, D, in: rd461(D), out: rd461(D), proc: 'plasma' }; }
+/* piquage : roulé (Ø ≥ RG461.roulD) ou tube du commerce ; be = angle entre les axes ; Lb = longueur depuis l'axe du collecteur */
+function piq461(d, e, be, yp, Lb, side, bride, tube) { return { d, e, be, yp, Lb, side: side || 1, bride: !!bride, tube: tube || null }; }
+/* ---------- familles ---------- */
+const GEN461 = {
+  virole(R, n) { const D = R.pk(dl461(n)), e = R.pk(RG461.e[n]), h = r5461(R.uni(120, lp461(n) ? 500 : 300)); return { ch: [bride461(D), virole461(D, h, e), bride461(D)] }; },
+  cone(R, n) { const L = dl461(n), D1 = R.pk(L.filter(v => v >= L[2])), c = L.filter(v => v <= D1 / 1.2 && v >= D1 / 1.9), D2 = c.length ? R.pk(c) : L[0], e = R.pk(RG461.e[n]), H = Math.max(120, Math.min(lp461(n) ? 500 : 350, r5461(R.uni(1, 2.2) * (D1 - D2)))), up = R.r() < 0.5, Db = up ? D1 : D2, Dt = up ? D2 : D1;
+    if (n === 's2') return { ch: [bride461(Db), cone461(Db, Dt, H, e)] };
+    return { ch: [bride461(Db), virole461(Db, r5461(R.uni(40, 120)), e), cone461(Db, Dt, H, e), virole461(Dt, r5461(R.uni(40, 120)), e), bride461(Dt)] }; },
+  transfo(R, n) { const C = R.pk(cl461(n)), c = dl461(n).filter(v => v <= C * 0.95 && v >= C * 0.5), D = c.length ? R.pk(c) : dl461(n)[0], e = R.pk(RG461.e[n]), H = Math.max(120, Math.min(lp461(n) ? 500 : 400, r5461(R.uni(0.6, 1.2) * C)));
+    const ch = [cadre461(C, C, n === 's2' ? 'plat' : R.pk(['plat', 'b', 'c'])), crr461(C, D, H, e, true)]; if (n !== 's2') ch.push(virole461(D, r5461(R.uni(40, 150)), e)); ch.push(bride461(D)); return { ch }; },
+  coude(R, n) { const D = R.pk(dl461(n)), e = R.pk(RG461.e[n]), al = R.pk([45, 60, 90, 90]), np = al === 90 ? R.pk([3, 4]) : al === 60 ? 3 : R.pk([2, 3]), Rc = r5461(D * R.uni(1, 1.5)), Lp = R.pk([0, 20, 30, 50]), side = R.r() < 0.5 ? 1 : -1;
+    const ch = [bride461(D)]; if (n !== 's1') ch.push(virole461(D, r5461(R.uni(60, 150)), e)); ch.push(coude461(D, al, np, Rc, Lp, e, side), bride461(D)); return { ch }; },
+  cuve(R, n) { const D = R.pk(lp461(n) ? [350, 400, 450, 500, 600] : [250, 300, 350, 400, 450, 500]), e = R.pk(lp461(n) ? [2, 3] : [2]), h = r5461(R.uni(250, lp461(n) ? 600 : 450)), t = R.pk(RG461.tube.slice(0, n === 's1' ? 3 : 4)), side = R.r() < 0.5 ? 1 : -1;
+    const pq = piq461(t[0], t[1], 90, r5461(R.uni(55, 80)), r5461(D / 2 + R.uni(50, 80)), side, false, t); return { ch: [fond461(D, e === 2 ? 3 : e), virole461(D, h, e, pq), bride461(D)] }; },
+  te(R, n) { const L = dl461(n), D = R.pk(L.filter(v => v >= L[3])), cd = L.filter(v => v <= D * 0.8 && v >= D * 0.5), d = cd.length ? R.pk(cd) : L[0], e = R.pk(RG461.e[n]), be = lp461(n) ? R.pk([90, 90, 60, 45]) : 90;
+    const foot = d / 2 / Math.sin(be * Math.PI / 180) + D / 2 / Math.tan(be * Math.PI / 180), h = r5461(2 * foot + R.uni(100, 200)), Lb = r5461(D / 2 + d / 2 / Math.tan(be * Math.PI / 180) + R.uni(80, 150));
+    return { ch: [bride461(D), virole461(D, h, e, piq461(d, e, be, r5461(h / 2), Lb, R.r() < 0.5 ? 1 : -1, true)), bride461(D)] }; },
+  tremie(R, n) { const LA = lp461(n) ? [500, 600, 700, 800, 900, 1000] : [400, 450, 500, 600, 700, 800], A = R.pk(LA), B = R.r() < 0.5 ? A : R.pk(LA.filter(v => v <= A && v >= A * 0.6)), a = R.pk([150, 180, 200, 250].filter(v => v <= A / 2)), b = R.r() < 0.6 ? a : R.pk([150, 180, 200].filter(v => v <= a)), e = R.pk(RG461.e[n]), H = r5461(R.uni(0.5, 0.9) * Math.max(A, B)), hs = Math.round(R.uni(300, 600) / 10) * 10;
+    return { ch: [cadre461(a, b, 'plat'), trem461(a, b, A, B, H, e), cadre461(A, B, 'c')], pieds: { hs, cor: RG461.cor.p } }; },
+  conduit(R, n) { const C = R.pk(cl461(n).slice(1)), L = dl461(n), c1 = L.filter(v => v <= C * 0.95 && v >= C * 0.55 && v >= L[2]), D1 = c1.length ? R.pk(c1) : L[2], c2 = L.filter(v => v <= D1 / 1.2 && v >= D1 / 1.8), D2 = c2.length ? R.pk(c2) : L[0], e = R.pk(RG461.e[n]);
+    const cd = L.concat(RG461.tube.map(t => t[0])).filter(v => v <= D1 * 0.75 && v >= D1 * 0.4), d = cd.length ? R.pk(cd) : RG461.tube[3][0], tube = RG461.tube.find(t => t[0] === d) || null;
+    const ch = [cadre461(C, C, R.pk(['b', 'c'])), crr461(C, D1, Math.max(120, r5461(R.uni(0.6, 1) * C)), e, true), bride461(D1), bride461(D1)];
+    const hv = r5461(d + R.uni(140, 220)); ch.push(virole461(D1, hv, e, piq461(d, tube ? tube[1] : e, 90, r5461(hv / 2), r5461(D1 / 2 + R.uni(70, 120)), R.r() < 0.5 ? 1 : -1, !tube, tube)), bride461(D1), bride461(D1));
+    ch.push(cone461(D1, D2, Math.max(120, r5461(R.uni(1.2, 2) * (D1 - D2))), e)); if (n === 'lp' || R.r() < 0.6) { const al = R.pk([45, 60, 90]); ch.push(bride461(D2), bride461(D2), coude461(D2, al, al === 90 ? 3 : 2 + (al === 60), r5461(D2 * R.uni(1, 1.5)), R.pk([0, 30]), e, R.r() < 0.5 ? 1 : -1)); }
+    ch.push(bride461(D2)); return { ch }; }
+};
+/* ---------- contrôles d'un module par les moteurs existants ---------- */
+const veOf461 = e => REF175.ves.find(v => v >= REF175.veK * e - 1e-9) || REF175.ves[REF175.ves.length - 1];
+function chk461(m, n) {
+  const out = [], sh = RG461.tole[lp461(n) ? 'lp' : 'b'], add = (lib, ok, val) => out.push({ lib, ok: !!ok, val });
+  if (m.ty) { let B; try { B = PIECES[m.ty].make(m.p); } catch (err) { B = { chk: false, msg: String(err) }; } m.B = B;
+    if (!B || B.chk === false) { add(m.nom + ' : calcul du développé', false, B && B.msg || 'calcul impossible'); return out; }
+    const b = flatBounds(B.flat), W = b.x1 - b.x0, H = b.y1 - b.y0, Lg = Math.max(W, H), lg = Math.min(W, H), fit = (L1, l1) => L1 <= sh[0] - 20 && l1 <= sh[1] - 20;
+    let np = 1; while (np <= 2 && !fit(Lg / np, lg) && !fit(lg, Lg / np)) np++; m.npt = np <= 2 ? np : 0; m.flan = [W, H];
+    add(`${m.nom} : flanc ${F2(W, 0)} × ${F2(H, 0)} mm dans une tôle de ${F2(sh[0], 0)} × ${F2(sh[1], 0)}${np === 2 ? ' (en 2 parties)' : ''}`, np <= 2, np > 2 ? 'trop grand' : '');
+    if (m.proc === 'roulage') { const Dm = m.k === 'cone' ? Math.min(m.Db, m.Dt) : m.D, wr = m.k === 'virole' ? m.L : m.k === 'cone' ? Math.hypot(m.L, Math.abs(m.Db - m.Dt) / 2) : Math.max(...(B.info || []).filter(x => /maxi/.test(x[0])).map(x => parseFloat(String(x[1]).split('/').pop().replace(/\s/g, '').replace(',', '.')) || 0), 0);
+      add(`${m.nom} : roulage ${F2(m.e, 1)} mm sur ${F2(wr, 0)} mm, Ø ${F2(Dm, 0)} (rouleuses : ${RG461.roulE} mm, ${RG461.roulL} mm de large, Ø ${RG461.roulD} mini à vérifier)`, m.e <= RG461.roulE && wr <= RG461.roulL && Dm >= RG461.roulD, ''); }
+    if (m.proc === 'pliage') { const ge = m.k === 'carrerond' ? Math.max(...(B.ge || [0])) : Math.max(...[0, 1, 2, 3].map(i => Math.hypot(m.p.H, (m.p.A - m.p.a) / 2, (m.p.B - m.p.b) / 2))), V = veOf461(m.e), F = fPli118(m.e, V, ge);
+      m.pli = { L: ge, V, F }; add(`${m.nom} : pli de ${F2(ge, 0)} mm en vé ${V}, ${F2(F, 1)} kN (presse 40 t : ${RG461.presse} kN, ${RG461.presseL} mm)`, F <= RG461.presse && ge <= RG461.presseL, ''); }
+    if (m.k === 'coude') { const de = m.al / (2 * (m.np - 1)), td = Math.tan(de * Math.PI / 180), r = (m.D - m.e) / 2, g = Math.min((m.Rc - r) * td + m.Lp, m.np > 2 ? 2 * (m.Rc - r) * td : 1e9); m.gmin = g; add(`${m.nom} : génératrice mini ${F2(g, 1)} mm (≥ ${RG461.gCoude})`, g >= RG461.gCoude, ''); }
+  }
+  if (m.piq) { const q = m.piq, P = { D: m.D - m.e, d: q.d - (q.tube ? q.tube[1] : q.e), be: q.be, of: 0, Lb: q.Lb }; let B; try { B = PIECES.cylcyl.make(P); } catch (err) { B = { chk: false }; } q.B = B;
+    const g = B && B.chk !== false ? (B.flat.polys[0].length ? Math.min(...B.flat.polys[0].slice(0, 97).map(p => q.Lb - p[1])) : 0) : 0, br = Math.PI * q.be / 180, foot = q.d / 2 / Math.sin(br) + m.D / 2 / Math.tan(br) * 0, ext = q.d / 2 / Math.sin(br) + (m.D / 2) / Math.tan(br);
+    q.gmin = g; add(`Piquage Ø ${F2(q.d, 1)} : génératrice mini ${F2(g, 1)} mm (≥ ${RG461.gPiq})`, B && B.chk !== false && g >= RG461.gPiq, '');
+    add(`Piquage Ø ${F2(q.d, 1)} : pied du piquage sur la virole, à 25 mm au moins des bouts`, q.yp - ext >= 25 && q.yp + q.d / 2 / Math.sin(br) <= m.L - 25 && (q.be >= 89.9 || q.yp + ext <= m.L - 25) && foot >= 0, ''); }
+  return out;
+}
+/* ---------- tirage d'une pièce ---------- */
+function genPiece461(niv, fam, seed) {
+  niv = NIV461[niv] ? niv : 's1'; const fams = Object.keys(FAM461).filter(k => k !== 'auto' && FAM461[k][1].includes(niv));
+  for (let t = 0; t < 40; t++) {
+    const R = rnd461(niv + '|' + fam + '|' + seed + '|' + t), f = fam !== 'auto' && fams.includes(fam) ? fam : R.pk(fams), g = GEN461[f](R, niv);
+    const ck = g.ch.flatMap(m => chk461(m, niv)); if (g.pieds && g.pieds.hs + g.ch.reduce((s, m) => s + m.L, 0) > 6000) ck.push({ lib: 'Pieds plus longs qu\'une barre de 6 m', ok: false });
+    let joint = true; for (let i = 1; i < g.ch.length; i++) { const a = g.ch[i - 1].out, b = g.ch[i].in; if (a.s !== b.s || (a.s === 'r' ? Math.abs(a.D - b.D) > 0.5 : Math.abs(a.X - b.X) > 0.5 || Math.abs(a.Z - b.Z) > 0.5)) joint = false; }
+    if (!joint || ck.some(c => !c.ok)) continue;
+    const fc = R.pk(TH461.fct[f]), th = { cat: fc[1], cli: R.pk(TH461.cli[fc[1]]), fct: fc[0], env: R.pk(TH461.env[fc[1]]),fin: R.pk(TH461.fin[lp461(niv) ? 'lp' : 'b']), dl: R.pk(TH461.dl), q: R.pk(TH461.q.slice(0, lp461(niv) ? 6 : 4)) };
+    const G = { v: V461N, niv, fam: f, seed, t, ch: g.ch, pieds: g.pieds || null, th, ck }; lay461(G); nom461(G); return G;
+  }
+  return null;
+}
+/* ---------- placement : repère O, X à droite, Y vers le haut ; chaque module dans son repère local (axe +Y) ---------- */
+function lay461(G) { let O = [0, 0], th = 0; G.ch.forEach(m => { m.O = O.slice(); m.th = th; const c = Math.cos(th), s = Math.sin(th), W = (x, y) => [O[0] + x * c - y * s, O[1] + x * s + y * c];
+  if (m.k === 'coude') { const al = m.al * Math.PI / 180, sd = m.side, ex = sd * (m.Rc * Math.cos(al) - m.Rc - m.Lp * Math.sin(al)), ey = m.Rc * Math.sin(al) + m.Lp * Math.cos(al) + m.Lp; O = W(ex, ey); th += sd * al; }
+  else O = W(0, m.L); });
+  G.end = { O, th }; }
+const w461 = (m, x, y) => { const c = Math.cos(m.th), s = Math.sin(m.th); return [m.O[0] + x * c - y * s, m.O[1] + x * s + y * c]; };
+/* repères et nomenclature : modules identiques regroupés */
+function sig461(m) { return [m.k, m.nom, m.D, m.Db, m.Dt, m.C, m.X, m.Z, m.L, m.e, m.al, m.np, m.a, m.A, m.B, m.b, m.piq ? 'p' : ''].join('|'); }
+function nom461(G) { const L = []; G.ch.forEach(m => { const s = sig461(m); let r = L.find(x => x.s === s); if (!r) { r = { s, m, q: 0, rep: L.length + 1 }; L.push(r); } r.q++; m.rep = r.rep; if (m.piq) m.piq.rep = 0; });
+  G.ch.forEach(m => { if (m.piq) { const q = m.piq; q.rep = L.length + 1; L.push({ s: 'piq' + q.rep, m: { k: 'piq', q }, q: 1, rep: q.rep }); if (q.bride) { const b = bride461(q.d); q.bri = b; b.rep = L.length + 1; L.push({ s: 'bp' + b.rep, m: b, q: 1, rep: b.rep }); } } });
+  if (G.pieds) { const top = G.ch[G.ch.length - 1], H = G.ch.reduce((s, m) => s + m.L, 0) + G.pieds.hs; G.pieds.L = H; G.pieds.rep = L.length + 1; L.push({ s: 'pieds', m: { k: 'pieds' }, q: 4, rep: G.pieds.rep }); G.pieds.X = top.X; G.pieds.Z = top.Z; }
+  G.nom = L; }
+const fm461 = v => F2(v, Math.abs(v - Math.round(v)) > 0.05 ? 1 : 0);
+function desig461(r, G) { const m = r.m, e = m.e !== undefined ? fm461(m.e) : '';
+  switch (m.k) {
+    case 'bride': return [`Bride plate Ø ${fm461(m.Di)} / Ø ${fm461(m.De)}`, `Tôle ép. ${e}, ${m.nt} trous Ø ${m.dt} sur Ø ${fm461(m.Dt)}`, 'Découpe plasma, perçage'];
+    case 'cadre': return m.sub === 'plat' ? [`Cadre plat ${fm461(m.X + RG461.jeu)} × ${fm461(m.Z + RG461.jeu)} intérieur`, `Tôle ép. ${e}, ${fm461(m.X + 2 * m.a)} × ${fm461(m.Z + 2 * m.a)} extérieur`, 'Découpe plasma, perçage'] : [`Cadre ${fm461(m.X)} × ${fm461(m.Z)} intérieur`, `Cornière ${m.a} × ${m.a} × ${e}, 4 barres coupées d'onglet à 45°`, 'Scie à ruban, soudage'];
+    case 'virole': return [`Virole Ø ${fm461(m.D)} extérieur, hauteur ${fm461(m.L)}`, `Tôle ép. ${e}`, (m.npt === 2 ? 'En 2 demi-viroles : ' : '') + 'roulage, soudage bout à bout'];
+    case 'cone': return [`Réduction conique Ø ${fm461(m.Db)} / Ø ${fm461(m.Dt)}, hauteur ${fm461(m.L)}`, `Tôle ép. ${e}`, (m.npt === 2 ? 'En 2 demi-cônes : ' : '') + 'roulage, soudage bout à bout'];
+    case 'carrerond': return [`Transformation □ ${fm461(m.C)} / Ø ${fm461(m.D)}, hauteur ${fm461(m.L)}`, `Tôle ép. ${e}`, 'En 2 demi-trémies : croquage à la presse, soudage'];
+    case 'coude': return [`Coude Ø ${fm461(m.D)}, ${m.al}°, R ${fm461(m.Rc)}, ${m.np} tronçons`, `Tôle ép. ${e}`, 'Roulage de chaque tronçon, soudage'];
+    case 'tremie': return [`Trémie ${fm461(m.a)} × ${fm461(m.b)} / ${fm461(m.A)} × ${fm461(m.B)}, hauteur ${fm461(m.L)}`, `Tôle ép. ${e}`, 'En 2 demi-trémies : pliage, soudage'];
+    case 'fond': return [`Fond plat Ø ${fm461(m.D)}`, `Tôle ép. ${e}`, 'Découpe plasma'];
+    case 'piq': { const q = m.q; return q.tube ? [`Piquage tube Ø ${fm461(q.tube[0])} × ${fm461(q.tube[1])} (DN ${q.tube[2]})`, `Tube du commerce, ${q.be === 90 ? 'à 90°' : 'à ' + q.be + '°'}`, 'Débit à la scie, ajustage, soudage'] : [`Piquage Ø ${fm461(q.d)} extérieur${q.be === 90 ? '' : ', à ' + q.be + '°'}`, `Tôle ép. ${fm461(q.e)}`, 'Roulage, soudage sur la virole']; }
+    case 'pieds': { const c = G.pieds.cor; return [`Pied, longueur ${fm461(G.pieds.L)}`, `Cornière ${c[0]} × ${c[0]} × ${c[1]}`, 'Scie à ruban, soudage sous le cadre']; }
+  } return [m.nom, '', '']; }
+/* ---------- vue de face : contours en mm (repère de la pièce) ---------- */
+function out461(G) {
+  const V = [], T = [], H = [], A = [], push = (arr, m, pts) => arr.push(pts.map(p => w461(m, p[0], p[1])));
+  G.ch.forEach(m => { const L = m.L;
+    if (m.k === 'bride') { push(V, m, [[-m.De / 2, 0], [m.De / 2, 0], [m.De / 2, L], [-m.De / 2, L], [-m.De / 2, 0]]); push(H, m, [[-m.Di / 2, 0], [-m.Di / 2, L]]); push(H, m, [[m.Di / 2, 0], [m.Di / 2, L]]); }
+    else if (m.k === 'cadre') { const o = m.X / 2 + (m.sub === 'plat' ? m.a : m.a), i = m.X / 2 + (m.sub === 'plat' ? RG461.jeu / 2 : 0); push(V, m, [[-o, 0], [o, 0], [o, L], [-o, L], [-o, 0]]); push(H, m, [[-i, 0], [-i, L]]); push(H, m, [[i, 0], [i, L]]); if (m.sub !== 'plat') { push(T, m, [[-o, m.e], [-i, m.e]]); push(T, m, [[i, m.e], [o, m.e]]); } }
+    else if (m.k === 'fond') push(V, m, [[-m.D / 2, 0], [m.D / 2, 0], [m.D / 2, L], [-m.D / 2, L], [-m.D / 2, 0]]);
+    else if (m.k === 'virole') { push(V, m, [[-m.D / 2, 0], [m.D / 2, 0], [m.D / 2, L], [-m.D / 2, L], [-m.D / 2, 0]]); if (m.piq) piqOut461(m, V, T, H, A, push); }
+    else if (m.k === 'cone') push(V, m, [[-m.Db / 2, 0], [m.Db / 2, 0], [m.Dt / 2, L], [-m.Dt / 2, L], [-m.Db / 2, 0]]);
+    else if (m.k === 'carrerond') { const q = m.C / 2 + m.e, r = m.D / 2, yq = m.sqBot ? 0 : L, yr = m.sqBot ? L : 0; push(V, m, [[-q, yq], [q, yq], [r, yr], [-r, yr], [-q, yq]]); for (let i = 1; i < 6; i++) { const a = i / 6 * Math.PI / 2; push(T, m, [[q, yq], [r * Math.cos(a), yr]]); push(T, m, [[-q, yq], [-r * Math.cos(a), yr]]); } }
+    else if (m.k === 'tremie') { push(V, m, [[-m.a / 2 - m.e, 0], [m.a / 2 + m.e, 0], [m.A / 2 + m.e, L], [-m.A / 2 - m.e, L], [-m.a / 2 - m.e, 0]]); }
+    else if (m.k === 'coude') coudeOut461(m, V, A, push);
+    if (m.k !== 'coude' && m.k !== 'bride' && m.k !== 'cadre' && m.k !== 'fond') push(A, m, [[0, -8], [0, L + 8]]); });
+  if (G.pieds) { const top = G.ch[G.ch.length - 1], Ht = top.O[1] + top.L, c = G.pieds.cor[0], x = G.pieds.X / 2 + 2 * RG461.cor.c[0] - c, y0 = -G.pieds.hs; [-1, 1].forEach(s => { const x1 = s * x, x2 = s * (x + c); V.push([[x1, y0], [x2, y0], [x2, Ht - top.L], [x1, Ht - top.L], [x1, y0]]); }); G.sol = y0; }
+  return { V, T, H, A };
+}
+function piqOut461(m, V, T, H, A, push) { const q = m.piq, br = q.be * Math.PI / 180, sb = Math.sin(br), cb = Math.cos(br), R = m.D / 2, r = q.d / 2, sd = q.side, u = [sd * sb, cb], nn = [sd * cb, -sb];
+  const P = (t, k) => [u[0] * t + nn[0] * k, q.yp + u[1] * t + nn[1] * k], tOf = th => (Math.sqrt(R * R - r * r * Math.sin(th) ** 2) - r * Math.cos(th) * cb) / sb;
+  const curve = []; for (let i = 0; i <= 48; i++) { const th = i / 48 * 2 * Math.PI, t = tOf(th); curve.push([sd * Math.sqrt(R * R - r * r * Math.sin(th) ** 2), q.yp + t * cb - r * Math.cos(th) * sb]); }
+  push(V, m, curve.slice(0, 25)); push(V, m, [P(tOf(0), r), P(q.Lb, r)]); push(V, m, [P(tOf(Math.PI), -r), P(q.Lb, -r)]); push(V, m, [P(q.Lb, r), P(q.Lb, -r)]); push(A, m, [P(0, 0), P(q.Lb + 8, 0)]);
+  if (q.bri) { const b = q.bri, h = b.De / 2, s = b.Di / 2, t0 = q.Lb - b.L; push(V, m, [P(t0, h), P(q.Lb, h), P(q.Lb, -h), P(t0, -h), P(t0, h)]); push(H, m, [P(t0, s), P(q.Lb, s)]); push(H, m, [P(t0, -s), P(q.Lb, -s)]); }
+  q.P = P; q.tOf = tOf; }
+function coudeOut461(m, V, A, push) { const r = m.D / 2, al = m.al * Math.PI / 180, de = al / (2 * (m.np - 1)), td = Math.tan(de), sd = m.side, L = (x, y) => [sd * (x - m.Rc), y + m.Lp];
+  const seg = []; for (let i = 0; i < m.np; i++) { const ps = 2 * i * de, c = Math.cos(ps), s = Math.sin(ps), pt = (x, sl) => L((m.Rc + x) * c - sl * s, (m.Rc + x) * s + sl * c), b = x => i === 0 ? -m.Lp : -(m.Rc + x) * td, t = x => i === m.np - 1 ? m.Lp : (m.Rc + x) * td;
+    const pol = [pt(-r, b(-r)), pt(r, b(r)), pt(r, t(r)), pt(-r, t(-r)), pt(-r, b(-r))]; push(V, m, pol); seg.push({ ps, pt, b, t }); }
+  m.seg = seg; const arc = []; for (let i = 0; i <= 32; i++) { const a = i / 32 * al; arc.push(L(m.Rc * Math.cos(a), m.Rc * Math.sin(a))); } push(A, m, [L(m.Rc, -m.Lp - 8)].concat(m.Lp ? [L(m.Rc, 0)] : []).concat(arc).concat(m.Lp ? [L(m.Rc * Math.cos(al) - m.Lp * Math.sin(al), m.Rc * Math.sin(al) + m.Lp * Math.cos(al))] : []));
+  m.Lc = L; }
+/* ---------- plan coté (ISO 128, 129-1 ; repères ISO 6433) ---------- */
+function diaIn461(A, B, txt, C) { /* cote dans la vue : ligne entre deux silhouettes, flèches vers les bords, valeur au-dessus */
+  const dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy) || 1, u = [dx / l, dy / l]; let ang = Math.atan2(dy, dx) * 180 / Math.PI; if (ang > 89.99) ang -= 180; if (ang <= -90.01) ang += 180;
+  const ar = ang * Math.PI / 180, up = [Math.sin(ar), -Math.cos(ar)], tx = (A[0] + B[0]) / 2 + up[0] * 4, ty = (A[1] + B[1]) / 2 + up[1] * 4, P = tbox323(tx, ty, txt, ang); C.boxes.push(rect323(P)); C.pts.push(...P);
+  return ln323(A, B, DS323.tn) + arrow323(A, [-u[0], -u[1]]) + arrow323(B, u) + txt323(tx, ty, txt, ang); }
+function lin461(A, B, R0, R1, off, txt, C) { /* cote linéaire posée à un décalage donné (sens R1 → R0), sans recherche de place */
+  const n0 = [R0[0] - R1[0], R0[1] - R1[1]], nl = Math.hypot(...n0) || 1, n = [n0[0] / nl, n0[1] / nl], a = [A[0] + n[0] * off, A[1] + n[1] * off], b = [B[0] + n[0] * off, B[1] + n[1] * off], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, u = [dx / l, dy / l];
+  let ang = Math.atan2(dy, dx) * 180 / Math.PI; if (ang > 89.99) ang -= 180; if (ang <= -90.01) ang += 180; const ar = ang * Math.PI / 180, up = [Math.sin(ar), -Math.cos(ar)], tx = (a[0] + b[0]) / 2 + up[0] * 4, ty = (a[1] + b[1]) / 2 + up[1] * 4, P = tbox323(tx, ty, txt, ang); C.boxes.push(rect323(P)); C.pts.push(...P, a, b);
+  return ln323([A[0] + n[0] * 2, A[1] + n[1] * 2], [a[0] + n[0] * 5, a[1] + n[1] * 5], DS323.tn) + ln323([B[0] + n[0] * 2, B[1] + n[1] * 2], [b[0] + n[0] * 5, b[1] + n[1] * 5], DS323.tn) + ln323(a, b, DS323.tn) + arrow323(a, [-u[0], -u[1]]) + arrow323(b, u) + txt323(tx, ty, txt, ang); }
+function plan461(G, W0) {
+  const O = out461(G), all = [...O.V, ...O.T, ...O.H, ...O.A].flat(), xs = all.map(p => p[0]), ys = all.map(p => p[1]), Wm = Math.max(...xs) - Math.min(...xs), Hm = Math.max(...ys) - Math.min(...ys), k = Math.min((W0 || 420) / Math.max(Wm, 1), 460 / Math.max(Hm, 1), 1.4), S = p => [p[0] * k, -p[1] * k];
+  const C = { boxes: [], segs: [], pts: [] }; O.V.forEach(pl => { const q = pl.map(S); for (let i = 1; i < q.length; i++) C.segs.push([q[i - 1], q[i]]); C.pts.push(...q); }); O.H.concat(O.T).forEach(pl => C.pts.push(...pl.map(S)));
+  const pl = (arr, w, dash) => arr.map(p => `<polyline points="${p.map(S).map(q => n323(q[0]) + ',' + n323(q[1])).join(' ')}" style="fill:none;stroke:var(--ink);stroke-width:${w};stroke-linejoin:round${dash ? ';stroke-dasharray:' + dash : ''}"/>`).join('');
+  let g = pl(O.A, 0.6, '14 3 2 3') + pl(O.H, 0.7, '5 3') + pl(O.T, 0.6) + pl(O.V, 1.8);
+  const Ws = (m, x, y) => S(w461(m, x, y)), rv = m => [Math.cos(m.th), Math.sin(m.th)], nS = v => [v[0], -v[1]];
+  /* cotes de forme dans la vue : Ø des parties cylindriques ; une extrémité de cône ou de transformation n'est cotée que si aucune autre cote ne donne déjà ce Ø */
+  const Dset = new Set();
+  G.ch.forEach(m => { const L = m.L;
+    if (m.k === 'virole') { Dset.add(fm461(m.D)); const yd = L * (!m.piq ? 0.5 : m.piq.yp < L / 2 ? 0.78 : 0.22); g += diaIn461(Ws(m, -m.D / 2, yd), Ws(m, m.D / 2, yd), 'Ø' + fm461(m.D), C); }
+    if (m.k === 'coude') { Dset.add(fm461(m.D)); const s = m.seg[m.np > 2 ? 1 : 0], mid = x => { const y = (s.b(x) + s.t(x)) / 2; return S(w461(m, ...s.pt(x, y))); }; g += diaIn461(mid(-m.D / 2), mid(m.D / 2), 'Ø' + fm461(m.D), C); } });
+  G.ch.forEach(m => { const L = m.L; if (!(m.k === 'cone' || m.k === 'carrerond' || m.k === 'tremie')) return;
+    const ends = m.k === 'cone' ? [[0, m.Db, 'Ø'], [L, m.Dt, 'Ø']] : m.k === 'carrerond' ? [[m.sqBot ? 0 : L, m.C + 2 * m.e, '□'], [m.sqBot ? L : 0, m.D, 'Ø']] : [[0, m.a + 2 * m.e, ''], [L, m.A + 2 * m.e, '']];
+    ends.forEach(([y, d, sy]) => { if (sy === 'Ø' && Dset.has(fm461(d))) return; Dset.add(fm461(d)); const dir = y === 0 ? -1 : 1; g += dim323(Ws(m, -d / 2, y), Ws(m, d / 2, y), nS([-Math.sin(m.th) * dir, Math.cos(m.th) * dir]), sy + fm461(d), C); }); });
+  /* longueurs le long de l'axe (côté droit), puis encombrement */
+  const body = G.ch.filter(m => ['virole', 'cone', 'carrerond', 'tremie'].includes(m.k));
+  body.forEach(m => { const half = m.k === 'cone' ? Math.max(m.Db, m.Dt) / 2 : m.k === 'carrerond' ? Math.max(m.C / 2 + m.e, m.D / 2) : m.k === 'tremie' ? Math.max(m.A, m.a) / 2 + m.e : m.D / 2, sgn = m.piq && m.piq.side > 0 ? -1 : 1, r = rv(m);
+    g += dim323(Ws(m, sgn * half, 0), Ws(m, sgn * half, m.L), nS([r[0] * sgn, r[1] * sgn]), fm461(m.L), C); });
+  G.ch.filter(m => m.k === 'coude').forEach(m => { const al = m.al * Math.PI / 180, c0 = S(w461(m, ...m.Lc(0, 0))), e0 = S(w461(m, ...m.Lc(m.Rc, 0))), e1 = S(w461(m, ...m.Lc(m.Rc * Math.cos(al), m.Rc * Math.sin(al))));
+    g += ln323(c0, e0, 0.6, '14 3 2 3') + ln323(c0, e1, 0.6, '14 3 2 3'); C.pts.push(c0); const v0 = [e0[0] - c0[0], e0[1] - c0[1]], v1 = [e1[0] - c0[0], e1[1] - c0[1]], l0 = Math.hypot(...v0) || 1, l1 = Math.hypot(...v1) || 1;
+    g += ang323(c0, [v0[0] / l0, v0[1] / l0], [v1[0] / l1, v1[1] / l1], m.al, Math.min(l0, l1) * 0.35, C); const mx = (c0[0] + e0[0]) / 2, my = (c0[1] + e0[1]) / 2, a0 = Math.atan2(v0[1], v0[0]) * 180 / Math.PI, a1 = a0 > 90 || a0 < -90 ? a0 + 180 : a0, tP = tbox323(mx, my - 4, 'R' + fm461(m.Rc), a1); C.boxes.push(rect323(tP)); C.pts.push(...tP); g += txt323(mx, my - 4, 'R' + fm461(m.Rc), a1); });
+  /* piquage : Ø dans la vue ; longueur depuis l'axe du collecteur, cotée au-dessus du piquage ; hauteur de l'axe du piquage, cotée de l'autre côté (axe prolongé) */
+  G.ch.filter(m => m.piq).forEach(m => { const q = m.piq, P = (t, kk) => S(w461(m, ...q.P(t, kk))), r = q.d / 2, Rb = q.bri ? q.bri.De / 2 : r; if (q.d * k >= 40) g += diaIn461(P(q.Lb - (q.bri ? 30 : 15), r), P(q.Lb - (q.bri ? 30 : 15), -r), 'Ø' + fm461(q.d), C); else { const e = P(q.Lb, 0), e2 = P(q.Lb + 1, 0), ux = Math.sign(e2[0] - e[0]) || 1, s = 'Ø' + fm461(q.d) + (q.tube ? ' × ' + fm461(q.tube[1]) : ''), tx = e[0] + ux * 8, tb = tbox323(tx + ux * s.length * 3.6, e[1] + 4, s, 0); C.boxes.push(rect323(tb)); C.pts.push(...tb); g += txt323(tx, e[1] + 4, s, 0, ux > 0 ? 'start' : 'end'); }
+    g += lin461(P(0, 0), P(q.Lb, 0), P(0, -1), P(0, 0), Rb * k + 16, fm461(q.Lb), C);
+    const side = q.side, aX = Ws(m, 0, q.yp), aL = Ws(m, -side * (m.D / 2 + 14), q.yp); g += ln323(aX, aL, 0.6, '14 3 2 3'); g += lin461(Ws(m, -side * m.D / 2, 0), Ws(m, -side * m.D / 2, q.yp), Ws(m, -side * m.D / 2 - side, 0), Ws(m, -side * m.D / 2, 0), 18, fm461(q.yp), C);
+    if (q.be !== 90) { const c = P(0, 0), e = P(q.Lb, 0), nv = [e[0] - c[0], e[1] - c[1]], nl = Math.hypot(...nv) || 1; g += ang323(c, [0, -1], [nv[0] / nl, nv[1] / nl], q.be, 40, C); } });
+  if (G.ch.every(m => m.k !== 'coude')) { const top = G.ch[G.ch.length - 1], Ht = top.O[1] + top.L, y0 = G.sol !== undefined ? G.sol : 0, pq = G.ch.find(m => m.piq), xr = pq && pq.piq.side > 0 ? Math.min(...xs) : Math.max(...xs), sg = pq && pq.piq.side > 0 ? -1 : 1; g += dim323(S([xr, y0]), S([xr, Ht]), [sg, 0], fm461(Ht - y0), C); if (G.pieds) { const xl = Math.min(...xs); g += dim323(S([xl, y0]), S([xl, 0]), [-1, 0], fm461(G.pieds.hs), C); } }
+  /* repères (ISO 6433) : bulle à gauche, ligne de repère vers le module */
+  const xl = Math.min(...C.pts.map(p => p[0])) - 34, used = [], bub = (rep, p) => { let y = p[1]; while (used.some(u => Math.abs(u - y) < 28)) y += 28; used.push(y); C.pts.push([xl - 12, y - 12], [xl + 12, y + 12]); return `<line x1="${n323(xl + 11)}" y1="${n323(y)}" x2="${n323(p[0])}" y2="${n323(p[1])}" style="stroke:var(--ink);stroke-width:${DS323.tn}"/><circle cx="${n323(p[0])}" cy="${n323(p[1])}" r="1.8" style="fill:var(--ink)"/><circle cx="${n323(xl)}" cy="${n323(y)}" r="11" style="fill:var(--paper);stroke:var(--ink);stroke-width:1"/>` + txt323(xl, y + 4.5, String(rep), 0); };
+  const done = new Set(), marks = []; G.ch.forEach(m => { if (done.has(m.rep)) return; done.add(m.rep); const hx = m.k === 'bride' ? -m.De / 2 + 4 : m.k === 'cadre' ? -(m.X / 2 + m.a) + 4 : m.k === 'virole' || m.k === 'fond' || m.k === 'coude' ? -m.D / 2 + 3 : m.k === 'cone' ? -(m.Db + m.Dt) / 4 + 3 : m.k === 'carrerond' ? -(m.C / 2 + m.D / 2) / 2 + 3 : -(m.a + m.A) / 4;
+    const p = m.k === 'coude' ? (() => { const s = m.seg[0]; return S(w461(m, ...s.pt(-m.D / 2 + 3, (s.b(0) + s.t(0)) / 2))); })() : Ws(m, m.side === -1 && m.k === 'coude' ? -hx : hx, m.L / 2); marks.push([m.rep, p]); });
+  const loc = []; G.ch.forEach(m => { if (m.piq) { const q = m.piq, P = (t, kk) => S(w461(m, ...q.P(t, kk))), Rb = q.bri ? q.bri.De / 2 : q.d / 2; loc.push([q.rep, P(q.Lb - (q.bri ? 14 : 6) / k, q.d * 0.3), P(q.Lb + 40 / k, q.d * 0.3 + 4 / k)]); if (q.bri) loc.push([q.bri.rep, P(q.Lb - 3, Rb - 2), P(q.Lb + 40 / k, Rb + 24 / k)]); } });
+  if (G.pieds) { const x = -(G.pieds.X / 2 + 2 * RG461.cor.c[0] - G.pieds.cor[0]) - 3; marks.push([G.pieds.rep, S([x, G.sol / 2])]); }
+  marks.sort((a, b) => a[1][1] - b[1][1]).forEach(([rep, p]) => g += bub(rep, p));
+  loc.forEach(([rep, p, b]) => { C.pts.push([b[0] - 12, b[1] - 12], [b[0] + 12, b[1] + 12]); g += `<line x1="${n323(b[0])}" y1="${n323(b[1])}" x2="${n323(p[0])}" y2="${n323(p[1])}" style="stroke:var(--ink);stroke-width:${DS323.tn}"/><circle cx="${n323(p[0])}" cy="${n323(p[1])}" r="1.8" style="fill:var(--ink)"/><circle cx="${n323(b[0])}" cy="${n323(b[1])}" r="11" style="fill:var(--paper);stroke:var(--ink);stroke-width:1"/>` + txt323(b[0], b[1] + 4.5, String(rep), 0); });
+  return svg323(g, C, 'Plan d\'ensemble de la pièce générée, vue de face cotée', 'Cotes extérieures en mm · tolérance générale ± 1 · vue de face (premier dièdre)');
+}
+/* ---------- vue 3D (moteurs PIECES, pièce formée) ---------- */
+function mat461(m, P, sw) { const M = new THREE.Matrix4(), c = Math.cos(m.th), s = Math.sin(m.th); M.set(c, -s, 0, m.O[0], s, c, 0, m.O[1], 0, 0, 1, 0, 0, 0, 0, 1); return M; }
+function ring461(P, ro, ri, h, sq, zi) { const sh = new THREE.Shape(), hl = new THREE.Path(); if (sq) { const [X, Z] = ro, [x, z] = ri; sh.moveTo(-X / 2, -Z / 2); sh.lineTo(X / 2, -Z / 2); sh.lineTo(X / 2, Z / 2); sh.lineTo(-X / 2, Z / 2); sh.lineTo(-X / 2, -Z / 2); hl.moveTo(-x / 2, -z / 2); hl.lineTo(-x / 2, z / 2); hl.lineTo(x / 2, z / 2); hl.lineTo(x / 2, -z / 2); hl.lineTo(-x / 2, -z / 2); } else { sh.absarc(0, 0, ro / 2, 0, Math.PI * 2, false); if (ri > 0) hl.absarc(0, 0, ri / 2, 0, Math.PI * 2, true); }
+  if (sq || ri > 0) sh.holes.push(hl); const g = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false, curveSegments: 48 }); g.rotateX(-Math.PI / 2); const me = new THREE.Mesh(g, stdMat({ color: P.steel2, side: THREE.DoubleSide })); return me; }
+function sc461(P) { const G = cur461(), root = new THREE.Group(); root.scale.set(0.001, 0.001, 0.001); if (!G) return root;
+  G.ch.forEach(m => { const grp = new THREE.Group(); grp.matrixAutoUpdate = false; grp.matrix.copy(mat461(m)); root.add(grp); const add = o => grp.add(o);
+    if (m.k === 'bride') add(ring461(P, m.De, m.Di, m.L));
+    else if (m.k === 'cadre') { if (m.sub === 'plat') add(ring461(P, [m.X + 2 * m.a, m.Z + 2 * m.a], [m.X + 1, m.Z + 1], m.L, true)); else { add(ring461(P, [m.X + 2 * m.a, m.Z + 2 * m.a], [m.X, m.Z], m.e, true)); const w = ring461(P, [m.X + 2 * m.e, m.Z + 2 * m.e], [m.X, m.Z], m.a, true); add(w); } }
+    else if (m.k === 'fond') add(ring461(P, m.D, 0, m.L));
+    else if (m.ty && m.B) { const B = m.B, parts = B.tri ? [triMesh(B.tri, P)] : (B.surfs || []).filter(s => s && !s.stat).map(s => surfMesh(s, P)), sub = new THREE.Group(); parts.forEach(x => { x.up(0); sub.add(x.G); });
+      if (m.k === 'coude') { sub.matrixAutoUpdate = false; sub.matrix.set(m.side, 0, 0, -m.side * m.Rc, 0, 1, 0, m.Lp, 0, 0, 1, 0, 0, 0, 0, 1); }
+      else if (m.flip) { sub.matrixAutoUpdate = false; sub.matrix.set(1, 0, 0, 0, 0, -1, 0, m.L, 0, 0, 1, 0, 0, 0, 0, 1); }
+      else if (m.k === 'virole') sub.position.z = -(m.D - m.e) / 2; /* rollXZ roule autour de z = R : virole recentrée sur l'axe */
+      add(sub);
+      if (m.piq && m.piq.B && m.piq.B.surfs) { const q = m.piq, pq = new THREE.Group(), sf = q.B.surfs[0]; if (sf) { const x = surfMesh(sf, P); x.up(0); pq.add(x.G); } pq.matrixAutoUpdate = false; pq.matrix.set(0, q.side, 0, 0, 1, 0, 0, q.yp, 0, 0, 1, 0, 0, 0, 0, 1); add(pq);
+        if (q.bri) { const b = ring461(P, q.bri.De, q.bri.Di, q.bri.L), h = new THREE.Group(); h.add(b); const br = q.be * Math.PI / 180, ux = q.side * Math.sin(br), uy = Math.cos(br), t0 = q.Lb - q.bri.L; h.position.set(ux * t0, q.yp + uy * t0, 0); h.rotation.z = -q.side * br; add(h); } } } });
+  if (G.pieds) { const top = G.ch[G.ch.length - 1], c = G.pieds.cor, Hh = G.pieds.L - top.L, x = G.pieds.X / 2 + 2 * RG461.cor.c[0] - c[0], z = G.pieds.Z / 2 + 2 * RG461.cor.c[0] - c[0];
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sz]) => { const mt = stdMat({ color: P.steel2 }), a = new THREE.Mesh(new THREE.BoxGeometry(c[0], Hh, c[1]), mt), b = new THREE.Mesh(new THREE.BoxGeometry(c[1], Hh, c[0]), mt); a.position.set(sx * (x + c[0] / 2), G.sol + Hh / 2, sz * (z + c[0] - c[1] / 2)); b.position.set(sx * (x + c[0] - c[1] / 2), G.sol + Hh / 2, sz * (z + c[0] / 2)); root.add(a, b); }); }
+  const bx = new THREE.Box3().setFromObject(root), ctr = bx.getCenter(new THREE.Vector3()); root.position.sub(ctr); return root; }
+/* ---------- l'outil ---------- */
+const niv0461 = () => { try { return MATIERES.some(m => m[0] === 'meca') ? 'lp' : 's1'; } catch (e) { return 's1'; } };
+const MEMO461 = {};
+function cur461() { const n = String(cvGet('gpn', niv0461())), f = String(cvGet('gpf2', 'auto')), s = +cvGet('gps', 1) || 1, key = n + '|' + f + '|' + s; if (!(key in MEMO461)) { const ks = Object.keys(MEMO461); if (ks.length > 30) delete MEMO461[ks[0]]; MEMO461[key] = genPiece461(n, FAM461[f] ? f : 'auto', s); } return MEMO461[key]; }
+let LK461 = null;
+const full461 = h => h.replace(/data-cv="/g, 'data-full="1" data-cv="');
+function tGen461() {
+  const G = cur461(), n = String(cvGet('gpn', niv0461())), f = String(cvGet('gpf2', 'auto')), key = n + '|' + f + '|' + cvGet('gps', 1); if (LK461 !== key) { LK461 = key; try { V3.key = null; } catch (e) { } }
+  const fams = Object.fromEntries(Object.entries(FAM461).filter(([k, v]) => v[1].includes(n)).map(([k, v]) => [k, v[0]]));
+  const ctl = `<div class="cvctl">${selIn('gpn', 'Niveau', n, NIV461, true)}${selIn('gpf2', 'Famille de pièce', fams[f] ? f : 'auto', fams, true)}</div><div class="row" style="margin:10px 14px;gap:8px;flex-wrap:wrap"><button class="btn sm pri" type="button" data-act="gp461">Nouvelle pièce</button><button class="btn sm" type="button" data-act="prjfrom" data-t="carter">Passer en projet guidé</button><span class="hint" style="margin:0;align-self:center">Pièce n° ${esc(String(cvGet('gps', 1)))} · même numéro = même pièce</span></div>`;
+  if (!G) return `<div class="cvbox">${ctl}${NOTE('Aucune pièce ne tient dans les machines de l\'atelier pour ce tirage : cliquez sur « Nouvelle pièce ».', 'warn')}</div>`;
+  const th = G.th, hEns = (() => { const top = G.ch[G.ch.length - 1]; return G.ch.every(m => m.k !== 'coude') ? top.O[1] + top.L - (G.sol || 0) : null; })();
+  const Dem = [`${th.cli} vous demande ${th.q > 1 ? th.q + ' pièces' : 'une pièce'} pour ${th.fct}, ${th.env}.`, `Pièce : ${FAM461[G.fam][0].toLowerCase()}${hEns ? `, ${fm461(hEns)} mm de haut` : ''} ; ${G.nom.length} repères.`, `Matière et finition : ${th.fin}.`, `Délai demandé : ${th.dl}.`, `Les cotes du plan sont des cotes extérieures ; épaisseurs dans la nomenclature.`];
+  const rows = G.nom.map(r => { const d = desig461(r, G); return `<tr><td>${r.rep}</td><td>${r.q}</td><td>${esc(d[0])}</td><td>${esc(d[1])}</td><td>${esc(d[2])}</td></tr>`; }).join('');
+  const ck = G.ck.map(c => `<li>${c.ok ? '<b style="color:var(--ok)">✓</b>' : '<b style="color:var(--ko)">✗</b>'} ${esc(c.lib)}</li>`).join('');
+  return full461(`<div class="cvbox" data-cap="La demande du client">${ctl}<div class="cvnote"><b>La demande du client</b><ul style="margin:6px 0 0 18px;padding:0">${Dem.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
+  <div class="cvbox gp461" data-cap="Plan d'ensemble de la pièce générée : vue de face cotée et repères">${plan461(G)}</div>
+  <div class="blk"><h3><span class="tt">Nomenclature</span></h3><div class="tw"><table class="t nm461"><thead><tr><th>Rep.</th><th>Qté</th><th>Désignation</th><th>Matière</th><th>Fabrication</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+  <div class="blk"><h3><span class="tt">Contrôles avec les machines de l'atelier</span></h3><ul class="ck461" style="margin:10px 14px 12px 30px;padding:0">${ck}</ul><p class="hint" style="margin:0 14px 12px">Chaque module est recalculé par les moteurs de l'outil « Formes et développés » (cotes sur la fibre moyenne). Plages de cotes relevées sur les pièces de l'atelier ; Ø mini de roulage et largeur utile des rouleuses : à vérifier.</p></div>
+  <div class="blk"><h3><span class="tt">À vous de préparer</span></h3><ol class="stp" style="margin:12px 14px 12px 30px"><li>Lire le plan et la nomenclature ; repérer les modules et leurs raccordements.</li><li>Sortir les développés de chaque pièce (outil « Formes et développés ») et les placer sur une tôle de l'atelier.</li><li>Écrire la gamme de fabrication, machine par machine.</li><li>Estimer le temps et chiffrer la pièce.</li></ol></div>`);
+}
+{ const T = TOOLS.find(t => t.id === 'genpiece'); if (T) { T.html = tGen461; T.v3 = sc461; T.d = 'Pièces réelles de chaudronnerie tirées d\'après l\'atelier : thème, plan coté, 3D, contrôles machines'; }
+  if (typeof TINFO === 'object') TINFO.genpiece = ['Générer un thème de fabrication réaliste : demande du client, plan d\'ensemble coté, nomenclature, vue 3D, contrôles avec les machines de l\'atelier.', 'Plages de cotes relevées sur les pièces d\'alternance et les sujets E2 de l\'atelier ; développés calculés par les moteurs de « Formes et développés ».'];
+  if (typeof ADVK === 'object') ADVK.genpiece = []; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-act="gp461"]'); if (!b) return; CV.st.gps = (+cvGet('gps', 1) || 1) + 1; const y = window.scrollY; renderMain(); window.scrollTo(0, y); });
+{ const st = document.createElement('style'); st.id = 'st461'; st.textContent = `.nm461 td:nth-child(1),.nm461 td:nth-child(2){text-align:center;white-space:nowrap}.ck461 li{margin:3px 0;line-height:1.35}.gp461 svg.vx285{width:100%!important;max-width:100%!important;height:auto!important}`; document.head.appendChild(st); }
+CHG94.unshift([V461N, '05/12/2026', 'Générateur de pièces réelles', [
+  ['L\'outil « Générateur de pièces » tire maintenant des pièces réelles de chaudronnerie : virole à brides, réduction conique, transformation carré-rond, coude en tronçons, cuve, té, trémie sur piètement, conduit en plusieurs modules. Les cotes sont prises dans les plages des pièces de l\'atelier ; chaque pièce est contrôlée avec les tôles, la presse et les rouleuses.', 'Outils › Préparation › Générateur de pièces : choisir le niveau et la famille, « Nouvelle pièce ».', null],
+  ['Pour chaque pièce : la demande du client, le plan d\'ensemble coté aux normes avec ses repères, la nomenclature, la vue 3D et la liste des contrôles machines.', 'Même outil : vérifier que les cotes du plan, la nomenclature et la vue 3D disent la même chose.', null]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (l, c, d = '') => R0.push({ grp: 'Version 461', lib: l, ok: !!c, det: c ? '' : d });
+  ok('Numéro de version V461 en tête des nouveautés', APP_VER === V461N && CHG94[0][0] === V461N, APP_VER + ' / ' + CHG94[0][0]);
+  try { const T = TOOLS.find(t => t.id === 'genpiece'); ok('Outil « Générateur de pièces » relié au nouveau moteur (html et vue 3D)', T && T.html === tGen461 && T.v3 === sc461, ''); } catch (e) { ok('Outil V461', false, String(e)); }
+  try { const bad = [], fams = {}; let n = 0, nul = 0;
+    for (const niv of Object.keys(NIV461)) for (let s = 1; s <= 40; s++) { const G = genPiece461(niv, 'auto', 'au' + s); n++; if (!G) { nul++; continue; } fams[G.fam] = 1;
+      if (G.ck.some(c => !c.ok)) bad.push(niv + s + ' contrôle'); for (let i = 1; i < G.ch.length; i++) { const a = G.ch[i - 1].out, b = G.ch[i].in; if (a.s !== b.s || (a.s === 'r' && Math.abs(a.D - b.D) > 0.5)) bad.push(niv + s + ' raccord ' + i); }
+      if (G.ch.some(m => [m.L, m.e, m.D, m.Db, m.Dt, m.C, m.X, m.Z].some(v => v !== undefined && !(v > 0) && !(m.k === 'coude' && v === 0)))) bad.push(niv + s + ' cote nulle'); if (G.ch.some(m => m.ty && !(m.npt >= 1 && m.npt <= 2))) bad.push(niv + s + ' flanc'); }
+    ok('160 pièces tirées (40 par niveau) : toutes contrôlées par les moteurs, raccords justes, flancs dans une tôle (en 2 parties au plus), cotes positives', !bad.length && nul <= 4 && Object.keys(fams).length >= 7, bad.slice(0, 5).join(', ') + (nul > 4 ? ' ; ' + nul + ' tirages sans pièce' : '') + ' ; familles ' + Object.keys(fams).join(',')); } catch (e) { ok('Tirages V461', false, String(e && e.stack || e)); }
+  try { const a = genPiece461('st', 'te', 7), b = genPiece461('st', 'te', 7); ok('Même niveau, même famille, même numéro : même pièce', a && b && JSON.stringify(a.ch.map(sig461)) === JSON.stringify(b.ch.map(sig461)), ''); } catch (e) { ok('Tirage répétable', false, String(e)); }
+  try { const bad = []; for (const f of Object.keys(GEN461)) { const niv = FAM461[f][1].slice(-1)[0], G = genPiece461(niv, f, 3); if (!G) { bad.push(f + ' : aucune'); continue; } if (G.fam !== f) bad.push(f + ' → ' + G.fam); const h = plan461(G); if (!/<svg/.test(h) || /NaN|undefined/.test(h)) bad.push(f + ' : plan'); G.nom.forEach(r => { const d = desig461(r, G); if (!d[0] || /NaN|undefined/.test(d.join(''))) bad.push(f + ' : nomenclature ' + r.rep); }); }
+    ok('Chaque famille donne une pièce, un plan coté et une nomenclature lisibles (aucun NaN)', !bad.length, bad.join(' ; ')); } catch (e) { ok('Plans V461', false, String(e && e.stack || e)); }
+  try { const G = genPiece461('st', 'transfo', 11), m = G.ch.find(x => x.k === 'carrerond'), B = PIECES.carrerond.make(m.p); ok('Contrôles faits par les moteurs existants : même développé que l\'outil Formes et développés (carré-rond)', B && m.B && JSON.stringify(B.ge) === JSON.stringify(m.B.ge), ''); } catch (e) { ok('Moteur commun V461', false, String(e)); }
+  try { const G = genPiece461('lp', 'coude', 5), m = G.ch.find(x => x.k === 'coude'), al = m.al * Math.PI / 180, c = Math.cos(m.th), s = Math.sin(m.th), ex = G.ch[G.ch.indexOf(m) + 1];
+    ok('Coude : la bride de sortie est posée au bout du coude, dans la nouvelle direction (angle du coude)', ex && Math.abs(Math.abs(ex.th - m.th) - al) < 1e-9, ''); } catch (e) { ok('Coude V461', false, String(e)); }
+  try { if (typeof THREE === 'undefined' || !THREE.ExtrudeGeometry) ok('Vue 3D : contrôle sauté (bibliothèque 3D absente)', true); else { const bad = []; for (const f of Object.keys(GEN461)) { const G = genPiece461(FAM461[f][1].slice(-1)[0], f, 4); CV.st.gpn = G.niv; CV.st.gpf2 = f; CV.st.gps = 4; const g = sc461(palette(false)); let nm = 0; g.traverse(o => { if (o.isMesh) nm++; }); if (nm < G.ch.length) bad.push(f + ' : ' + nm + ' maillages'); } delete CV.st.gpn; delete CV.st.gpf2; delete CV.st.gps; ok('Vue 3D construite pour chaque famille (un maillage au moins par module)', !bad.length, bad.join(' ; ')); } } catch (e) { ok('3D V461', false, String(e && e.stack || e)); }
+  return R0;
+});
+window.V461 = { v: V461N, RG461, FAM461, GEN461, genPiece461, chk461, plan461, sc461, cur461 };
+
+/* ===== V462 — Générateur de pièces : développés et mise en tôle (05/12/2026) =====
+   Suite de la V461 (choix de Pep : « développés + mise en tôle »).
+   (1) Développés : chaque repère de la pièce générée a son flanc. Pièces roulées et pliées : développé des moteurs PIECES (fibre
+       moyenne), découpé en 2 parties quand la V461 l'a demandé (demi-viroles, demi-cônes, demi-trémies : on coupe la bande de triangles
+       du développé en deux et on garde le contour) ; trou du piquage reporté sur le flanc de la virole (arc pris sur la fibre moyenne) ;
+       brides, cadres plats et fonds : contours de découpe plasma (bride avec ses trous). Cornières, pieds et tubes du commerce :
+       liste de débit à la scie.
+   (2) Mise en tôle : une ligne par épaisseur (nombre de flancs, surface, nombre de tôles estimé à 75 % d'utilisation) et un bouton
+       qui envoie les vrais contours à l'outil « Imbrication de tôles » (V220 : placement, DXF, simulation sur la table plasma),
+       format 2 000 × 1 000 (2 500 × 1 250 en licence). Bouton « Formes et développés » : ouvre le module avec ses cotes. */
+const V462N = 'V462';
+const cl462 = P => { const Q = P.filter((q, i) => i === 0 || Math.hypot(q[0] - P[i - 1][0], q[1] - P[i - 1][1]) > 1e-6); if (Q.length > 2 && Math.hypot(Q[0][0] - Q[Q.length - 1][0], Q[0][1] - Q[Q.length - 1][1]) < 1e-6) Q.pop(); return Q; };
+const ar462 = P => { let s = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; };
+const circ462 = (cx, cy, r, n) => Array.from({ length: n || 72 }, (_, i) => [cx + r * Math.cos(i / (n || 72) * 2 * Math.PI), cy + r * Math.sin(i / (n || 72) * 2 * Math.PI)]);
+const rect462 = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+/* contour d'un ensemble de triangles à plat : arêtes vues une seule fois, chaînées */
+function edge462(F) { const k = q => Math.round(q[0] * 100) + ',' + Math.round(q[1] * 100), cnt = {}, E = [];
+  F.forEach(t => [[0, 1], [1, 2], [2, 0]].forEach(([i, j]) => { const a = t[i], b = t[j], kk = [k(a), k(b)].sort().join('|'); (cnt[kk] = cnt[kk] || { n: 0, s: [a, b] }).n++; }));
+  Object.values(cnt).forEach(c => { if (c.n === 1) E.push(c.s); }); return cl462(chain220(E)); }
+/* ramène une forme au coin (0, 0) */
+function rot462(o, h) { /* orientation du plus petit rectangle englobant (pas de 1°), flanc couché : largeur ≥ hauteur */
+  let best = null; for (let d = 0; d < 180; d++) { const a = d * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), xs = o.map(p => p[0] * c - p[1] * s), ys = o.map(p => p[0] * s + p[1] * c), W = Math.max(...xs) - Math.min(...xs), H = Math.max(...ys) - Math.min(...ys); if (W >= H - 1e-6 && (!best || W * H < best.A - 1e-6)) best = { A: W * H, a }; }
+  if (!best) return { o, h }; const c = Math.cos(best.a), s = Math.sin(best.a), R = P => P.map(p => [p[0] * c - p[1] * s, p[0] * s + p[1] * c]); return { o: R(o), h: (h || []).map(R) }; }
+function norm462(o, h) { const r0 = rot462(o, h); o = r0.o; h = r0.h; const pts = o.concat(...(h || [])), x0 = Math.min(...pts.map(p => p[0])), y0 = Math.min(...pts.map(p => p[1])), f = P => P.map(p => [p[0] - x0, p[1] - y0]); return { o: f(o), h: (h || []).map(f) }; }
+const bb462 = o => { const xs = o.map(p => p[0]), ys = o.map(p => p[1]); return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]; };
+/* trou du piquage dans le flanc de la virole : X = arc sur la fibre moyenne depuis la génératrice du piquage, Y = hauteur */
+function hole462(m, Xc) { const q = m.piq, R = m.D / 2, r = q.d / 2, br = q.be * Math.PI / 180, sb = Math.sin(br), cb = Math.cos(br), Rm = (m.D - m.e) / 2, P = [];
+  for (let i = 0; i < 72; i++) { const th = i / 72 * 2 * Math.PI, z = r * Math.sin(th), t = (Math.sqrt(R * R - z * z) - r * Math.cos(th) * cb) / sb; P.push([Xc + Rm * Math.asin(Math.max(-1, Math.min(1, z / R))), q.yp + t * cb - r * Math.cos(th) * sb]); } return P; }
+/* flancs à découper d'une pièce générée */
+function shapes462(G) {
+  const S = [], Q = G.th.q, add = (rep, n, e, o, h, q, kind) => { const s = norm462(cl462(o), (h || []).map(cl462)); const [W, H] = bb462(s.o); S.push({ rep, n, e, o: s.o, h: s.h, q: q * Q, kind, W, H, src: 'gen461' }); };
+  const done = new Set(); G.ch.forEach(m => { if (done.has(m.rep)) return; done.add(m.rep); const qn = G.nom.find(r => r.rep === m.rep).q, nm = desig461(G.nom.find(r => r.rep === m.rep), G)[0];
+    if (m.k === 'bride') { const hs = [circ462(0, 0, m.Di / 2)].concat(Array.from({ length: m.nt }, (_, i) => { const a = (i + 0.5) / m.nt * 2 * Math.PI; return circ462(m.Dt / 2 * Math.cos(a), m.Dt / 2 * Math.sin(a), m.dt / 2, 24); })); add(m.rep, nm, m.e, circ462(0, 0, m.De / 2), hs, qn, 'plasma'); }
+    else if (m.k === 'cadre' && m.sub === 'plat') add(m.rep, nm, m.e, rect462(0, 0, m.X + 2 * m.a, m.Z + 2 * m.a), [rect462(m.a - RG461.jeu / 2, m.a - RG461.jeu / 2, m.a + m.X + RG461.jeu / 2, m.a + m.Z + RG461.jeu / 2)], qn, 'plasma');
+    else if (m.k === 'fond') add(m.rep, nm, m.e, circ462(0, 0, m.D / 2), [], qn, 'plasma');
+    else if (m.k === 'virole') { const Lv = Math.PI * (m.D - m.e), two = m.npt === 2;
+      if (!two) add(m.rep, nm, m.e, rect462(0, 0, Lv, m.L), m.piq ? [hole462(m, Lv / 2)] : [], qn, 'roule');
+      else { add(m.rep, nm + ' (demi-virole 1)', m.e, rect462(0, 0, Lv / 2, m.L), m.piq ? [hole462(m, Lv / 4)] : [], qn, 'roule'); add(m.rep, nm + ' (demi-virole 2)', m.e, rect462(0, 0, Lv / 2, m.L), [], qn, 'roule'); } }
+    else if (m.k === 'cone') { const P = m.B.flat.polys[0], N = (P.length - 2) / 2;
+      if (m.npt !== 2 || P.length % 2) add(m.rep, nm, m.e, P, [], qn, 'roule');
+      else { const h = N / 2, ou = P.slice(0, N + 1), inn = P.slice(N + 1).reverse(); add(m.rep, nm + ' (demi-cône)', m.e, ou.slice(0, h + 1).concat(inn.slice(0, h + 1).reverse()), [], 2 * qn, 'roule'); } }
+    else if (m.k === 'carrerond' || m.k === 'tremie') { const F = m.B.tri.F, n = F.length, h = Math.floor(n / 2);
+      if ((m.npt || 1) === 1 && m.parts !== 2) add(m.rep, nm, m.e, edge462(F), [], qn, 'plie');
+      else { add(m.rep, nm + ' (demi-trémie 1)', m.e, edge462(F.slice(0, h)), [], qn, 'plie'); add(m.rep, nm + ' (demi-trémie 2)', m.e, edge462(F.slice(h)), [], qn, 'plie'); } }
+    else if (m.k === 'coude') m.B.flat.polys.forEach((P, i) => add(m.rep, nm + ` (tronçon ${i + 1})`, m.e, P, [], qn, 'roule'));
+    if (m.piq && !m.piq.tube && m.piq.B && m.piq.B.flat) { add(m.piq.rep, desig461(G.nom.find(r => r.rep === m.piq.rep), G)[0], m.piq.e, m.piq.B.flat.polys[0], [], 1, 'roule');
+      if (m.piq.bri) { const b = m.piq.bri, hs = [circ462(0, 0, b.Di / 2)].concat(Array.from({ length: b.nt }, (_, i) => { const a = (i + 0.5) / b.nt * 2 * Math.PI; return circ462(b.Dt / 2 * Math.cos(a), b.Dt / 2 * Math.sin(a), b.dt / 2, 24); })); add(b.rep, desig461(G.nom.find(r => r.rep === b.rep), G)[0], b.e, circ462(0, 0, b.De / 2), hs, 1, 'plasma'); } } });
+  return S;
+}
+/* débit à la scie : cornières, pieds, tubes du commerce */
+function debit462(G) { const D = [], Q = G.th.q;
+  G.ch.forEach((m, i) => { if (m.k === 'cadre' && m.sub !== 'plat' && G.ch.findIndex(x => x.rep === m.rep) === i) { const n = G.nom.find(r => r.rep === m.rep).q; D.push({ rep: m.rep, pro: `Cornière ${m.a} × ${m.a} × ${fm461(m.e)}`, L: m.X + 2 * m.a, q: 2 * n * Q, c: 'onglet 45° aux deux bouts (pointe à pointe)' }); if (m.Z !== m.X) D.push({ rep: m.rep, pro: `Cornière ${m.a} × ${m.a} × ${fm461(m.e)}`, L: m.Z + 2 * m.a, q: 2 * n * Q, c: 'onglet 45° aux deux bouts (pointe à pointe)' }); else D[D.length - 1].q *= 2; }
+    if (m.piq && m.piq.tube) { const q = m.piq, R = m.D / 2, r = q.d / 2, br = q.be * Math.PI / 180; let tm = 1e9; for (let k = 0; k < 72; k++) { const th = k / 72 * 2 * Math.PI, t = (Math.sqrt(R * R - (r * Math.sin(th)) ** 2) - r * Math.cos(th) * Math.cos(br)) / Math.sin(br); tm = Math.min(tm, t); } D.push({ rep: q.rep, pro: `Tube Ø ${fm461(q.tube[0])} × ${fm461(q.tube[1])}`, L: Math.ceil(q.Lb - tm), q: Q, c: 'coupe droite, puis profil d\'ajustement tracé au gabarit de piquage' }); } });
+  if (G.pieds) D.push({ rep: G.pieds.rep, pro: `Cornière ${G.pieds.cor[0]} × ${G.pieds.cor[0]} × ${G.pieds.cor[1]}`, L: G.pieds.L, q: 4 * Q, c: 'coupe droite' });
+  return D; }
+/* petit dessin d'un flanc (contour en trait fort, trous en trait fort) */
+function svg462(s, W0, H0) { const W = W0 || 260, H = H0 || 140, k = Math.min((W - 20) / Math.max(s.W, 1), (H - 34) / Math.max(s.H, 1)), X = p => (10 + p[0] * k).toFixed(1), Y = p => (H - 24 - p[1] * k).toFixed(1), pg = (P, f) => `<polygon points="${P.map(p => X(p) + ',' + Y(p)).join(' ')}" style="fill:${f};stroke:var(--ink);stroke-width:1.2"/>`;
+  return `<svg class="cvsvg fl462" viewBox="0 0 ${W} ${H}" role="img" aria-label="Flanc ${esc(s.n)}">${pg(s.o, 'var(--blue-soft)')}${s.h.map(P => pg(P, 'var(--paper)')).join('')}${T_(W / 2, H - 6, `${fm461(s.W)} × ${fm461(s.H)} mm`, { a: 'middle', s: 11 })}</svg>`; }
+const fmt462 = n => lp461(n) ? '2500x1250' : '2000x1000';
+function mt462(G) { const S = shapes462(G), sh = RG461.tole[lp461(G.niv) ? 'lp' : 'b'], by = {}; S.forEach(s => { const k = fm461(s.e); (by[k] = by[k] || { e: s.e, n: 0, a: 0, L: [] }); by[k].n += s.q; by[k].a += (Math.abs(ar462(s.o)) - s.h.reduce((t, h) => t + Math.abs(ar462(h)), 0)) * s.q; by[k].L.push(s); });
+  return { S, sh, by: Object.values(by).sort((a, b) => a.e - b.e).map(g => ({ ...g, nt: Math.max(1, Math.ceil(g.a / (sh[0] * sh[1] * 0.75))) })) }; }
+function blk462(G) { if (!G) return ''; const M = mt462(G), D = debit462(G);
+  const cards = M.S.map((s, i) => `<div class="c462"><b>Rep. ${s.rep}</b> · ${esc(s.n)}<br><small>ép. ${fm461(s.e)} mm · ${s.q} flanc${s.q > 1 ? 's' : ''} · ${s.kind === 'roule' ? 'à rouler' : s.kind === 'plie' ? 'à croquer à la presse' : 'découpe plasma'}</small>${svg462(s)}</div>`).join('');
+  const rows = M.by.map(g => `<tr><td>${fm461(g.e)} mm</td><td>${g.n}</td><td>${F2(g.a / 1e6, 3)} m²</td><td>${g.nt}</td><td><button class="btn sm pri" type="button" data-act="gp462" data-e="${fm461(g.e)}">Imbriquer</button></td></tr>`).join('');
+  const deb = D.length ? `<h4 style="margin:12px 14px 4px">Débit à la scie</h4><div class="tw"><table class="t"><thead><tr><th>Rep.</th><th>Barre</th><th>Longueur</th><th>Qté</th><th>Coupe</th></tr></thead><tbody>${D.map(d => `<tr><td>${d.rep}</td><td>${esc(d.pro)}</td><td>${fm461(d.L)} mm</td><td>${d.q}</td><td>${esc(d.c)}</td></tr>`).join('')}</tbody></table></div>` : '';
+  const fo = G.ch.filter((m, i) => ['cone', 'carrerond', 'coude', 'tremie'].includes(m.k) && G.ch.findIndex(x => x.rep === m.rep) === i).concat(G.ch.filter(m => m.piq && !m.piq.tube).map(m => ({ k: 'piq', rep: m.piq.rep })));
+  return `<div class="blk" id="gp462"><h3><span class="tt">Développés</span><span class="sub">${G.th.q > 1 ? `pour ${G.th.q} pièces` : 'pour une pièce'}, cotes sur la fibre moyenne</span></h3><div class="g462">${cards}</div>
+  ${fo.length ? `<p class="hint" style="margin:6px 14px 0">Développés détaillés, génératrices et fiche à l'échelle 1 : ${fo.map(m => `<button class="btn sm" type="button" data-act="gp462f" data-rep="${m.rep}">Rep. ${m.rep} dans « Formes et développés »</button>`).join(' ')}</p>` : ''}</div>
+  <div class="blk"><h3><span class="tt">Mise en tôle</span></h3><p class="hint" style="margin:8px 14px 0">Tôles de ${fm461(M.sh[0])} × ${fm461(M.sh[1])} mm.</p><div class="tw"><table class="t"><thead><tr><th>Épaisseur</th><th>Flancs</th><th>Surface des flancs</th><th>Tôles (estimation à 75 %)</th><th>Placement réel</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="hint" style="margin:6px 14px 10px">« Imbriquer » envoie les vrais contours (trous compris) à l'outil « Imbrication de tôles » : placement, taux d'utilisation, DXF et simulation sur la table plasma.</p>${deb}</div>`; }
+function send462(G, e, open) { const M = mt462(G), g = M.by.find(x => fm461(x.e) === String(e)); if (!g) return null; addShapes220(g.L.map(s => ({ n: `Rep. ${s.rep} ${s.n}`, q: s.q, o: s.o, h: s.h, src: 'gen461' })), 'seul', g.e); CV.st.s2fmt = fmt462(G.niv);
+  if (open) openNest220(`Flancs de ${fm461(g.e)} mm envoyés à l'imbrication : ${g.n} flanc(s).`); return CV.st.s2f; }
+function formes462(G, rep) { const m = G.ch.find(x => x.rep === rep) || G.ch.find(x => x.piq && x.piq.rep === rep), set = (ty, o) => { Object.entries(o).forEach(([k, v]) => CV.st['p_' + ty + '_' + k] = v); };
+  if (!m) return false; let fk;
+  if (m.piq && m.piq.rep === rep) { fk = 'cylcyl'; set('cylcyl', { D: m.D - m.e, d: m.piq.d - m.piq.e, be: m.piq.be, of: 0, Lb: m.piq.Lb }); }
+  else if (m.k === 'cone') { fk = 'cone'; set('cone', m.p); } else if (m.k === 'carrerond') { fk = 'carrerond'; set('carrerond', m.p); }
+  else if (m.k === 'coude') { fk = 'coude'; set('coude', { D: m.p.D, R: m.p.R, al: m.p.al, Lp: m.p.Lp, sg: 15, np: String(m.p.np) }); }
+  else if (m.k === 'tremie') { fk = 'hotte'; set('hotte', { A: m.p.A, B: m.p.B, a: m.p.a, b: m.p.b, H: m.p.H, dx: 0, dz: 0 }); }
+  if (!fk) return false; CV.st.fk = fk; CV.st.pty = fk; CV.st.pk = 0; return true; }
+{ const T = TOOLS.find(t => t.id === 'genpiece'), h = tGen461; tGen461 = function () { const b = h.apply(this, arguments); try { return b.replace('<div class="blk"><h3><span class="tt">Contrôles avec les machines', blk462(cur461()) + '<div class="blk"><h3><span class="tt">Contrôles avec les machines'); } catch (e) { return b + NOTE('Développés : ' + esc(String(e && e.message || e)), 'warn'); } }; if (T) T.html = tGen461; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-act="gp462"],[data-act="gp462f"]'); if (!b) return; const G = cur461(); if (!G) return;
+  if (b.dataset.act === 'gp462') { send462(G, b.dataset.e, true); return; }
+  if (formes462(G, +b.dataset.rep)) { const x = document.createElement('button'); x.type = 'button'; x.hidden = true; x.dataset.act = 'tool'; x.dataset.id = 'formes'; (document.getElementById('main') || document.body).appendChild(x); try { x.click(); } finally { x.remove(); } window.scrollTo(0, 0); } });
+{ const st = document.createElement('style'); st.id = 'st462'; st.textContent = `.g462{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:10px 14px}.c462{border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--paper);font-size:.92em;line-height:1.3}.c462 small{color:var(--mute)}.fl462{width:100%;height:auto;margin-top:6px}`; document.head.appendChild(st); }
+CHG94.unshift([V462N, '05/12/2026', 'Générateur de pièces : développés et mise en tôle', [
+  ['Chaque pièce générée a maintenant ses développés : flancs roulés et pliés (en deux parties quand la tôle est trop petite), trou du piquage reporté sur la virole, brides et cadres à découper au plasma, liste de débit à la scie pour les cornières, les pieds et les tubes.', 'Outils › Préparation › Générateur de pièces : rubrique « Développés ».', null],
+  ['Mise en tôle par épaisseur : nombre de flancs, surface, tôles estimées, et bouton « Imbriquer » qui envoie les vrais contours à l\'outil « Imbrication de tôles » (placement, DXF, table plasma).', 'Même outil : rubrique « Mise en tôle », bouton « Imbriquer ».', null]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (l, c, d = '') => R0.push({ grp: 'Version 462', lib: l, ok: !!c, det: c ? '' : d });
+  ok('Numéro de version V462 en tête des nouveautés', APP_VER === V462N && CHG94[0][0] === V462N, APP_VER + ' / ' + CHG94[0][0]);
+  try { const bad = []; for (const n of Object.keys(NIV461)) for (let s = 1; s <= 25; s++) { const G = genPiece461(n, 'auto', 'q' + s); if (!G) continue; const S = shapes462(G);
+      G.ch.forEach(m => { if ((m.ty || ['bride', 'fond'].includes(m.k) || m.sub === 'plat') && !S.some(x => x.rep === m.rep)) bad.push(n + s + ' rep ' + m.rep + ' sans flanc'); });
+      S.forEach(x => { if (!(x.o.length >= 3 && Math.abs(ar462(x.o)) > 1 && x.W > 0 && x.H > 0) || [x.W, x.H].some(v => !isFinite(v))) bad.push(n + s + ' flanc vide ' + x.n); const sh = RG461.tole[lp461(n) ? 'lp' : 'b']; if (!((x.W <= sh[0] - 20 && x.H <= sh[1] - 20) || (x.H <= sh[0] - 20 && x.W <= sh[1] - 20))) bad.push(n + s + ' trop grand ' + x.n + ' ' + Math.round(x.W) + '×' + Math.round(x.H)); }); }
+    ok('100 pièces : chaque flanc existe, a une surface et tient dans une tôle de l\'atelier', !bad.length, bad.slice(0, 5).join(' ; ')); } catch (e) { ok('Flancs V462', false, String(e && e.stack || e)); }
+  try { const G = genPiece461('st', 'transfo', 11), m = G.ch.find(x => x.k === 'carrerond'), full = Math.abs(ar462(edge462(m.B.tri.F))), h = Math.floor(m.B.tri.F.length / 2), a = Math.abs(ar462(edge462(m.B.tri.F.slice(0, h)))) + Math.abs(ar462(edge462(m.B.tri.F.slice(h)))), tri = m.B.tri.F.reduce((s, t) => s + Math.abs((t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[2][0] - t[0][0]) * (t[1][1] - t[0][1])) / 2, 0);
+    ok('Demi-trémies : les deux moitiés ont ensemble la surface du développé entier (somme des triangles)', Math.abs(a - tri) / tri < 0.005 && Math.abs(full - tri) / tri < 0.005, F2(a, 0) + ' / ' + F2(full, 0) + ' / ' + F2(tri, 0)); } catch (e) { ok('Demi-trémies V462', false, String(e)); }
+  try { const G = genPiece461('st', 'te', 5), m = G.ch.find(x => x.piq), S = shapes462(G).filter(x => x.rep === m.rep), Lv = Math.PI * (m.D - m.e), hole = S.flatMap(x => x.h), ah = hole.reduce((t, h) => t + Math.abs(ar462(h)), 0), r = m.piq.d / 2, Rm = (m.D - m.e) / 2;
+    ok('Virole du té : flanc π × Dm × h avec le trou du piquage (surface du trou entre π r² et π r² / sin β × 1,3)', S.length && hole.length === 1 && Math.abs(S.reduce((t, x) => t + x.W, 0) - Lv) < 0.5 && ah > Math.PI * r * r * 0.9 && ah < Math.PI * r * r / Math.sin(m.piq.be * Math.PI / 180) * 1.3, F2(ah, 0) + ' mm²'); } catch (e) { ok('Trou du piquage V462', false, String(e)); }
+  try { const G = genPiece461('s1', 'virole', 2), b = G.ch[0], S = shapes462(G).find(x => x.rep === b.rep), a = Math.abs(ar462(S.o)) - S.h.reduce((t, h) => t + Math.abs(ar462(h)), 0), th = Math.PI / 4 * (b.De ** 2 - b.Di ** 2 - b.nt * b.dt ** 2);
+    ok('Bride : contour Ø De, alésage Ø Di et trous de boulons (surface à 0,5 % près)', S.h.length === 1 + b.nt && Math.abs(a - th) / th < 0.005, F2(a, 0) + ' / ' + F2(th, 0)); } catch (e) { ok('Bride V462', false, String(e)); }
+  try { const G = genPiece461('st', 'cone', 4), keep = CV.st.s2f, kf = CV.st.s2fmt, ke = CV.st.s2e, M = mt462(G), e = M.by[0].e, L = send462(G, fm461(e), false), okk = Array.isArray(L) && L.length === M.by[0].L.length && L.every(s => s.src === 'gen461' && s.o.length >= 3) && CV.st.s2e === e;
+    if (keep === undefined) delete CV.st.s2f; else CV.st.s2f = keep; if (kf === undefined) delete CV.st.s2fmt; else CV.st.s2fmt = kf; if (ke === undefined) delete CV.st.s2e; else CV.st.s2e = ke; ok('« Imbriquer » remplit la liste de l\'outil Imbrication de tôles (vrais contours, épaisseur, format)', okk, ''); } catch (e) { ok('Envoi imbrication V462', false, String(e)); }
+  try { const G = genPiece461('lp', 'tremie', 2), D = debit462(G); ok('Débit à la scie : cadre en cornière (onglet 45°) et 4 pieds pour la trémie', D.some(d => /onglet/.test(d.c)) && D.some(d => d.rep === G.pieds.rep && d.q === 4 * G.th.q && Math.abs(d.L - G.pieds.L) < 0.5), JSON.stringify(D.map(d => [d.rep, d.q, Math.round(d.L)]))); } catch (e) { ok('Débit V462', false, String(e)); }
+  try { const G = genPiece461('st', 'coude', 3), h = blk462(G); ok('Rubriques « Développés » et « Mise en tôle » lisibles (aucun NaN), bouton vers Formes et développés', /Développés/.test(h) && /Mise en tôle/.test(h) && /data-act="gp462f"/.test(h) && !/NaN|undefined/.test(h), ''); } catch (e) { ok('Blocs V462', false, String(e)); }
+  return R0;
+});
+window.V462 = { v: V462N, shapes462, debit462, mt462, send462, formes462 };
+
+/* ===== V463 — Générateur de pièces : gamme, temps et chiffrage (06/12/2026) =====
+   Fin de la demande de Pep (choix « gamme + temps + chiffrage »).
+   (1) Gamme : phases dans l'ordre de l'atelier (débit plasma par épaisseur, débit à la scie, roulage, croquage à la presse 40 t,
+       soudage des fermetures, assemblage et soudage des modules, contrôle, finition), avec le poste de l'atelier et les opérations.
+   (2) Temps : barèmes du dossier ressources d'un sujet de BTS CRCI (même source que le barème de scie de la V262, BAR463) :
+       roulage (10 Ch par série ; 2 Ch d'approvisionnement sans pont roulant ; 5 Ch d'évacuation ; passes selon la circonférence,
+       ligne « 3 passes », ± 1 % par 100 mm de largeur ; barème écrit pour 4 à 12 mm : appliqué ici à 1,5-3 mm, à vérifier),
+       croquage d'un demi-cône ou d'une demi-trémie (selon la masse et le Ø ; demi-trémie rectangulaire : Ø pris égal au grand côté,
+       à vérifier), scie (REF175.deb262) ; plasma : avances relevées sur les programmes de l'atelier (REF175.e2s233) ; soudage :
+       formule de l'outil Chiffrage (cordonCalc : masse déposée, taux de dépôt, facteur de marche) ; contrôle 3 min par pièce
+       (repère de l'outil Temps de fabrication, à chronométrer). Assemblage et pointage : non chiffrés (aucun barème), dit à l'écran.
+   (3) Chiffrage : tarifs de l'outil Chiffrage (DEFAULT_TARIFS : taux atelier, prix matière au kg, apport, gaz, galvanisation,
+       peinture) ; matière brute = flancs ÷ 75 % d'utilisation + barres ; Tlot = Tps + n × Tu (même écriture que l'outil Temps). */
+const V463N = 'V463';
+const BAR463 = { /* dossier ressources BTS CRCI fourni par Pep (23/11/2026) */
+  roul: { serie: 10, appro: 2, evac: 5, circ: [500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000], p3: [5.0, 9.0, 13.5, 17.6, 21.6, 25.5, 29.0, 31.9, 34.5, 36.6] },
+  croq: { d: [250, 450, 550, 650], m: [5, 20, 30, 40, 50, 70, 90, 100, 120, 150], t: [[31.1, 39.2, 46.4, 57.3, 68.7], [38.3, 49.4, 56.2, 62.5, 71.2], [43.4, 54.5, 62.7, 70.1, 75.3], [54.2, 69.7, 79.3, 91.4, 97.3], [70.1, 89.3, 100.1, 103.5, 109.5], [84.3, 107.2, 119.7, 138.7, 142.6], [91.2, 114.4, 128.7, 151.1, 157.3], [98.3, 124.5, 139.8, 160.3, 163.8], [104.2, 130.3, 147.2, 169.2, 174.9], [109.5, 138.4, 153.4, 172.4, 179.1]] },
+  ctrl: 3, util: 0.75
+};
+REFT175.push(['bar463', 'Barèmes du générateur de pièces : roulage et croquage de demi-cônes et demi-trémies', () => 'roulage : 10 Ch par série, 2 Ch d\'approvisionnement, 5 Ch d\'évacuation, passes (3 passes) de 5,0 Ch pour 500 mm à 36,6 Ch pour 5 000 mm de circonférence, ± 1 % par 100 mm de largeur ; croquage d\'un demi-cône ou d\'une demi-trémie : de 31,1 Ch (moins de 5 kg, Ø ≤ 250) à 179,1 Ch', 'Dossier ressources d\'un sujet de BTS CRCI fourni par Pep le 23/11/2026 (pages « Rouleuse » et « Presse plieuse ») ; roulage écrit pour 4 à 12 mm', 'verif', 'V463']);
+const ch463 = c => c * 0.6; /* centièmes d'heure → minutes */
+function roulCh463(circ, larg) { const R = BAR463.roul, c = R.circ, p = R.p3; let v; if (circ <= c[0]) v = p[0]; else if (circ >= c[c.length - 1]) v = p[p.length - 1]; else { const i = c.findIndex(x => x >= circ), t = (circ - c[i - 1]) / (c[i] - c[i - 1]); v = p[i - 1] + t * (p[i] - p[i - 1]); } return { pas: v * (1 + 0.01 * (larg - 1000) / 100), appro: R.appro, evac: R.evac }; }
+function croqCh463(kg, D) { const C = BAR463.croq, i = Math.max(0, C.m.findIndex(x => kg < x)), j = C.d.findIndex(x => D <= x); return C.t[i < 0 ? C.m.length - 1 : i][j < 0 ? 4 : j]; }
+const kgS463 = (s, e, rho) => (Math.abs(ar462(s.o)) - s.h.reduce((t, h) => t + Math.abs(ar462(h)), 0)) * e * (rho || REF175.kgmm3);
+const inox463 = G => /inox/i.test(G.th.fin);
+const aw463 = e => Math.max(1, Math.round(0.7 * e * 2) / 2); /* gorge des cordons d'angle : 0,7 × épaisseur mince, arrondie au demi-millimètre (repère d'usage) */
+/* soudures d'une pièce : fermetures des pièces roulées et croquées, puis assemblage */
+function welds463(G) { const W = [], S = shapes462(G), add = (rep, lib, type, a, L, n) => W.push({ rep, lib, type, a, L, n: n || 1, ph: lib.startsWith('Fermeture') ? 30 : 50 });
+  S.filter(s => s.kind === 'roule' || s.kind === 'plie').forEach(s => { const m = G.ch.find(x => x.rep === s.rep) || {}, L = m.k === 'cone' ? Math.hypot(m.L, Math.abs(m.Db - m.Dt) / 2) : m.k === 'carrerond' ? Math.min(...m.B.ge) : m.k === 'tremie' ? m.pli.L : s.H; const sx = (s.n.match(/\(([^)]*)\)\s*$/) || [])[1]; add(s.rep, 'Fermeture rep. ' + s.rep + (sx ? ' (' + sx + ')' : ''), 'bab', s.e, L, s.q / G.th.q); });
+  G.ch.forEach((m, i) => { const nx = G.ch[i + 1], e = m.e;
+    if (m.k === 'coude') { const de = m.al / (2 * (m.np - 1)) * Math.PI / 180, r = (m.D - m.e) / 2; add(m.rep, `Joints entre tronçons du coude (${m.np - 1})`, 'bab', e, Math.PI * r * (1 + 1 / Math.cos(de)), m.np - 1); }
+    if (m.piq) { const q = m.piq, h = hole462(m, 0); add(q.rep, 'Piquage sur la virole', 'angle', aw463(Math.min(m.e, q.tube ? q.tube[1] : q.e)), per229(h), 1); if (q.bri) add(q.bri.rep, 'Bride sur le piquage', 'angle', aw463(q.e), Math.PI * q.d, 1); }
+    if (!nx) return; const body = x => ['virole', 'cone', 'carrerond', 'tremie', 'coude'].includes(x.k), per = (x, end) => { const f = end === 'out' ? x.out : x.in; return f.s === 'r' ? Math.PI * f.D : 2 * (f.X + f.Z); };
+    if (body(m) && body(nx)) add(nx.rep, `Raccord rep. ${m.rep} / rep. ${nx.rep}`, 'bab', Math.min(m.e, nx.e), per(m, 'out'), 1);
+    else if (m.k === 'bride' && body(nx) || body(m) && nx.k === 'bride') { const b = m.k === 'bride' ? m : nx, o = b === m ? nx : m; add(b.rep, `Bride rep. ${b.rep} sur rep. ${o.rep}`, 'angle', aw463(o.e), per(o, b === m ? 'in' : 'out'), 1); }
+    else if (m.k === 'cadre' && body(nx) || body(m) && nx.k === 'cadre') { const c = m.k === 'cadre' ? m : nx, o = c === m ? nx : m; add(c.rep, `Cadre rep. ${c.rep} sur rep. ${o.rep}`, 'angle', aw463(o.e), 2 * (c.X + c.Z), 1); }
+    else if (m.k === 'fond' && body(nx)) add(m.rep, `Fond rep. ${m.rep} sur rep. ${nx.rep}`, 'angle', aw463(Math.min(m.e, nx.e)), Math.PI * nx.D, 1); });
+  G.ch.forEach((m, i) => { if (m.k === 'cadre' && m.sub !== 'plat' && G.ch.findIndex(x => x.rep === m.rep) === i) add(m.rep, 'Angles du cadre en cornière (4 onglets)', 'bab', m.e, 2 * m.a, 4 * G.nom.find(r => r.rep === m.rep).q); });
+  if (G.pieds) add(G.pieds.rep, 'Pieds sous le cadre (4 × 2 cordons)', 'angle', aw463(G.pieds.cor[1]), G.pieds.cor[0], 8);
+  return W; }
+/* gamme, temps et coûts pour une pièce et pour le lot */
+function cost463(G) {
+  const T = DEFAULT_TARIFS, inx = inox463(G), proc = inx ? '141' : '135', S = shapes462(G), D = debit462(G), Q = G.th.q, rho = inx ? REF175.rho.inox / 1e9 : REF175.kgmm3, ph = [];
+  /* débit plasma */
+  const byE = {}; S.forEach(s => { const k = fm461(s.e); (byE[k] = byE[k] || { e: s.e, L: [], min: 0 }); const v = REF175.e2s233.av[s.e] || vPl229(s.e), Lc = per229(s.o) + s.h.reduce((t, h) => t + per229(h), 0), t = Lc / v + (1 + s.h.length) * REF175.e2s233.am / 60; byE[k].L.push(s.rep); byE[k].min += t * s.q / Q; });
+  Object.values(byE).sort((a, b) => a.e - b.e).forEach(g => ph.push({ n: 10, lib: `Débit des flancs de ${fm461(g.e)} mm`, mach: 'Table plasma ThunderCut 3 000 × 1 500, source Powermax85', ops: `Charger la tôle, appeler le programme, couper les repères ${[...new Set(g.L)].join(', ')}, ébavurer.`, tu: g.min, ts: 0, src: 'avance relevée sur les programmes de l\'atelier + amorçages' }));
+  /* débit scie : une barre par profil */
+  if (D.length) { const P = REF175.deb262; let tu = 0; D.forEach(d => { tu += ch463(P.mp[0] + P.cp[0] * (d.q + 1) + P.ev) / Q; /* une barre par ligne : mise en place, coupes (pièces + affranchissement), évacuation */ }); ph.push({ n: 15, lib: 'Débit à la scie', mach: 'Scie à ruban (FMB Calipso ou Metallkraft)', ops: D.map(d => `${d.q} × ${d.pro} L ${fm461(d.L)} (${d.c})`).join(' ; ') + '.', tu, ts: 0, src: 'barème de tronçonnage (outil Débit et mise en barre)' }); }
+  /* roulage */
+  const ro = S.filter(s => s.kind === 'roule'); if (ro.length) { let tu = 0; ro.forEach(s => { const r = roulCh463(s.W, s.H); tu += ch463(r.pas + r.appro + r.evac) * s.q / Q; }); ph.push({ n: 20, lib: 'Roulage', mach: 'Rouleuse Metallkraft RBM 1050-30 E (ou Durma RB 1003)', ops: `Croquer les bords, rouler ${ro.map(s => 'rep. ' + s.rep).filter((x, i, A) => A.indexOf(x) === i).join(', ')} au gabarit, contrôler le Ø.`, tu, ts: ch463(BAR463.roul.serie), src: 'barème de roulage (3 passes)' }); }
+  /* croquage */
+  const cq = S.filter(s => s.kind === 'plie'); if (cq.length) { let tu = 0; cq.forEach(s => { const m = G.ch.find(x => x.rep === s.rep), Dq = m.k === 'carrerond' ? m.D : Math.max(m.A, m.B); tu += ch463(croqCh463(kgS463(s, s.e, rho), Dq)) * s.q / Q; }); ph.push({ n: 25, lib: 'Croquage des demi-trémies', mach: 'Presse plieuse 40 t (Baykal, commande ESA S630)', ops: `Tracer les génératrices, croquer pli par pli au vé de ${veOf461(cq[0].e)} mm, contrôler au gabarit.`, tu, ts: 0, src: 'barème de croquage d\'une demi-trémie' }); }
+  /* soudage */
+  const W = welds463(G), cc = W.map(w => ({ w, r: cordonCalc({ proc, type: w.type, a: w.a, L: w.L / 1000, n: w.n, pos: 'PA', metal: inx ? 'inox' : 'acier' }, T) })), poste = inx ? 'Poste TIG (cabine de soudage)' : 'Poste MIG-MAG Lincoln Powertec i320C';
+  [30, 50].forEach(n => { const L = cc.filter(x => x.w.ph === n); if (!L.length) return; ph.push({ n, lib: n === 30 ? 'Soudage des fermetures' : 'Assemblage et soudage des modules', mach: poste + (n === 50 ? ', table de bridage' : ''), ops: (n === 50 ? 'Pointer, contrôler l\'équerrage et les cotes, puis souder : ' : 'Pointer puis souder : ') + L.map(x => x.w.lib).join(' ; ') + '.', tu: L.reduce((t, x) => t + x.r.h * 60, 0), ts: 0, src: `outil Chiffrage : procédé ${proc}, masse déposée ÷ taux de dépôt ÷ facteur de marche${n === 50 ? ' (pointage et mise en position non chiffrés)' : ''}` }); });
+  ph.push({ n: 60, lib: 'Contrôle', mach: 'Marbre, mètre, réglet, équerre', ops: 'Contrôler les cotes du plan (tolérance ± 1), l\'équerrage des brides, l\'aspect des cordons' + (G.fam === 'cuve' ? ', puis l\'étanchéité de la cuve' : '') + '.', tu: BAR463.ctrl, ts: 0, src: 'repère de l\'outil Temps de fabrication, à chronométrer' });
+  const fin = /galva/.test(G.th.fin) ? 'Envoyer en galvanisation (sous-traitance).' : /peint/.test(G.th.fin) ? 'Dégraisser, peindre.' : /inox/i.test(G.th.fin) ? 'Brosser les cordons et la tôle.' : 'Aucune finition : acier brut.'; ph.push({ n: 70, lib: 'Finition', mach: /galva/.test(G.th.fin) ? 'Sous-traitant' : 'Zone de finition', ops: fin, tu: 0, ts: 0, src: 'non chiffrée en temps' });
+  ph.sort((a, b) => a.n - b.n);
+  /* coûts d'une pièce */
+  const kgF = S.reduce((t, s) => t + kgS463(s, s.e, rho) * s.q / Q, 0), kgB = D.reduce((t, d) => { const a = /Tube/.test(d.pro) ? (() => { const m = d.pro.match(/Ø ([\d,]+) × ([\d,]+)/), De = parseFloat(m[1].replace(',', '.')), t2 = parseFloat(m[2].replace(',', '.')); return Math.PI * (De - t2) * t2; })() : (() => { const m = d.pro.match(/(\d+) × \d+ × ([\d,]+)/), a2 = +m[1], t2 = parseFloat(m[2].replace(',', '.')); return (2 * a2 - t2) * t2; })(); return t + a * (d.L + REF175.deb262.af) * d.q / Q * REF175.kgmm3; }, 0);
+  const mat = T.matieres.find(x => x.id === (inx ? 'inox304' : 'acier')), cMat = (kgF / BAR463.util + kgB) * mat.ek, tu = ph.reduce((t, p) => t + p.tu, 0), ts = ph.reduce((t, p) => t + p.ts, 0), cMO = tu / 60 * T.thAtelier, cCons = cc.reduce((t, x) => t + x.r.apport + x.r.gaz, 0);
+  const surf = S.reduce((t, s) => t + (Math.abs(ar462(s.o)) - s.h.reduce((u, h) => u + Math.abs(ar462(h)), 0)) * s.q / Q, 0) / 1e6, cFin = /galva/.test(G.th.fin) ? (kgF + kgB) * T.galva : /peint/.test(G.th.fin) ? surf * T.peint : 0;
+  const cU = cMat + cMO + cCons + cFin, tl = ts + Q * tu;
+  return { ph, W, cc, kgF, kgB, mat, cMat, tu, ts, tl, cMO, cCons, surf, cFin, cU, cL: cU * Q + ts / 60 * T.thAtelier, Q, proc, T };
+}
+const hm463 = min => { const h = Math.floor(min / 60), m = Math.round(min - h * 60); return h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`; };
+function blk463(G) { if (!G) return ''; const C = cost463(G), T = C.T;
+  const rows = C.ph.map(p => `<tr><td>${p.n}</td><td><b>${esc(p.lib)}</b><br><small>${esc(p.mach)}</small></td><td>${esc(p.ops)}</td><td>${p.tu ? F2(p.tu, 1) + ' min' : '—'}${p.ts ? `<br><small>+ ${F2(p.ts, 0)} min par série</small>` : ''}</td></tr>`).join('');
+  const big = BIG([['Temps par pièce (Tu)', hm463(C.tu), 'var(--blue)'], [`Temps du lot de ${C.Q} (Tps + n × Tu)`, hm463(C.tl)], ['Masse de la pièce', F2(C.kgF + C.kgB, 1) + ' kg'], ['Prix d\'une pièce', F2(C.cU, 2) + ' € HT', 'var(--blue)'], [`Prix du lot de ${C.Q}`, F2(C.cL, 2) + ' € HT']]);
+  const det = `<div class="tw"><table class="t"><thead><tr><th>Poste de coût (une pièce)</th><th>Calcul</th><th>Montant</th></tr></thead><tbody>
+    <tr><td>Matière</td><td>(${F2(C.kgF, 2)} kg de flancs ÷ ${F2(BAR463.util * 100, 0)} % d'utilisation + ${F2(C.kgB, 2)} kg de barres) × ${F2(C.mat.ek, 2)} €/kg (${esc(C.mat.lib)})</td><td>${F2(C.cMat, 2)} €</td></tr>
+    <tr><td>Main-d'œuvre</td><td>${F2(C.tu, 1)} min × ${F2(T.thAtelier, 0)} €/h</td><td>${F2(C.cMO, 2)} €</td></tr>
+    <tr><td>Fil, gaz</td><td>procédé ${C.proc}, ${C.W.length} cordon(s)</td><td>${F2(C.cCons, 2)} €</td></tr>
+    <tr><td>Finition</td><td>${/galva/.test(G.th.fin) ? `${F2(C.kgF + C.kgB, 1)} kg × ${F2(T.galva, 2)} €/kg` : /peint/.test(G.th.fin) ? `${F2(C.surf, 2)} m² (une face) × ${F2(T.peint, 0)} €/m²` : 'non chiffrée'}</td><td>${F2(C.cFin, 2)} €</td></tr></tbody></table></div>`;
+  return `<div class="blk" id="gp463"><h3><span class="tt">Gamme de fabrication</span></h3><div class="tw"><table class="t gm463"><thead><tr><th>Phase</th><th>Poste</th><th>Opérations</th><th>Temps par pièce</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="hint" style="margin:6px 14px 10px">Temps des barèmes du dossier ressources (BTS CRCI), des avances de la table plasma de l'atelier et de la formule de soudage de l'outil Chiffrage. Mise en position et pointage : non chiffrés. Barème de roulage écrit pour 4 à 12 mm : à vérifier pour 1,5 à 3 mm.</p></div>
+  <div class="blk"><h3><span class="tt">Temps et chiffrage</span></h3>${RES(big, `Tarifs de l'outil Chiffrage (taux atelier ${F2(T.thAtelier, 0)} €/h). Prix sans marge ni frais généraux : à compléter dans l'outil Chiffrage.`)}${det}</div>`; }
+{ const T = TOOLS.find(t => t.id === 'genpiece'), h = tGen461; tGen461 = function () { const b = h.apply(this, arguments); try { return b.replace('<div class="blk"><h3><span class="tt">Contrôles avec les machines', blk463(cur461()) + '<div class="blk"><h3><span class="tt">Contrôles avec les machines'); } catch (e) { return b + NOTE('Gamme et chiffrage : ' + esc(String(e && e.message || e)), 'warn'); } }; if (T) T.html = tGen461; }
+{ const st = document.createElement('style'); st.id = 'st463'; st.textContent = `.gm463 td{vertical-align:top}.gm463 td:first-child{text-align:center}.gm463 small{color:var(--mute)}`; document.head.appendChild(st); }
+CHG94.unshift([V463N, '06/12/2026', 'Générateur de pièces : gamme, temps et chiffrage', [
+  ['Chaque pièce générée a sa gamme de fabrication, phase par phase, avec le poste de l\'atelier : débit plasma par épaisseur, scie, roulage, croquage à la presse 40 t, soudage, contrôle, finition.', 'Outils › Préparation › Générateur de pièces : rubrique « Gamme de fabrication ».', null],
+  ['Temps par pièce et pour le lot (Tps + n × Tu) avec les barèmes du dossier ressources BTS, les avances de la table plasma et la formule de soudage de l\'outil Chiffrage ; prix d\'une pièce et du lot avec les tarifs de l\'outil Chiffrage. Barème de roulage à vérifier pour les tôles fines.', 'Même outil : rubrique « Temps et chiffrage ».', null]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (l, c, d = '') => R0.push({ grp: 'Version 463', lib: l, ok: !!c, det: c ? '' : d });
+  ok('Numéro de version V463 en tête des nouveautés', APP_VER === V463N && CHG94[0][0] === V463N, APP_VER + ' / ' + CHG94[0][0]);
+  try { const r = roulCh463(1000, 1000), r2 = roulCh463(750, 500); ok('Barème de roulage : 9,0 Ch pour 1 000 mm sur 1 m de large ; 7,0 Ch × 0,95 pour 750 mm sur 500 mm', Math.abs(r.pas - 9) < 1e-9 && Math.abs(r2.pas - 7 * 0.95) < 1e-9 && r.appro === 2 && r.evac === 5, F2(r.pas, 2) + ' / ' + F2(r2.pas, 3)); } catch (e) { ok('Roulage V463', false, String(e)); }
+  try { ok('Barème de croquage : 31,1 Ch (moins de 5 kg, Ø ≤ 250) ; 62,5 Ch (5 à 20 kg, Ø 550 à 650) ; 75,3 Ch (20 à 30 kg, Ø > 650)', croqCh463(3, 200) === 31.1 && croqCh463(12, 600) === 62.5 && croqCh463(25, 800) === 75.3, ''); } catch (e) { ok('Croquage V463', false, String(e)); }
+  try { const bad = []; for (const n of Object.keys(NIV461)) for (let s = 1; s <= 20; s++) { const G = genPiece461(n, 'auto', 'c' + s); if (!G) continue; const C = cost463(G), num = [C.tu, C.tl, C.cU, C.cL, C.cMat, C.cMO, C.kgF];
+      if (num.some(v => !isFinite(v) || v < 0) || !(C.cU > 0 && C.tu > 0)) bad.push(n + s + ' valeurs'); if (Math.abs(C.cU - (C.cMat + C.cMO + C.cCons + C.cFin)) > 1e-6) bad.push(n + s + ' somme'); if (Math.abs(C.tl - (C.ts + C.Q * C.tu)) > 1e-6) bad.push(n + s + ' Tlot');
+      if (Math.abs(C.cc.reduce((t, x) => t + x.r.h * 60, 0) - C.ph.filter(p => p.n === 30 || p.n === 50).reduce((t, p) => t + p.tu, 0)) > 1e-6) bad.push(n + s + ' soudage'); if (/NaN|undefined/.test(blk463(G))) bad.push(n + s + ' NaN'); }
+    ok('80 pièces : temps et prix positifs, prix = matière + main-d\'œuvre + fil et gaz + finition, Tlot = Tps + n × Tu, soudage = somme des cordons (formule de l\'outil Chiffrage)', !bad.length, bad.slice(0, 5).join(' ; ')); } catch (e) { ok('Chiffrage V463', false, String(e && e.stack || e)); }
+  try { const G = genPiece461('st', 'te', 5), C = cost463(G), s = C.ph.filter(p => p.n === 30 || p.n === 50).reduce((t, p) => t + p.tu, 0), Lw = C.W.reduce((t, w) => t + w.L * w.n, 0) / 1000; ok('Soudage : longueurs passées en mètres à la formule de l\'outil Chiffrage (moins de 30 min par mètre de cordon en tôle fine)', s > 0 && s / Lw < 30, F2(s, 1) + ' min pour ' + F2(Lw, 2) + ' m'); } catch (e) { ok('Soudage V463', false, String(e)); }
+  try { const G = genPiece461('st', 'te', 5), W = welds463(G), m = G.ch.find(x => x.piq); ok('Té : fermeture de la virole, piquage soudé sur la virole et brides soudées (cordons listés)', W.some(w => /Fermeture/.test(w.lib)) && W.some(w => /Piquage sur la virole/.test(w.lib) && w.L > Math.PI * m.piq.d) && W.filter(w => /Bride/.test(w.lib)).length >= 2, W.map(w => w.lib).join(' | ')); } catch (e) { ok('Soudures V463', false, String(e)); }
+  try { const G = genPiece461('lp', 'tremie', 2), C = cost463(G), ns = C.ph.map(p => p.n).join(','); ok('Trémie sur piètement : gamme dans l\'ordre (débit plasma, scie, croquage, soudage, contrôle, finition)', /^10(,10)*,15,25,30,50,60,70$/.test(ns), ns); } catch (e) { ok('Gamme V463', false, String(e)); }
+  return R0;
+});
+window.V463 = { v: V463N, BAR463, roulCh463, croqCh463, welds463, cost463 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
