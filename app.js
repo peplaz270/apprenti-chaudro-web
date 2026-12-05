@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V457';
+const APP_VER = 'V458';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -40157,6 +40157,100 @@ AUDIT_ETAPES.push(au => function () {
   return R0;
 });
 window.V457 = { v: V457N };
+/* ===== V458 — Partie légale des copies hors Claude (appli mobile, copie installable GitHub Pages, version pour ordinateur) =====
+   Pep (05/12/2026) : « La partie légale » ; choix : éditeur = le CFAI Alsace (comptes des boutiques au nom du CFAI) ; nom exact,
+   adresse et directeur de la publication laissés « à compléter » ; contact = adresse professionnelle du formateur (accord du 11/11/2026).
+   Hors claude.ai seulement (HORS90) : la page « Mentions et données » est réécrite pour la copie qui tourne :
+   KIND458() = 'mobile' (window.MOBILE_APP, Capacitor), 'pages' (window.PWA_APP ou *.github.io), 'pc' (127.0.0.2, ApprentiChaudro-HorsLigne.exe),
+   'autre' (copie déposée ailleurs : hébergeur à compléter). Parties réécrites : L'essentiel, Vos données (= politique de confidentialité
+   de la copie, même texte que la page publique confidentialite.html), Conditions d'utilisation (objet, rôles, évaluations), Mentions
+   légales (éditeur CFAI, hébergeur selon la copie), Stockage (programmes inclus, exceptions). La partie « Sans compte » devient
+   « Votre travail sur cet appareil » (copie du travail, effacement). Sur claude.ai : rien ne change (éditeur et textes d'avant). */
+const V458N = 'V458';
+const G458 = { k: null };
+const URL458 = 'https://peplaz270.github.io/apprenti-chaudro-web/confidentialite.html';
+const DATE458 = '05/12/2026';
+const KIND458 = () => { if (G458.k) return G458.k; if (!HORS90()) return 'claude'; if (window.MOBILE_APP) return 'mobile';
+  if (window.PWA_APP || /\.github\.io$/i.test(location.hostname)) return 'pages'; if (location.hostname === '127.0.0.2') return 'pc'; return 'autre'; };
+const TBC458 = t => `<span class="tbc72">${t}</span>`;
+const ED458 = () => `<b>CFAI Alsace</b>, site de Mulhouse. ${TBC458('Raison sociale exacte, adresse du siège et numéro SIRET : à compléter.')}`;
+const HEB458 = k => ({
+  mobile: 'Aucun : l\'application et tout son contenu sont <b>installés sur votre téléphone</b> ; elle n\'utilise aucun serveur. Elle est distribuée par les boutiques d\'applications (Google Play, App Store), qui ont leurs propres règles de confidentialité.',
+  pages: '<b>GitHub, Inc.</b> (service GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis — docs.github.com. Le site sert les fichiers de l\'application ; une fois installée, elle fonctionne sans connexion.',
+  pc: 'Aucun : la version pour ordinateur fonctionne <b>entièrement sur votre ordinateur</b> (petit serveur local à l\'adresse 127.0.0.2, invisible depuis internet).',
+  autre: TBC458('Site qui héberge cette copie : nom, adresse et téléphone à compléter selon le site choisi.')
+})[k] || '';
+const QUOI458 = k => ({ mobile: 'l\'application installée sur votre téléphone', pages: 'la copie installable de l\'application (site GitHub Pages)', pc: 'la version pour ordinateur', autre: 'cette copie de l\'application' })[k];
+const NOTE458 = k => `<div class="ci72 hc90 hc458" data-k458="${k}"><b>${k === 'mobile' ? 'Application installée sur ce téléphone : rien n\'est envoyé.' : k === 'pages' ? 'Copie installable : rien n\'est envoyé.' : k === 'pc' ? 'Version pour ordinateur : rien n\'est envoyé.' : 'Cette copie de l\'application fonctionne sans compte : rien n\'est envoyé.'}</b><p>Ces règles valent pour ${QUOI458(k)}. Tout ce que vous y faites reste sur votre appareil. La version de la formation sur claude.ai (comptes, suivi par le formateur) a ses propres règles. Certaines images ne sont pas incluses dans cette copie (droits en cours de vérification). Politique de confidentialité en ligne : <a href="${URL458}" target="_blank" rel="noopener">${URL458.replace('https://', '')}</a>.</p></div>`;
+
+const ESS458 = k => `<ol class="ol72">
+  <li><b>Éditeur</b> : le CFAI Alsace. Contact : ${mail72()}.</li>
+  <li><b>Rien n'est collecté</b> : ni compte, ni cookie, ni statistiques, ni publicité, ni localisation. Rien n'est envoyé à l'éditeur, au formateur ni à un autre service.</li>
+  <li><b>Tout reste sur votre appareil</b> : pseudo et classe si vous les écrivez, résultats, progression, exercices, réglages.</li>
+  <li><b>Votre travail ne sort que si vous le décidez</b> : « Copier mon travail » pour votre formateur, partager un PDF, ouvrir un lien.</li>
+  <li><b>Pendant une évaluation</b>, les sorties de la fenêtre sont comptées et gardées avec votre résultat, sur l'appareil.</li>
+  <li><b>Tout effacer</b> : « Effacer mon travail de cet appareil » (partie « Votre travail sur cet appareil »)${k === 'mobile' ? ', ou désinstaller l\'application' : ''}.</li>
+  <li><b>Outil pédagogique</b> : les calculs ne valent pas note de calcul.</li></ol>`;
+
+const POL458 = k => `<p>Cette politique vaut pour ${QUOI458(k)}. Version du ${DATE458}, en projet : à faire valider par un juriste et la direction du CFAI Alsace.</p>
+  <h4>1. Qui est responsable ?</h4><p>${ED458()} Contact : ${mail72()}.</p>
+  <h4>2. Ce que l'application collecte</h4><p><b>Rien.</b> Aucune donnée n'est envoyée à l'éditeur, au formateur ni à un autre service. Pas de compte à créer, pas de cookie, pas d'outil de statistiques, pas de publicité, pas de localisation ; l'application n'utilise ni l'appareil photo ni le micro.</p>
+  <h4>3. Ce qui reste sur votre appareil</h4>${tb72(['Sur l\'appareil', 'Détail'], [['Si vous les écrivez', 'Un pseudo, une classe, le code donné par votre formateur.'], ['Votre travail', 'Résultats (QCM, évaluations, positionnement, avis), progression, affaires et exercices, photos que vous ajoutez à une affaire.'], ['Pendant une évaluation', 'Le nombre de sorties de la fenêtre, gardé avec le résultat (ni image, ni son, ni liste des sites).'], ['Réglages', 'Affichage, formation choisie, favoris.']])}
+  <p>Ces données restent dans le stockage de l'application sur votre appareil. Elles disparaissent si vous les effacez${k === 'mobile' ? ' ou si vous désinstallez l\'application' : ' ou si vous effacez les données du navigateur pour ce site'}.</p>
+  <h4>4. Quand quelque chose sort de l'appareil</h4><ul><li><b>Seulement par votre action</b> : « Copier mon travail » (vous collez le texte dans un message à votre formateur), partager ou enregistrer un PDF, ouvrir un lien vers un autre site (normes, Légifrance, NetYParéo…).</li><li>Si vous collez le lien de votre emploi du temps, l'appareil le télécharge directement chez NetYParéo.</li>${k === 'pages' ? '<li>Pour installer et mettre à jour la copie, l\'appareil télécharge ses fichiers chez GitHub (GitHub Pages). Comme tout site, GitHub voit l\'adresse internet de l\'appareil (voir sa déclaration de confidentialité, docs.github.com).</li>' : ''}${k === 'mobile' ? '<li>L\'installation et les mises à jour passent par la boutique d\'applications, selon ses propres règles.</li>' : ''}</ul>
+  <p>Une fois votre travail importé par le formateur dans la version de la formation, il suit les règles de cette version.</p>
+  <h4>5. Apprentis mineurs</h4><p>L'application s'adresse aux apprentis dès 15 ans. Comme elle ne collecte rien, elle ne demande pas d'accord des parents.</p>
+  <h4>6. Vos droits</h4><p>L'éditeur ne reçoit aucune donnée de cette copie : il n'a rien à vous montrer, corriger ou effacer. Vous gardez la main : tout effacer depuis la partie « Votre travail sur cet appareil ». Une question : ${mail72()}. Vous pouvez aussi vous adresser à la <b>CNIL</b> : www.cnil.fr, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07.</p>
+  <h4>7. Modifications</h4><p>La date de version est indiquée en haut de cette partie. La politique en ligne : <a href="${URL458}" target="_blank" rel="noopener">${URL458.replace('https://', '')}</a>.</p>`;
+
+const MEN458 = k => `<p class="hint">Loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique (LCEN), article 6.</p>
+  ${tb72(['Rubrique', 'Information'], [['Éditeur', ED458()], ['Directeur de la publication', TBC458('Nom et fonction : à compléter.')], ['Conception et contenu pédagogique', 'Un formateur en chaudronnerie du CFAI Alsace (site de Mulhouse).'], ['Contact', mail72()], ['Hébergeur', HEB458(k)]])}
+  <p>Signaler un contenu faux ou illicite : ${mail72()}.</p>`;
+
+function LG458(L, k) {
+  const g = id => L.find(x => x[0] === id);
+  const es = g('essentiel'); if (es) { es[1] = 'L\'essentiel en 7 points'; es[2] = ESS458(k); }
+  const dn = g('donnees'); if (dn) { dn[1] = 'Vos données (politique de confidentialité)'; dn[2] = POL458(k); }
+  const iv = g('invite'); if (iv) { iv[1] = 'Votre travail sur cet appareil';
+    iv[2] = iv[2].replace(/^<p>L'application s'ouvre aussi[\s\S]*?<\/p>/, `<p>Dans ${QUOI458(k)}, il n'y a pas de compte : votre travail reste sur l'appareil.</p>`)
+      .replace(/<h4>4\. Ce que (la plateforme|le site) voit<\/h4><p>[\s\S]*?<\/p>/, '<h4>4. Ce que voit l\'hébergeur</h4><p>' + HEB458(k) + ' Aucun outil de statistiques ni de publicité n\'est ajouté par l\'application.</p>'); }
+  const cg = g('cgu'); if (cg) cg[2] = cg[2]
+    .replace(/<h4>Objet et accès<\/h4><p>[\s\S]*?<\/p>/, `<h4>Objet et accès</h4><p>Application pédagogique de chaudronnerie, de soudage et de tuyauterie pour la Licence pro CACI et le Bac pro TCI du CFAI Alsace, site de Mulhouse. <b>Gratuite</b>, sans publicité, sans achat. Ici, ${QUOI458(k)} : sans compte, le travail reste sur l'appareil.</p>`)
+    .replace(/<h4>Rôles<\/h4><p>[\s\S]*?<\/p>/, '<h4>Rôles</h4><p><b>Apprenant</b> : cours, outils, évaluations, ses propres résultats, sur son appareil. <b>Formateur</b> (mot de passe) : en plus, les pistes, les corrigés et les validations ; il ne donne accès au travail de personne. Le formateur reçoit le travail d\'un apprenti seulement quand celui-ci le lui copie.</p>')
+    .replace(/<h4>Évaluations surveillées<\/h4><p>[\s\S]*?<\/p>/, '<h4>Évaluations surveillées</h4><p>Le cours est masqué. <b>Chaque sortie de la fenêtre (autre onglet, autre application) est comptée et gardée avec le résultat, sur l\'appareil ; le formateur voit ce nombre quand le travail lui est copié.</b> Rien d\'autre n\'est enregistré. Une sortie n\'est pas une sanction automatique : le formateur en parle avec l\'apprenant.</p>');
+  const mt = g('mentions'); if (mt) mt[2] = MEN458(k);
+  const st = g('stockage'); if (st) st[2] = st[2].replace(/<p><b>Services extérieurs<\/b>[\s\S]*?<\/p>/, `<p><b>Services extérieurs</b> : les programmes (3D, PDF) et les polices sont <b>inclus dans l'application</b> : en usage normal, elle ne demande rien à un autre site. Exceptions : les liens que vous ouvrez, le lien de votre emploi du temps si vous le collez (téléchargé chez NetYParéo)${k === 'pages' ? ', l\'installation et les mises à jour (fichiers servis par GitHub Pages)' : ''}, et seulement si un fichier de l'application manquait, sa copie de secours chez cdnjs.cloudflare.com ou cdn.jsdelivr.net.</p>`);
+  return L;
+}
+{ const l90 = LG89; LG89 = function () { const L = l90.apply(this, arguments); const k = KIND458(); return k === 'claude' ? L : LG458(L, k); }; }
+{ const v90 = viewLegal72; viewLegal72 = function () { const h = v90.apply(this, arguments); /* mots gardés pour les contrôles V72 : LG72, lg72- */ const k = KIND458(); if (k === 'claude') return h;
+    return h.split(NOTE90).join(NOTE458(k)).replace(/Version 2 du [^.<]+\./, `Version 3 du ${DATE458} (copies hors claude.ai).`); }; }
+
+CHG94.unshift([V458N, DATE458, 'Partie légale de l\'appli téléchargeable', [
+  ['Copies hors claude.ai (appli mobile, copie installable GitHub Pages, version pour ordinateur) : page « Mentions et données » propre à chaque copie. Éditeur : le CFAI Alsace (nom exact, adresse et directeur de la publication à compléter) ; hébergeur selon la copie (aucun pour le téléphone et l\'ordinateur, GitHub pour la copie installable) ; politique de confidentialité « rien n\'est collecté », aussi en ligne pour les boutiques. Sur claude.ai, rien ne change.', 'Copie installable ou appli mobile › menu « Plus » › Mentions et données : parties « Vos données » et « Mentions légales ».', ['legal', 'mentions']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(); for (let i = R0.length - 1; i >= 0; i--) if (R0[i].grp === 'Version 90' && /^Mentions : hors Claude, note en tête/.test(R0[i].lib)) R0.splice(i, 1);
+  const ok = (l, c, d = '') => R0.push({ grp: 'Version 458', lib: l, ok: !!c, det: c ? '' : d });
+  ok('Numéro de version V458 en tête des nouveautés', APP_VER === V458N && CHG94[0][0] === V458N, APP_VER + ' / ' + CHG94[0][0]);
+  const was = G458.k, bad = [];
+  /* hors claude.ai (banc local, copies) : les contrôles V72 et V89 décrivent la page de claude.ai → rejoués avec la page de claude.ai simulée */
+  if (KIND458() !== 'claude') { try { const OLD = ['Version 72', 'Version 89']; for (let i = R0.length - 1; i >= 0; i--) if (OLD.includes(R0[i].grp) && /^(Page « Mentions et données »|Mentions : )/.test(R0[i].lib)) R0.splice(i, 1);
+    G458.k = 'claude'; for (const v of ['V72', 'V89']) aud190(v)(() => [])().filter(r => /^(Page « Mentions et données »|Mentions : )/.test(r.lib)).forEach(r => R0.push(Object.assign({}, r, { lib: r.lib + ' (page de claude.ai, rejouée en V458)' }))); } catch (e) { ok('Contrôles V72 / V89 rejoués', false, String(e)); } finally { G458.k = was; } }
+  try {
+    for (const k of ['mobile', 'pages', 'pc', 'autre']) { G458.k = k; const h = viewLegal72(), L = LG89(), g = id => (L.find(x => x[0] === id) || [])[2] || '';
+      const t = [h.includes('data-k458="' + k + '"'), !(g('mentions') + g('donnees') + g('invite') + g('stockage')).includes('Anthropic'), !(g('cgu') + g('donnees') + g('invite') + g('essentiel')).includes('compte Claude'),g('mentions').includes('CFAI Alsace') && g('mentions').includes('à compléter') && g('mentions').includes(CONTACT72) && !g('mentions').includes('à titre personnel'),
+        g('donnees').includes('Rien.') && g('donnees').includes(URL458.replace('https://', '')), k === 'pages' ? g('mentions').includes('88 Colin P. Kelly Jr. Street') : k === 'autre' ? g('mentions').includes('à compléter selon le site choisi') : g('mentions').includes('Aucun'),
+        h.includes('Version 3 du ' + DATE458), L.length === LG72().length + 1];
+      if (t.some(x => !x)) bad.push(k + ':' + t.map(x => x ? 1 : 0).join('')); }
+    ok('Copies hors Claude : page légale propre à chaque copie (mobile, pages, pc, autre) — éditeur CFAI, hébergeur, aucune mention d\'Anthropic, politique « rien n\'est collecté »', !bad.length, bad.join(' ; '));
+    G458.k = 'claude'; const hc = viewLegal72();
+    ok('claude.ai : page légale inchangée (pas de note de copie, hébergeur Anthropic sur claude.ai)', !hc.includes('hc458') && !hc.includes('Version 3 du') && (HORS90() || hc.includes('Anthropic, PBC')), HORS90() ? 'simulé hors claude.ai' : 'claude.ai');
+  } catch (e) { ok('Page légale V458', false, String(e)); } finally { G458.k = was; }
+  return R0;
+});
+window.V458 = { v: V458N, KIND458, URL458, G458 };
+
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
