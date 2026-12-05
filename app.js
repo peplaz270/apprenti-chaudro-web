@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V459';
+const APP_VER = 'V460';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -41256,6 +41256,40 @@ AUDIT_ETAPES.push(au => function () {
   return R0;
 });
 window.V459 = { v: V459N, YR459, SEA459, P459, plan459, cal459Html };
+
+/* ===== V460 — Matières associées à chaque cours (05/12/2026) =====
+   Pep (capture du Parcours de l'année) : « Donne les matières associées à chaque cours » ; choix : « UE et matière », « Oui, aussi en Bac pro ».
+   (1) Licence, Parcours de l'année : sous le titre de chaque cours des cartes de période, l'UE du planning (code et nom, UE_MOD + UES)
+       et la matière de l'appli (onglet du cours, MATIERES) : « USCM08 Harmonisation des connaissances · Mécanique ».
+   (2) Bac pro, Ma formation › Seconde / Première / Terminale : dans la colonne « Séance prévue », la matière du planning NetYParéo
+       qui porte le module (P99 pour la Seconde, P459 pour la Première et la Terminale). */
+const V460N = 'V460';
+const ueTxt460 = id => { const u = UE_MOD[id], U = u && UES.find(x => x[0] === u), M = PEDA[id] && MATIERES.find(m => m[0] === PEDA[id].m);
+  return [U ? U[0] + ' ' + U[1] : u || '', M && !(U && U[1] === M[1]) ? M[1] : ''].filter(Boolean).join(' · '); };
+const mat460 = id => { const m = P99.mod[id]; if (m) return MAT99[m.c] || m.c; for (const y of [1, 2]) { const n = P459[y].mod[id]; if (n) return MAT459[n.c] || n.c; } return ''; };
+{ const _vp = viewParcours; viewParcours = function () { const h = _vp.apply(this, arguments);
+    return h.replace(/(<button type="button" class="ctab"[^>]*data-act="cours" data-id="([\w-]+)">)([\s\S]*?)(<\/button>)/g, (all, a, id, inner, z) => {
+      if (!(id in UE_MOD) || inner.includes('ue460')) return all; const t = ueTxt460(id); if (!t) return all;
+      const m = inner.match(/^(\s*<i[^>]*>[\s\S]*?<\/i>)([\s\S]*)$/), pre = m ? m[1] : '', txt = m ? m[2] : inner;
+      return a + pre + '<span class="tt460">' + txt + '<small class="ue460">' + esc(t) + '</small></span>' + z; }); }; }
+function dom460() { document.querySelectorAll('#main th.sea99h').forEach(th => { const tb = th.closest('table'); if (!tb) return; tb.querySelectorAll('tbody tr').forEach(tr => {
+  const a = tr.querySelector('[data-act="cours"][data-id]'), td = tr.lastElementChild; if (!a || !td || td.querySelector('.mt460')) return; const m = mat460(a.dataset.id); if (m) td.insertAdjacentHTML('beforeend', `<small class="mt460">${esc(m)}</small>`); }); }); }
+{ let t = null; const run = () => { clearTimeout(t); t = setTimeout(() => { try { dom460(); } catch (e) { } }, 260); }; const go = () => { const m = document.getElementById('main'); if (m) new MutationObserver(run).observe(m, { childList: true, subtree: true }); run(); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); }
+{ const st = document.createElement('style'); st.id = 'st460'; st.textContent = `.pmods .ctab .tt460{display:inline-flex;flex-direction:column;align-items:flex-start;text-align:left}.ue460,.mt460{display:block;font-size:.78em;font-weight:400;color:var(--mute);margin-top:2px;line-height:1.25}`; document.head.appendChild(st); }
+
+CHG94.unshift([V460N, '05/12/2026', 'Matières associées à chaque cours', [
+  ['Licence, Parcours de l\'année : sous chaque cours des cartes de période, l\'UE du planning et la matière de l\'appli (ex. « USCM08 Harmonisation des connaissances · Mécanique »).', 'Ma formation › Parcours de l\'année : cartes P1 à P5.', ['parcours']],
+  ['Bac pro, Ma formation › Seconde, Première, Terminale : la matière du planning NetYParéo sous la date de la séance prévue de chaque module.', 'Ma formation › onglets Seconde, Première, Terminale : colonne « Séance prévue ».', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (l, c, d = '') => R0.push({ grp: 'Version 460', lib: l, ok: !!c, det: c ? '' : d });
+  ok('Numéro de version V460 en tête des nouveautés', APP_VER === V460N && CHG94[0][0] === V460N, APP_VER + ' / ' + CHG94[0][0]);
+  try { const miss = Object.keys(UE_MOD).filter(id => COURS.find(c => c.id === id) && !ueTxt460(id).startsWith(UE_MOD[id] + ' '));
+    if (!MATIERES.some(m => m[0] === 'meca')) ok('Licence : UE et matière de chaque cours (contrôle joué en licence seulement : parcours Bac pro ouvert)', true); else ok('Licence : chaque cours a son UE et sa matière (ex. statique → USCM08 Harmonisation des connaissances · Mécanique ; nom répété une seule fois)', !miss.length && ueTxt460('statique') === 'USCM08 Harmonisation des connaissances · Mécanique' && ueTxt460('soudure') === 'USMC8A Soudage et contrôle', miss.join(', ') || ueTxt460('soudure')); } catch (e) { ok('UE V460', false, String(e)); }
+  try { const miss = V11.BACM.filter(M => !mat460(M.id)).map(M => M.id);
+    ok('Bac pro : chaque module (54) a sa matière du planning NetYParéo', V11.BACM.length === 54 && !miss.length && mat460('b1_procedes') === MAT459.PR && mat460('b2_plan') === MAT99.DI, miss.join(', ')); } catch (e) { ok('Matières Bac V460', false, String(e)); }
+  return R0;
+});
+window.V460 = { v: V460N, ueTxt460, mat460, dom460 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
