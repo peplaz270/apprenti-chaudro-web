@@ -1,0 +1,197 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rack à tôles</title>
+<link rel="stylesheet" href="../../img/f/fonts72.css"><script src="../../confort.js"></script>
+<style>
+/* V395 — Rack à tôles d'après le modèle TopSolid « Rack final » (STEP de Pep, 30/11/2026). Même gabarit que les autres pages de machines. */
+:root{
+  --bg:#e9ebec; --panel:#f7f8f8; --ink:#16191c; --muted:#5b636b; --line:#c3c8cc;
+  --signal:#e3b505; --signal-ink:#1a1600; --stage:#cfd3d6;
+  --f-head:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14171a; --panel:#1c2024; --ink:#e7eaec; --muted:#9aa3ab; --line:#353b41;
+  --signal:#f0c419; --signal-ink:#1a1600; --stage:#23272b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14171a; --panel:#1c2024; --ink:#e7eaec; --muted:#9aa3ab; --line:#353b41;
+  --signal:#f0c419; --signal-ink:#1a1600; --stage:#23272b; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--f-body);display:flex;flex-direction:column;overflow:hidden}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:end;
+  padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line);background:var(--panel)}
+h1{margin:0;font:600 clamp(18px,2.4vw,24px)/1.1 var(--f-head);letter-spacing:.01em;text-wrap:balance}
+.sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+.cartouche{display:grid;grid-template-columns:repeat(4,auto);border:1px solid var(--ink);font-family:var(--f-mono);font-size:11.5px;font-variant-numeric:tabular-nums}
+.cartouche div{padding:3px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);white-space:nowrap}
+.cartouche div:nth-child(4n){border-right:0}
+.cartouche div:nth-last-child(-n+4){border-bottom:0}
+.cartouche b{display:block;font:500 9.5px/1.2 var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+main{flex:1;display:flex;min-height:0;position:relative}
+#stage{flex:1;position:relative;min-width:0;background:var(--stage)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.views{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
+button{font:500 12.5px var(--f-body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--signal);color:var(--signal-ink);border-color:var(--signal)}
+.tag{position:absolute;left:0;top:0;pointer-events:auto;cursor:default;
+  width:22px;height:22px;border-radius:50%;background:var(--signal);color:var(--signal-ink);border:1.5px solid #16191c;
+  font:600 11px/19px var(--f-mono);text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.tag.on{outline:3px solid var(--panel)}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+aside{width:300px;border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:14px 16px 18px;padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+aside h2{margin:0;font:600 13px var(--f-head);text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+ol li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:baseline;padding:4px 6px;border-radius:3px;cursor:pointer}
+ol li:hover,ol li.on{background:color-mix(in srgb,var(--signal) 22%,transparent)}
+ol li span{font:500 11.5px var(--f-mono);color:var(--muted)}
+ol li em{font-style:normal;color:var(--muted);font-size:12px}
+table{border-collapse:collapse;font:500 11.5px var(--f-mono);font-variant-numeric:tabular-nums;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:3px 4px;text-align:right}
+th{font:500 10px var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+td:first-child,th:first-child{text-align:left}
+.note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:0}
+.hint{position:absolute;right:12px;bottom:10px;font-size:11.5px;color:var(--muted);background:color-mix(in srgb,var(--panel) 80%,transparent);padding:3px 8px;border-radius:3px}
+[hidden]{display:none!important}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font:500 13px var(--f-mono)}
+@media (max-width:760px){
+  header{grid-template-columns:1fr}
+  .cartouche{grid-template-columns:repeat(2,auto);justify-self:start}
+  .cartouche div:nth-child(4n){border-right:1px solid var(--line)}
+  .cartouche div:nth-child(2n){border-right:0}
+  .cartouche div:nth-last-child(-n+4){border-bottom:1px solid var(--line)}
+  .cartouche div:nth-last-child(-n+2){border-bottom:0}
+  main{flex-direction:column}
+  aside{width:auto;max-height:38%;border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px))}
+  .hint{display:none}
+}
+</style></head><body>
+<header>
+  <div>
+    <h1>Rack à tôles</h1>
+    <div class="sub">Atelier chaudronnerie — Pôle Formation Alsace, Mulhouse · modèle 3D repris du STEP TopSolid « Rack final » (cotes du modèle, au millimètre)</div>
+  </div>
+  <div class="cartouche" aria-label="Caractéristiques">
+    <div><b>Longueur</b>2 150 mm</div><div><b>Profondeur</b>1 250 mm</div><div><b>Hauteur</b>2 052 mm</div><div><b>Niveaux</b>6 (pas 380 mm)</div>
+    <div><b>Ossature</b>UPN 100</div><div><b>Plateaux</b>tôle 2 mm</div><div><b>Masse</b>≈ 714 kg</div><div><b>Échelle</b>1:1 (m)</div>
+  </div>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="c" aria-label="Vue 3D du rack à tôles"></canvas>
+    <div id="labels"></div>
+    <div class="views" role="group" aria-label="Vues">
+      <button data-v="34" aria-pressed="true">3/4 avant</button>
+      <button data-v="face" aria-pressed="false">Face</button>
+      <button data-v="gauche" aria-pressed="false">Gauche</button>
+      <button data-v="dessus" aria-pressed="false">Dessus</button>
+      <button id="t-rep" aria-pressed="true">Repères</button>
+    </div>
+    <div class="hint">Glisser : tourner · Molette / pincer : zoom · Clic droit : déplacer</div>
+    <div id="load">Chargement du modèle…</div>
+  </div>
+  <aside>
+    <h2>Nomenclature</h2>
+    <ol id="nom"></ol>
+    <table id="tab" aria-label="Pièces, quantités et masses"></table>
+    <h2>Plateaux (dessus de la tôle)</h2>
+    <p class="note" id="niv" style="border:0;padding:0"></p>
+    <p class="note">Formes et cotes : modèle TopSolid de l'atelier, lu pièce par pièce (34 pièces, faces planes). Masses calculées sur le volume du modèle, acier 7 850 kg/m³ (UPN sans congés : ≈ 10,4 kg/m). Le STEP ne donne ni couleur ni fixation au sol : acier gris, posé au sol.</p>
+  </aside>
+</main>
+<script src="../../lib/three.min.js"></script><script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script src="../../lib/OrbitControls.js"></script><script>window.THREE&&THREE.OrbitControls||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>')</script>
+<script>
+/* Géométrie lue dans le STEP par scripts/step395.py, mise en mètres par scripts/build395_rack.py : pièce = [nom, points (m), triangles],
+   occurrence = [pièce, repère de nomenclature, matrice 4 × 4 (ligne par ligne, translations en m)]. Repère : X le long du rack, Y vers le haut
+   (sol à y = 0), Z en profondeur, rack centré en X et en Z. */
+const DATA = {"parts":{"Tôle recouvrement#1137":["Tôle recouvrement",[1.025,0.625,0.002,1.025,0.625,0.0,-1.025,0.625,0.0,-1.025,0.625,0.002,-1.025,0.625,0.002,-1.025,0.625,0.0,-1.025,-0.625,0.0,-1.025,-0.625,0.002,1.025,-0.625,0.002,1.025,-0.625,0.0,1.025,0.625,0.0,1.025,0.625,0.002,-1.025,-0.625,0.0,-1.025,0.625,0.0,1.025,0.625,0.0,1.025,-0.625,0.0,-1.025,0.625,0.002,-1.025,-0.625,0.002,1.025,-0.625,0.002,1.025,0.625,0.002,-1.025,-0.625,0.0,1.025,-0.625,0.0,1.025,-0.625,0.002,-1.025,-0.625,0.002],[3,0,1,1,2,3,7,4,5,5,6,7,11,8,9,9,10,11,15,12,13,13,14,15,19,16,17,17,18,19,23,20,21,21,22,23]],"Poutrelle UPN 100, NF A 45-202#1213":["Poutrelle UPN 100, NF A 45-202",[0.0,0.025,0.05,0.0,-0.025,0.05,1.05,-0.025,0.05,1.05,0.025,0.05,0.0,-0.025,0.05,0.0,-0.025,0.0435,1.05,-0.025,0.0435,1.05,-0.025,0.05,0.0,-0.025,0.0435,0.0,0.019,0.03998,1.05,0.019,0.03998,1.05,-0.025,0.0435,0.0,0.019,0.03998,0.0,0.019,-0.03998,1.05,0.019,-0.03998,1.05,0.019,0.03998,0.0,0.019,-0.03998,0.0,-0.025,-0.0435,1.05,-0.025,-0.0435,1.05,0.019,-0.03998,0.0,-0.025,-0.0435,0.0,-0.025,-0.05,1.05,-0.025,-0.05,1.05,-0.025,-0.0435,0.0,-0.025,-0.05,0.0,0.025,-0.05,1.05,0.025,-0.05,1.05,-0.025,-0.05,0.0,0.025,-0.05,0.0,0.025,0.05,1.05,0.025,0.05,1.05,0.025,-0.05,1.05,0.025,-0.05,1.05,0.025,0.05,1.05,-0.025,0.05,1.05,-0.025,0.0435,1.05,0.019,0.03998,1.05,0.019,-0.03998,1.05,-0.025,-0.0435,1.05,-0.025,-0.05,0.0,-0.025,0.0435,0.0,-0.025,0.05,0.0,0.025,0.05,0.0,0.025,-0.05,0.0,-0.025,-0.05,0.0,-0.025,-0.0435,0.0,0.019,-0.03998,0.0,0.019,0.03998],[3,0,1,1,2,3,7,4,5,5,6,7,11,8,9,9,10,11,15,12,13,13,14,15,19,16,17,17,18,19,23,20,21,21,22,23,27,24,25,25,26,27,31,28,29,29,30,31,33,34,35,33,35,36,32,33,36,32,36,37,39,32,37,37,38,39,47,40,41,47,41,42,47,42,43,43,44,45,43,45,46,43,46,47]],"Poutrelle UPN 100, NF A 45-202#1340":["Poutrelle UPN 100, NF A 45-202",[-1.025,0.175,0.05,-1.025,0.125,0.05,1.025,0.125,0.05,1.025,0.175,0.05,-1.025,0.125,0.05,-1.025,0.125,0.0435,1.025,0.125,0.0435,1.025,0.125,0.05,-1.025,0.125,0.0435,-1.025,0.169,0.03998,1.025,0.169,0.03998,1.025,0.125,0.0435,-1.025,0.169,0.03998,-1.025,0.169,-0.03998,1.025,0.169,-0.03998,1.025,0.169,0.03998,-1.025,0.169,-0.03998,-1.025,0.125,-0.0435,1.025,0.125,-0.0435,1.025,0.169,-0.03998,-1.025,0.125,-0.0435,-1.025,0.125,-0.05,1.025,0.125,-0.05,1.025,0.125,-0.0435,-1.025,0.125,-0.05,-1.025,0.175,-0.05,1.025,0.175,-0.05,1.025,0.125,-0.05,-1.025,0.175,-0.05,-1.025,0.175,0.05,1.025,0.175,0.05,1.025,0.175,-0.05,1.025,0.175,-0.05,1.025,0.175,0.05,1.025,0.125,0.05,1.025,0.125,0.0435,1.025,0.169,0.03998,1.025,0.169,-0.03998,1.025,0.125,-0.0435,1.025,0.125,-0.05,-1.025,0.125,0.0435,-1.025,0.125,0.05,-1.025,0.175,0.05,-1.025,0.175,-0.05,-1.025,0.125,-0.05,-1.025,0.125,-0.0435,-1.025,0.169,-0.03998,-1.025,0.169,0.03998],[3,0,1,1,2,3,7,4,5,5,6,7,11,8,9,9,10,11,15,12,13,13,14,15,19,16,17,17,18,19,23,20,21,21,22,23,27,24,25,25,26,27,31,28,29,29,30,31,33,34,35,33,35,36,32,33,36,32,36,37,39,32,37,37,38,39,47,40,41,47,41,42,47,42,43,43,44,45,43,45,46,43,46,47]],"Poutrelle UPN 100, NF A 45-202#1355":["Poutrelle UPN 100, NF A 45-202",[-1.025,0.555,0.05,-1.025,0.505,0.05,1.025,0.505,0.05,1.025,0.555,0.05,-1.025,0.505,0.05,-1.025,0.505,0.0435,1.025,0.505,0.0435,1.025,0.505,0.05,-1.025,0.505,0.0435,-1.025,0.549,0.03998,1.025,0.549,0.03998,1.025,0.505,0.0435,-1.025,0.549,0.03998,-1.025,0.549,-0.03998,1.025,0.549,-0.03998,1.025,0.549,0.03998,-1.025,0.549,-0.03998,-1.025,0.505,-0.0435,1.025,0.505,-0.0435,1.025,0.549,-0.03998,-1.025,0.505,-0.0435,-1.025,0.505,-0.05,1.025,0.505,-0.05,1.025,0.505,-0.0435,-1.025,0.505,-0.05,-1.025,0.555,-0.05,1.025,0.555,-0.05,1.025,0.505,-0.05,-1.025,0.555,-0.05,-1.025,0.555,0.05,1.025,0.555,0.05,1.025,0.555,-0.05,1.025,0.555,-0.05,1.025,0.555,0.05,1.025,0.505,0.05,1.025,0.505,0.0435,1.025,0.549,0.03998,1.025,0.549,-0.03998,1.025,0.505,-0.0435,1.025,0.505,-0.05,-1.025,0.505,0.0435,-1.025,0.505,0.05,-1.025,0.555,0.05,-1.025,0.555,-0.05,-1.025,0.505,-0.05,-1.025,0.505,-0.0435,-1.025,0.549,-0.03998,-1.025,0.549,0.03998],[3,0,1,1,2,3,7,4,5,5,6,7,11,8,9,9,10,11,15,12,13,13,14,15,19,16,17,17,18,19,23,20,21,21,22,23,27,24,25,25,26,27,31,28,29,29,30,31,33,34,35,33,35,36,32,33,36,32,36,37,39,32,37,37,38,39,47,40,41,47,41,42,47,42,43,43,44,45,43,45,46,43,46,47]],"Poutrelle UPN 100, NF A 45-202#1370":["Poutrelle UPN 100, NF A 45-202",[1.025,0.885,0.05,1.025,0.935,0.05,-1.025,0.935,0.05,-1.025,0.885,0.05,1.025,0.935,0.05,1.025,0.935,0.0435,-1.025,0.935,0.0435,-1.025,0.935,0.05,1.025,0.935,0.0435,1.025,0.891,0.03998,-1.025,0.891,0.03998,-1.025,0.935,0.0435,1.025,0.891,0.03998,1.025,0.891,-0.03998,-1.025,0.891,-0.03998,-1.025,0.891,0.03998,1.025,0.891,-0.03998,1.025,0.935,-0.0435,-1.025,0.935,-0.0435,-1.025,0.891,-0.03998,1.025,0.935,-0.0435,1.025,0.935,-0.05,-1.025,0.935,-0.05,-1.025,0.935,-0.0435,1.025,0.935,-0.05,1.025,0.885,-0.05,-1.025,0.885,-0.05,-1.025,0.935,-0.05,1.025,0.885,-0.05,1.025,0.885,0.05,-1.025,0.885,0.05,-1.025,0.885,-0.05,-1.025,0.885,-0.05,-1.025,0.885,0.05,-1.025,0.935,0.05,-1.025,0.935,0.0435,-1.025,0.891,0.03998,-1.025,0.891,-0.03998,-1.025,0.935,-0.0435,-1.025,0.935,-0.05,1.025,0.935,0.0435,1.025,0.935,0.05,1.025,0.885,0.05,1.025,0.885,-0.05,1.025,0.935,-0.05,1.025,0.935,-0.0435,1.025,0.891,-0.03998,1.025,0.891,0.03998],[3,0,1,1,2,3,7,4,5,5,6,7,11,8,9,9,10,11,15,12,13,13,14,15,19,16,17,17,18,19,23,20,21,21,22,23,27,24,25,25,26,27,31,28,29,29,30,31,33,34,35,33,35,36,32,33,36,32,36,37,39,32,37,37,38,39,47,40,41,47,41,42,47,42,43,43,44,45,43,45,46,43,46,47]],"Poutrelle UPN 100, NF A 45-202#1385":["Poutrelle UPN 100, NF A 45-202",[-1.025,1.315,0.05,-1.025,1.265,0.05,1.025,1.265,0.05,1.025,1.315,0.05,-1.025,1.265,0.05,-1.025,1.265,0.0435,1.025,1.265,0.0435,1.025,1.265,0.05,-1.025,1.265,0.0435,-1.025,1.309,0.03998,1.025,1.309,0.03998,1.025,1.265,0.0435,-1.025,1.309,0.03998,-1.025,1.309,-0.03998,1.025,1.309,-0.03998,1.025,1.309,0.03998,-1.025,1.309,-0.03998,-1.025,1.265,-0.0435,1.025,1.265,-0.0435,1.025,1.309,-0.03998,-1.025,1.265,-0.0435,-1.025,1.265,-0.05,1.025,1.265,-0.05,1.025,1.265,-0.0435,-1.025,1.265,-0.05,-1.025,1.315,-0.05,1.025,1.315,-0.05,1.025,1.265,-0.05,-1.025,1.315,-0.05,-1.025,1.315,0.05,1.025,1.315,0.05,1.025,1.315,-0.05,1.025,1.315,-0.05,1.025,1.315,0.05,1.025,1.265,0.05,1.025,1.265,0.0435,1.025,1.309,0.03998,1.025,1.309,-0.03998,1.025,1.265,-0.0435,1.025,1.265,-0.05,-1.025,1.265,0.0435,-1.025,1.265,0.05,-1.025,1.315,0.05,-1.025,1.315,-0.05,-1.025,1.265,-0.05,-1.025,1.265,-0.0435,-1.025,1.309,-0.03998,-1.025,1.309,0.03998],[3,0,1,1,2,3,7,4,5,5,6,7,11,8,9,9,10,11,15,12,13,13,14,15,19,16,17,17,18,19,23,20,21,21,22,23,27,24,25,25,26,27,31,28,29,29,30,31,33,34,35,33,35,36,32,33,36,32,36,37,39,32,37,37,38,39,47,40,41,47,41,42,47,42,43,43,44,45,43,45,46,43,46,47]],"Poutrelle UPN 100, NF A 45-202#1400":["Poutrelle UPN 100, NF A 45-202",[-1.025,1.695,0.05,-1.025,1.645,0.05,1.025,1.645,0.05,1.025,1.695,0.05,-1.025,1.645,0.05,-1.025,1.645,0.0435,1.025,1.645,0.0435,1.025,1.645,0.05,-1.025,1.645,0.0435,-1.025,1.689,0.03998,1.025,1.689,0.03998,1.025,1.645,0.0435,-1.025,1.689,0.03998,-1.025,1.689,-0.03998,1.025,1.689,-0.03998,1.025,1.689,0.03998,-1.025,1.689,-0.03998,-1.025,1.645,-0.0435,1.025,1.645,-0.0435,1.025,1.689,-0.03998,-1.025,1.645,-0.0435,-1.025,1.645,-0.05,1.025,1.645,-0.05,1.025,1.645,-0.0435,-1.025,1.645,-0.05,-1.025,1.695,-0.05,1.025,1.695,-0.05,1.025,1.645,-0.05,-1.025,1.695,-0.05,-1.025,1.695,0.05,1.025,1.695,0.05,1.025,1.695,-0.05,1.025,1.695,-0.05,1.025,1.695,0.05,1.025,1.645,0.05,1.025,1.645,0.0435,1.025,1.689,0.03998,1.025,1.689,-0.03998,1.025,1.645,-0.0435,1.025,1.645,-0.05,-1.025,1.645,0.0435,-1.025,1.645,0.05,-1.025,1.695,0.05,-1.025,1.695,-0.05,-1.025,1.645,-0.05,-1.025,1.645,-0.0435,-1.025,1.689,-0.03998,-1.025,1.689,0.03998],[3,0,1,1,2,3,7,4,5,5,6,7,11,8,9,9,10,11,15,12,13,13,14,15,19,16,17,17,18,19,23,20,21,21,22,23,27,24,25,25,26,27,31,28,29,29,30,31,33,34,35,33,35,36,32,33,36,32,36,37,39,32,37,37,38,39,47,40,41,47,41,42,47,42,43,43,44,45,43,45,46,43,46,47]],"Poutrelle UPN 100, NF A 45-202#1415":["Poutrelle UPN 100, NF A 45-202",[1.025,2.05,-0.05,1.075,2.05,-0.05,1.075,0.0,-0.05,1.025,0.0,-0.05,1.075,2.05,-0.05,1.075,2.05,-0.0435,1.075,0.0,-0.0435,1.075,0.0,-0.05,1.075,2.05,-0.0435,1.031,2.05,-0.03998,1.031,0.0,-0.03998,1.075,0.0,-0.0435,1.031,2.05,-0.03998,1.031,2.05,0.03998,1.031,0.0,0.03998,1.031,0.0,-0.03998,1.031,2.05,0.03998,1.075,2.05,0.0435,1.075,0.0,0.0435,1.031,0.0,0.03998,1.075,2.05,0.0435,1.075,2.05,0.05,1.075,0.0,0.05,1.075,0.0,0.0435,1.075,2.05,0.05,1.025,2.05,0.05,1.025,0.0,0.05,1.075,0.0,0.05,1.025,2.05,0.05,1.025,2.05,-0.05,1.025,0.0,-0.05,1.025,0.0,0.05,1.025,0.0,0.05,1.025,0.0,-0.05,1.075,0.0,-0.05,1.075,0.0,-0.0435,1.031,0.0,-0.03998,1.031,0.0,0.03998,1.075,0.0,0.0435,1.075,0.0,0.05,1.075,2.05,-0.0435,1.075,2.05,-0.05,1.025,2.05,-0.05,1.025,2.05,0.05,1.075,2.05,0.05,1.075,2.05,0.0435,1.031,2.05,0.03998,1.031,2.05,-0.03998],[3,0,1,1,2,3,7,4,5,5,6,7,11,8,9,9,10,11,15,12,13,13,14,15,19,16,17,17,18,19,23,20,21,21,22,23,27,24,25,25,26,27,31,28,29,29,30,31,33,34,35,33,35,36,32,33,36,32,36,37,39,32,37,37,38,39,47,40,41,47,41,42,47,42,43,43,44,45,43,45,46,43,46,47]],"Poutrelle UPN 100, NF A 45-202#1430":["Poutrelle UPN 100, NF A 45-202",[-1.025,2.006,-0.03998,-1.025,2.006,0.03998,1.025,2.006,0.03998,1.025,2.006,-0.03998,-1.025,2.006,0.03998,-1.025,2.05,0.0435,1.025,2.05,0.0435,1.025,2.006,0.03998,-1.025,2.05,-0.0435,-1.025,2.006,-0.03998,1.025,2.006,-0.03998,1.025,2.05,-0.0435,-1.025,2.0,-0.05,-1.025,2.05,-0.05,1.025,2.05,-0.05,1.025,2.0,-0.05,-1.025,2.05,-0.05,-1.025,2.05,-0.0435,1.025,2.05,-0.0435,1.025,2.05,-0.05,-1.025,2.05,-0.0435,-1.025,2.05,-0.05,-1.025,2.0,-0.05,-1.025,2.0,0.05,-1.025,2.05,0.05,-1.025,2.05,0.0435,-1.025,2.006,0.03998,-1.025,2.006,-0.03998,1.025,2.0,0.05,1.025,2.0,-0.05,1.025,2.05,-0.05,1.025,2.05,-0.0435,1.025,2.006,-0.03998,1.025,2.006,0.03998,1.025,2.05,0.0435,1.025,2.05,0.05,-1.025,2.0,0.05,-1.025,2.0,-0.05,1.025,2.0,-0.05,1.025,2.0,0.05,-1.025,2.05,0.05,-1.025,2.0,0.05,1.025,2.0,0.05,1.025,2.05,0.05,-1.025,2.05,0.0435,-1.025,2.05,0.05,1.025,2.05,0.05,1.025,2.05,0.0435],[3,0,1,1,2,3,7,4,5,5,6,7,11,8,9,9,10,11,15,12,13,13,14,15,19,16,17,17,18,19,27,20,21,27,21,22,27,22,23,23,24,25,23,25,26,23,26,27,29,30,31,29,31,32,28,29,32,28,32,33,35,28,33,33,34,35,39,36,37,37,38,39,43,40,41,41,42,43,47,44,45,45,46,47]],"Poutrelle UPN 100, NF A 45-202#1445":["Poutrelle UPN 100, NF A 45-202",[-1.025,0.0,-0.05,-1.075,0.0,-0.05,-1.075,2.05,-0.05,-1.025,2.05,-0.05,-1.075,0.0,-0.05,-1.075,0.0,-0.0435,-1.075,2.05,-0.0435,-1.075,2.05,-0.05,-1.075,0.0,-0.0435,-1.031,0.0,-0.03998,-1.031,2.05,-0.03998,-1.075,2.05,-0.0435,-1.031,0.0,-0.03998,-1.031,0.0,0.03998,-1.031,2.05,0.03998,-1.031,2.05,-0.03998,-1.031,0.0,0.03998,-1.075,0.0,0.0435,-1.075,2.05,0.0435,-1.031,2.05,0.03998,-1.075,0.0,0.0435,-1.075,0.0,0.05,-1.075,2.05,0.05,-1.075,2.05,0.0435,-1.075,0.0,0.05,-1.025,0.0,0.05,-1.025,2.05,0.05,-1.075,2.05,0.05,-1.025,0.0,0.05,-1.025,0.0,-0.05,-1.025,2.05,-0.05,-1.025,2.05,0.05,-1.025,2.05,0.05,-1.025,2.05,-0.05,-1.075,2.05,-0.05,-1.075,2.05,-0.0435,-1.031,2.05,-0.03998,-1.031,2.05,0.03998,-1.075,2.05,0.0435,-1.075,2.05,0.05,-1.075,0.0,-0.0435,-1.075,0.0,-0.05,-1.025,0.0,-0.05,-1.025,0.0,0.05,-1.075,0.0,0.05,-1.075,0.0,0.0435,-1.031,0.0,0.03998,-1.031,0.0,-0.03998],[3,0,1,1,2,3,7,4,5,5,6,7,11,8,9,9,10,11,15,12,13,13,14,15,19,16,17,17,18,19,23,20,21,21,22,23,27,24,25,25,26,27,31,28,29,29,30,31,33,34,35,33,35,36,32,33,36,32,36,37,39,32,37,37,38,39,47,40,41,47,41,42,47,42,43,43,44,45,43,45,46,43,46,47]]},"inst":[["Tôle recouvrement#1137",4,[-1.0,0.0,-0.0,-0.0,0.0,-0.0,-1.0,0.177,-0.0,-1.0,0.0,0.0,0.0,0.0,0.0,1.0]],["Tôle recouvrement#1137",4,[1.0,-0.0,-0.0,-0.0,-0.0,0.0,-1.0,0.557,0.0,1.0,0.0,0.0,0.0,0.0,0.0,1.0]],["Tôle recouvrement#1137",4,[1.0,-0.0,0.0,0.0,0.0,0.0,-1.0,0.937,0.0,1.0,0.0,0.0,0.0,0.0,0.0,1.0]],["Tôle recouvrement#1137",4,[1.0,0.0,-0.0,-0.0,-0.0,0.0,-1.0,1.317,-0.0,1.0,0.0,0.0,0.0,0.0,0.0,1.0]],["Tôle recouvrement#1137",4,[1.0,-0.0,0.0,0.0,0.0,0.0,-1.0,1.697,0.0,1.0,0.0,0.0,0.0,0.0,0.0,1.0]],["Tôle recouvrement#1137",4,[1.0,0.0,-0.0,-0.0,0.0,0.0,1.0,2.05,0.0,-1.0,0.0,0.0,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1213",3,[0.0,0.0,1.0,1.025,-0.0,1.0,-0.0,0.15,-1.0,-0.0,0.0,0.525,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1213",3,[0.0,0.0,1.0,1.025,-0.0,1.0,-0.0,0.53,-1.0,-0.0,0.0,0.525,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1213",3,[0.0,0.0,1.0,1.025,0.0,1.0,-0.0,0.91,-1.0,0.0,0.0,0.525,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1213",3,[0.0,0.0,1.0,1.025,-0.0,1.0,-0.0,1.29,-1.0,-0.0,0.0,0.525,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1213",3,[0.0,0.0,1.0,1.025,-0.0,1.0,-0.0,1.67,-1.0,-0.0,0.0,0.525,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1213",3,[0.0,0.0,1.0,1.025,-0.0,1.0,-0.0,2.025,-1.0,-0.0,0.0,0.525,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1213",3,[0.0,-0.0,-1.0,-1.025,0.0,1.0,-0.0,0.15,1.0,-0.0,0.0,-0.525,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1213",3,[-0.0,-0.0,-1.0,-1.025,0.0,1.0,-0.0,0.53,1.0,-0.0,-0.0,-0.525,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1213",3,[0.0,-0.0,-1.0,-1.025,-0.0,1.0,-0.0,0.91,1.0,0.0,0.0,-0.525,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1213",3,[-0.0,-0.0,-1.0,-1.025,0.0,1.0,-0.0,1.29,1.0,-0.0,-0.0,-0.525,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1213",3,[0.0,-0.0,-1.0,-1.025,0.0,1.0,-0.0,1.67,1.0,-0.0,0.0,-0.525,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1213",3,[0.0,0.0,1.0,-1.025,-0.0,1.0,-0.0,2.025,-1.0,-0.0,0.0,0.525,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1340",2,[1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.575,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1355",2,[1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.575,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1370",2,[1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.575,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1385",2,[1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.575,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1400",2,[1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.575,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1415",1,[1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.575,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1430",2,[1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.575,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1445",1,[1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.575,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1340",2,[1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,-0.575,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1355",2,[1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,-0.575,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1370",2,[1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,-0.575,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1385",2,[1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,-0.575,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1400",2,[1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,-0.575,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1415",1,[1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,-0.575,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1430",2,[1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,-0.575,0.0,0.0,0.0,1.0]],["Poutrelle UPN 100, NF A 45-202#1445",1,[1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,-0.575,0.0,0.0,0.0,1.0]]],"kg":{"4":40.23,"3":10.94,"2":21.35,"1":21.35},"niv":[0.177,0.557,0.937,1.317,1.697,2.052],"bbox":[[-1.075,0,-0.625],[1.075,2.052,0.625]]};
+const REP = [
+  [1, 'Montant', 'UPN 100 × 2 050 (2 par face)'],
+  [2, 'Lisse', 'UPN 100 × 2 050 (6 par face, une sous chaque plateau)'],
+  [3, 'Traverse « Largeur »', 'UPN 100 × 1 050, aux deux bouts de chaque niveau'],
+  [4, 'Tôle de recouvrement', '2 050 × 1 250 × 2 mm, un plateau par niveau']
+];
+const root = new THREE.Group(); root.name = 'rack-tole';
+const cv = document.getElementById('c'), stage = document.getElementById('stage');
+const ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
+ren.setClearColor(0x000000, 0);
+ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+if ('outputEncoding' in ren) ren.outputEncoding = THREE.sRGBEncoding;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, 0.05, 60);
+scene.add(new THREE.HemisphereLight(0xf2f4f6, 0x5a5e62, 0.95));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(3, 6, 4); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.3); fill.position.set(-4, 2, -3); scene.add(fill);
+const sol = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshLambertMaterial({ color: 0xb7bcc0 }));
+sol.rotation.x = -Math.PI / 2; sol.position.y = -0.001; sol.userData.aide = 1; scene.add(sol);
+const ctl = new THREE.OrbitControls(cam, cv); ctl.enableDamping = true; ctl.target.set(0, 1.0, 0);
+const MAT = {
+  upn: new THREE.MeshStandardMaterial({ color: 0x6f7880, metalness: 0.35, roughness: 0.55 }),
+  tole: new THREE.MeshStandardMaterial({ color: 0xa9b0b6, metalness: 0.35, roughness: 0.5, side: THREE.DoubleSide })
+};
+const LINE = new THREE.LineBasicMaterial({ color: 0x23282c, transparent: true, opacity: 0.55 });
+const GEO = {}, PICK = {};
+function geo(k) {
+  if (GEO[k]) return GEO[k];
+  const p = DATA.parts[k], g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p[1], 3)); g.setIndex(p[2]); g.computeVertexNormals();
+  return GEO[k] = { g, e: new THREE.EdgesGeometry(g, 25), tole: /^Tôle/.test(p[0]) };
+}
+function build() {
+  DATA.inst.forEach(([k, rep, m]) => {
+    const G = geo(k), me = new THREE.Mesh(G.g, G.tole ? MAT.tole : MAT.upn), M = new THREE.Matrix4();
+    M.set(...m); me.matrixAutoUpdate = false; me.matrix.copy(M);
+    me.userData.rep = rep; me.add(new THREE.LineSegments(G.e, LINE));
+    root.add(me); (PICK[rep] = PICK[rep] || []).push(me);
+  });
+  root.updateMatrixWorld(true);
+}
+/* ---- repères de nomenclature ---- */
+const lab = document.getElementById('labels'), TAGS = [];
+function tags() {
+  REP.forEach(([n]) => { const o = PICK[n]; if (!o) return;
+    const m = o[0], b = new THREE.Box3().setFromObject(m), c = b.getCenter(new THREE.Vector3());
+    if (n === 1) c.y = 1.2; if (n === 2 || n === 4) c.x = 0.45 * b.max.x + 0.55 * c.x;
+    const d = document.createElement('div'); d.className = 'tag'; d.textContent = n; d.title = REP[n - 1][1]; lab.appendChild(d);
+    d.onmouseenter = () => hi(n); d.onmouseleave = () => hi(0); TAGS.push([d, c]); });
+}
+function placeTags() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  TAGS.forEach(([d, c]) => { const v = c.clone().project(cam); d.hidden = v.z > 1 || !REPON;
+    d.style.transform = `translate(${(v.x + 1) / 2 * w - 11}px,${(1 - v.y) / 2 * h - 11}px)`; });
+}
+let REPON = true;
+function hi(n) {
+  document.querySelectorAll('#nom li').forEach(li => li.classList.toggle('on', +li.dataset.n === n));
+  TAGS.forEach(([d], i) => d.classList.toggle('on', i + 1 === n));
+  root.children.forEach(o => { if (!o.isMesh) return; const k = o.userData.rep === 4 ? 'tole' : 'upn';
+    o.material = o.userData.rep === n ? HL[k] : MAT[k]; });
+}
+const HL = { upn: MAT.upn.clone(), tole: MAT.tole.clone() }; HL.upn.emissive = new THREE.Color(0x7a5a00); HL.tole.emissive = new THREE.Color(0x7a5a00);
+/* ---- nomenclature, masses, niveaux ---- */
+function side() {
+  document.getElementById('nom').innerHTML = REP.map(([n, t, d]) => `<li data-n="${n}"><span>${n}</span><div>${t}<br><em>${d}</em></div></li>`).join('');
+  document.querySelectorAll('#nom li').forEach(li => { li.onmouseenter = () => hi(+li.dataset.n); li.onmouseleave = () => hi(0); li.onclick = () => hi(+li.dataset.n); });
+  const kg = n => DATA.kg[n], q = n => (PICK[n] || []).length, f = x => x.toLocaleString('fr-FR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  let t = 0; const rows = REP.map(([n, nm]) => { const s = kg(n) * q(n); t += s; return `<tr><td>${n} ${nm}</td><td>${q(n)}</td><td>${f(kg(n))}</td><td>${f(s)}</td></tr>`; }).join('');
+  document.getElementById('tab').innerHTML = `<tr><th>Repère</th><th>Qté</th><th>kg / u</th><th>kg</th></tr>${rows}<tr><td><b>Total</b></td><td>${REP.reduce((a, [n]) => a + q(n), 0)}</td><td></td><td><b>${f(t)}</b></td></tr>`;
+  document.getElementById('niv').textContent = DATA.niv.map(y => (y * 1000).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' mm').join(' · ');
+}
+/* ---- vues ---- */
+const VIEWS = { '34': [3.2, 2.4, 3.6], face: [0, 1.1, 4.6], gauche: [-4.6, 1.1, 0], dessus: [0, 5.4, 0.01] };
+function view(k) { const p = VIEWS[k]; cam.position.set(...p); ctl.target.set(0, k === 'dessus' ? 0 : 1.0, 0); ctl.update();
+  document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === k))); }
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => view(b.dataset.v));
+document.getElementById('t-rep').onclick = e => { REPON = !REPON; e.currentTarget.setAttribute('aria-pressed', String(REPON)); placeTags(); };
+function size() { const w = stage.clientWidth, h = stage.clientHeight; ren.setSize(w, h, false); cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); }
+new ResizeObserver(size).observe(stage);
+function frame() { ctl.update(); ren.render(scene, cam); placeTags(); requestAnimationFrame(frame); }
+build(); scene.add(root); tags(); side(); size(); view('34'); document.getElementById('load').hidden = true; frame();
+/* Point d'accès de l'atelier 3D (machines/maquettes.js) : maquette en mètres, Y vers le haut, sol à y = 0. */
+window.__maq3d = {v:1, modeles:{rack:'Rack à tôles'}, objet(k){ return Promise.resolve({root, skip:o => o.isSprite || !!o.userData.aide}); }};
+window.__racktole = { v:395, root, data: DATA, view, hi, image(w = 900, h = 640) { ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); ren.render(scene, cam); const u = cv.toDataURL('image/jpeg', .85); size(); return u; } };
+</script>
+</body></html>

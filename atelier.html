@@ -1,0 +1,571 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atelier 3D</title>
+<style>
+:root{--bg:#0d1a20;--panel:#13252d;--panel2:#1a313b;--line:#2d4955;--fg:#ecf3f4;--mute:#a3b7bf;--acc:#f0a23c;--pet:#2c9ab7;--bad:#e5484d;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--fg);font:15px/1.45 "Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden}
+.app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr)}
+.top{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:nowrap;overflow-x:auto;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0 auto 0 0;font-weight:700}
+button,select,input{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 10px;min-height:36px}
+button{cursor:pointer}button:hover{border-color:var(--pet)}button.on{background:var(--acc);border-color:var(--acc);color:#1a1205;font-weight:700}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#stage{position:relative;min-width:0;min-height:0;overflow:hidden}canvas{display:block;touch-action:none}
+.pin{position:absolute;transform:translate(-50%,-100%);background:rgba(13,26,32,.88);border:1px solid var(--line);border-radius:12px;padding:2px 8px;font-size:12px;white-space:nowrap;cursor:pointer;min-height:0}
+.pin.on{background:var(--acc);color:#1a1205;border-color:var(--acc);font-weight:700;z-index:2}
+body.mov .pin{display:none!important}
+.side{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:12px}
+.card h2{font-size:18px;margin:0 0 2px}.card small{color:var(--acc)}.card p{margin:8px 0}.card dl{margin:8px 0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13.5px}.card dt{color:var(--mute)}.card dd{margin:0}
+.lst{display:grid;gap:4px;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.lst button{text-align:left;min-height:34px;padding:4px 8px;font-size:13.5px}
+.hint{color:var(--mute);font-size:12.5px}
+#err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center}
+#mvp{display:none;border:1px solid var(--acc);border-radius:8px;padding:10px;margin-bottom:12px;background:var(--panel2)}
+body.mov #mvp{display:block}
+#mvp h3{margin:0 0 6px;font-size:15px}
+#mvp .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+#mvp label{font-size:13px;color:var(--mute);display:flex;gap:4px;align-items:center}
+#mvp input[type=number]{width:84px;min-height:32px;padding:4px 6px}
+#mvp .warn{color:var(--bad);font-size:13px;min-height:18px}
+#mvp .ok{color:#7fd18b;font-size:13px}
+#mvp textarea{width:100%;height:90px;font:12px/1.3 Consolas,monospace;background:#0b151a;color:var(--fg);border:1px solid var(--line);border-radius:6px}
+#mvb{position:absolute;left:10px;bottom:10px;background:rgba(13,26,32,.9);border:1px solid var(--acc);border-radius:8px;padding:6px 10px;font-size:13px;display:none;max-width:calc(100% - 20px)}
+body.mov #mvb{display:block}
+@media(max-width:760px){.app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) 34%}.top{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.top>*{flex:none}.top h1{display:none}.side{border-left:0;border-top:1px solid var(--line)}.pin{font-size:11px}.top h1{font-size:15px;width:100%}}
+#plan{position:absolute;inset:0;background:#fff;color:#000;z-index:4;display:flex;flex-direction:column}
+#plan[hidden],#mvdr[hidden]{display:none}
+.plbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;background:#eef1f2;border-bottom:1px solid #c3c9cc;font-size:13px;color:#1b2a30}
+.plbar .plt{font-weight:700;margin-right:auto}
+.plbar button{min-height:32px;background:#fff;color:#1b2a30;border:1px solid #9aa4a9;border-radius:6px;padding:4px 10px}
+.plbar label{display:flex;gap:4px;align-items:center}
+#plsvg{flex:1;width:100%;min-height:0;display:block;touch-action:none;cursor:grab;background:#fff}
+#plmsg{position:absolute;left:8px;right:8px;bottom:8px;font-size:12.5px;color:#1b2a30;background:rgba(255,255,255,.92);border:1px solid #c3c9cc;padding:3px 8px;border-radius:4px;pointer-events:none}
+@media(max-width:760px){#plmsg{position:static;margin:4px 6px}}
+body.pl2 .pin{display:none!important}
+body.pl2 #mvb{display:none!important}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+#wpad{position:absolute;left:12px;bottom:12px;z-index:5;display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:52px 52px;gap:6px;align-items:center}#wpad[hidden]{display:none}#wpad button{width:52px;height:52px;padding:0;font-size:20px;border-radius:8px;touch-action:none;user-select:none;-webkit-user-select:none}#wpad [data-wk=f]{grid-column:2;grid-row:1}#wpad [data-wk=l]{grid-column:1;grid-row:2}#wpad [data-wk=b]{grid-column:2;grid-row:2}#wpad [data-wk=r]{grid-column:3;grid-row:2}#wpad button.on{background:#e3b505;color:#1a1600}#wtip{grid-column:1/4;grid-row:3;font-size:11.5px;color:#fff;background:rgba(10,20,25,.65);padding:3px 8px;border-radius:4px;white-space:nowrap}@media(hover:none){#wtip{display:none}}
+.top>*{flex:none}</style></head><body><script src="confort.js"></script>
+<div class="app">
+<div class="top"><h1>Le pôle chaudronnerie en 3D</h1><button id="b-all" type="button">Vue d'ensemble</button><button id="b-plan" type="button">Vue du dessus</button><button id="b-pl2" type="button">Plan coté</button><button id="b-pov" type="button">À hauteur d'homme</button><button id="b-walk" type="button" aria-pressed="false" title="Flèches ↑ ↓ : avancer, reculer · ← → : tourner · Maj : aller plus vite · glisser : regarder autour">Marcher</button><button id="b-tour" type="button">Visite guidée</button><button id="b-pin" type="button" class="on">Étiquettes</button><button id="b-maq409" type="button" hidden title="Charger toutes les maquettes détaillées (plus lourd pour le téléphone)">Maquettes détaillées</button><button id="b-mov" type="button" hidden>Déplacer machines</button></div>
+<div id="stage"><div id="wpad" hidden role="group" aria-label="Marcher"><button type="button" data-wk="f" aria-label="Avancer">▲</button><button type="button" data-wk="l" aria-label="Tourner à gauche">◀</button><button type="button" data-wk="b" aria-label="Reculer">▼</button><button type="button" data-wk="r" aria-label="Tourner à droite">▶</button><span id="wtip">Flèches : avancer, tourner · Maj : plus vite · glisser : regarder</span></div><div id="err">La 3D ne peut pas s'afficher sur cet appareil. La liste des postes reste consultable.</div><div id="mvb">Glissez une machine pour la déplacer · Q / E ou les boutons : tourner · Échap : désélectionner</div><div id="plan" hidden><div class="plbar"><span class="plt">Plan d'implantation · cotes en mètres</span><label><input type="checkbox" id="pl-mag" checked> Aimant</label><button id="pl-fit" type="button">Ajuster</button><button id="pl-zo" type="button" aria-label="Zoom arrière">−</button><button id="pl-zi" type="button" aria-label="Zoom avant">+</button><button id="pl-print" type="button">Imprimer le plan (PDF A3)</button></div><svg id="plsvg" role="img" aria-label="Plan d'implantation coté de l'atelier"></svg><div id="plmsg"></div></div></div>
+<aside class="side">
+<div id="mvp"><h3>Déplacer, ajouter, supprimer</h3>
+<p class="hint" id="mvsel" style="margin:0">Cliquez une machine dans la vue, puis faites-la glisser. Cotes en mètres depuis le coin des cabines fixes (x le long de la halle, y en travers).</p>
+<div class="row"><label style="flex:1 1 100%">nom <input id="mvn" type="text" maxlength="80" style="flex:1;min-width:0;min-height:32px;padding:4px 6px"></label></div>
+<div class="row"><label>x <input id="mvx" type="number" step="0.05" min="0" max="54.47"></label><label>y <input id="mvy" type="number" step="0.05" min="0" max="12"></label><label>angle <input id="mva" type="number" step="15" min="0" max="345"></label></div>
+<div class="row"><label>L <input id="mvl" type="number" step="0.05" min="0.1" max="54"></label><label>P <input id="mvd" type="number" step="0.05" min="0.1" max="12"></label><label>H <input id="mvh" type="number" step="0.05" min="0.02" max="9"></label></div>
+<div class="row" id="mvdr" hidden><button type="button" data-door="sens">Sens d'ouverture</button><button type="button" data-door="ch">Charnière gauche / droite</button></div>
+<div class="row"><button type="button" data-rot="90">↺ 90°</button><button type="button" data-rot="15">↺ 15°</button><button type="button" data-rot="-15">↻ 15°</button><button type="button" data-rot="-90">↻ 90°</button><button type="button" id="mv-del">Supprimer</button></div>
+<div class="warn" id="mvw"></div>
+<div class="row"><select id="mvcat" aria-label="Machine à ajouter" style="flex:1;min-width:0"></select><button type="button" id="mv-add">Ajouter</button></div>
+<div class="row"><span style="font-size:13px;color:var(--mute)">Halle (intérieur) :</span><label>longueur (selon X) <input id="mvhl" type="number" step="0.01" min="10" max="120"></label><label>largeur (selon Y) <input id="mvhw" type="number" step="0.01" min="5" max="40"></label></div>
+<div class="row"><button type="button" id="mv-save" class="on">Enregistrer la disposition</button><button type="button" id="mv-undo">Annuler les changements</button></div>
+<div class="row"><button type="button" id="mv-reset">Revenir à la disposition d'origine</button><button type="button" id="mv-copy">Copier la disposition</button></div>
+<div class="hint" id="mvs"></div>
+<textarea id="mvt" hidden readonly aria-label="Disposition au format texte"></textarea>
+</div>
+<div class="card" id="card"></div><div class="lst" id="lst"></div>
+<p class="hint">Halle de 54,5 × 12 m et cabines fixes : cotes relevées dans les plans de l'atelier. Place des machines : implantation validée par le formateur le 13/11/2026, modifiable avec « Déplacer machines » (mode formateur). Hauteur sous toiture estimée. Glissez pour tourner, molette ou pincement pour zoomer. « Plan coté » : plan d'implantation à l'échelle, coté en mètres (ISO 128, ISO 129-1), avec portes et allées, à imprimer en A3.</p></aside>
+</div>
+<script src="lib/three.min.js"></script><script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script src="lib/OrbitControls.js"></script><script>window.THREE&&THREE.OrbitControls||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>')</script>
+<script src="lib/GLTFLoader.js"></script><script>window.THREE&&THREE.GLTFLoader||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"><\/script>')</script>
+<script src="machines/maquettes.js"></script>
+<script>
+/* Atelier 3D, V120.
+   Repère du plan (comme TopSolid et les DXF) : x = longueur de la halle (0 à 54,47 m, des cabines fixes vers la zone chantier),
+   y = largeur (0 à 12 m, y = 0 mur du couloir et du passage piéton, y = 12 mur de la cisaille, du plasma et des scies).
+   Scène : X = x - 27,235, Z = 6 - y, Y vers le haut. Angle en degrés, sens inverse des aiguilles d'une montre vu du dessus.
+   POSTES : fiches. MACH0 : disposition d'origine [id, poste, x, y, angle, L (le long de x à 0°), P, H, modèle, nom]. */
+const HL0 = 54.47, HW0 = 12, EH = 6.5, RH = 9.6;
+let HL = HL0, HW = HW0; /* V387 : longueur et largeur intérieures de la halle réglables (plan d'implantation), enregistrées avec la disposition */
+const POSTES = [
+{id:'cab',n:'Cabines de soudage fixes',z:'Bout de la halle',m:'15 cases en parpaing (numérotées), aspiration à la source',f:'Souder à l\'abri, chaque poste dans sa case.',c:'Procédés de soudage, réglages, défauts'},
+{id:'cmo',n:'Cabines de soudage mobiles',z:'Mur de la cisaille, vers la zone chantier',m:'Cadres en tube carré, rideaux rouges, palettes de rangement sur le dessus',f:'Fabriquées par les apprentis de terminale Bac pro TCI.',c:'Soudage, montage, contrôle'},
+{id:'rob',n:'Robot de soudage',z:'Entre les scies et les cabines mobiles',m:'Yaskawa, commande YRC1000',f:'Soudage MIG/MAG automatisé, en cabine fermée.',c:'Soudage MIG/MAG, programmation'},
+{id:'tuy',n:'Structure tuyauterie (skid)',z:'Pignon de la halle, contre le mur',m:'Skid en tube DN 150 avec ses collecteurs, clarinettes et lignes 25-CAI, 50-ASP, 50-CAI, 50-REF ; étagère de rangement',f:'S\'entraîner au montage et au soudage de tuyauterie sur un skid.',c:'Tuyauterie, lignes, isométriques'},
+{id:'chz',n:'Zone chantier',z:'Pignon de la halle, à côté du skid',m:'Ensemble anti-retour monté sur sa plateforme en UPN 80 avec escalier (cuves, boîte anti-retour, collecteur, avaloir, gaveur, turbine, tuyauteries)',f:'Monter, souder et contrôler un ensemble complet, comme sur un chantier.',c:'Tuyauterie, assemblage, contrôle, sécurité'},
+{id:'mar',n:'Tables et marbres',z:'Allée centrale',m:'Tables de chaudronnerie et tables d\'assemblage',f:'Tracer, monter, pointer et contrôler les ensembles.',c:'Déformations, gamme, contrôle'},
+{id:'pre',n:'Plieuses Jean Perrot',z:'Le long du passage piéton',m:'60 t, longueur de pli 2 100 mm ; 40 t, longueur de pli 1 250 mm ; commande ESA S840',f:'Plier par séquence, avec butée arrière.',c:'Pliage, programme de pliage'},
+{id:'rou',n:'Rouleuses',z:'Allée centrale',m:'Rouleuses type planeur Durma et Bombled, rouleuse Metallkraft',f:'Rouler viroles et demi-cônes.',c:'Mise en forme, longueur développée'},
+{id:'pla',n:'Découpe plasma CN',z:'Mur de la cisaille',m:'Table ThunderCut, source Powermax85',f:'Découper des contours depuis un fichier DXF.',c:'Découpe, temps de fabrication'},
+{id:'sci',n:'Scie à ruban',z:'Mur de la cisaille',m:'Scie à ruban Metallkraft',f:'Débiter les barres, coupes d\'onglet.',c:'Découpe, débit de barres'},
+{id:'sto',n:'Stock de barres et tôles',z:'Le long des murs',m:'Racks à tôles, à tubes, à profilés, inox et alu',f:'Identifier, stocker, tracer les matières.',c:'Métaux, certificats'},
+{id:'cis',n:'Cisaille guillotine',z:'Mur de la cisaille',m:'Boutillon',f:'Débiter des tôles en coupe droite.',c:'Découpe, mise en tôle'},
+{id:'arm',n:'Rangements',z:'Près des cabines et des plieuses',m:'Meuble bleu, servantes, armoire d\'outils de plieuse',f:'Ranger l\'outillage et les consommables.',c:'Consommables, risques'},
+{id:'cin',n:'Cintreuse à profilés',z:'Pas encore placée sur le plan',m:'Comac modèle 304',f:'Cintrer tubes et profilés sur trois galets.',c:'Mise en forme, tube cintré'},
+{id:'per',n:'Perceuses à colonne',z:'Près du passage piéton',m:'Optimum DH 32 GSV',f:'Percer et tarauder.',c:'Lecture de plans'}];
+// disposition d'origine : [id, poste, x, y, angle, L, P, H, modèle, nom]
+const MACH0 = [
+['cabfix','cab',4.38,3.875,0,8.76,7.75,2.2,'cabfix','Cabines fixes de soudage'],
+['pas1','',31.4,0.6,0,45,1.2,0.02,'passage','Passage piéton'],['pas2','',11.55,6.45,90,10.75,1.2,0.02,'passage','Passage piéton'],
+['rackinox','sto',1.9,11.6,0,3.2,0.75,1.95,'rack','Rack tôle et profilés inox / alu'],
+['cis','cis',15.1,10,0,4.82,3.76,1.82,'maq:cisaille','Cisaille guillotine Boutillon CIPJ 3008'],
+['rackto','sto',18.59,10.9,0,2.15,1.25,2.05,'maq:rack-tole','Rack à tôle pleine'],['rackch','sto',20.55,11.5,0,1.2,0.56,0.93,'rack','Rack à tôle (chutes)'],
+['plasma','pla',23.5,9.07,180,4.66,5.76,2.35,'maq:plasma','Table de découpe plasma Thundercut et source Powermax85'],
+['sciej','sci',27.19,8.95,270,3.96,1.62,1.72,'maq:scie-mk','Scie à ruban Metallkraft'],['scieb','sci',29.49,8.87,270,3.96,1.37,1.78,'maq:scie-fmb','Scie à ruban FMB Calipso'],
+['chariot-sciej','sci',28.15,5.95,270,1.25,0.85,1,'maq:chariot','Chariot et palette (Metallkraft)'],['rack-sciej','sto',28.38,7.21,270,1.24,0.56,1.55,'maq:rack-chutes','Rack à chutes (Metallkraft)'],['benne-sciej','sci',27.08,6.17,270,1.1,0.6,0.55,'maq:benne','Benne à chutes (Metallkraft)'],
+['chariot-scieb','sci',30.75,5.85,270,1.25,0.85,1,'maq:chariot','Chariot et palette (FMB)'],['rack-scieb','sto',30.53,7.13,270,1.24,0.56,1.55,'maq:rack-chutes','Rack à chutes (FMB)'],['benne-scieb','sci',29.38,6.09,270,1.1,0.6,0.55,'maq:benne','Benne à chutes (FMB)'],
+['racktu','sto',29.7,11.45,0,3,1,2,'rack','Rack à tubes'],
+['robot','rob',33.9,9.4,0,4.86,4.75,2.36,'maq:robot','Cellule robot Yaskawa AR1440'],
+['cabch','cmo',43.76,10.5,0,8.5,2,2,'cmo','Cabines mobiles (rideaux rouges)'],
+['tuy2','tuy',52.17,10.5,0,2.95,1.42,2.61,'maq:skid','Structure tuyauterie (skid)'],['tuy1','chz',52.05,7.35,180,2.8,3.5,2.96,'maq:chantier','Zone chantier (ensemble anti-retour)'],
+['etag','tuy',53.47,1.65,0,2,0.5,1.47,'rack','Étagère rangement tuyauterie'],['serv1','arm',53.87,2.7,90,1.2,0.75,0.91,'armoire','Servante'],
+['durma','rou',48.1,6,90,1.59,0.69,1.16,'maq:rouleuse-durma','Rouleuse manuelle Durma RB 1003'],['bombled','rou',37.55,6.15,0,1.7,0.65,1.15,'maq:rouleuse-bombled','Rouleuse manuelle Bombled Paris'],
+['roumk','rou',33.05,2.05,315,1.63,0.7,1.2,'maq:rouleuse-mk','Rouleuse motorisée Metallkraft RBM 1050-30 E'],
+['p60','pre',38.66,2.35,180,2.86,2.28,2.4,'maq:presse-60','Plieuse Jean Perrot 60 t'],['p40','pre',29.08,2.25,180,2.01,2.28,2.4,'maq:presse-40','Plieuse Jean Perrot 40 t'],
+['armp','arm',35.3,4,0,1.2,0.6,1.95,'armoire','Armoire outils de plieuse'],
+['tab4','mar',40.6,6.66,90,2.5,1.25,1.01,'table','Table chaudronnerie'],['tab6','mar',46,6.66,90,2.5,1.25,1.01,'table','Table chaudronnerie'],['tab9','mar',13.8,6.5,0,2.5,1.25,1.01,'table','Table chaudronnerie'],
+['tas1','mar',22.82,3.5,0,1.5,1,0.9,'table','Table d\'assemblage'],['tas2','mar',25.07,3.5,0,1.5,1,0.9,'table','Table d\'assemblage'],
+['per1','per',15.55,2.8,0,0.54,0.75,2.23,'maq:perceuse','Perceuse à colonne Optimum DH 32 GSV'],['per2','per',13.65,2.8,0,0.54,0.75,2.23,'maq:perceuse','Perceuse à colonne Optimum DH 32 GSV'],
+['meuble','arm',10.45,3.45,90,4.2,0.65,1.95,'meuble','Meuble bleu près des cabines'],['rackpro','sto',9.3,4.7,90,5,0.5,1.8,'rack','Rack à profilés'],['serv2','arm',9.4,1.7,180,1.2,0.75,0.91,'armoire','Servante']];
+// catalogue du bouton « Ajouter » : [nom, poste, modèle, L, P, H]
+const CAT = [['Plieuse','pre','presse',2.5,1.8,2.6],['Rouleuse type planeur','rou','rou25',1.8,0.9,1.2],['Rouleuse manuelle','rou','roum',1.41,0.56,0.9],['Scie à ruban','sci','scie',3.8,1.5,1.4],
+['Perceuse à colonne','per','glb:perceuse',0.6,0.85,2.25],['Cisaille guillotine','cis','glb:cisaille',3.7,2.6,1.8],['Table de découpe plasma','pla','glb:plasma',4.3,2.6,2.6],['Cintreuse Comac modèle 304','cin','glb:cintreuse',2.3,1.6,1.15],
+['Robot de soudage (cellule)','rob','robot',5,5,2.9],['Cabines mobiles','cmo','cmo',8.5,2,2],['Structure tuyauterie','tuy','tuyau',4.6,3,2.8],['Vireur de soudage','mar','vireur',1.2,1,1.2],
+['Table chaudronnerie','mar','table',2.5,1.25,1.01],['Table d\'assemblage','mar','table',1.5,1,0.9],['Marbre','mar','table',1.5,1,0.89],['Rack','sto','rack',3,1,2],['Armoire','arm','armoire',1.2,0.6,1.95],
+['Meuble de rangement','arm','meuble',4.2,0.65,1.95],['Servante','arm','armoire',1.2,0.75,0.91],['Poste à souder MIG MAG','arm','armoire',0.9,0.5,0.9],['Passage piéton','','passage',10,1.2,0.02],['Allée de circulation','','allee',10,2.5,0.02],['Porte sectionnelle','','porte-sec',4,0.25,4],['Porte piétonne','','porte-pie',0.93,0.25,2.1],['Issue de secours','','porte-ss',0.93,0.25,2.1]];
+/* ---------- V386 : maquettes des pages de machines ----------
+   machines/maquettes.js (window.MAQ3D) : [modèle, dossier de la page, objet, nom, poste, L, P, H]. La page machines/<dossier>/machine.html expose
+   window.__maq3d.objet(k) → {root, skip}. Chaque page est ouverte dans un cadre caché (une à la fois), sa maquette est recopiée ici
+   (copy386 : géométries, matériaux, textures ; ce qui est masqué ou écarté par skip n'est pas pris), puis le cadre est fermé.
+   Une machine modifiée dans sa page est donc à jour dans l'atelier dès la prochaine ouverture. */
+const MAQ=(window.MAQ3D||[]).filter(r=>Array.isArray(r)&&/^maq:[a-z0-9-]+$/.test(r[0])&&/^[a-z0-9-]+$/.test(r[1]));
+CAT.splice(0,CAT.length,...MAQ.map(r=>[r[3],r[4],r[0],+r[5]||1,+r[6]||1,+r[7]||1]),...CAT.filter(c=>!/^(presse|scie|robot|glb:)/.test(c[2])||!MAQ.length));
+const UP386={'glb:cisaille':'maq:cisaille','glb:plasma':'maq:plasma','glb:perceuse':'maq:perceuse','glb:cintreuse':'maq:cintreuse','robot':'maq:robot'};
+const OLD386={'maq:presse-60':'presse','maq:presse-40':'presse','maq:scie-fmb':'scie','maq:scie-mk':'scie','maq:robot':'robot'};
+function up386(a){if(!Array.isArray(a)||!MAQ.length)return a;if(a[1]==='tuy'&&(a[8]==='maq:chantier'||(a[0]==='tuy1'&&a[8]==='tuyau'))){a=a.slice();a[1]='chz'}let k=a[8];const s=String(a[9]||'')+' '+a[0];
+  if(k==='presse')k=/40/.test(s)?'maq:presse-40':'maq:presse-60';else if(k==='scie')k=a[0]==='sciej'||/metallkraft/i.test(s)?'maq:scie-mk':'maq:scie-fmb';else if(k==='rou25'&&/durma/i.test(s))k='maq:rouleuse-durma';else if(k==='roum'&&(a[0]==='roumk'||/metallkraft/i.test(s)))k='maq:rouleuse-mk';else if(k==='rou25'&&(a[0]==='bombled'||/bombled/i.test(s)))k='maq:rouleuse-bombled';else if(k==='rack'&&(a[0]==='rackto'||/t[ôo]le pleine/i.test(s)))k='maq:rack-tole';else if(k==='tuyau'&&a[0]==='tuy2')k='maq:skid';else if(k==='tuyau'&&a[0]==='tuy1')k='maq:chantier';else k=UP386[k]||k;
+  if(k===a[8]||!MAQ.some(r=>r[0]===k))return a;const o=a[8];a=a.slice();a[8]=k;if(a[0]==='scieb'&&/^2e scie/.test(String(a[9])))a[9]='Scie à ruban FMB Calipso';
+  if(o==='scie')a[4]=(+a[4]||0)+180;if(k==='maq:rack-tole'&&o==='rack'){a[5]=2.15;a[6]=1.25;a[7]=2.05}if(k==='maq:skid'&&o==='tuyau'){a[5]=2.95;a[6]=1.42;a[7]=2.61;a[9]='Structure tuyauterie (skid)'}if(k==='maq:chantier'&&o==='tuyau'){a[5]=2.8;a[6]=3.5;a[7]=2.96;a[9]='Zone chantier (ensemble anti-retour)'}if(k==='maq:rouleuse-bombled'&&o==='rou25'){a[5]=1.7;a[6]=0.65;a[7]=1.15;if(/planeur/i.test(String(a[9])))a[9]='Rouleuse manuelle Bombled Paris'}if(k==='maq:rouleuse-mk'&&o==='roum'){a[5]=1.63;a[6]=0.7;a[7]=1.2;if(String(a[9])==='Rouleuse Metallkraft')a[9]='Rouleuse motorisée Metallkraft RBM 1050-30 E'}if(k==='maq:rouleuse-durma'&&o==='rou25'){a[5]=1.59;a[6]=0.69;a[7]=1.16;if(/planeur/i.test(String(a[9])))a[9]='Rouleuse manuelle Durma RB 1003'}/* ancienne scie (boîte symétrique) : retournée, entrée des barres côté rack à tubes (mur), sortie vers l'atelier */
+  return a}
+/* chariot, rack et benne de chaque scie, placés comme dans la page de la scie (décalages du centre de la scie, repère de la scie) */
+const OFF386={"maq:chariot":[2.53,1.21,1.25,0.85,1],"maq:rack-chutes":[1.74,-0.99,1.24,0.56,1.55],"maq:benne":[2.78,0.11,1.1,0.6,0.55]};
+function sat386(o){if(!MAQ.length||o.some(m=>/^maq:(chariot|rack-chutes|benne)$/.test(m.mod)))return;o.filter(m=>/^maq:scie-/.test(m.mod)).forEach(s=>{const t=s.a*Math.PI/180,c=Math.cos(t),n=Math.sin(t);
+  const s0=MACH0.find(a=>a[0]===s.id);if(s0&&Math.abs(s0[2]-s.x)<.05&&Math.abs(s0[3]-s.y)<.05&&s0[4]===s.a){MACH0.filter(a=>/^maq:(chariot|rack-chutes|benne)$/.test(a[8])&&a[0].endsWith('-'+s.id)).forEach(a=>{const m=rec(a);if(m&&o.length<120&&!o.some(x=>x.id===m.id))o.push(m)});return}/* scie à sa place d'origine : éléments à leur place d'origine */
+  Object.keys(OFF386).forEach(key=>{const d=OFF386[key],r=MAQ.find(q=>q[0]===key);if(!r||o.length>=120)return;const X=d[0]*c+d[1]*n,Z=-d[0]*n+d[1]*c,m=rec([key.slice(4)+'-'+s.id,r[4],s.x+X,s.y-Z,s.a,d[2],d[3],d[4],key,r[3]+' ('+s.n+')']);if(m)o.push(m)})})}
+const MQ={},MQQ=[];let MQrun=0;
+function maq386(mod){if(MQ[mod])return MQ[mod];const r=MAQ.find(x=>x[0]===mod);if(!r)return Promise.reject(new Error('maquette inconnue : '+mod));return MQ[mod]=new Promise((ok,ko)=>{MQQ.push({r,ok,ko});pump386()})}
+function frame386(page){return new Promise((ok,ko)=>{const f=document.createElement('iframe'),t0=Date.now();f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.title='maquette '+page;
+  f.style.cssText='position:fixed;left:-4000px;top:0;width:480px;height:360px;border:0;opacity:0;pointer-events:none';
+  f.onload=()=>{const w=()=>{let q=null;try{q=f.contentWindow.__maq3d}catch(e){f.remove();return ko(e)}if(q&&typeof q.objet==='function')return ok(f);if(Date.now()-t0>45000){f.remove();ko(new Error('point d\'accès absent : '+page))}else setTimeout(w,150)};w()};
+  f.src='machines/'+page+'/machine.html?atelier=386';document.body.appendChild(f)})}
+async function pump386(){if(MQrun)return;MQrun=1;try{while(MQQ.length){const page=MQQ[0].r[1];let f=null,err=null;try{f=await frame386(page)}catch(e){err=e}
+  for(;;){const i=MQQ.findIndex(q=>q.r[1]===page);if(i<0)break;const q=MQQ.splice(i,1)[0];try{if(!f)throw err;const res=await f.contentWindow.__maq3d.objet(q.r[2]);await imgs386(res.root);q.ok(copy386(res.root,res.skip||(()=>false)))}catch(e){q.ko(e)}}
+  if(f){try{f.src='about:blank'}catch(e){}f.remove()}}}finally{MQrun=0}}
+const TEXK=['map','alphaMap','emissiveMap','roughnessMap','metalnessMap','normalMap','bumpMap','aoMap','lightMap'];
+function imgs386(root){const L=[];root.traverse(o=>{(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m)TEXK.forEach(k=>{const im=m[k]&&m[k].image;if(im&&im.tagName==='IMG'&&!im.complete)L.push(new Promise(r=>{im.addEventListener('load',r,{once:true});im.addEventListener('error',r,{once:true})}))})})});
+  return L.length?Promise.race([Promise.all(L),new Promise(r=>setTimeout(r,4000))]):Promise.resolve()}
+const arr386=a=>{const C=window[a.constructor&&a.constructor.name];return C?new C(a):Float32Array.from(a)};
+function geo386(g,G){if(G.has(g))return G.get(g);const n=new THREE.BufferGeometry();Object.keys(g.attributes).forEach(k=>{const a=g.attributes[k];if(a.isInterleavedBufferAttribute){const s=a.itemSize,v=new Float32Array(a.count*s);for(let i=0;i<a.count;i++){v[i*s]=a.getX(i);if(s>1)v[i*s+1]=a.getY(i);if(s>2)v[i*s+2]=a.getZ(i);if(s>3)v[i*s+3]=a.getW(i)}n.setAttribute(k,new THREE.BufferAttribute(v,s,a.normalized))}else n.setAttribute(k,new THREE.BufferAttribute(arr386(a.array),a.itemSize,a.normalized))});
+  if(g.index)n.setIndex(new THREE.BufferAttribute(arr386(g.index.array),1));(g.groups||[]).forEach(q=>n.addGroup(q.start,q.count,q.materialIndex));n.setDrawRange(g.drawRange.start,g.drawRange.count);n.computeBoundingBox();n.computeBoundingSphere();G.set(g,n);return n}
+function tex386(x,T){if(!x)return null;if(T.has(x))return T.get(x);let n=null;const im=x.image;
+  if(x.isDataTexture&&im&&im.data)n=new THREE.DataTexture(arr386(im.data),im.width,im.height,x.format,x.type);
+  else if(im&&im.tagName!=='VIDEO'&&(im.width||im.naturalWidth)){const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;try{c.getContext('2d').drawImage(im,0,0);n=new THREE.Texture(c)}catch(e){n=null}}
+  if(n){['wrapS','wrapT','magFilter','minFilter','anisotropy','encoding','flipY','premultiplyAlpha','generateMipmaps','rotation'].forEach(k=>{if(x[k]!==undefined)n[k]=x[k]});n.repeat.set(x.repeat.x,x.repeat.y);n.offset.set(x.offset.x,x.offset.y);n.center.set(x.center.x,x.center.y);n.needsUpdate=true}
+  T.set(x,n);return n}
+const MATK=['opacity','transparent','side','flatShading','vertexColors','depthWrite','depthTest','alphaTest','wireframe','polygonOffset','polygonOffsetFactor','polygonOffsetUnits','roughness','metalness','emissiveIntensity','envMapIntensity','shininess','reflectivity','bumpScale','linewidth','dashSize','gapSize','scale','toneMapped','blending','clearcoat','clearcoatRoughness','transmission','visible'];
+function mat386(m,Mt,T){if(!m)return null;if(Mt.has(m))return Mt.get(m);let n=null;if(!(m.transparent&&m.opacity<.02)&&m.visible!==false){const C=!m.isShaderMaterial&&THREE[m.type];n=typeof C==='function'?new C():new THREE.MeshStandardMaterial();
+  MATK.forEach(k=>{if(k in n&&(typeof m[k]==='number'||typeof m[k]==='boolean'))n[k]=m[k]});['color','emissive','specular','sheen'].forEach(k=>{if(n[k]&&n[k].isColor&&m[k]&&typeof m[k].r==='number')n[k].setRGB(m[k].r,m[k].g,m[k].b)});
+  TEXK.forEach(k=>{if(k in n&&m[k])n[k]=tex386(m[k],T)});if(m.normalScale&&n.normalScale)n.normalScale.set(m.normalScale.x,m.normalScale.y);n.name=m.name||''}
+  Mt.set(m,n);return n}
+function copy386(root,skip){const out=new THREE.Group(),G=new Map(),Mt=new Map(),T=new Map();root.updateMatrixWorld(true);out.name='maquette';
+  (function walk(o){if(!o.visible||o.isSprite||o.isPoints||skip(o))return;const g=o.geometry;
+    if((o.isMesh||o.isLine)&&g&&g.attributes&&g.attributes.position&&g.attributes.position.count){const mm=Array.isArray(o.material)?o.material.map(x=>mat386(x,Mt,T)):mat386(o.material,Mt,T);
+      if(Array.isArray(mm)?mm.some(x=>x):mm){const ms=Array.isArray(mm)?mm.map(x=>x||new THREE.MeshBasicMaterial({visible:false})):mm,geo=geo386(g,G);
+        const n=o.isMesh?new THREE.Mesh(geo,ms):o.isLineSegments?new THREE.LineSegments(geo,ms):o.isLineLoop?new THREE.LineLoop(geo,ms):new THREE.Line(geo,ms);
+        n.matrixAutoUpdate=false;n.matrix.fromArray(o.matrixWorld.elements);n.matrix.decompose(n.position,n.quaternion,n.scale);n.castShadow=!!o.isMesh&&o.castShadow!==false;n.receiveShadow=!!o.isMesh;n.renderOrder=o.renderOrder||0;n.name=o.name||'';
+        if(!o.isMesh&&ms.isLineDashedMaterial)n.computeLineDistances();out.add(n)}}
+    o.children.forEach(walk)})(root);return out}
+const $=s=>document.querySelector(s),card=$('#card'),lst=$('#lst'),stage=$('#stage');
+let sel=null,tour=null,pins=[],showPins=true,go;
+const PJ=id=>POSTES.find(p=>p.id===id);
+function show(p){sel=p;card.innerHTML=`<small>${p.z}</small><h2>${p.n}</h2><p>${p.f}</p><dl><dt>Matériel</dt><dd>${p.m}</dd>${p.c?`<dt>Cours liés</dt><dd>${p.c}</dd>`:''}</dl>`;[...lst.children].forEach(b=>b.classList.toggle('on',b.dataset.id===p.id));pins.forEach(q=>q.el.classList.toggle('on',q.p===p));if(go)go(p);}
+POSTES.forEach(p=>{const b=document.createElement('button');b.type='button';b.textContent=p.n;b.dataset.id=p.id;b.onclick=()=>{stopTour();show(p)};lst.appendChild(b)});
+function stopTour(){if(tour){clearInterval(tour);tour=null;$('#b-tour').classList.remove('on')}}
+show(POSTES[0]);
+/* ---------- disposition : origine, enregistrée (formateur : base partagée ; sinon cet appareil) ----------
+   Format enregistré : { v: 2, mach: [[id, poste, x, y, angle, L, P, H, modèle, nom], ...], maj }. Une disposition v 1 (V117) n'est pas reprise. */
+const LK='atl120';
+const host=(()=>{try{const p=window.parent;return p!==window&&(p.ATL120||p.ATL117)?(p.ATL120||p.ATL117):null}catch(e){return null}})();
+const canMove=()=>{if(!host){try{return sessionStorage.getItem('bac_role88')==='1'||localStorage.getItem('bac_role88')==='1'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)}catch(e){return false}}try{return !!host.prof()}catch(e){return false}};
+const clampX=x=>Math.min(HL,Math.max(0,+x||0)),clampY=y=>Math.min(HW,Math.max(0,+y||0));
+const MODS=['cabfix','cmo','robot','tuyau','roum','table','presse','rou25','phy','armoire','scie','scie2','rack','armb','meuble','passage','vireur','glb:plasma','glb:cisaille','glb:perceuse','glb:cintreuse','allee','porte-sec','porte-pie','porte-pie-i','porte-ss','porte-ss-i'];MODS.push(...MAQ.map(r=>r[0]));
+const num=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.min(b,Math.max(a,v)):d};
+function rec(a){a=up386(a);if(!Array.isArray(a)||typeof a[0]!=='string'||!a[0]||MODS.indexOf(a[8])<0)return null;return{id:a[0].slice(0,40),po:PJ(a[1])?a[1]:'',x:num(a[2],0,HL,HL/2),y:num(a[3],0,HW,HW/2),a:((Math.round(num(a[4],-3600,3600,0))%360)+360)%360,L:num(a[5],.1,HL,1),P:num(a[6],.1,HL,1),H:num(a[7],.02,9,1),mod:a[8],n:String(a[9]==null?'':a[9]).slice(0,80)}}
+const arr=m=>[m.id,m.po,m.x,m.y,m.a,m.L,m.P,m.H,m.mod,m.n];
+function listFrom(src){const o=[],seen={};src.forEach(a=>{const m=rec(a);if(m&&!seen[m.id]&&o.length<120){seen[m.id]=1;o.push(m)}});return o}
+let LIST=listFrom(MACH0);
+function readLocal(){try{const v=JSON.parse(localStorage.getItem(LK)||'null');return v&&v.v===2&&Array.isArray(v.mach)?v:null}catch(e){return null}}
+function applySaved(v){if(!v||v.v!==2||!Array.isArray(v.mach))return false;const h=v.hall||{},h0=[HL,HW];HL=num(h.L,10,120,HL0);HW=num(h.W,5,40,HW0);const o=listFrom(v.mach);if(!o.length){HL=h0[0];HW=h0[1];return false}if(!v.sat)sat386(o);LIST=o;return true}
+applySaved(readLocal());
+(function(){
+if(!window.THREE){$('#err').style.display='flex';return;}
+let R;try{R=new THREE.WebGLRenderer({antialias:true});}catch(e){$('#err').style.display='flex';return;}
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;stage.appendChild(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x1a2a31);S.fog=new THREE.Fog(0x1a2a31,70,150);
+const C=new THREE.PerspectiveCamera(48,1,.1,300);const O=new THREE.OrbitControls(C,R.domElement);O.enableDamping=true;O.maxPolarAngle=Math.PI*.495;O.maxDistance=110;
+const WX=x=>x-HL/2,WZ=y=>HW/2-y;
+const tex=(w,h,draw,rx,ry)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t};
+const rnd=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
+const blocks=tex(512,256,(g,w,h)=>{g.fillStyle='#8f9591';g.fillRect(0,0,w,h);for(let y=0;y<4;y++)for(let x=-1;x<3;x++){const v=128+rnd()*34|0;g.fillStyle=`rgb(${v},${v+3},${v})`;const X=x*256+(y%2?128:0);g.fillRect(X+3,y*64+3,250,58);for(let i=0;i<70;i++){g.fillStyle=`rgba(0,0,0,${rnd()*.1})`;g.fillRect(X+rnd()*250,y*64+rnd()*60,2,2)}}},28,4);
+const floor=tex(1024,1024,(g,w,h)=>{g.fillStyle='#8c9294';g.fillRect(0,0,w,h);for(let i=0;i<7000;i++){g.fillStyle=`rgba(${rnd()>.5?'255,255,255':'30,35,38'},${rnd()*.04})`;const s=rnd()*18;g.fillRect(rnd()*w,rnd()*h,s,s)}g.strokeStyle='rgba(30,35,40,.5)';g.lineWidth=2;g.strokeRect(0,0,w,h)},14,3);
+const M=(c,m=.1,r=.65,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r},o));
+const box=(p,w,h,d,mat,x,y,z,sh=true)=>{const a=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);a.position.set(x,y,z);a.castShadow=sh;a.receiveShadow=true;p.add(a);return a};
+const cyl=(p,r1,r2,h,mat,x,y,z,ax)=>{const a=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,24),mat);a.position.set(x,y,z);if(ax==='x')a.rotation.z=Math.PI/2;if(ax==='z')a.rotation.x=Math.PI/2;a.castShadow=true;a.receiveShadow=true;p.add(a);return a};
+/* ---------- halle (54,47 x 12 m, cotes TopSolid ; V387 : longueur HL et largeur HW réglables, halle reconstruite par buildHall) ---------- */
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(1,1),M(0xffffff,.05,.32,{map:floor}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
+const wallM=M(0xffffff,0,.95,{map:blocks}),hall=new THREE.Group();S.add(hall);
+const glassM=M(0x9fc3d6,.1,.15,{transparent:true,opacity:.55}),steel=M(0x7b8790,.75,.45),paint=M(0x46627a,.4,.55),duct=M(0xb9c2c8,.9,.3),gabM=M(0xa9b0ad,0,.9,{side:THREE.DoubleSide}),ledgeM=M(0x9aa1a6,.1,.8);
+const roofM=M(0x56626a,.25,.75,{side:THREE.DoubleSide}),skyM=new THREE.MeshBasicMaterial({color:0xdcebf2,side:THREE.DoubleSide});
+let roofH=true;
+function buildHall(){hall.children.slice().forEach(c=>{hall.remove(c);if(c.geometry)c.geometry.dispose()});
+fl.scale.set(HL,HW,1);floor.repeat.set(14*HL/HL0,3*HW/HW0);
+box(hall,HL,EH,.2,wallM,0,EH/2,-HW/2-.1,false);const nearW=box(hall,HL,EH,.2,wallM,0,EH/2,HW/2+.1,false);nearW.userData.cut=1;
+[-HL/2-.1,HL/2+.1].forEach(x=>box(hall,.2,EH,HW+.4,wallM,x,EH/2,0,false));
+const gab=new THREE.Shape();gab.moveTo(-HW/2-.2,0);gab.lineTo(HW/2+.2,0);gab.lineTo(0,RH-EH);gab.closePath();
+[-HL/2-.1,HL/2+.1].forEach(x=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(gab),gabM);m.rotation.y=Math.PI/2;m.position.set(x,EH,0);hall.add(m)});
+// fenêtres basses du pignon de la zone chantier (x = HL)
+for(let z=-HW/2+1.8;z<=HW/2-1.6;z+=2.8)box(hall,.05,1.4,2.2,glassM,HL/2-.02,1.6,z,false);
+// mur du couloir (y = 0) : muret haut et grosse gaine de ventilation ; petite gaine côté cisaille
+box(hall,Math.max(1,HL-12),.25,1.2,ledgeM,0,3.1,HW/2-.6);
+cyl(hall,.35,.35,Math.max(1,HL-14),duct,WX(7+(HL-14)/2),3.6,HW/2-.6,'x');cyl(hall,.25,.25,Math.max(1,HL-6),duct,WX(3+(HL-6)/2),5.2,-HW/2+.4,'x');
+// charpente (une ferme tous les 6 m environ) et toiture
+const nf=Math.max(2,Math.round(HL/6));for(let i=0;i<=nf;i++){const x=-HL/2+i*HL/nf;[-HW/2+.2,HW/2-.2].forEach(z=>box(hall,.3,EH,.3,paint,x,EH/2,z));const beam=(z1,y1,z2,y2,t)=>{const l=Math.hypot(z2-z1,y2-y1),a=box(hall,.12,t,l,steel,x,(y1+y2)/2,(z1+z2)/2);a.rotation.x=-Math.atan2(y2-y1,z2-z1)};beam(-HW/2,EH,0,RH,.2);beam(0,RH,HW/2,EH,.2);beam(-HW/2,EH,HW/2,EH,.12)}
+const pane=(z1,y1,z2,y2,mat)=>{const g=new THREE.BufferGeometry(),a=[-HL/2,y1,z1,HL/2,y1,z1,HL/2,y2,z2,-HL/2,y2,z2];g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();const m=new THREE.Mesh(g,mat);hall.add(m);return m};
+pane(-HW/2,EH,0,RH,roofM);pane(0,RH,HW/2,EH,skyM);
+Object.assign(sun.shadow.camera,{left:-HL/2-4,right:HL/2+4,top:HW/2+4,bottom:-HW/2-4});sun.shadow.camera.updateProjectionMatrix();
+roofTop(roofH)}
+S.add(new THREE.HemisphereLight(0xeaf3fa,0x5c5a52,.72));const sun=new THREE.DirectionalLight(0xfff6e6,.85);sun.position.set(-14,30,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-32,right:32,top:16,bottom:-16,far:90});sun.shadow.bias=-.0006;S.add(sun);
+for(let x=-24;x<=24;x+=12){const l=new THREE.PointLight(0xfff1dd,.28,26,2);l.position.set(x,6,0);S.add(l)}
+buildHall();
+// le passage piéton est une « machine » déplaçable (modèle passage)
+/* ---------- fabriques de machines (formes simples) ---------- */
+const red=M(0xb5261c,0,.6,{transparent:true,opacity:.85,side:THREE.DoubleSide}),rail=M(0x23282c,.6,.5),dark=M(0x23282c,.6,.5),blue=M(0x1f5fa8,.25,.45),white=M(0xe8eaea,.05,.5),grey=M(0x7d8489,.4,.5),orange=M(0xd86c1b,.2,.5),green=M(0x1c8a5a,.2,.5),yellow=M(0xe5b81e,.3,.5),parp=M(0xc9cbc6,0,.9),wood=M(0xc49a5a,0,.8);
+/* V387 : porte battante (cadre, vantail, poignée côté opposé à la charnière ; issue de secours : panneau vert au-dessus), posée sur la face intérieure du mur */
+function door387(g,L,H,c,hs,ss){const fr=M(0x3d4448,.5,.5);[-L/2-.04,L/2+.04].forEach(x=>box(g,.08,H+.06,.14,fr,x,(H+.06)/2,0));box(g,L+.16,.08,.14,fr,0,H+.04,0);box(g,L,H,.05,M(c,.35,.5),0,H/2,0);box(g,.12,.03,.12,M(0x9aa3a8,.8,.3),-hs*(L/2-.12),1.05,0,false);if(ss){box(g,.42,.16,.13,M(0x1c8a5a,.1,.5),0,H+.26,0);box(g,.3,.05,.135,M(0xffffff,0,.6),0,H+.26,0,false)}}
+const FAB={
+meuble(g,L,P,H){const n=Math.max(1,Math.round(L/1));for(let i=0;i<n;i++)box(g,L/n-.04,H,P,blue,-L/2+(i+.5)*L/n,H/2,0)},
+passage(g,L,P,H){box(g,L,.012,P,M(0x2f7d4f,0,.9),0,.007,0,false);const y=M(0xd8a51b,0,.8);[-P/2+.05,P/2-.05].forEach(z=>box(g,L,.014,.08,y,0,.009,z,false))},
+vireur(g,L,P,H){box(g,L*.55,.25,P,grey,-L*.2,.125,0);box(g,.3,H*.85,P*.6,blue,-L*.3,H*.42,0);cyl(g,H*.36,H*.36,.08,M(0x8d959a,.85,.3),L*.02,H*.7,0,'x')},
+cabfix(g,L,P,H){ // cases en parpaing : cloisons relevées dans TopSolid (rangées y 1,8-4,0 / 4,1-5,8 / 5,9-7,65 ; colonnes tous les 1,74 m)
+  const ox=-L/2,oz=P/2,wall=(x0,x1,y0,y1)=>box(g,x1-x0,H,y1-y0,parp,ox+(x0+x1)/2,H/2,oz-(y0+y1)/2);
+  wall(0,8.76,1.7,1.8);wall(0,8.76,4.0,4.1);wall(0,8.76,5.825,5.925);wall(8.66,8.76,0,7.65);wall(0,.1,1.8,7.65);
+  [1.65,3.39,5.13,6.9].forEach(x=>wall(x,x+.1,1.8,7.65));
+  for(let c=0;c<5;c++)for(let r=0;r<3;r++){const x=.1+c*1.74+.8,y=[1.8,4.1,5.925][r];box(g,1.4,.04,.5,dark,ox+x,.85,oz-(y+.4));box(g,.04,1.6,1.4,red,ox+x,1.1,oz-([1.8,4.1,5.925][r]+([2.2,1.725,1.725][r])/2))}
+},
+cmo(g,L,P,H){const n=6,w=L/n;for(let i=0;i<n;i++){const x=-L/2+w*i+w/2;[[-w/2,-P/2],[w/2,-P/2],[-w/2,P/2],[w/2,P/2]].forEach(q=>box(g,.06,H,.06,rail,x+q[0],H/2,q[1]));box(g,w,.06,.06,rail,x,H,-P/2);box(g,w,.06,.06,rail,x,H,P/2);box(g,.06,.06,P,rail,x-w/2,H,0);box(g,w-.1,H-.5,.03,dark,x,1.15,-P/2);box(g,.03,H-.5,P-.1,dark,x-w/2,1.15,0);box(g,w-.2,1.6,.03,red,x,1.2,P/2-.02);box(g,1.2,.06,.8,dark,x,.85,-P/2+.6);box(g,1,.3,1,wood,x,H+.2,0)}},
+robot(g,L,P,H){const f=(x,z)=>box(g,.1,H,.1,blue,x,H/2,z);[[-L/2,-P/2],[L/2,-P/2],[-L/2,P/2],[L/2,P/2]].forEach(q=>f(...q));box(g,L,2.2,.04,white,0,1.5,-P/2);box(g,.04,2.2,P,white,L/2,1.5,0);box(g,.04,2.2,P,white,-L/2,1.5,0);box(g,L-2.5,2.2,.04,white,1.2,1.5,P/2);box(g,2.3,2,.03,M(0x7a3b1f,0,.2,{transparent:true,opacity:.35}),-L/2+1.2,1.4,P/2);cyl(g,.35,.42,.3,M(0x2b5a9a,.3,.45),0,.15,-.6);const cen=new THREE.Group();cen.position.set(0,.3,-.6);g.add(cen);cyl(cen,.24,.28,.5,M(0x2b5a9a,.3,.45),0,.25,0);const arm=(l,rx,x,y,z,pa)=>{const a=new THREE.Group();a.position.set(x,y,z);a.rotation.x=rx;pa.add(a);box(a,.22,l,.22,M(0xeef0f0,.2,.4),0,l/2,0);cyl(a,.13,.13,.26,dark,0,0,0,'x');return a};const u=arm(1,.35,0,.55,0,cen),f2=arm(.85,1.45,0,1,0,u);arm(.28,.5,0,.85,0,f2);box(g,1.5,.75,1,dark,0,.38,1)},
+tuyau(g,L,P,H){[[-L/2+.1,-P/2+.1],[L/2-.1,-P/2+.1],[-L/2+.1,P/2-.1],[L/2-.1,P/2-.1]].forEach(q=>box(g,.08,H,.08,grey,q[0],H/2,q[1]));const tm=M(0xc7ccd0,.85,.3);cyl(g,.08,.08,L-.2,tm,0,1.2,0,'x');cyl(g,.06,.06,L-.2,tm,0,2.1,-.6,'x');cyl(g,.08,.08,1.6,tm,-L/2+.6,1.9,0);cyl(g,.06,.06,P-.2,tm,L/2-.8,.9,0,'z')},
+table(g,L,P,H){box(g,L,.1,P,M(0x2a2e31,.6,.42),0,H,0);[[-L/2+.1,-P/2+.1],[L/2-.1,-P/2+.1],[-L/2+.1,P/2-.1],[L/2-.1,P/2-.1]].forEach(q=>box(g,.1,H,.1,dark,q[0],H/2,q[1]));box(g,.25,.15,.2,blue,L/2-.3,H+.12,P/2-.2)},
+presse(g,L,P,H){const bl=M(0x214f83,.3,.45);[-L/2+.12,L/2-.12].forEach(x=>box(g,.22,H,P*.8,bl,x,H/2,-.1));box(g,L,.5,.3,bl,0,.65,.05);box(g,L,.5,.28,bl,0,1.75,.05);box(g,L-.2,.11,.11,M(0x8d959a,.85,.3),0,.98,.05);box(g,L-.2,.12,.05,M(0x9ca4a9,.85,.3),0,1.42,.05);box(g,.5,1.5,.5,grey,L/2+.1,.75,-.3);box(g,.5,.34,.05,M(0x14181c,.3,.3),L/2-.3,1.55,P/2-.1)},
+rou25(g,L,P,H){const gr=M(0x356287,.3,.45),rl=M(0xb6bdc1,.92,.22);[-L/2+.2,L/2-.6].forEach(x=>box(g,.35,1.05,.85,gr,x,.52,0));cyl(g,.11,.11,L-.9,rl,-.2,.95,0,'x');cyl(g,.1,.1,L-.9,rl,-.2,.72,-.22,'x');cyl(g,.1,.1,L-.9,rl,-.2,.72,.22,'x');box(g,.45,.75,.7,dark,L/2-.2,.38,0)},
+roum(g,L,P,H){const gr=M(0x356287,.3,.45),rl=M(0xb6bdc1,.92,.22);[-L/2+.1,L/2-.1].forEach(x=>box(g,.2,.8,.5,gr,x,.4,0));cyl(g,.07,.07,L-.3,rl,0,.78,0,'x');cyl(g,.07,.07,L-.3,rl,0,.6,-.14,'x');cyl(g,.07,.07,L-.3,rl,0,.6,.14,'x')},
+phy(g,L,P,H){const c=M(0x3b6e4f,.3,.5);box(g,L,.4,P,c,0,.2,0);[-L/2+.15,L/2-.15].forEach(x=>box(g,.3,H-.4,.4,c,x,H/2,0));box(g,L,.5,P*.8,c,0,H-.25,0);cyl(g,.18,.18,.6,M(0xcfd5d8,.95,.2),0,H-.8,0);box(g,L-.6,.12,P*.6,M(0x8d959a,.85,.3),0,.9,0)},
+armoire(g,L,P,H){box(g,L,H,P,M(0x8d9398,.4,.45),0,H/2,0)},
+scie(g,L,P,H){box(g,L,.75,P*.6,M(0x6b6f72,.3,.5),0,.37,0);box(g,1.2,.6,.5,yellow,.3,1.05,0);box(g,L,.05,.1,M(0x8a9196,.75,.35),0,.8,-P/2+.2);for(let i=0;i<6;i++)cyl(g,.04,.04,P*.6,grey,-L/2+.3+i*(L-.6)/5,.82,0,'z')},
+scie2(g,L,P,H){box(g,L*.4,.75,P*.6,M(0x3f6f55,.3,.5),0,.37,0);box(g,.9,.3,.25,white,0,1.1,0);box(g,L,.05,.08,M(0x8a9196,.75,.35),0,.8,0)},
+rack(g,L,P,H){const b=M(0x295d90,.3,.5),o=M(0xd8662c,.3,.5);[-L/2,L/2].forEach(x=>[-P/2,P/2].forEach(z=>box(g,.08,H,.08,b,x,H/2,z)));for(let y=0;y<4;y++){box(g,L,.05,.08,o,0,.4+y*.5,-P/2);box(g,L,.05,.08,o,0,.4+y*.5,P/2);for(let i=0;i<5;i++)cyl(g,.03,.03,L-.1,i%2?yellow:grey,0,.47+y*.5,-P/2+.15+i*(P-.3)/4,'x')}},
+allee(g,L,P,H){const y=M(0xe5b81e,0,.8),gr=M(0x9aa0a3,0,.95,{transparent:true,opacity:.35});box(g,L,.008,P,gr,0,.005,0,false);[-P/2+.05,P/2-.05].forEach(z=>box(g,L,.014,.1,y,0,.009,z,false))},
+'porte-sec'(g,L,P,H){const fr=M(0x4b545a,.5,.5),pn=M(0xbfc6ca,.45,.45);[-L/2-.05,L/2+.05].forEach(x=>box(g,.1,H+.1,.14,fr,x,(H+.1)/2,0));box(g,L+.2,.12,.14,fr,0,H+.06,0);box(g,L,H,.05,pn,0,H/2,0);for(let y=.5;y<H-.05;y+=.5)box(g,L,.025,.07,fr,0,y,0,false)},
+'porte-pie'(g,L,P,H){door387(g,L,H,0x5b7c99,-1)},'porte-pie-i'(g,L,P,H){door387(g,L,H,0x5b7c99,1)},'porte-ss'(g,L,P,H){door387(g,L,H,0xd5d7cf,-1,1)},'porte-ss-i'(g,L,P,H){door387(g,L,H,0xd5d7cf,1,1)},
+armb(g,L,P,H){const n=Math.max(1,Math.round(L/1));for(let i=0;i<n;i++){box(g,L/n-.04,H,P,blue,-L/2+(i+.5)*L/n,H/2,0)}cyl(g,.11,.11,1.5,green,L/2+.3,.75,.2);cyl(g,.11,.11,1.5,M(0x9aa3a8,.6,.4),L/2+.6,.75,.2)}
+};
+/* ---------- machines : groupes déplaçables, construits depuis LIST ---------- */
+const MACHS=[];const loader=window.THREE.GLTFLoader?new THREE.GLTFLoader():null;const GLB={};
+let pm=null,mov=false,cur=null,drag=null,dirty=false;
+function placeholder(g,L,P,H){box(g,L,H,P,M(0x6e7a80,.3,.6,{transparent:true,opacity:.6}),0,H/2,0)}
+function glb(k){return GLB[k]=GLB[k]||fetch('img/atelier/'+k+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>new Promise((ok,ko)=>{const s=atob(j.glb),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);loader.parse(u.buffer,'',ok,ko)}))}
+/* V409 : maquettes détaillées à la demande sur téléphone ou petit appareil */
+const LZ409={on:(()=>{try{return matchMedia('(max-width:760px)').matches||(navigator.deviceMemory>0&&navigator.deviceMemory<=4)}catch(e){return false}})()};
+setTimeout(()=>{try{const q=document.getElementById('b-pin');if(matchMedia('(max-width:760px)').matches&&q&&q.classList.contains('on'))q.click()}catch(e){}/* téléphone : étiquettes masquées au départ (elles se chevauchaient) */const b=document.getElementById('b-maq409');if(!b)return;b.hidden=!LZ409.on;b.addEventListener('click',()=>{LZ409.on=false;b.hidden=true;MACHS.forEach(g=>{if(g.userData.glb===2){g.userData.want409=1;fill(g)}})})},0);
+window.__lz409=()=>{const c={};MACHS.forEach(g=>{const k=String(g.userData.glb);c[k]=(c[k]||0)+1});return c};
+function fill(g){const m=g.userData.m,body=g.userData.body;body.clear();
+  if(m.mod.startsWith('maq:')&&LZ409.on&&!g.userData.want409&&!MQ[m.mod]){placeholder(body,m.L,m.P,m.H);g.userData.glb=2;return}
+  if(m.mod.startsWith('maq:')){placeholder(body,m.L,m.P,m.H);g.userData.glb=0;maq386(m.mod).then(o0=>{if(g.userData.dead)return;const o=o0.clone(true);const bb=new THREE.Box3().setFromObject(o),ct=bb.getCenter(new THREE.Vector3());o.position.set(-ct.x,0,-ct.z);body.clear();body.add(o);const sz=bb.getSize(new THREE.Vector3());m.L=+sz.x.toFixed(2);m.P=+sz.z.toFixed(2);m.H=+Math.max(.02,bb.max.y).toFixed(2);g.userData.shape();g.userData.glb=1;pinsUpd();if(cur===g)selM(g)}).catch(e=>{if(g.userData.dead)return;g.userData.glb=-1;g.userData.err=String(e&&e.message||e);body.clear();(FAB[OLD386[m.mod]]||placeholder)(body,m.L,m.P,m.H)})}
+  else if(m.mod.startsWith('glb:')){placeholder(body,m.L,m.P,m.H);g.userData.glb=0;if(loader)glb(m.mod.slice(4)).then(gl=>{if(g.userData.dead)return;const o=gl.scene.clone(true);o.traverse(c=>{if(c.isMesh){c.castShadow=true;c.receiveShadow=true}});const bb=new THREE.Box3().setFromObject(o),ct=bb.getCenter(new THREE.Vector3());o.position.set(-ct.x,-bb.min.y,-ct.z);body.clear();body.add(o);envFix(o);const sz=bb.getSize(new THREE.Vector3());m.L=+sz.x.toFixed(2);m.P=+sz.z.toFixed(2);m.H=+sz.y.toFixed(2);g.userData.shape();g.userData.glb=1;pinsUpd();if(cur===g)selM(g)}).catch(()=>{g.userData.glb=-1})}
+  else{(FAB[m.mod]||placeholder)(body,m.L,m.P,m.H);if(pm)envFix(body)}}
+function build(m){const g=new THREE.Group();g.userData={m};S.add(g);const body=new THREE.Group();g.add(body);g.userData.body=body;
+  const hit=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({visible:false}));hit.userData.hit=true;g.add(hit);g.userData.hitM=hit;
+  const ring=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,.02,1)),new THREE.LineBasicMaterial({color:0xf0a23c}));ring.position.y=.03;ring.visible=false;g.add(ring);g.userData.ring=ring;
+  g.userData.shape=()=>{const h=Math.max(m.H,.3);hit.geometry.dispose();hit.geometry=new THREE.BoxGeometry(m.L,h,m.P);hit.position.y=h/2;ring.geometry.dispose();ring.geometry=new THREE.EdgesGeometry(new THREE.BoxGeometry(m.L+.1,.02,m.P+.1))};
+  g.userData.shape();fill(g);setPose(g);MACHS.push(g);return g}
+function unbuild(g){g.userData.dead=1;S.remove(g);const i=MACHS.indexOf(g);if(i>=0)MACHS.splice(i,1)}
+function rebuild(){MACHS.slice().forEach(unbuild);LIST.forEach(build)}
+function setPose(g){const m=g.userData.m;g.position.set(WX(m.x),0,WZ(m.y));g.rotation.y=m.a*Math.PI/180}
+LIST.forEach(build);
+/* emplacement des étiquettes : centre des machines du poste */
+function postePos(po){const ms=MACHS.filter(g=>g.userData.m.po===po);if(!ms.length)return null;let x=0,z=0,h=0;ms.forEach(g=>{x+=g.position.x;z+=g.position.z;h=Math.max(h,g.userData.m.H)});return [x/ms.length,h,z/ms.length]}
+POSTES.forEach(p=>{const e=document.createElement('button');e.type='button';e.className='pin';e.textContent=p.n;e.onclick=()=>{stopTour();show(p)};stage.appendChild(e);pins.push({p,el:e,v:new THREE.Vector3()})});
+function pinsUpd(){pins.forEach(q=>{const a=postePos(q.p.id);q.off=!a;if(a)q.v.set(a[0],a[1]+.25,a[2])})}pinsUpd();
+pins.forEach(q=>q.el.classList.toggle('on',q.p===sel));
+let fly=null;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;const flyTo=(pos,tar,d=1200)=>{if(reduced){C.position.copy(pos);O.target.copy(tar);return}fly={p0:C.position.clone(),t0:O.target.clone(),p1:pos,t1:tar,s:performance.now(),d}};
+go=p=>{if(mov)return;const a=postePos(p.id);if(!a)return;roofTop(false);setB('');const sd=a[2]>0?-1:1;flyTo(new THREE.Vector3(a[0]+4,4.2,a[2]+sd*6.5),new THREE.Vector3(a[0],1.1,a[2]))};
+const setB=id=>['b-all','b-plan','b-pov'].forEach(b=>$('#'+b).classList.toggle('on',b===id));
+const ALL=[new THREE.Vector3(),new THREE.Vector3(0,0,0)],PLAN=[new THREE.Vector3(),new THREE.Vector3(0,0,0)];
+function fit(){const t=Math.tan(C.fov*Math.PI/360),dL=(HL*.56)/(t*C.aspect),dW=(HW*.62)/t,d=Math.max(dL,dW);ALL[0].set(-d*.06,d*.82,d*.5);PLAN[0].set(0,Math.max(HL*.53/(t*C.aspect),HW*.6/t),.1)}
+$('#b-all').onclick=()=>{if(mov)return;stopTour();setB('b-all');roofTop(true);flyTo(ALL[0].clone(),ALL[1].clone())};
+$('#b-plan').onclick=()=>{stopTour();setB('b-plan');roofTop(true);flyTo(PLAN[0].clone(),PLAN[1].clone())};
+$('#b-pov').onclick=()=>{if(mov)return;stopTour();setB('b-pov');roofTop(false);flyTo(new THREE.Vector3(WX(9.5),1.65,WZ(8.6)),new THREE.Vector3(WX(30),1.6,WZ(5)))};
+function roofTop(h){roofH=h;hall.children.forEach(m=>{if(m.userData.cut){m.scale.y=h?.18:1;m.position.y=h?EH*.09:EH/2;return}if(m.material===skyM||m.material===roofM||m.position.y>=EH-.01||(m.geometry&&m.geometry.type==='ShapeGeometry'))m.visible=!h})}
+$('#b-tour').onclick=()=>{if(mov)return;if(tour){stopTour();return}$('#b-tour').classList.add('on');let i=0;show(POSTES[i]);tour=setInterval(()=>{i=(i+1)%POSTES.length;show(POSTES[i])},5500)};
+$('#b-pin').onclick=()=>{showPins=!showPins;$('#b-pin').classList.toggle('on',showPins);pins.forEach(q=>q.el.style.display=showPins?'':'none')};
+fit();setB('b-all');C.position.copy(ALL[0]);O.target.copy(ALL[1]);roofTop(true);
+function envFix(o){o.traverse(c=>{if(c.isMesh&&c.material&&c.material.isMeshStandardMaterial){c.material.envMapIntensity=c.material.metalness>.6?.95:.3}})}
+try{const env=new THREE.WebGLCubeRenderTarget(256,{format:THREE.RGBFormat,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,encoding:THREE.sRGBEncoding}),cc=new THREE.CubeCamera(.5,120,env);cc.position.set(0,3.5,0);S.add(cc);roofTop(false);cc.update(R,S);roofTop(true);pm=new THREE.PMREMGenerator(R);S.environment=pm.fromCubemap(env.texture).texture;envFix(S)}catch(e){}
+const size=()=>{const r=stage.getBoundingClientRect();R.setSize(r.width,r.height);C.aspect=r.width/Math.max(1,r.height);C.updateProjectionMatrix();fit()};if(window.ResizeObserver)new ResizeObserver(size).observe(stage);else addEventListener('resize',size);size();C.position.copy(ALL[0]);O.target.copy(ALL[1]);
+/* ---------- mode « Déplacer machines » : glisser, tourner, régler, ajouter, supprimer ---------- */
+let ORIG=JSON.stringify(LIST.map(arr)),ORIGH=[HL,HW];
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitP=new THREE.Vector3();
+const bMov=$('#b-mov');if(canMove())bMov.hidden=false;
+const flat=m=>m.mod==='passage'||m.mod==='allee'||isDoor(m),label=m=>m.n||(PJ(m.po)?PJ(m.po).n:m.id),fr=v=>(+v).toFixed(2).replace('.',',');
+function quad(m){const t=m.a*Math.PI/180,c=Math.cos(t),s=Math.sin(t);return [[1,1],[-1,1],[-1,-1],[1,-1]].map(k=>{const a=k[0]*m.L/2,b=k[1]*m.P/2;return [m.x+a*c-b*s,m.y+a*s+b*c]})}
+function sat(A,B){for(const q of [A,B])for(let i=0;i<4;i++){const j=(i+1)%4,nx=q[j][1]-q[i][1],ny=q[i][0]-q[j][0];let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;A.forEach(v=>{const d=v[0]*nx+v[1]*ny;a0=Math.min(a0,d);a1=Math.max(a1,d)});B.forEach(v=>{const d=v[0]*nx+v[1]*ny;b0=Math.min(b0,d);b1=Math.max(b1,d)});if(a1<=b0+.02||b1<=a0+.02)return false}return true}
+function foot(g){const q=quad(g.userData.m),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]);return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]}
+/* V387 : « !texte » = message tel quel ; sinon « touche … ». Portes : rien devant (battement ou 1 m), issue de secours et passage piéton de 0,80 m au moins */
+function clash(g){const m=g.userData.m,q=quad(m),out=[];if(!isDoor(m)&&q.some(p=>p[0]<-.01||p[0]>HL+.01||p[1]<-.01||p[1]>HW+.01))out.push('le mur de la halle');
+  if(isDoor(m)){const z=doorZone(m);MACHS.forEach(o=>{const n=o.userData.m;if(o!==g&&!flat(n)&&sat(z,quad(n)))out.push('!'+label(n)+' devant la porte')});if(/^porte-ss/.test(m.mod)&&m.L<.8)out.push('!issue de secours de moins de 0,80 m');if(/^porte-ss/.test(m.mod)&&inward(m))out.push('!issue de secours ouverte vers l\'intérieur (elle s\'ouvre normalement dans le sens de la sortie)');return out}
+  if(m.mod==='passage'&&Math.min(m.L,m.P)<.8)out.push('!passage piéton de moins de 0,80 m');if(flat(m))return out;
+  MACHS.forEach(o=>{const n=o.userData.m;if(o===g)return;if(isDoor(n)){if(sat(q,doorZone(n)))out.push('!devant '+label(n).toLowerCase());return}if(flat(n))return;if(sat(q,quad(n)))out.push(label(n))});return out}
+const isGlb=m=>/^(glb|maq):/.test(m.mod);
+function selM(g){if(g&&g.userData&&g.userData.glb===2&&!g.userData.want409){g.userData.want409=1;fill(g)}if(cur&&cur!==g)cur.userData.ring.visible=false;cur=g;armed(null);const F=['mvn','mvx','mvy','mva','mvl','mvd','mvh'];if(g){g.userData.ring.visible=true;const m=g.userData.m;$('#mvsel').textContent=label(m)+' ('+fr(m.L)+' × '+fr(m.P)+' × '+fr(m.H)+' m)';const V=[m.n,m.x.toFixed(2),m.y.toFixed(2),Math.round(m.a),m.L,m.P,m.H];F.forEach((id,i)=>{const e=$('#'+id);e.disabled=i>3&&(isGlb(m)||m.mod==='cabfix');if(document.activeElement!==e)e.value=V[i]});warn()}else{$('#mvsel').textContent='Cliquez une machine dans la vue, puis faites-la glisser.';$('#mvw').textContent='';F.forEach(id=>{$('#'+id).value=''})}$('#mvdr').hidden=!(g&&hinged(g.userData.m));planUpd()}
+function warn(){const w=$('#mvw');if(!cur){w.textContent='';return}const c=clash(cur);w.textContent=c.length?'Attention : '+c.map(s=>s[0]==='!'?s.slice(1):'touche '+s).join(', ')+'.':'';cur.userData.ring.material.color.set(c.length?0xe5484d:0xf0a23c)}
+function touch(){dirty=true;$('#mvs').textContent='Changements non enregistrés.'}
+function moved(g){if(isDoor(g.userData.m))wallSnap(g.userData.m);setPose(g);pinsUpd();touch();selM(g)}
+/* confirmation en deux clics (les fenêtres confirm() ne s'ouvrent pas dans une page publiée) */
+let arm=null;function armed(b){if(arm&&arm!==b){arm.textContent=arm.dataset.t;arm.classList.remove('on');clearTimeout(arm._t)}arm=b}
+function twice(b,ask,fn){if(arm===b){armed(null);fn();return}armed(b);b.dataset.t=b.dataset.t||b.textContent;b.textContent=ask;b.classList.add('on');b._t=setTimeout(()=>{if(arm===b)armed(null)},5000)}
+function setMov(on){mov=on;document.body.classList.toggle('mov',on);bMov.classList.toggle('on',on);if(on){stopTour();roofTop(true);setB('b-plan');flyTo(PLAN[0].clone(),PLAN[1].clone());$('#mvs').textContent=host?'Enregistrement dans la base partagée de l\'application.':'Enregistrement sur cet appareil.'}else{selM(null);drag=null;O.enabled=true}}
+function revert(){HL=ORIGH[0];HW=ORIGH[1];LIST=listFrom(JSON.parse(ORIG));cur=null;rebuild();hallChanged();dirty=false;selM(null)}
+bMov.onclick=()=>{if(mov&&dirty){twice(bMov,'Quitter sans enregistrer ?',()=>{revert();bMov.textContent=bMov.dataset.t;setMov(false)});return}setMov(!mov)};
+function pick(ev){const r=R.domElement.getBoundingClientRect();ndc.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,C)}
+R.domElement.addEventListener('pointerdown',ev=>{fly=null;stopTour();if(!mov)return;pick(ev);const hs=ray.intersectObjects(MACHS.map(g=>g.userData.hitM),false);if(!hs.length){selM(null);return}let g=hs[0].object.parent;const up=hs.find(h=>!flat(h.object.parent.userData.m)&&h.object.parent.userData.m.mod!=='cabfix');if(up)g=up.object.parent;selM(g);ray.ray.intersectPlane(plane,hitP);drag={g,dx:hitP.x-g.position.x,dz:hitP.z-g.position.z,id:ev.pointerId};O.enabled=false;try{R.domElement.setPointerCapture(ev.pointerId)}catch(e){}});
+R.domElement.addEventListener('pointermove',ev=>{if(!drag)return;pick(ev);if(!ray.ray.intersectPlane(plane,hitP))return;const m=drag.g.userData.m;m.x=clampX(Math.round((hitP.x-drag.dx+HL/2)*20)/20);m.y=clampY(Math.round((HW/2-(hitP.z-drag.dz))*20)/20);moved(drag.g)});
+const endDrag=()=>{if(drag){drag=null;O.enabled=true}};R.domElement.addEventListener('pointerup',endDrag);R.domElement.addEventListener('pointercancel',endDrag);
+const rot=d=>{if(!cur)return;const m=cur.userData.m;m.a=((Math.round(m.a+d)%360)+360)%360;moved(cur)};
+document.querySelectorAll('[data-rot]').forEach(b=>b.onclick=()=>rot(+b.dataset.rot));
+[['mvx','x'],['mvy','y'],['mva','a']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{if(!cur)return;const m=cur.userData.m,v=Math.max(0,+e.target.value||0);m[k]=k==='x'?clampX(v):k==='y'?clampY(v):((Math.round(v)%360)+360)%360;moved(cur)}));
+[['mvl','L',.1,HL],['mvd','P',.1,HL],['mvh','H',.02,9]].forEach(([id,k,a,b])=>$('#'+id).addEventListener('change',e=>{if(!cur)return;const m=cur.userData.m;if(isGlb(m)||m.mod==='cabfix')return;m[k]=num(e.target.value,a,b,m[k]);cur.userData.shape();fill(cur);moved(cur)}));
+$('#mvn').addEventListener('change',e=>{if(!cur)return;cur.userData.m.n=e.target.value.trim().slice(0,80);touch();selM(cur)});
+addEventListener('keydown',e=>{if(!mov||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='Escape')selM(null);if(e.key==='q'||e.key==='Q')rot(15);if(e.key==='e'||e.key==='E')rot(-15)});
+/* ajouter, supprimer */
+CAT.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c[0];$('#mvcat').appendChild(o)});
+let seq=0;function add(i){const c=CAT[i];if(!c)return null;if(LIST.length>=120){$('#mvs').textContent='120 machines au plus.';return null}seq++;const m=rec([c[2].replace(/^(glb|maq):/,'')+'-'+Date.now().toString(36)+seq,c[1],HL/2,HW/2,0,c[3],c[4],c[5],c[2],c[0]]);if(isDoor(m)){wallSnap(m);if(/^porte-ss/.test(m.mod))m.a=(m.a+180)%360}LIST.push(m);const g=build(m);pinsUpd();touch();selM(g);return g}
+$('#mv-add').onclick=()=>add(+$('#mvcat').value);
+function del(g){const m=g.userData.m;if(m.mod==='cabfix'){$('#mvs').textContent='Les cabines fixes ne se suppriment pas.';return false}LIST=LIST.filter(x=>x!==m);if(cur===g)cur=null;unbuild(g);pinsUpd();touch();selM(null);$('#mvs').textContent='« '+label(m)+' » supprimé. Changements non enregistrés.';return true}
+$('#mv-del').onclick=()=>{if(!cur){$('#mvs').textContent='Choisissez d\'abord une machine.';return}const g=cur;twice($('#mv-del'),'Oui, supprimer',()=>del(g))};
+async function save(){const v={v:2,mach:LIST.map(arr),maj:Date.now(),sat:1,hall:{L:HL,W:HW}};try{localStorage.setItem(LK,JSON.stringify(v))}catch(e){}let msg='Disposition enregistrée sur cet appareil.';if(host){try{await host.save(v);msg='Disposition enregistrée pour toute la classe.'}catch(e){msg='Base partagée indisponible : disposition gardée sur cet appareil seulement.'}}ORIG=JSON.stringify(LIST.map(arr));ORIGH=[HL,HW];dirty=false;$('#mvs').textContent=msg}
+$('#mv-save').onclick=save;
+$('#mv-undo').onclick=()=>{revert();$('#mvs').textContent='Changements annulés.'};
+$('#mv-reset').onclick=()=>twice($('#mv-reset'),'Confirmer : disposition d\'origine',()=>{HL=HL0;HW=HW0;LIST=listFrom(MACH0);cur=null;rebuild();hallChanged();selM(null);touch();$('#mvs').textContent='Disposition d\'origine : pensez à enregistrer.'});
+$('#mv-copy').onclick=async()=>{const t=JSON.stringify({v:2,mach:LIST.map(arr),hall:{L:HL,W:HW}});const ta=$('#mvt');ta.hidden=false;ta.value=t;ta.select();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(e2){}}$('#mvs').textContent=ok?'Disposition copiée : collez-la dans votre message à Claude.':'Sélectionnez le texte ci-dessous puis Ctrl + C.'};
+/* disposition partagée (formateur) */
+if(host&&host.load){host.load().then(v=>{if(!dirty&&applySaved(v)){ORIG=JSON.stringify(LIST.map(arr));ORIGH=[HL,HW];cur=null;rebuild();hallChanged()}}).catch(()=>{})}
+const proj=new THREE.Vector3();
+/* ---------- V397 : marcher dans l'atelier (flèches du clavier ; pavé fléché sur téléphone ; glisser = regarder autour) ----------
+   Yeux à 1,65 m ; 1,4 m/s (×2,2 avec Maj) ; 75°/s pour tourner ; on ne traverse ni les murs ni les machines (empreinte + 0,25 m),
+   les passages, allées et portes restent franchissables. La caméra regarde un point à 0,1 m devant elle : glisser fait tourner la tête. */
+const WK={on:false,k:{},p:{},t:0,save:null};
+function walkFree(x,z){const X=x+HL/2,Y=HW/2-z,r=.25;if(X<r||X>HL-r||Y<r||Y>HW-r)return false;
+  for(const g of MACHS){const m=g.userData.m;if(!m||flat(m)||isDoor(m))continue;const q=quad(m);let ins=false;
+    for(let i=0,j=q.length-1;i<q.length;j=i++){const a=q[i],b=q[j];if((a[1]>Y)!==(b[1]>Y)&&X<(b[0]-a[0])*(Y-a[1])/(b[1]-a[1])+a[0])ins=!ins;
+      const dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1,s=Math.max(0,Math.min(1,((X-a[0])*dx+(Y-a[1])*dy)/L2)),ex=a[0]+s*dx-X,ey=a[1]+s*dy-Y;if(ex*ex+ey*ey<r*r)return false}
+    if(ins)return false}
+  return true}
+function walkOn(on){if(on===WK.on)return;WK.on=on;WK.k={};WK.p={};const b=$('#b-walk');b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));$('#wpad').hidden=!on;document.querySelectorAll('#wpad button').forEach(x=>x.classList.remove('on'));
+  if(on){stopTour();if(mov)setMov(false);if(PL&&PL.on)planShow(false);fly=null;roofTop(false);setB('');WK.save=[O.enableZoom,O.enablePan,O.maxDistance,O.minDistance];
+    let x=C.position.x,z=C.position.z;if(C.position.y>3||!walkFree(x,z)){x=WX(9.5);z=WZ(8.6);if(!walkFree(x,z)){for(let k=1;k<400&&!walkFree(x,z);k++){x=WX(1+(k%50));z=WZ(1+((k/50)|0)*1.4)}}}
+    const d=new THREE.Vector3().subVectors(O.target,C.position);d.y=0;if(d.lengthSq()<1e-6)d.set(1,0,0);d.normalize();{const run=(dx,dz)=>{let k=0;for(;k<40&&walkFree(x+dx*.25*(k+1),z+dz*.25*(k+1));k++);return k};if(run(d.x,d.z)<8){let best=[d.x,d.z,run(d.x,d.z)];for(let q=0;q<16;q++){const t=q*Math.PI/8,c=Math.cos(t),s2=Math.sin(t),n=run(c,s2);if(n>best[2])best=[c,s2,n]}d.set(best[0],0,best[1])}}/* V410 : départ face à l'espace libre */
+    C.position.set(x,1.65,z);O.target.set(x+d.x*.1,1.644,z+d.z*.1);O.enableZoom=false;O.enablePan=false;O.minDistance=.1;O.maxDistance=.1;O.update();WK.t=0;
+    try{R.domElement.setAttribute('tabindex','0');R.domElement.focus({preventScroll:true})}catch(e){}}
+  else if(WK.save){[O.enableZoom,O.enablePan,O.maxDistance,O.minDistance]=WK.save;WK.save=null}}
+function walkStep(n){if(!WK.on)return;if(fly){walkOn(false);return}const dt=WK.t?Math.min(.1,(n-WK.t)/1000):0;WK.t=n;if(!dt)return;
+  const K=WK.k,P=WK.p,run=K.Shift?2.2:1,f=(K.ArrowUp||P.f?1:0)-(K.ArrowDown||P.b?1:0),tu=(K.ArrowLeft||P.l?1:0)-(K.ArrowRight||P.r?1:0);if(!f&&!tu)return;
+  const d=new THREE.Vector3().subVectors(O.target,C.position);
+  if(tu){d.applyAxisAngle(new THREE.Vector3(0,1,0),tu*75*Math.PI/180*dt*(K.Shift?1.6:1))}
+  if(f){const h=new THREE.Vector3(d.x,0,d.z);if(h.lengthSq()>1e-9){h.normalize().multiplyScalar(f*1.4*run*dt);const x=C.position.x,z=C.position.z;
+    if(walkFree(x+h.x,z+h.z)){C.position.x+=h.x;C.position.z+=h.z}else if(walkFree(x+h.x,z)){C.position.x+=h.x}else if(walkFree(x,z+h.z)){C.position.z+=h.z}}}
+  C.position.y=1.65;O.target.copy(C.position).add(d)}
+$('#b-walk').onclick=()=>walkOn(!WK.on);
+['b-all','b-plan','b-pov','b-tour','b-pl2','b-mov'].forEach(id=>{const e=$('#'+id);if(e)e.addEventListener('click',()=>{if(id!=='b-walk')walkOn(false)},true)});
+const WKEYS=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Shift'];
+addEventListener('keydown',e=>{if(!WK.on||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))return;if(e.key==='Escape'){walkOn(false);return}if(WKEYS.indexOf(e.key)>=0){WK.k[e.key]=1;e.preventDefault()}});
+addEventListener('keyup',e=>{delete WK.k[e.key]});addEventListener('blur',()=>{WK.k={}});
+document.querySelectorAll('#wpad [data-wk]').forEach(b=>{const k=b.dataset.wk,on=v=>{if(v)WK.p[k]=1;else delete WK.p[k];b.classList.toggle('on',!!v)};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}on(1)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>on(0)));b.addEventListener('contextmenu',e=>e.preventDefault())});
+(function loop(n){requestAnimationFrame(loop);walkStep(n);if(fly){const q=Math.min(1,(n-fly.s)/(window.A11d?A11d(fly.d):fly.d)),k=q*q*(3-2*q);C.position.lerpVectors(fly.p0,fly.p1,k);O.target.lerpVectors(fly.t0,fly.t1,k);if(q>=1)fly=null}O.update();R.render(S,C);if(showPins){const r=stage.clientWidth,h=stage.clientHeight;pins.forEach(q=>{proj.copy(q.v).project(C);const vis=!q.off&&proj.z<1&&Math.abs(proj.x)<1&&Math.abs(proj.y)<1;q.el.style.display=vis?'':'none';if(vis){q.el.style.left=(proj.x*.5+.5)*r+'px';q.el.style.top=(-proj.y*.5+.5)*h+'px'}})}})(0);
+/* ---------- V387 : plan d'implantation coté (vue de dessus en 2D, normalisée) ----------
+   Pep : « Crée aussi une vue cotée (en respectant la norme) de l'atelier type plan d'implantation pour que je puisse placer plus
+   précisément mes machines et que je puisse moduler la taille de l'atelier, ajouter les portes, couloirs, etc » ; choix : dans l'atelier
+   3D, portes et allées, cotes de la machine choisie, impression PDF A3 avec cartouche.
+   Traits ISO 128 : murs coupés en trait fort (remplis), encombrements au sol en trait moyen, cotes, battements de porte et allées en
+   trait fin. Cotation ISO 129-1 : lignes d'attache écartées de la pièce, flèches pleines, chiffres au-dessus de la ligne de cote,
+   lisibles d'en bas ou de la droite ; cotes en mètres. Repère O, X, Y au coin intérieur des murs côté cabines fixes (axes justifiés).
+   Portes posées sur un mur (elles suivent le mur le plus proche), allées et passages au sol, taille de la halle réglable.
+   La machine choisie montre ses distances aux murs et à ses voisines (encombrements). Impression : l'application fabrique la feuille A3
+   (cadre ISO 5457, cartouche ISO 7200, nomenclature) par window.parent.ATL120.plan. */
+function isDoor(m){return /^porte-/.test(m.mod)}
+function hinged(m){return /^porte-(pie|ss)/.test(m.mod)}
+var PL=null;
+const TW=.2,BASE387={y0:0,yW:180,x0:270,xL:90},NRM387={y0:[0,1],yW:[0,-1],x0:[1,0],xL:[-1,0]};
+function nearWall(x,y){const d=[['y0',y],['yW',HW-y],['x0',x],['xL',HL-x]];d.sort((a,b)=>a[1]-b[1]);return d[0][0]}
+/* battant côté intérieur ? (le côté du battement est l'axe local −Z de la porte : BASE387 le tourne vers l'intérieur de la halle) */
+function inward(m){const w=m.dw||nearWall(m.x,m.y);return ((m.a-BASE387[w])%360+360)%360!==180}
+function wallSnap(m,keep){const inw=inward(m),w=keep&&m.dw?m.dw:nearWall(m.x,m.y),h=m.L/2;
+  if(w[0]==='y'){m.y=w==='y0'?0:HW;m.x=Math.min(Math.max(m.x,h),Math.max(h,HL-h))}else{m.x=w==='x0'?0:HL;m.y=Math.min(Math.max(m.y,h),Math.max(h,HW-h))}
+  m.a=(BASE387[w]+(inw?0:180))%360;m.dw=w;return m}
+/* zone à laisser libre devant une porte (côté intérieur) : battement de la porte, sinon 1 m de passage */
+function doorZone(m){const w=nearWall(m.x,m.y),n=NRM387[w],d=hinged(m)&&inward(m)?Math.max(m.L,.8):1;return quad({x:m.x+n[0]*d/2,y:m.y+n[1]*d/2,a:BASE387[w],L:m.L,P:d})}
+const esc387=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f387=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',');
+const ZS={fs:12,ar:8,lw:{k:2.2,m:1.3,f:.75},gap:3,ext:5,tg:3.5,d1:28,d2:54,cw:.55},ZP={fs:2.5,ar:2.5,lw:{k:.5,m:.35,f:.18},gap:1,ext:1.5,tg:.8,d1:7,d2:13,cw:.52};
+const box387=m=>{const q=quad(m),a=q.map(p=>p[0]),b=q.map(p=>p[1]);return [Math.min(...a),Math.max(...a),Math.min(...b),Math.max(...b)]};
+/* distances de la machine m aux murs et aux voisines (encombrements), dans les 4 directions : [direction, distance, de, à, milieu] */
+function gaps387(m){const b=box387(m),obs=LIST.filter(o=>o!==m&&!flat(o)).map(box387),ov=(a0,a1,b0,b1)=>Math.min(a1,b1)-Math.max(a0,b0)>.01,out=[];
+  const mid=(a0,a1,b0,b1)=>(Math.max(a0,b0)+Math.min(a1,b1))/2;
+  let e=0,c=(b[2]+b[3])/2;obs.forEach(o=>{if(o[1]<=b[0]+.001&&ov(b[2],b[3],o[2],o[3])&&o[1]>e){e=o[1];c=mid(b[2],b[3],o[2],o[3])}});out.push(['-X',b[0]-e,e,b[0],c]);
+  e=HL;c=(b[2]+b[3])/2;obs.forEach(o=>{if(o[0]>=b[1]-.001&&ov(b[2],b[3],o[2],o[3])&&o[0]<e){e=o[0];c=mid(b[2],b[3],o[2],o[3])}});out.push(['+X',e-b[1],b[1],e,c]);
+  e=0;c=(b[0]+b[1])/2;obs.forEach(o=>{if(o[3]<=b[2]+.001&&ov(b[0],b[1],o[0],o[1])&&o[3]>e){e=o[3];c=mid(b[0],b[1],o[0],o[1])}});out.push(['-Y',b[2]-e,e,b[2],c]);
+  e=HW;c=(b[0]+b[1])/2;obs.forEach(o=>{if(o[2]>=b[3]-.001&&ov(b[0],b[1],o[0],o[1])&&o[2]<e){e=o[2];c=mid(b[0],b[1],o[0],o[1])}});out.push(['+Y',e-b[3],b[3],e,c]);
+  return out}
+/* dessin du plan. V = { k : unités par mètre, ox, oy : position de O, Z : tailles (écran ZS en px, papier ZP en mm), print, sel, guides } */
+function planDraw(V){
+  const k=V.k,Z=V.Z,X=x=>V.ox+x*k,Y=y=>V.oy-y*k,n2=v=>(+v).toFixed(2),px=p=>[X(p[0]),Y(p[1])];
+  const ln=(x1,y1,x2,y2,w,da,c)=>`<line x1="${n2(x1)}" y1="${n2(y1)}" x2="${n2(x2)}" y2="${n2(y2)}" stroke="${c||'#000'}" stroke-width="${w}"${da?` stroke-dasharray="${da}"`:''}/>`;
+  const tx=(x,y,s,o={})=>`<text x="${n2(x)}" y="${n2(y)}" font-size="${n2(o.fs||Z.fs)}"${o.w?` font-weight="${o.w}"`:''} text-anchor="${o.a||'middle'}"${o.r?` transform="rotate(${o.r.toFixed(1)} ${n2(x)} ${n2(y)})"`:''}${o.halo?` stroke="#fff" stroke-width="${n2(Z.fs*.28)}" paint-order="stroke" stroke-linejoin="round"`:''} fill="${o.c||'#000'}" font-family="Calibri,Carlito,Arial,sans-serif">${esc387(s)}</text>`;
+  const poly=(pts,o={})=>`<polygon points="${pts.map(p=>n2(X(p[0]))+','+n2(Y(p[1]))).join(' ')}" fill="${o.fill||'none'}" stroke="${o.c||'#000'}" stroke-width="${o.w===undefined?Z.lw.m:o.w}"${o.da?` stroke-dasharray="${o.da}"`:''}/>`;
+  const arw=(x,y,ux,uy,c)=>{const a=Z.ar,b=a*.33;return `<polygon points="${n2(x)},${n2(y)} ${n2(x-ux*a-uy*b)},${n2(y-uy*a+ux*b)} ${n2(x-ux*a+uy*b)},${n2(y-uy*a-ux*b)}" fill="${c||'#000'}"/>`};
+  const rd=th=>{if(th>90)th-=180;else if(th<=-90)th+=180;if(Math.abs(th-90)<.5)th=-90;return th};
+  /* cote ISO 129-1 entre p1 et p2 (en px ou mm), ligne de cote décalée de d selon nv ; texte au-dessus, lisible d'en bas ou de la droite */
+  const dim=(p1,p2,nv,d,t,c)=>{let s='';const cc=c||'#000',sg=d<0?-1:1,A=[p1[0]+nv[0]*d,p1[1]+nv[1]*d],B=[p2[0]+nv[0]*d,p2[1]+nv[1]*d];
+    if(d){s+=ln(p1[0]+nv[0]*Z.gap*sg,p1[1]+nv[1]*Z.gap*sg,A[0]+nv[0]*Z.ext*sg,A[1]+nv[1]*Z.ext*sg,Z.lw.f,0,cc)+ln(p2[0]+nv[0]*Z.gap*sg,p2[1]+nv[1]*Z.gap*sg,B[0]+nv[0]*Z.ext*sg,B[1]+nv[1]*Z.ext*sg,Z.lw.f,0,cc)}
+    const L=Math.hypot(B[0]-A[0],B[1]-A[1]);if(L<.3)return s;const ux=(B[0]-A[0])/L,uy=(B[1]-A[1])/L,tw=t.length*Z.fs*Z.cw,ins=L>=2*Z.ar+2;
+    s+=ln(A[0],A[1],B[0],B[1],Z.lw.f,0,cc);
+    if(ins)s+=arw(A[0],A[1],-ux,-uy,cc)+arw(B[0],B[1],ux,uy,cc);
+    else s+=arw(A[0],A[1],ux,uy,cc)+arw(B[0],B[1],-ux,-uy,cc)+ln(A[0]-ux*Z.ar*1.8,A[1]-uy*Z.ar*1.8,A[0],A[1],Z.lw.f,0,cc)+ln(B[0],B[1],B[0]+ux*Z.ar*1.8,B[1]+uy*Z.ar*1.8,Z.lw.f,0,cc);
+    const th=rd(Math.atan2(uy,ux)*180/Math.PI),r=th*Math.PI/180,up=[Math.sin(r),-Math.cos(r)];let mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;
+    if(!ins||tw>L-2*Z.ar){const sh=L/2+Z.ar*1.8+tw/2+Z.fs*.3;mx+=ux*sh;my+=uy*sh}
+    return s+tx(mx+up[0]*Z.tg,my+up[1]*Z.tg,t,{r:th,c:cc,halo:!V.print})};
+  const sel=V.sel,SC='#c2410c';
+  /* murs, coupés aux portes */
+  const doors=LIST.map((m,i)=>[m,i]).filter(e=>isDoor(e[0])),G={y0:[],yW:[],x0:[],xL:[]};
+  doors.forEach(([m,i])=>{const w=nearWall(m.x,m.y),c=w[0]==='y'?m.x:m.y;G[w].push([c-m.L/2,c+m.L/2,m,i])});Object.values(G).forEach(a=>a.sort((p,q)=>p[0]-q[0]));
+  const t=TW,PT={y0:(u,d)=>[u,-d],yW:(u,d)=>[u,HW+d],x0:(u,d)=>[-d,u],xL:(u,d)=>[HL+d,u]},DOM={y0:[-t,HL+t],yW:[-t,HL+t],x0:[0,HW],xL:[0,HW]},IN={y0:[0,HL],yW:[0,HL],x0:[0,HW],xL:[0,HW]},OU={y0:[-t,HL+t],yW:[-t,HL+t],x0:[-t,HW+t],xL:[-t,HW+t]};
+  const segs=(lo,hi,g)=>{const o=[];let s=lo;g.forEach(q=>{const a=Math.max(lo,q[0]),b=Math.min(hi,q[1]);if(b>a){if(a>s)o.push([s,a]);s=Math.max(s,b)}});if(hi>s+1e-9)o.push([s,hi]);return o};
+  const solid=t*k<6,hid='h387'+(V.print?'p':'s'),fill=solid?(V.print?'#555':'#5b6266'):`url(#${hid})`,hs=Math.max(Z.fs*.45,3*Z.lw.f);
+  let s=solid?'':`<defs><pattern id="${hid}" patternUnits="userSpaceOnUse" width="${n2(hs)}" height="${n2(hs)}" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="${n2(hs)}" stroke="#000" stroke-width="${Z.lw.f}"/></pattern></defs>`;
+  let walls='';
+  Object.keys(PT).forEach(w=>{const p=PT[w];
+    segs(DOM[w][0],DOM[w][1],G[w]).forEach(([a,b])=>{walls+=poly([p(a,0),p(b,0),p(b,t),p(a,t)],{fill,c:'none',w:0})});
+    segs(IN[w][0],IN[w][1],G[w]).forEach(([a,b])=>{const A=px(p(a,0)),B=px(p(b,0));walls+=ln(A[0],A[1],B[0],B[1],Z.lw.k)});
+    segs(OU[w][0],OU[w][1],G[w]).forEach(([a,b])=>{const A=px(p(a,t)),B=px(p(b,t));walls+=ln(A[0],A[1],B[0],B[1],Z.lw.k)});
+    G[w].forEach(q=>[q[0],q[1]].forEach(u=>{const A=px(p(u,0)),B=px(p(u,t));walls+=ln(A[0],A[1],B[0],B[1],Z.lw.k)}))});
+  /* allées et passages (au sol), puis machines */
+  let fl='',mc='';
+  LIST.forEach((m,i)=>{if(isDoor(m))return;const q=quad(m),isS=sel===m&&!V.print,cs=isS?SC:'#000',rep=String(i+1),ttl=`<title>${esc387(V.print?rep+' — '+label(m):label(m))}</title>`;
+    const ca=Math.cos(m.a*Math.PI/180),sa=Math.sin(m.a*Math.PI/180);
+    if(m.mod==='passage'||m.mod==='allee'){const lo=m.L>=m.P,ax=lo?[ca,sa]:[-sa,ca],nx=lo?[-sa,ca]:[ca,sa],wd=lo?m.P:m.L,lg=lo?m.L:m.P;
+      let g=`<g data-i="${i}">${ttl}`+poly(q,{fill:isS?'rgba(194,65,12,.08)':'rgba(255,255,255,0)',c:cs,w:Z.lw.f,da:m.mod==='allee'?`${n2(Z.ar*1.6)} ${n2(Z.ar*.6)}`:''});
+      const th=rd(Math.atan2(-ax[1],ax[0])*180/Math.PI),nm=V.print?rep+' '+(m.mod==='allee'?'Allée':'Passage'):(m.mod==='allee'?'Allée de circulation':'Passage piéton');
+      if(nm.length*Z.fs*Z.cw<lg*k*.42&&Z.fs*1.1<wd*k){const c0=px([m.x+ax[0]*lg*.22,m.y+ax[1]*lg*.22]),r=th*Math.PI/180;g+=tx(c0[0]-Math.sin(r)*Z.fs*.35,c0[1]+Math.cos(r)*Z.fs*.35,nm,{r:th,c:cs})}
+      else if(V.print){const c0=px([m.x,m.y]);g+=tx(c0[0],c0[1]+Z.fs*.35,rep,{c:cs,halo:false})}
+      const cx=m.x-ax[0]*lg*.22,cy=m.y-ax[1]*lg*.22;g+=dim(px([cx-nx[0]*wd/2,cy-nx[1]*wd/2]),px([cx+nx[0]*wd/2,cy+nx[1]*wd/2]),[0,0],0,f387(wd),cs);
+      fl+=g+'</g>';return}
+    let g=`<g data-i="${i}">${ttl}`+poly(q,{fill:isS?'rgba(194,65,12,.10)':'#fff',c:cs,w:Z.lw.m});
+    if(m.mod==='cabfix'){const sx=m.L/8.76,sy=m.P/7.75,W0=[[0,8.76,1.7,1.8],[0,8.76,4.0,4.1],[0,8.76,5.825,5.925],[8.66,8.76,0,7.65],[0,.1,1.8,7.65],...[1.65,3.39,5.13,6.9].map(x=>[x,x+.1,1.8,7.65])];
+      const P0=(cx,cy)=>{const a=cx*sx-m.L/2,b=cy*sy-m.P/2;return [m.x+a*ca-b*sa,m.y+a*sa+b*ca]};
+      W0.forEach(w=>{g+=poly([P0(w[0],w[2]),P0(w[1],w[2]),P0(w[1],w[3]),P0(w[0],w[3])],{fill:V.print?'#777':'#8a9196',c:cs,w:Z.lw.f})})}
+    const b=box387(m),bw=(b[1]-b[0])*k,bh=(b[3]-b[2])*k,c0=px([m.x,m.y]);
+    if(V.print)g+=tx(c0[0],c0[1]+Z.fs*.35,rep,{c:cs});
+    else{const nm=label(m),w=s0=>s0.length*Z.fs*Z.cw;let txt=nm,r=0;if(w(nm)>bw-6){if(w(nm)<=bh-6&&bw>Z.fs*1.2)r=-90;else{txt=nm.split(' ')[0];if(w(txt)>bw-6){if(w(txt)<=bh-6&&bw>Z.fs*1.2)r=-90;else txt=w(rep)<=bw-4&&Z.fs*1.1<bh?rep:''}}}/* V410 : repère si le nom ne tient pas (nomenclature du PDF A3) */
+      if(txt&&Z.fs*1.1<(r?bw:bh))g+=tx(c0[0]+(r?Z.fs*.35:0),c0[1]+(r?0:Z.fs*.35),txt,{r,c:cs})}
+    mc+=g+'</g>'});
+  /* portes : ouverture dans le mur, battant et arc de battement (porte battante), rail en tirets (porte sectionnelle) */
+  let dr='';
+  doors.forEach(([m,i])=>{const isS=sel===m&&!V.print,cs=isS?SC:'#000',a=m.a*Math.PI/180,u=[Math.cos(a),Math.sin(a)],nv=[-Math.sin(a),Math.cos(a)],w=nearWall(m.x,m.y),N=NRM387[w],h=m.L/2,rep=String(i+1);
+    let g=`<g data-i="${i}"><title>${esc387((V.print?rep+' — ':'')+label(m))} — ${f387(m.L)} m</title>`;
+    const zd=hinged(m)&&inward(m)?m.L:.6;
+    g+=poly([[m.x-u[0]*h-N[0]*t,m.y-u[1]*h-N[1]*t],[m.x+u[0]*h-N[0]*t,m.y+u[1]*h-N[1]*t],[m.x+u[0]*h+N[0]*zd,m.y+u[1]*h+N[1]*zd],[m.x-u[0]*h+N[0]*zd,m.y-u[1]*h+N[1]*zd]],{fill:isS?'rgba(194,65,12,.12)':'rgba(255,255,255,0)',c:'none',w:0});
+    if(hinged(m)){const sg=/-i$/.test(m.mod)?1:-1,face=inward(m)?0:t,H0=[m.x+u[0]*h*sg-N[0]*face,m.y+u[1]*h*sg-N[1]*face],E=[H0[0]+nv[0]*m.L,H0[1]+nv[1]*m.L],J=[H0[0]-u[0]*sg*m.L,H0[1]-u[1]*sg*m.L];
+      const pH=px(H0),pE=px(E),pJ=px(J),e=[pE[0]-pH[0],pE[1]-pH[1]],j=[pJ[0]-pH[0],pJ[1]-pH[1]],sw=e[0]*j[1]-e[1]*j[0]>0?1:0,r=m.L*k;
+      g+=ln(pH[0],pH[1],pE[0],pE[1],Z.lw.m,0,cs)+`<path d="M${n2(pE[0])} ${n2(pE[1])} A${n2(r)} ${n2(r)} 0 0 ${sw} ${n2(pJ[0])} ${n2(pJ[1])}" fill="none" stroke="${cs}" stroke-width="${Z.lw.f}"/>`}
+    else{const o=.3,A=px([m.x-u[0]*h+N[0]*o,m.y-u[1]*h+N[1]*o]),B=px([m.x+u[0]*h+N[0]*o,m.y+u[1]*h+N[1]*o]),A0=px([m.x-u[0]*h,m.y-u[1]*h]),B0=px([m.x+u[0]*h,m.y+u[1]*h]),da=`${n2(Z.ar*.9)} ${n2(Z.ar*.45)}`;
+      g+=ln(A[0],A[1],B[0],B[1],Z.lw.f,da,cs)+ln(A0[0],A0[1],A[0],A[1],Z.lw.f,da,cs)+ln(B0[0],B0[1],B[0],B[1],Z.lw.f,da,cs)}
+    const nm=V.print?rep:(m.mod==='porte-sec'?'Porte sectionnelle':/^porte-ss/.test(m.mod)?'Issue de secours':'Porte'),dd=(hinged(m)&&inward(m)?m.L:.3)+Z.fs*1.3/k,c0=px([m.x+N[0]*dd,m.y+N[1]*dd]),th=w[0]==='y'?0:-90;
+    if(V.print||nm.length*Z.fs*Z.cw<Math.max(m.L*k*1.6,60))g+=tx(c0[0]+(th?Z.fs*.35:0),c0[1]+(th?0:Z.fs*.35),nm,{r:th,c:cs,halo:!V.print});
+    dr+=g+'</g>'});
+  /* repère O, X, Y */
+  const O=px([0,0]),aL=V.print?12:46;let rp=ln(O[0],O[1],O[0]+aL,O[1],Z.lw.m)+arw(O[0]+aL,O[1],1,0)+ln(O[0],O[1],O[0],O[1]-aL,Z.lw.m)+arw(O[0],O[1]-aL,0,-1)+`<circle cx="${n2(O[0])}" cy="${n2(O[1])}" r="${n2(Z.ar*.35)}" fill="#000"/>`;
+  rp+=tx(O[0]+Z.fs*.7,O[1]-Z.fs*.5,'O',{w:700,halo:!V.print})+tx(O[0]+aL+Z.fs*.2,O[1]-Z.fs*.5,'X',{w:700,halo:!V.print})+tx(O[0]+Z.fs*.8,O[1]-aL+Z.fs*.2,'Y',{w:700,halo:!V.print});
+  /* cotes : portes en série le long de leur mur, puis longueur et largeur hors tout (cotes intérieures de la halle) */
+  let dm='';const NV={y0:[0,1],yW:[0,-1],x0:[-1,0],xL:[1,0]};
+  Object.keys(G).forEach(w=>{if(!G[w].length)return;const p=PT[w],len=w[0]==='y'?HL:HW,us=[0];G[w].forEach(g=>{us.push(Math.max(0,g[0]),Math.min(len,g[1]))});us.push(len);
+    for(let j=0;j<us.length-1;j++){const a=us[j],b=us[j+1];if(b-a<.005)continue;dm+=dim(px(p(a,t)),px(p(b,t)),NV[w],Z.d1,f387(b-a))}});
+  dm+=dim(px(PT.y0(0,t)),px(PT.y0(HL,t)),NV.y0,G.y0.length?Z.d2:Z.d1,f387(HL));
+  dm+=dim(px(PT.x0(0,t)),px(PT.x0(HW,t)),NV.x0,G.x0.length?Z.d2:Z.d1,f387(HW));
+  /* machine choisie : distances aux murs et aux voisines */
+  let sd='';
+  if(sel&&!V.print&&!isDoor(sel)&&LIST.indexOf(sel)>=0){gaps387(sel).forEach(([d,v,a,b,c])=>{if(v<.005)return;const h=d[1]==='X',P1=px(h?[a,c]:[c,a]),P2=px(h?[b,c]:[c,b]);sd+=dim(P1,P2,[0,0],0,f387(v),SC)})}
+  let gd='';(V.guides||[]).forEach(q=>{if('x' in q){const A=px([q.x,-.6]),B=px([q.x,HW+.6]);gd+=ln(A[0],A[1],B[0],B[1],1,'6 4',SC)}else{const A=px([-.6,q.y]),B=px([HL+.6,q.y]);gd+=ln(A[0],A[1],B[0],B[1],1,'6 4',SC)}});
+  return s+fl+walls+mc+dr+rp+dm+sd+gd}
+/* ---------- affichage à l'écran : zoom, déplacement, glisser au centimètre, aimant ---------- */
+PL={on:false,k:0,ox:0,oy:0,mag:true,raf:0,drag:null,pts:new Map(),pin:null,guides:null};
+const plan=$('#plan'),psvg=$('#plsvg');
+function planFit(){const r=psvg.getBoundingClientRect(),W=r.width||800,H=r.height||500,mg=Math.min(ZS.d2+ZS.fs*2,W*.12);PL.k=Math.max(1,Math.min((W-2*mg)/(HL+2*TW),(H-2*mg)/(HW+2*TW)));PL.ox=(W-HL*PL.k)/2;PL.oy=(H+HW*PL.k)/2}
+function clampK(k){const r=psvg.getBoundingClientRect(),kf=Math.min((r.width||800)/(HL+6),(r.height||500)/(HW+6));return Math.min(400,Math.max(kf*.4,k))}
+function planMsg(){const m=cur&&cur.userData.m,e=$('#plmsg');if(!m){e.textContent=mov?'Glissez un élément (pas de 5 cm, aimant sur les murs et les voisines) · flèches : 1 cm, Maj + flèches : 10 cm · molette ou pincement : zoom':'Cliquez une machine pour voir ses distances aux murs et à ses voisines.'+(canMove()?' « Déplacer machines » pour modifier.':'');return}
+  const c=clash(cur).map(s=>s[0]==='!'?s.slice(1):'touche '+s);e.textContent=`${label(m)} — centre : x = ${f387(m.x)} m (selon X), y = ${f387(m.y)} m (selon Y) — ${isDoor(m)?'largeur '+f387(m.L)+' m':'encombrement '+f387(m.L)+' × '+f387(m.P)+' m'}${c.length?' — Attention : '+c.join(', '):''}`}
+function planRender(){PL.raf=0;if(!PL.on)return;const r=psvg.getBoundingClientRect(),W=Math.max(50,r.width),H=Math.max(50,r.height);if(!PL.k)planFit();
+  psvg.setAttribute('viewBox',`0 0 ${W.toFixed(1)} ${H.toFixed(1)}`);psvg.innerHTML=planDraw({k:PL.k,ox:PL.ox,oy:PL.oy,Z:ZS,print:false,sel:cur?cur.userData.m:null,guides:PL.guides});planMsg()}
+function planUpd(){if(PL&&PL.on&&!PL.raf)PL.raf=requestAnimationFrame(planRender)}
+function planShow(on){PL.on=on;plan.hidden=!on;document.body.classList.toggle('pl2',on);$('#b-pl2').classList.toggle('on',on);if(on){stopTour();setB('');PL.k=0;planRender()}else{PL.drag=null;PL.guides=null;if(!mov)selM(null)}}
+$('#b-pl2').onclick=()=>planShow(!PL.on);
+['b-all','b-plan','b-pov','b-tour'].forEach(id=>$('#'+id).addEventListener('click',()=>{if(PL.on)planShow(false)}));
+$('#pl-fit').onclick=()=>{PL.k=0;planUpd()};
+const zoomC=f=>{const r=psvg.getBoundingClientRect(),p=[r.width/2,r.height/2],h=[(p[0]-PL.ox)/PL.k,(PL.oy-p[1])/PL.k],k=clampK(PL.k*f);PL.k=k;PL.ox=p[0]-h[0]*k;PL.oy=p[1]+h[1]*k;planUpd()};
+$('#pl-zi').onclick=()=>zoomC(1.3);$('#pl-zo').onclick=()=>zoomC(1/1.3);
+$('#pl-mag').onchange=e=>{PL.mag=e.target.checked};
+if(window.ResizeObserver)new ResizeObserver(()=>{if(PL.on){PL.k=0;planUpd()}}).observe(plan);
+function magnet(m,nx,ny){const tol=8/PL.k,b=box387({x:nx,y:ny,a:m.a,L:m.L,P:m.P}),cx=[0,HL],cy=[0,HW];
+  LIST.forEach(o=>{if(o===m||isDoor(o))return;const q=box387(o);cx.push(q[0],q[1]);cy.push(q[2],q[3])});
+  let bx=null,by=null;cx.forEach(c=>[b[0],b[1]].forEach(e=>{const d=c-e;if(Math.abs(d)<tol&&(!bx||Math.abs(d)<Math.abs(bx[0])))bx=[d,c]}));cy.forEach(c=>[b[2],b[3]].forEach(e=>{const d=c-e;if(Math.abs(d)<tol&&(!by||Math.abs(d)<Math.abs(by[0])))by=[d,c]}));
+  const gd=[];if(bx){nx+=bx[0];gd.push({x:bx[1]})}if(by){ny+=by[0];gd.push({y:by[1]})}return [nx,ny,gd]}
+const pxy=ev=>{const r=psvg.getBoundingClientRect();return [ev.clientX-r.left,ev.clientY-r.top]},toH=p=>[(p[0]-PL.ox)/PL.k,(PL.oy-p[1])/PL.k];
+psvg.addEventListener('pointerdown',ev=>{const p=pxy(ev);PL.pts.set(ev.pointerId,p);try{psvg.setPointerCapture(ev.pointerId)}catch(e){}
+  if(PL.pts.size>=2){const [a,b]=[...PL.pts.values()];PL.drag=null;PL.pin={d:Math.max(10,Math.hypot(a[0]-b[0],a[1]-b[1])),k:PL.k,c:toH([(a[0]+b[0])/2,(a[1]+b[1])/2])};return}
+  const el=ev.target.closest&&ev.target.closest('[data-i]'),m=el?LIST[+el.dataset.i]:null,g=m?MACHS.find(x=>x.userData.m===m):null;
+  if(g){selM(g);if(mov&&m.mod!=='cabfix'){const h=toH(p);PL.drag={t:'m',g,m,dx:h[0]-m.x,dy:h[1]-m.y,p0:p,mv:false};return}}
+  PL.drag={t:'p',p0:p,ox:PL.ox,oy:PL.oy,mv:false,hit:!!g}});
+psvg.addEventListener('pointermove',ev=>{if(!PL.pts.has(ev.pointerId))return;const p=pxy(ev);PL.pts.set(ev.pointerId,p);
+  if(PL.pin&&PL.pts.size>=2){const [a,b]=[...PL.pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2],k=clampK(PL.pin.k*d/PL.pin.d);PL.k=k;PL.ox=c[0]-PL.pin.c[0]*k;PL.oy=c[1]+PL.pin.c[1]*k;planUpd();return}
+  const D=PL.drag;if(!D)return;if(Math.hypot(p[0]-D.p0[0],p[1]-D.p0[1])>3)D.mv=true;if(!D.mv)return;
+  if(D.t==='p'){PL.ox=D.ox+p[0]-D.p0[0];PL.oy=D.oy+p[1]-D.p0[1];planUpd();return}
+  const h=toH(p),m=D.m;let nx=Math.round((h[0]-D.dx)*20)/20,ny=Math.round((h[1]-D.dy)*20)/20;PL.guides=null;
+  if(!isDoor(m)&&PL.mag){const r=magnet(m,nx,ny);nx=r[0];ny=r[1];PL.guides=r[2]}
+  m.x=clampX(Math.round(nx*1000)/1000);m.y=clampY(Math.round(ny*1000)/1000);moved(D.g)});
+const pend=ev=>{PL.pts.delete(ev.pointerId);if(PL.pts.size<2)PL.pin=null;const D=PL.drag;if(PL.pts.size===0){if(D&&!D.mv&&D.t==='p'&&!D.hit)selM(null);PL.drag=null;if(PL.guides){PL.guides=null;planUpd()}}};
+psvg.addEventListener('pointerup',pend);psvg.addEventListener('pointercancel',pend);
+psvg.addEventListener('wheel',ev=>{ev.preventDefault();const p=pxy(ev),h=toH(p),k=clampK(PL.k*(ev.deltaY<0?1.15:1/1.15));PL.k=k;PL.ox=p[0]-h[0]*k;PL.oy=p[1]+h[1]*k;planUpd()},{passive:false});
+addEventListener('keydown',e=>{if(!PL.on||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='Escape'){selM(null);return}
+  if(!mov||!cur)return;const s=e.shiftKey?.1:.01,m=cur.userData.m,d={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,s],ArrowDown:[0,-s]}[e.key];if(!d||m.mod==='cabfix')return;e.preventDefault();
+  m.x=clampX(Math.round((m.x+d[0])*1000)/1000);m.y=clampY(Math.round((m.y+d[1])*1000)/1000);moved(cur)});
+/* portes : sens d'ouverture, côté de la charnière */
+document.querySelectorAll('[data-door]').forEach(b=>b.onclick=()=>{if(!cur)return;const m=cur.userData.m;if(!hinged(m))return;
+  if(b.dataset.door==='sens'){m.dw=m.dw||nearWall(m.x,m.y);m.a=(m.a+180)%360}else{m.mod=/-i$/.test(m.mod)?m.mod.slice(0,-2):m.mod+'-i';fill(cur)}moved(cur)});
+/* taille de la halle */
+function hallInputs(){const a=$('#mvhl'),b=$('#mvhw');if(document.activeElement!==a)a.value=HL;if(document.activeElement!==b)b.value=HW;$('#mvx').max=HL;$('#mvy').max=HW}
+function hallChanged(keep){buildHall();MACHS.forEach(g=>{const m=g.userData.m;if(isDoor(m))wallSnap(m,keep);setPose(g)});fit();pinsUpd();hallInputs();if(PL&&PL.on){PL.k=0;planUpd()}}
+function setHall(L,W){LIST.forEach(m=>{if(isDoor(m))m.dw=nearWall(m.x,m.y)});HL=Math.round(num(L,10,120,HL)*100)/100;HW=Math.round(num(W,5,40,HW)*100)/100;hallChanged(true);touch();if(cur)selM(cur)}
+$('#mvhl').addEventListener('change',e=>setHall(e.target.value,HW));$('#mvhw').addEventListener('change',e=>setHall(HL,e.target.value));
+hallInputs();
+/* impression : feuille A3 fabriquée par l'application (cadre ISO 5457, cartouche ISO 7200, nomenclature) */
+function planSheet(){const Ns=[100,200,500,1000];let N=1000;for(const n of Ns){const kk=1000/n;if((HL+2*TW)*kk+2*(ZP.d2+8)<=384&&(HW+2*TW)*kk+2*(ZP.d2+8)<=150){N=n;break}}
+  const k=1000/N,mg=ZP.d2+8,w=(HL+2*TW)*k+2*mg,h=(HW+2*TW)*k+2*mg,ox=mg+TW*k,oy=mg+(HW+TW)*k;
+  const svg=planDraw({k,ox,oy,Z:ZP,print:true,sel:null});
+  const rows=LIST.map((m,i)=>[String(i+1),label(m),isDoor(m)?'larg. '+f387(m.L):f387(m.L)+' × '+f387(m.P),f387(m.x)+' ; '+f387(m.y)]);
+  return {svg,w,h,N,rows,L:HL,W:HW}}
+$('#pl-print').onclick=()=>{const e=$('#plmsg');if(!(host&&typeof host.plan==='function')){e.textContent='Impression du plan : ouvrez l\'atelier depuis l\'application (Boîte à outils › Notre atelier en 3D).';return}
+  try{host.plan(planSheet());e.textContent='Plan A3 envoyé à l\'impression (PDF).'}catch(er){e.textContent='Impression impossible : '+(er&&er.message||er)}};
+const PLX={planDraw,planShow,planRender,planSheet,wallSnap,doorZone,nearWall,inward,magnet,gaps387,setHall,PL:()=>PL,hall:()=>[HL,HW],ZS,ZP};
+window.__atelier={v:398,WK,walkOn,walkStep,walkFree,MAQ,MQ,maq386,copy386,up386,sat386,OFF386,C,O,S,MACHS,LIST:()=>LIST,MACH0,CAT,clash,foot,quad,sat,setMov,selM,save,add,del,revert,glb:()=>MACHS.filter(g=>isGlb(g.userData.m)).map(g=>[g.userData.m.id,g.userData.glb||0]),dirty:()=>dirty,plan:PLX};
+})();
+</script></body></html>

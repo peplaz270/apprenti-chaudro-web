@@ -1,0 +1,1018 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Scies à ruban de l'atelier</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="../../img/f/fonts72.css"><script src="../../confort.js"></script>
+<style>
+/* Même présentation que les autres maquettes (presse, cisaille, perceuse) : visionneuse, cartouche, nomenclature repliable */
+:root{
+  --bg:#e9ebec; --panel:#f7f8f8; --ink:#16191c; --muted:#5b636b; --line:#c3c8cc;
+  --signal:#e3b505; --signal-ink:#1a1600; --stage:#cfd3d6;
+  --f-head:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14171a; --panel:#1c2024; --ink:#e7eaec; --muted:#9aa3ab; --line:#353b41;
+  --signal:#f0c419; --signal-ink:#1a1600; --stage:#23272b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14171a; --panel:#1c2024; --ink:#e7eaec; --muted:#9aa3ab; --line:#353b41;
+  --signal:#f0c419; --signal-ink:#1a1600; --stage:#23272b; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--f-body);display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none!important}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:end;
+  padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  border-bottom:1px solid var(--line);background:var(--panel)}
+h1{margin:0;font:600 clamp(18px,2.4vw,24px)/1.1 var(--f-head);letter-spacing:.01em;text-wrap:balance}
+.sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+.cartouche{display:grid;grid-template-columns:repeat(4,auto);border:1px solid var(--ink);font-family:var(--f-mono);font-size:11.5px;font-variant-numeric:tabular-nums}
+.cartouche div{padding:3px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);white-space:nowrap}
+.cartouche div:nth-child(4n){border-right:0}
+.cartouche div:nth-last-child(-n+4){border-bottom:0}
+.cartouche b{display:block;font:500 9.5px/1.2 var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+main{flex:1;display:flex;min-height:0;position:relative}
+#stage{flex:1;position:relative;min-width:0;background:var(--stage)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.views{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
+button{font:500 12.5px var(--f-body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--signal);color:var(--signal-ink);border-color:var(--signal)}
+button:disabled{opacity:.5;cursor:default}
+.sep{width:1px;background:var(--line);margin:0 2px}
+.pan{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:12px;width:min(280px,calc(100% - 24px));max-height:calc(100% - 70px);overflow:auto;display:grid;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:10px 12px;font-size:12.5px}
+.pan label{display:grid;grid-template-columns:1fr auto;gap:2px 8px}.pan label span{font:500 12px var(--f-mono);color:var(--muted)}.pan input,.pan select{grid-column:1/-1;width:100%}.pan select{font:inherit;padding:3px}.pan p{margin:0;font-size:12px;color:var(--muted)}.pan p.ko{color:#b3261e}
+.pan .row{display:flex;gap:6px;flex-wrap:wrap}
+.pan textarea{width:100%;box-sizing:border-box;font:11px var(--f-mono);resize:vertical}
+#cap{width:min(350px,calc(100% - 50px))}
+.pan ol.deb{display:grid;gap:2px;font-size:12px}.pan ol.deb li{display:block;padding:2px 4px;cursor:default}.pan ol.deb li.on{background:color-mix(in srgb,var(--signal) 30%,transparent)}
+.tag{position:absolute;left:0;top:0;pointer-events:auto;cursor:default;
+  width:22px;height:22px;border-radius:50%;background:var(--signal);color:var(--signal-ink);border:1.5px solid #16191c;
+  font:600 11px/19px var(--f-mono);text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.tag.on{outline:3px solid var(--panel)}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#step{position:absolute;left:max(12px,env(safe-area-inset-left,0px));bottom:10px;max-width:min(560px,calc(100% - 24px));font:500 12.5px/1.35 var(--f-body);background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:3px;padding:6px 10px}
+#step.ko{border-color:#b3261e}
+aside{width:300px;border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:14px 16px 18px;padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+aside h2{margin:0;font:600 13px var(--f-head);text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+ol li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:baseline;padding:4px 6px;border-radius:3px;cursor:pointer}
+ol li:hover,ol li.on{background:color-mix(in srgb,var(--signal) 22%,transparent)}
+ol li span{font:500 11.5px var(--f-mono);color:var(--muted)}
+ol li em{font-style:normal;color:var(--muted);font-size:12px}
+.note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:0}
+table.cap{border-collapse:collapse;font:11.5px var(--f-mono);width:100%}table.cap th,table.cap td{border:1px solid var(--line);padding:2px 4px;text-align:center}table.cap th{font:600 10.5px var(--f-body);color:var(--muted)}
+.hint{position:absolute;right:12px;bottom:10px;font-size:11.5px;color:var(--muted);background:color-mix(in srgb,var(--panel) 80%,transparent);padding:3px 8px;border-radius:3px}
+@media (max-width:760px){
+  header{grid-template-columns:1fr}
+  .cartouche{grid-template-columns:repeat(2,minmax(0,auto));justify-self:start;max-width:100%}
+  .cartouche div{white-space:normal;overflow-wrap:anywhere}
+  .cartouche div:nth-child(4n){border-right:1px solid var(--line)}
+  .cartouche div:nth-child(2n){border-right:0}
+  .cartouche div:nth-last-child(-n+4){border-bottom:1px solid var(--line)}
+  .cartouche div:nth-last-child(-n+2){border-bottom:0}
+  main{flex-direction:column}
+  aside{width:auto;max-height:34%;border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px))}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header>
+  <div>
+    <h1 id="titre">Scie à ruban FMB Calipso</h1>
+    <div class="sub">Atelier chaudronnerie — Pôle Formation Alsace, Mulhouse · maquette 3D d'après les photos et la vidéo des machines, le plan et la fiche du constructeur</div>
+  </div>
+  <div class="cartouche" id="cart" aria-label="Caractéristiques"></div>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="c" aria-label="Vue 3D de la scie à ruban"></canvas>
+    <div id="labels"></div>
+    <div class="views" role="group" aria-label="Machine, vues et animation">
+      <button data-m="fmb" aria-pressed="true">FMB Calipso</button>
+      <button data-m="mk" aria-pressed="false">Metallkraft BMBS</button>
+      <span class="sep"></span>
+      <button data-v="34" aria-pressed="true">3/4 avant</button>
+      <button data-v="face">Face</button>
+      <button data-v="dessus">Dessus</button>
+      <button data-v="lame">Lame</button>
+      <button data-v="cote">Côté</button>
+      <span class="sep"></span>
+      <button id="t-coupe" aria-pressed="false" aria-controls="coupe">Coupe</button>
+      <button id="t-deb" aria-pressed="false" aria-controls="deb">Débit</button>
+      <button id="t-cap" aria-pressed="false" aria-controls="cap">Capacités</button>
+      <button id="t-rep" aria-pressed="true">Repères</button>
+    </div>
+    <div id="coupe" class="pan" hidden role="group" aria-label="Réglages d'une coupe">
+      <b>Couper une pièce</b>
+      <label>Famille<select id="s-fam"></select></label>
+      <label>Barre<select id="s-prof"></select></label>
+      <label>Matière<select id="s-mat"></select></label>
+      <label>Pose de la barre<select id="s-pose"></select></label>
+      <p id="o-bout"></p>
+      <div class="row"><button type="button" id="b-flip">⇄ Retourner bout pour bout</button></div>
+      <label>Longueur de la pièce (sur l'axe) <span id="o-l"></span><input type="range" id="r-l" min="20" max="600" step="5" value="300"></label>
+      <label>Angle de l'archet <span id="o-a"></span><input type="range" id="r-a" min="0" max="60" step="1" value="0"></label>
+      <div class="row"><button type="button" data-a="0">0°</button><button type="button" data-a="45">45° droite</button><button type="button" data-a="60">60° droite</button></div>
+      <div class="row"><button type="button" id="b-cut">▶ Couper</button><button type="button" id="b-new">Nouvelle barre</button><button type="button" id="b-stop">■ Arrêt</button></div>
+      <p id="o-cap"></p>
+      <p id="o-dur"></p>
+      <p id="o-dent"></p>
+      <p>Angle de l'archet = 90° − angle de la pièce : une coupe à 45° sur la pièce se fait archet tourné de 45°. Butées mécaniques à 0°, 45° et 60°. L'archet ne tourne qu'à droite et l'étau reste à gauche de la lame. Pose de la barre : un demi-tour sur son axe donne l'onglet dans l'autre sens, un quart de tour le met vers le haut ou vers le bas ; les coupes déjà faites tournent avec elle. Seuls les profilés qui passent à 0° sont proposés : la liste complète est dans « Capacités ».</p>
+    </div>
+    <div id="deb" class="pan" hidden role="group" aria-label="Débit envoyé par l'outil Débit et mise en barre">
+      <b>Débit de l'appli</b>
+      <p id="o-deb"></p>
+      <ol class="deb" id="l-deb"></ol>
+      <div class="row"><button type="button" id="b-deb">▶ Débiter la barre</button><button type="button" id="b-next">Barre suivante</button></div>
+      <div class="row"><button type="button" id="b-imp">Importer une mise en barre</button><input type="file" id="f-imp" accept=".json,application/json" hidden></div>
+      <textarea id="t-imp" rows="2" placeholder="… ou coller ici le texte copié par « Copier la mise en barre »" aria-label="Texte de la mise en barre à coller"></textarea>
+      <div class="row"><button type="button" id="b-col">Lire le texte collé</button></div>
+      <p id="o-imp"></p>
+      <p>On peut aussi déposer le fichier .json sur ce panneau.</p>
+    </div>
+    <div id="cap" class="pan" hidden role="group" aria-label="Capacités de coupe">
+      <b>Capacités de coupe</b>
+      <div id="o-tcap"></div>
+    </div>
+    <div id="step" hidden></div>
+    <div class="hint">Glisser : tourner · Molette / pincer : zoom · Clic droit : déplacer</div>
+  </div>
+  <aside>
+    <h2>Nomenclature</h2>
+    <ol id="nom"></ol>
+    <p class="note" id="note"></p>
+  </aside>
+</main>
+
+<script src="../../lib/three.min.js"></script><script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script src="../../lib/OrbitControls.js"></script><script>window.THREE&&THREE.OrbitControls||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>')</script>
+<script src="../../lib/RoomEnvironment.js"></script><script>window.THREE&&THREE.RoomEnvironment||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"><\/script>')</script>
+<script src="../../fsp149.js" data-base="../../"></script>
+<script>
+(function(){
+'use strict';
+/* V373 — Repère : X = de gauche à droite pour l'opérateur placé devant la scie, Y = hauteur, Z = vers l'opérateur ; unité : mètre.
+   Origine au sol, à la verticale du centre de coupe (axe de rotation de l'archet pour les onglets). La barre est posée le long de Z
+   (amenée devant, sortie derrière), la lame coupe dans le plan z = 0 (archet à 0°), l'archet pivote autour d'une charnière d'axe Z
+   placée côté moteur (scie « à ciseaux ») et tourne autour de l'axe vertical du plateau pour les onglets.
+   FMB Calipso : cotes du plan « LAYOUT CALIPSO » (1 455 × 838 × 1 470 mm, hauteur de travail 990 mm) et de la fiche constructeur
+   (lame 2 700 × 27 × 0,9 mm, 35 / 70 m/min, 1,3 kW, 490 kg, capacités) ; Metallkraft BMBS 250 × 315 HA-DG-2 : aucune fiche trouvée,
+   cotes estimées d'après les photos de l'atelier et le nom du modèle. Formes des deux machines : d'après les photos, à ±10 % près. */
+/* V379 : capacités [rond Ø, carré, [[hauteur, largeur], …]] par angle de l'archet. Copie de secours de REF175.scie379 de l'appli (une seule
+   source : catLoad les relit dans window.parent.SCIE378.cap() ; le contrôle « Version 379 » de l'appli vérifie que les deux sont identiques). */
+const CAP0 = {fmb:{'0':[240, 240, [[200, 280], [240, 270]]], '45R':[175, 170, [[170, 170], [240, 155]]], '60R':[110, 105, [[105, 105], [140, 100]]], '45L':[150, 135, [[125, 145], [240, 65]]]}, mk:{'0':[250, null, [[250, 315]]], '45R':[175, 170, [[170, 170], [240, 155]]], '60R':[110, 105, [[105, 105], [140, 100]]], '45L':[150, 135, [[125, 145], [240, 65]]]}};
+const MODELS = {
+  fmb:{nom:'Scie à ruban FMB Calipso', marque:'FMB (Fabbrica Macchine Bergamo)', type:'Calipso, semi-automatique', an:'2014', H:0.99, xp:0.52, R:0.16, zf:0.485, cw:0.848, butee:false, lame:'2 700 × 27 × 0,9 mm', vit:'35 / 70 m/min', kw:'1,3 kW', masse:'490 kg', enc:'1 455 × 838 × 1 470 mm',
+    angR:60, angL:45, bow:0xe8c11a, edge:0x1e2023, base:0x9a9697, motor:0x2050b8, panel:'pendant', est:false,
+    cap:CAP0.fmb,
+    src:'Cotes hors tout, hauteur de travail, inclinaison de l\'archet, place du moteur, de la charnière et de l\'échelle : plan constructeur « LAYOUT CALIPSO » ; lame, vitesses, moteur, masse, capacités, étau coulissant et butée : fiche constructeur Calipso (fmb.it). Formes : 13 photos et vidéo de l\'atelier du 29/11/2026 (machine de 2014, pupitre suspendu à touches A / B).',
+    manque:'Pas de butée de longueur sur la FMB de l\'atelier (confirmé par Pep le 29/11/2026) : la longueur est tracée au mètre et le trait est amené sous la lame ; la butée à tige de la fiche FMB n\'est donc pas dessinée. Non visible sur les sources, donc à confirmer : la place des butées d\'angle, l\'intérieur des carters (fermés sur les photos), la forme exacte de l\'avant du carter arrière (dessiné avec un pan coupé pour laisser passer les barres de la fiche à 60°, 140 × 100). La table de sortie (à droite) est dessinée 14 cm plus loin du bâti que sur les photos, pour laisser descendre le carter du volant avant à 60° ; la table d\'amenée (à gauche) est à sa place depuis que l\'archet ne tourne plus à gauche (V378).'},
+  mk:{nom:'Scie à ruban Metallkraft BMBS 250 × 315 HA-DG-2', marque:'Metallkraft (Stürmer)', type:'BMBS 250 × 315 HA-DG-2, semi-automatique', an:'à préciser', H:0.92, xp:0.55, R:0.16, zf:0.52, cw:0.90, butee:false, lame:'à préciser', vit:'à préciser', kw:'à préciser', masse:'à préciser', enc:'≈ 1 600 × 900 × 1 650 mm (estimé)',
+    angR:60, angL:45, bow:0xe2ddcc, edge:0x35383b, base:0x3a3e42, motor:0x2a2d31, panel:'socle', est:true,
+    cap:CAP0.mk,
+    src:'Aucune fiche technique trouvée (site Stürmer en maintenance le 28/11/2026) : cotes estimées d\'après deux photos de l\'atelier ; capacités d\'après le nom du modèle (Ø 250 mm, 315 mm de large), à confirmer avec la plaque ou la notice.',
+    manque:'Visible sur les photos : archet crème à carter d\'une pièce, moteur noir à l\'arrière, vérin blanc, mors striés, pupitre en façade (redessiné d\'après sa photo ; ce qui est à gauche du bouton gradué n\'est pas sur la photo), interrupteur général, plaque et tableau de denture sur le côté droit. La gorge de l\'archet est relevée et l\'avant du carter arrière est coupé en biais pour laisser passer les barres des capacités (240 mm de haut ; 140 × 100 à 60°) : ces formes ne se voient pas sur les sources. Tout le reste (plateau, échelle, étau, guide d\'appui, charnière, sens d\'inclinaison, tables) est repris de la FMB et n\'est pas vérifié. Aucune butée de longueur n\'est dessinée : il n\'y en a pas sur les photos (à confirmer).'},
+};
+/* barres de démonstration (mm) : forme, largeur couchée (X), hauteur (Y), épaisseurs */
+const PROFS = {
+  rhs:{lib:'Tube rectangulaire 80 × 40 × 3', s:'box', w:80, h:40, t:3},
+  shs:{lib:'Tube carré 60 × 60 × 4', s:'box', w:60, h:60, t:4},
+  chs:{lib:'Tube rond Ø 60,3 × 3,2', s:'tube', w:60.3, h:60.3, t:3.2},
+  ipe:{lib:'IPE 200 couché (âme à plat)', s:'Ih', w:200, h:100, tw:5.6, tf:8.5},
+  plat:{lib:'Plat 50 × 10', s:'plein', w:50, h:10},
+  corn:{lib:'Cornière 50 × 50 × 5', s:'L', w:50, h:50, t:5},
+};
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.85;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xb9bcbd); scene.fog = new THREE.Fog(0xb9bcbd, 9, 22);
+const pm = new THREE.PMREMGenerator(renderer);
+scene.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(36, 1, 0.03, 60);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 0.4; controls.maxDistance = 10;
+scene.add(new THREE.HemisphereLight(0xe4e9ee, 0x6d675d, 0.25));
+const sun = new THREE.DirectionalLight(0xfff3e2, 1.2); sun.position.set(2.2, 5.0, 3.4); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, {left:-2.5, right:2.5, top:2.5, bottom:-2.5, near:0.5, far:14});
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.015; scene.add(sun);
+const fill = new THREE.DirectionalLight(0xdfe8f2, 0.3); fill.position.set(-3, 2.5, -2); scene.add(fill);
+
+/* ---------- textures dessinées ---------- */
+function cvTex(w, h, draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; }
+const solTex = cvTex(256, 256, (g, w, h) => { g.fillStyle = '#9b9893'; g.fillRect(0, 0, w, h); for(let i = 0; i < 900; i++){ g.fillStyle = `rgba(${60 + Math.random()*90|0},${60 + Math.random()*80|0},${55 + Math.random()*70|0},.08)`; g.fillRect(Math.random()*w, Math.random()*h, 2 + Math.random()*6, 2 + Math.random()*6); } });
+solTex.wrapS = solTex.wrapT = THREE.RepeatWrapping; solTex.repeat.set(8, 8);
+const lameTex = cvTex(256, 48, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#eceff1'; g.fillRect(0, 0, w, 39); g.fillStyle = 'rgba(105,112,118,.55)'; g.fillRect(0, 0, w, 3); g.fillRect(0, 30, w, 2); g.fillStyle = '#eceff1'; for(let x = 0; x < w; x += 16){ g.beginPath(); g.moveTo(x, 38); g.lineTo(x + 16, 38); g.lineTo(x + 13, 48); g.closePath(); g.fill(); } });
+lameTex.wrapS = THREE.RepeatWrapping;
+function rapporteur(m){ return cvTex(1024, 1024, (g, w, h) => { const c = w/2, R = 500; g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,0)';
+  g.strokeStyle = '#1b1d1f'; g.fillStyle = '#1b1d1f'; g.font = 'bold 34px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for(let a = -m.angL; a <= m.angR; a++){ const t = (90 - a)*Math.PI/180, r1 = a % 15 === 0 ? R - 70 : a % 5 === 0 ? R - 45 : R - 28; g.lineWidth = a % 15 === 0 ? 5 : 2.5;
+    g.beginPath(); g.moveTo(c + Math.cos(t)*R, c + Math.sin(t)*R); g.lineTo(c + Math.cos(t)*r1, c + Math.sin(t)*r1); g.stroke();
+    if(a % 15 === 0){ g.fillStyle = a === 0 || a === 45 || a === -45 || a === 60 ? '#c4151c' : '#1b1d1f'; g.fillText(String(Math.abs(a)), c + Math.cos(t)*(R - 105), c + Math.sin(t)*(R - 105)); g.fillStyle = '#1b1d1f'; } } }); }
+function logoTex(k){ return cvTex(1024, 160, (g, w, h) => { g.clearRect(0, 0, w, h);
+  if(k === 'fmb'){ g.fillStyle = '#1e2023'; g.font = 'bold 110px Arial'; g.fillText('FMB', 30, 120); g.font = 'bold 44px Arial'; g.fillText('CALIPSO', 290, 120); }
+  else { g.fillStyle = '#2f5da8'; g.font = 'bold 86px Arial'; g.fillText('/metallkraft', 20, 100); g.font = 'bold 40px Arial'; g.fillText('BMBS 250x315 HA-DG-2', 560, 100); } }); }
+function pupitreTex(k){ return cvTex(256, 384, (g, w, h) => {
+  if(k === 'fmb'){ g.fillStyle = '#1c1e20'; g.fillRect(0, 0, w, h); g.fillStyle = '#3a0c0c'; g.fillRect(36, 30, 130, 46); g.fillStyle = '#ff3030'; g.font = 'bold 38px monospace'; g.fillText('0450', 44, 68);
+    g.fillStyle = '#efc21b'; [[30, 130], [96, 130], [30, 190], [96, 190], [30, 250], [96, 250], [160, 190], [196, 130], [196, 190], [196, 250]].forEach(([x, y]) => g.fillRect(x, y, 50, 46));
+    g.fillStyle = '#111'; g.font = 'bold 30px Arial'; g.fillText('A', 210, 165); g.fillText('B', 210, 225); g.fillText('F', 210, 285);
+    g.fillStyle = '#efc21b'; g.font = 'bold 40px Arial'; g.fillText('FMB', 120, 360); }
+  else { g.fillStyle = '#e8e4d8'; g.fillRect(0, 0, w, h); g.fillStyle = '#3b4148'; g.fillRect(20, 40, 216, 230);
+    g.fillStyle = '#2a8a4a'; [[50, 80], [50, 170]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 22, 0, 7); g.fill(); });
+    g.fillStyle = '#ddd'; [[120, 80], [120, 170], [190, 120]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 20, 0, 7); g.fill(); });
+    g.fillStyle = '#f2c20f'; g.fillRect(40, 290, 176, 80); g.fillStyle = '#111'; g.font = 'bold 22px Arial'; g.fillText('EMERGENCY STOP', 40, 320); } }); }
+
+/* ---------- matériaux ---------- */
+const std = o => new THREE.MeshStandardMaterial(o);
+const M = { acier:std({color:0x5e6366, roughness:0.38, metalness:0.85}), noir:std({color:0x18191b, roughness:0.55, metalness:0.2}), chrome:std({color:0xd8dadc, roughness:0.12, metalness:1}),
+  rouge:std({color:0xc4151c, roughness:0.35}), barre:std({color:0x8d9295, roughness:0.42, metalness:0.75}), coupe:std({color:0xd9dcdf, roughness:0.25, metalness:0.95}),
+  sol:std({map:solTex, roughness:0.92}), lame:std({map:lameTex, alphaTest:0.5, roughness:0.3, metalness:0.45, emissive:0x30343a, side:THREE.DoubleSide}), rouleau:std({color:0xa9adb0, roughness:0.3, metalness:0.9}),
+  table:std({color:0x8c9094, roughness:0.5, metalness:0.55}), copeau:std({color:0x9da2a6, roughness:0.4, metalness:0.9}), huile:std({color:0x4a3a1c, roughness:0.7, metalness:0.05}) };
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), M.sol); floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+let root = new THREE.Group(); scene.add(root);
+function box(w, h, d, x, y, z, mat, parent){ const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; (parent || root).add(m); return m; }
+function cyl(r, l, x, y, z, mat, axis = 'y', seg = 24, parent){ const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, seg), mat); if(axis === 'x') m.rotation.z = Math.PI/2; if(axis === 'z') m.rotation.x = Math.PI/2; m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; (parent || root).add(m); return m; }
+function plane(w, h, mat, x, y, z, ry = 0, parent){ const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; (parent || root).add(m); return m; }
+const D2R = Math.PI/180, f0 = x => Math.round(x).toLocaleString('fr-FR'), f1 = x => (Math.round(x*10)/10).toLocaleString('fr-FR');
+
+/* ---------- section de la barre (mm → m), dessinée dans le plan XY, bas de la barre sur la table ---------- */
+function section(p){ const s = new THREE.Shape(), q = (x, y) => [x/1000, y/1000], w = p.w, h = p.h;
+  const poly = (sh, pts) => pts.forEach(([x, y], i) => i ? sh.lineTo(...q(x, y)) : sh.moveTo(...q(x, y)));
+  if(p.s === 'poly'){ poly(s, p.out); (p.holes || []).forEach(l => { const o = new THREE.Path(); poly(o, l); s.holes.push(o); }); return s; }   /* V377 : profil posé */
+  if(p.s === 'rond'){ s.absarc(0, h/2000, w/2000, 0, Math.PI*2, false); return s; }   /* V378 : rond plein */
+  if(p.s === 'tube'){ s.absarc(0, h/2000, w/2000, 0, Math.PI*2, false); const o = new THREE.Path(); o.absarc(0, h/2000, (w/2 - p.t)/1000, 0, Math.PI*2, true); s.holes.push(o); }
+  else if(p.s === 'box'){ poly(s, [[-w/2, 0], [w/2, 0], [w/2, h], [-w/2, h]]); const o = new THREE.Path(); poly(o, [[-w/2 + p.t, p.t], [-w/2 + p.t, h - p.t], [w/2 - p.t, h - p.t], [w/2 - p.t, p.t]]); s.holes.push(o); }
+  else if(p.s === 'Ih'){ /* I couché : semelles verticales de hauteur h (= largeur b du profil), âme horizontale à mi-hauteur */
+    const a = w/2, f = p.tf, t2 = p.tw/2, m = h/2; poly(s, [[-a, 0], [-a + f, 0], [-a + f, m - t2], [a - f, m - t2], [a - f, 0], [a, 0], [a, h], [a - f, h], [a - f, m + t2], [-a + f, m + t2], [-a + f, h], [-a, h]]); }
+  else if(p.s === 'L'){ poly(s, [[-w/2, 0], [w/2, 0], [w/2, p.t], [-w/2 + p.t, p.t], [-w/2 + p.t, h], [-w/2, h]]); }
+  else if(p.s === 'U'){ poly(s, [[-w/2, 0], [w/2, 0], [w/2, h], [w/2 - p.t, h], [w/2 - p.t, p.t], [-w/2 + p.t, p.t], [-w/2 + p.t, h], [-w/2, h]]); }
+  else poly(s, [[-w/2, 0], [w/2, 0], [w/2, h], [-w/2, h]]);
+  return s; }
+/* tronçon de barre entre deux plans de coupe : z = z0 − x·tan(φ0) (arrière) et z = z1 − x·tan(φ1) (avant), monde */
+function troncon(p, z0, phi0, z1, phi1, mat){
+  const L = 1, g = new THREE.ExtrudeGeometry(section(p), {depth:L, bevelEnabled:false, curveSegments:28}), a = g.attributes.position;
+  for(let i = 0; i < a.count; i++){ const x = a.getX(i), z = a.getZ(i); a.setZ(i, z < 0.5 ? z0 - x*Math.tan(phi0) : z1 - x*Math.tan(phi1)); }
+  a.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere();
+  const m = new THREE.Mesh(g, mat || M.barre); m.castShadow = m.receiveShadow = true; return m; }
+
+/* ---------- état ---------- */
+let S = null;          /* machine construite : {k, m, P:{...}} */
+const ST = {prof:'rhs', len:300, ang:0, vice:0, theta:0, phi:0, run:false, stockLen:1.6, rot:0, mir:false, mat:'doux', capf:''};
+let BAR = null;        /* {p, z0, phi0, z1, mesh} : la barre (monde, Y = H) */
+let PIECES = [];       /* pièces coupées */
+let CH = [];           /* copeaux */
+
+/* V375 (Pep, 29/11/2026 : lame presque invisible, barres qui traversent la butée, étau trop sommaire, pas de bâti ni de guide après
+   l'étau, collision du bloc moteur avec l'arc gradué). Relevé sur la vidéo du 29/11/2026, les 13 photos, le plan LAYOUT CALIPSO et la
+   fiche FMB :
+   · l'opérateur est devant la face étroite, la barre passe de GAUCHE à DROITE, l'archet va de l'AVANT à l'ARRIÈRE (inchangé) ;
+   · le haut de l'archet penche vers la GAUCHE (côté étau) : carters noirs à gauche, moteur à droite, axe du moteur relevé de 32° ;
+   · l'axe de rotation des onglets est sur la face du mors fixe (z = 0) : la barre est posée devant, z de 0 à sa largeur ;
+   · le mors fixe se prolonge à droite de la lame par un guide d'appui (plaque percée) : la lame passe dans le jour entre les deux ;
+   · l'étau glisse le long de la barre : à gauche de la lame pour 0° et les onglets à droite, à droite pour les onglets à gauche ;
+   · l'échelle graduée est devant, à droite (elle était posée à l'arrière, sous le moteur, en V374).
+   Repère « barre » BARG inchangé (z le long de la barre, x monde = −z, z monde = x) ; la barre y est décalée d'une demi-largeur. */
+const ZP = -0.35, YP = 0.065, XP = 0, AL = 32*D2R, YBL = 0.0105, RH = 0.033, TB = 0.09;   /* charnière, inclinaison, axe de lame, entraxe des volants */
+const KERF = 0.0015, RBU = 0.009, ZBU = 0.010, XV = 0.20, OUV = 0.045, TMIN = 20*D2R;               /* trait de scie, tige de butée, étau, levée mini */
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z), tg = (o, t) => { o.userData.x = t; return o; };
+function decorTex(k){ return cvTex(512, 256, (g, w, h) => { if(k !== 'fmb'){ g.fillStyle = '#3a3e42'; g.fillRect(0, 0, w, h); return; }
+  g.fillStyle = '#2b2d30'; g.fillRect(0, 0, w, h); g.fillStyle = '#f2c51c';
+  for(let b = 0; b < 3; b++){ const y0 = 150 + b*38; g.beginPath(); g.moveTo(0, y0 + 40 - b*30); for(let x = 0; x <= w; x += 16) g.lineTo(x, y0 - x*0.30 + (x/16 % 2 ? -7 : 7)); g.lineTo(w, y0 - w*0.30 + 22); g.lineTo(0, y0 + 62 - b*30); g.closePath(); g.fill(); }
+  g.fillStyle = '#fff'; g.beginPath(); g.moveTo(300, 150); g.lineTo(322, 112); g.lineTo(344, 150); g.closePath(); g.fill(); g.fillStyle = '#111'; g.font = 'bold 30px Arial'; g.fillText('⚡', 310, 146); }); }
+function hifiTex(){ return cvTex(256, 384, (g, w, h) => { g.fillStyle = '#b9b7b1'; g.fillRect(0, 0, w, h); g.fillStyle = '#f2c51c'; g.beginPath(); g.moveTo(60, 120); g.lineTo(230, 120); g.lineTo(150, 270); g.closePath(); g.fill();
+  g.fillStyle = '#2f3134'; g.font = 'bold 62px Arial Narrow, Arial'; g.fillText('HIGH', 20, 90); g.fillText('FIDELITY', 20, 160); g.font = 'bold 20px Arial'; g.fillText('BAND SAW MACHINES', 20, 196);
+  g.strokeStyle = '#f4f2ec'; g.lineWidth = 6; for(let r = 140; r < 330; r += 26){ g.beginPath(); g.arc(w + 40, h + 60, r, Math.PI, 1.5*Math.PI); g.stroke(); } }); }
+function plaqueFMB(){ return cvTex(256, 128, (g, w, h) => { g.fillStyle = '#f4f4f0'; g.beginPath(); g.ellipse(128, 64, 124, 60, 0, 0, 7); g.fill(); g.fillStyle = '#efc21b'; g.beginPath(); g.ellipse(110, 46, 82, 22, 0, 0, 7); g.fill(); g.fillStyle = '#263a6e'; g.font = 'bold 54px Arial'; g.fillText('FMB', 82, 92); }); }
+/* dessus du plateau tournant (vu de dessus, l'opérateur en bas) : rainures concentriques devant, traits rayonnants derrière, fente de la lame */
+function plateauTex(){ return cvTex(512, 512, (g, w, h) => { const c = w/2; g.fillStyle = '#b4b6b5'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(40,42,45,.55)'; g.lineWidth = 2;
+  for(let r = 40; r < c; r += 32){ g.beginPath(); g.arc(c, c, r, 0, Math.PI); g.stroke(); }
+  for(let a = 180; a <= 360; a += 15){ const t = a*D2R; g.beginPath(); g.moveTo(c + Math.cos(t)*60, c + Math.sin(t)*60); g.lineTo(c + Math.cos(t)*c, c + Math.sin(t)*c); g.stroke(); }
+  for(let r = 90; r < c; r += 60){ g.beginPath(); g.arc(c, c, r, Math.PI, 2*Math.PI); g.stroke(); }
+  g.fillStyle = '#1b1d1f'; g.fillRect(c - 3, 0, 6, h); }); }
+/* échelle des onglets : arc noir gradué, 0 devant, angles à droite et à gauche (vidéo : 30, 45, 60 lus à droite) */
+function echelleTex(m){ return cvTex(1024, 1024, (g, w, h) => { const c = w/2, k = c/0.305; g.clearRect(0, 0, w, h); g.fillStyle = '#16181a'; g.beginPath(); g.arc(c, c, c, 0, 7); g.fill();
+  g.strokeStyle = '#f2f2f0'; g.font = 'bold 30px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for(let a = -m.angL; a <= m.angR; a++){ const t = (90 - a)*D2R, r0 = 0.303*k, r1 = (a % 15 === 0 ? 0.284 : a % 5 === 0 ? 0.291 : 0.296)*k; g.lineWidth = a % 15 === 0 ? 4 : 2;
+    g.beginPath(); g.moveTo(c + Math.cos(t)*r0, c + Math.sin(t)*r0); g.lineTo(c + Math.cos(t)*r1, c + Math.sin(t)*r1); g.stroke();
+    if(a % 15 === 0){ g.fillStyle = [0, 45, -45, 60].includes(a) ? '#ff5148' : '#f2f2f0'; g.fillText(String(Math.abs(a)), c + Math.cos(t)*0.272*k, c + Math.sin(t)*0.272*k); } } }); }
+function ressortTex(){ const t = cvTex(8, 16, (g, w, h) => { g.fillStyle = '#0d0e0f'; g.fillRect(0, 0, w, h); g.fillStyle = '#42464a'; g.fillRect(0, 0, w, 7); }); t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 22); return t; }
+function tigeTex(){ return cvTex(16, 512, (g, w, h) => { g.fillStyle = '#d9c35c'; g.fillRect(0, 0, w, h); g.fillStyle = '#2b2d30'; for(let y = 0; y < h; y += 8) g.fillRect(0, y, y % 40 === 0 ? w : w/2, 1); }); }
+/* barre entre deux points (repère du parent) : boîte d'épaisseur e × f, allongée de a vers b */
+function lien(a, b, e, f, mat, parent){ const m = box(e, 1, f, 0, 0, 0, mat, parent); poser(m, a, b); return m; }
+function poser(m, a, b){ const d = b.clone().sub(a), L = d.length(); m.scale.y = Math.max(1e-4, L); m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); }
+/* contour (a, b) extrudé de e le long de z ; à tourner par l'appelant */
+function prisme(pts, e, mat, parent){ const s = new THREE.Shape(); pts.forEach(([a, b], i) => i ? s.lineTo(a, b) : s.moveTo(a, b)); const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, {depth:e, bevelEnabled:false}), mat); m.castShadow = m.receiveShadow = true; (parent || root).add(m); return m; }
+/* contour de l'archet dans le plan des volants (u le long de l'archet, v au-dessus de la ligne de lame) : deux carters ronds et la poutre ;
+   le bas des carters est coupé en biais côté barre (plan, vue de côté) : c'est ce qui laisse passer les mors aux onglets */
+function archet(R, zf, zb){ const Rh = R + RH, s = new THREE.Shape(), vb = 2*R + RH - 0.04, du = Math.sqrt(Rh*Rh - (vb - R)*(vb - R)), a1 = Math.atan2(vb - R, -du), a2 = Math.atan2(vb - R, du);
+  const pt = (c, a) => [c + Rh*Math.cos(a*D2R), R + Rh*Math.sin(a*D2R)];
+  s.moveTo(zf, R + Rh); s.absarc(zf, R, Rh, Math.PI/2, -110*D2R, true); s.lineTo(...pt(zf, -190)); s.absarc(zf, R, Rh, -190*D2R, a1 - 2*Math.PI, true);   /* V378 : pan coupé plus grand à l'arrière du carter avant (barre de 280 mm de large : le mors mobile passe dessous) */
+  s.lineTo(zb + du, vb); s.absarc(zb, R, Rh, a2, Math.min(a2 - 0.01, 50*D2R), true);   /* V378 : pan coupé à l'avant du carter arrière (barres de 140 mm de haut à 60°) */ s.lineTo(...pt(zb, -70)); s.absarc(zb, R, Rh, -70*D2R, -1.5*Math.PI, true); s.lineTo(zf, R + Rh); return s; }
+function build(k){
+  scene.remove(root); root.traverse(o => { if(o.geometry) o.geometry.dispose(); }); root = new THREE.Group(); scene.add(root);
+  const m = MODELS[k], H = m.H, P = {}, R = m.R, fmb = k === 'fmb', Rh = R + RH, zf = m.zf, zb = zf - m.cw; S = {k, m, P, zf, zb};
+  const mt = { bow:std({color:m.bow, roughness:0.45, metalness:0.15}), edge:std({color:m.edge, roughness:0.5, metalness:0.2}), base:std({color:m.base, roughness:0.55, metalness:0.25}), motor:std({color:m.motor, roughness:0.4, metalness:0.35}),
+    fonte:std({color:fmb ? 0xb9bbba : 0x8e9295, roughness:0.55, metalness:0.35}), mors:std({color:0x26282a, roughness:0.5, metalness:0.5}), tuyau:std({color:0xd9a520, roughness:0.4}), galva:std({color:0xa7abad, roughness:0.5, metalness:0.6}),
+    jaune:std({color:0xf2c51c, roughness:0.45}), orange:std({color:0xe8641a, roughness:0.5}), gris:std({color:0x7d8286, roughness:0.5, metalness:0.3}), blanc:std({color:0xe6e4dc, roughness:0.4}),
+    ressort:std({map:ressortTex(), roughness:0.4, metalness:0.5}), tige:std({map:tigeTex(), roughness:0.4, metalness:0.4}) };
+  S.mt = mt;
+  /* socle : face de l'opérateur vers +z (bandeau, porte, pupitre), largeur selon x ; dessus du socle = fond du bac (plan : 660 mm) */
+  const bx = fmb ? [-0.32, 0.32, -0.50, 0.42] : [-0.36, 0.36, -0.50, 0.44];
+  const cz = (bx[2] + bx[3])/2, cw = bx[1] - bx[0], cd = bx[3] - bx[2], yT = H - 0.33, hb = yT - 0.03, yB = H - 0.046;
+  box(cw + 0.06, 0.03, cd + 0.06, 0, 0.015, cz, M.noir);
+  P.socle = box(cw, hb, cd, 0, 0.03 + hb/2, cz, mt.base);
+  const dec = plane(cw - 0.02, 0.26, std({map:decorTex(k), roughness:0.5}), 0, 0.03 + hb - 0.14, bx[3] + 0.002); dec.castShadow = false;
+  box(cw*0.62, hb*0.50, 0.006, 0, 0.03 + hb*0.30, bx[3] + 0.003, mt.base);                                  /* porte */
+  cyl(0.008, 0.012, cw*0.27, 0.03 + hb*0.34, bx[3] + 0.008, M.chrome, 'z', 12);                             /* serrure */
+  if(fmb){ const pl = plane(0.20, 0.10, std({map:plaqueFMB(), transparent:true, roughness:0.4}), 0, 0.03 + hb*0.33, bx[3] + 0.0075); pl.castShadow = false;
+    const hf = plane(0.30, 0.45, std({map:hifiTex(), roughness:0.55}), bx[1] + 0.002, 0.03 + hb*0.55, cz + 0.05, Math.PI/2); hf.castShadow = false;       /* côté droit (vidéo, 18 s) */
+    box(0.07, 0.07, 0.03, 0.03, 0.03 + hb - 0.08, bx[3] + 0.016, M.noir); box(0.012, 0.04, 0.02, 0.03, 0.03 + hb - 0.08, bx[3] + 0.036, mt.gris); P.inter = [0.03, 0.03 + hb - 0.08, bx[3] + 0.05]; }
+  else { const ys = 0.03 + hb - 0.10, xs = bx[1], zi = cz + 0.28;   /* côté droit (photo) : interrupteur général sur platine claire, plaque de la machine, tableau de denture */
+    box(0.004, 0.095, 0.095, xs + 0.002, ys, zi, mt.blanc); cyl(0.036, 0.022, xs + 0.015, ys - 0.004, zi, M.noir, 'x', 24); box(0.016, 0.018, 0.07, xs + 0.034, ys - 0.004, zi, M.noir);
+    const eti = plane(0.095, 0.02, std({color:0x1f9a55, roughness:0.5}), xs + 0.0045, ys + 0.058, zi, Math.PI/2); eti.castShadow = false;
+    [[0.09, 0.07, 0.15, 0.005, 'nom'], [0.12, 0.13, 0.02, -0.015, 'dent']].forEach(([a, b, dz, dy, t]) => { const q = plane(a, b, std({map:plaqueMkTex(t), roughness:0.5}), xs + 0.002, ys + dy, cz + dz, Math.PI/2); q.castShadow = false; });
+    P.inter = [xs + 0.06, ys, zi]; }
+  /* bac à copeaux et à liquide de coupe (plan : 838 × 1 100 mm, rebord de 120 mm) */
+  const tw = 0.838, td = 1.10, tz = -0.034, hr = 0.12, er = 0.006, zA = tz + td/2;
+  box(tw, 0.012, td, 0, yT + 0.006, tz, mt.base); const hu = box(tw - 0.04, 0.002, td - 0.04, 0, yT + 0.0135, tz, M.huile); hu.castShadow = false;
+  [zA - er/2, tz - td/2 + er/2].forEach(z => box(tw, hr, er, 0, yT + hr/2, z, mt.base)); [tw/2 - er/2, -tw/2 + er/2].forEach(x => box(er, hr, td, x, yT + hr/2, tz, mt.base));
+  P.bac = [-tw/2 + 0.06, yT + hr + 0.01, zA - 0.05];
+  if(fmb){ const fe = plane(0.20, 0.035, M.noir, -0.10, yT + 0.075, zA + 0.001); fe.castShadow = false;                 /* fente et levier de blocage de la rotation (photo) */
+    lien(V3(-0.07, yT + 0.075, zA - 0.02), V3(-0.15, yT + 0.085, zA + 0.13), 0.022, 0.022, mt.gris); P.levier = [-0.15, yT + 0.10, zA + 0.13];
+    box(0.09, 0.07, 0.012, 0.365, yT + 0.055, zA + 0.006, mt.blanc); cyl(0.02, 0.03, 0.365, yT + 0.055, zA + 0.027, M.noir, 'z', 12); }      /* valve de débit (vitesse de descente) */
+  /* bâti fixe : pied, plaque (plan : 46 mm sous le plan de coupe), tôles de liaison vers les tables (photos) */
+  box(0.44, yB - 0.052 - yT - 0.012, 0.46, 0, (yB - 0.052 + yT + 0.012)/2, 0.13, mt.fonte);
+  const bed = prisme([[-0.25, -0.174], [0.25, -0.174], [0.32, -0.10], [0.32, 0.39], [0.24, 0.47], [-0.24, 0.47], [-0.32, 0.39], [-0.32, -0.10]], 0.052, mt.fonte); bed.rotation.x = Math.PI/2; bed.position.y = yB;
+  box(0.25, 0.004, 0.50, 0.445, H - 0.058, 0.16, mt.galva); box(0.11, 0.004, 0.50, -0.375, H - 0.058, 0.16, mt.galva);
+  /* échelle graduée noire (devant, à droite et à gauche du 0) et une butée mécanique d'angle (fiche FMB) */
+  const ech = new THREE.Mesh(new THREE.RingGeometry(0.262, 0.305, 72, 1, (-m.angL - 94)*D2R, (m.angL + m.angR + 8)*D2R), std({map:echelleTex(m), roughness:0.45, side:THREE.DoubleSide}));
+  ech.rotation.x = -Math.PI/2; ech.position.y = yB + 0.003; ech.receiveShadow = true; root.add(ech);
+  box(0.035, 0.036, 0.03, -0.285, yB + 0.018, 0.17, mt.fonte); cyl(0.006, 0.05, -0.255, yB + 0.022, 0.17, M.noir, 'x', 10);
+  /* plateau tournant TURN (tourne autour de l'axe vertical posé sur la face du mors fixe) */
+  const TURN = new THREE.Group(); TURN.position.set(0, H, 0); root.add(TURN); P.turn = TURN;
+  tg(cyl(0.20, 0.046, 0, -0.023, 0, mt.fonte, 'y', 64, TURN), 'fente');
+  const dessus = new THREE.Mesh(new THREE.CircleGeometry(0.2, 64), std({map:plateauTex(), roughness:0.5, metalness:0.3})); dessus.rotation.x = -Math.PI/2; dessus.position.y = 0.0006; dessus.receiveShadow = true; TURN.add(dessus);
+  tg(box(0.05, 0.012, 0.11, 0, -0.006, 0.245, mt.fonte, TURN), 'fente'); tg(box(0.016, 0.006, 0.012, 0, -0.0035, 0.292, mt.jaune, TURN), 'fente');       /* bras de lecture, index jaune */
+  box(0.09, 0.036, 0.25, 0.115, -0.022, -0.335, mt.fonte, TURN); box(0.05, 0.03, 0.08, 0.10, -0.025, -0.19, mt.fonte, TURN);                                                             /* arrière du plateau : porte la charnière */
+  [0.075, 0.165].forEach(x => tg(box(0.02, 0.095, 0.09, x, 0.0475, ZP, mt.fonte, TURN), 'pivot'));
+  tg(box(0.12, 0.016, 0.13, 0.14, -0.02, -0.515, M.noir, TURN), 'lien');
+  /* archet BOW (origine sur la charnière) ; volants dans TILT, plan incliné vers la gauche autour de la ligne de lame */
+  const BOW = new THREE.Group(); BOW.position.set(XP, YP, ZP); TURN.add(BOW); P.bow = BOW;
+  const TILT = new THREE.Group(); TILT.position.set(-XP, YBL - YP, -ZP); TILT.rotation.z = AL; BOW.add(TILT); P.tilt = TILT;
+  const bw = (x, y, z) => V3(x - XP, y - YP, z - ZP), yt = 2*R + RH;
+  tg(cyl(0.045, 0.11, 0.12, 0, 0, mt.fonte, 'x', 24, BOW), 'pivot'); tg(cyl(0.047, 0.02, 0.185, 0, 0, M.noir, 'x', 24, BOW), 'pivot'); tg(box(0.08, 0.07, 0.07, 0.03, 0.02, 0, mt.bow, BOW), 'pivot');   /* charnière à droite de l'archet (plan) */
+  const sh = archet(R, zf, zb), ext = e => new THREE.ExtrudeGeometry(sh, {depth:e, bevelEnabled:false, curveSegments:32});
+  const corps = new THREE.Mesh(ext(TB), mt.bow); corps.rotation.y = -Math.PI/2; corps.position.x = TB/2; corps.castShadow = corps.receiveShadow = true; TILT.add(corps);
+  const carter = new THREE.Mesh(ext(0.004), fmb ? mt.edge : mt.bow); carter.rotation.y = -Math.PI/2; carter.position.x = fmb ? -TB/2 : TB/2 + 0.004; carter.castShadow = true; TILT.add(carter);   /* carters fermés (photos) */
+  const sc = fmb ? -1 : 1;
+  (fmb ? [zf, zb] : [zf]).forEach(z => { cyl(0.042, 0.012, sc*(TB/2 + 0.010), R, z, M.noir, 'x', 24, TILT); cyl(0.01, 0.004, sc*(TB/2 + 0.018), R, z, M.rouge, 'x', 12, TILT); });
+  if(!fmb){ const lg = plane(0.23, 0.036, std({map:logoTex(k), transparent:true, roughness:0.5}), TB/2 + 0.0046, yt - 0.02, (zf + zb)/2 + 0.04, Math.PI/2, TILT); lg.castShadow = false; }
+  /* avant : volant de tension (étoile noire dans l'axe de l'archet), poignée de levée */
+  const zs = zf + Rh + 0.06; cyl(0.02, 0.07, 0, R, zf + Rh + 0.035, M.noir, 'z', 14, TILT);
+  [30, 150, 270].forEach(a => { const p = V3(0.055*Math.cos(a*D2R), R + 0.055*Math.sin(a*D2R), zs); lien(V3(0, R, zs), p, 0.014, 0.014, M.noir, TILT); cyl(0.011, 0.03, p.x, p.y, zs + 0.012, M.noir, 'z', 10, TILT); });
+  lien(V3(0.03, R + 0.11, zf + Rh - 0.04), V3(0.03, R + 0.20, zf + Rh + 0.12), 0.02, 0.02, M.acier, TILT); lien(V3(0.03, R + 0.20, zf + Rh + 0.12), V3(0.03, R + 0.245, zf + Rh + 0.20), 0.034, 0.034, mt.gris, TILT);
+  /* arrière : réducteur et moteur sur l'arbre du volant arrière, côté droit */
+  const x0 = TB/2;
+  if(fmb){ box(0.155, 0.16, 0.16, x0 + 0.0775, R, zb, mt.motor, TILT); cyl(0.078, 0.22, x0 + 0.265, R, zb, mt.motor, 'x', 28, TILT); cyl(0.081, 0.045, x0 + 0.3975, R, zb, mt.motor, 'x', 28, TILT); box(0.10, 0.05, 0.09, x0 + 0.255, R + 0.10, zb, mt.motor, TILT); S.mot = [x0 + 0.30, R + 0.14, zb]; }
+  else { box(0.12, 0.18, 0.18, x0 + 0.06, R, zb, mt.motor, TILT); cyl(0.085, 0.27, x0 + 0.06, R + 0.09, zb - 0.225, mt.motor, 'z', 28, TILT); cyl(0.088, 0.04, x0 + 0.06, R + 0.09, zb - 0.38, M.noir, 'z', 28, TILT); S.mot = [x0 + 0.06, R + 0.20, zb - 0.2]; }   /* V378 : moteur au-dessus du réducteur, à la hauteur de la poutre (photo) ; plus bas, il descendait sur l'équerre du vérin quand l'archet se lève pour une barre de 240 mm */
+  /* guide-lames : bloc arrière fixe derrière le mors fixe, bloc avant réglé sur la largeur de la barre (bras coulissant) ; tuyaux d'arrosage */
+  const gm = fmb ? M.noir : mt.edge, zgB = -0.105;
+  P.gF = box(0.036, 0.058, 0.05, 0, 0, 0, gm, BOW); P.gB = box(0.036, 0.058, 0.05, 0, 0, 0, gm, BOW); P.gB.position.copy(bw(0, YBL + 0.021, zgB));
+  lien(bw(0, 0.058, zgB), bw(0, 0.275, zgB), 0.03, 0.03, gm, BOW); S.P = P; lien(bw(0, 0.268, zgB), tiltPt(0, yt - 0.02, zgB), 0.03, 0.03, gm, BOW);
+  P.pF = box(0.03, 1, 0.03, 0, 0, 0, gm, BOW); P.bras = box(0.022, 1, 0.022, 0, 0, 0, gm, BOW); P.etoile = cyl(0.02, 0.03, 0, 0, 0, M.noir, 'x', 8, BOW);
+  P.tuyF = cyl(0.006, 1, 0, 0, 0, mt.tuyau, 'y', 8, BOW); P.tuyB = cyl(0.006, 1, 0, 0, 0, mt.tuyau, 'y', 8, BOW); poser(P.tuyB, bw(0.022, 0.06, zgB + 0.01), bw(0.022, 0.21, zgB + 0.012));
+  P.lame = tg(new THREE.Mesh(new THREE.BufferGeometry(), M.lame), 'lame'); P.lame.castShadow = true; BOW.add(P.lame);
+  /* ressorts d'équilibrage (FMB : deux, photos et fiche) et vérin hydraulique de descente, à l'arrière (reliés à chaque image) */
+  P.liens = [];
+  if(fmb) [-0.49, -0.54].forEach(z => P.liens.push({c:cyl(0.02, 1, 0, 0, 0, mt.ressort, 'y', 14), A:V3(0.115, -0.012, z), B:bw(0.115, 0.335, z + 0.02), Lc:0}));
+  P.liens.push({c:cyl(0.018, 1, 0, 0, 0, fmb ? M.noir : mt.blanc, 'y', 16), t:cyl(0.008, 1, 0, 0, 0, M.chrome, 'y', 12), A:V3(0.165, -0.012, -0.515), B:bw(0.165, 0.30, -0.50), Lc:0.16});
+  P.liens.forEach(l => { l.c.userData.g = 'L'; if(l.t) l.t.userData.g = 'L'; });
+  tg(box(0.18, 0.016, 0.12, 0.12, 0.345 - YP, -0.495 - ZP, M.noir, BOW), 'lien'); tg(lien(tiltPt(0.03, R + 0.15, zb - 0.10), bw(0.05, 0.345, -0.495), 0.03, 0.05, M.noir, BOW), 'lien');
+  /* mors fixe (ne bouge pas) à gauche de la lame ; à droite, guide d'appui percé dans le même plan, équerre de bout et raccord d'arrosage */
+  P.jf = tg(box(0.28, 0.07, 0.016, -0.19, H + 0.035, -0.008, mt.mors), 'mors'); box(0.12, 0.04, 0.026, -0.27, H + 0.02, -0.029, mt.mors); box(0.08, 0.046, 0.064, -0.29, yB + 0.023, -0.048, mt.fonte);
+  tg(box(0.27, 0.10, 0.015, 0.165, H + 0.05, -0.0075, fmb ? M.acier : mt.mors), 'mors'); [0.08, 0.165, 0.25].forEach(x => cyl(0.007, 0.0154, x, H + 0.055, -0.0075, M.noir, 'z', 12));
+  box(0.04, 0.046, 0.015, 0.29, yB + 0.023, -0.0075, mt.fonte);
+  if(fmb){ cyl(0.011, 0.36, 0.335, H - 0.12, -0.03, M.noir, 'y', 12); cyl(0.014, 0.03, 0.335, H + 0.075, -0.03, mt.orange, 'y', 12); }
+  /* étau ETAU (glisse le long de la barre) : semelle sur le bâti, bras en fonte à pans coupés avec le mors mobile, vis et levier de serrage vers l'opérateur */
+  const ETAU = new THREE.Group(); ETAU.position.set(-XV, H, 0); root.add(ETAU); P.etau = ETAU;
+  box(0.21, 0.045, 0.17, 0, -0.0235, 0.385, mt.fonte, ETAU);   /* V378 : semelle posée sur le bâti, juste sous le plan de la table (elle dépassait de 4 mm sous les barres de plus de 300 mm de large) */
+  P.kipp = new THREE.Group(); ETAU.add(P.kipp); cyl(0.012, 0.03, 0, 0, 0, M.noir, 'y', 12, P.kipp); lien(V3(0, 0.012, 0), V3(-0.05, 0.03, 0.05), 0.014, 0.014, M.noir, P.kipp);
+  const ARM = new THREE.Group(); ETAU.add(ARM); P.arm = ARM;
+  P.jm = tg(box(0.23, 0.11, 0.022, 0, 0.059, 0.011, mt.mors, ARM), 'mors');
+  const bras = prisme([[-0.065, 0], [0.065, 0], [0.065, 0.068], [0.04, 0.096], [-0.04, 0.096], [-0.065, 0.068]], 0.40, mt.fonte, ARM); bras.position.set(0, 0.004, 0.022);
+  cyl(0.03, 0.05, 0, 0.052, 0.447, M.acier, 'z', 20, ARM); cyl(0.024, 0.04, 0, 0.052, 0.49, M.noir, 'z', 16, ARM);
+  P.vol = new THREE.Group(); P.vol.position.set(0, 0.052, 0.50); ARM.add(P.vol); lien(V3(0, 0.03, 0), V3(0, -0.21, 0), 0.018, 0.018, M.acier, P.vol); box(0.034, 0.034, 0.10, 0, 0.03, 0.05, M.noir, P.vol);
+  /* barre et pièces : repère « barre » (z le long de la barre) */
+  const BARG = new THREE.Group(); BARG.rotation.y = -Math.PI/2; root.add(BARG); P.barg = BARG;
+  /* tables à plaques et à rouleaux (photos) : rails, pieds, pions de guidage ; les pions arrière sont dans le plan du mors fixe */
+  const tab = (a, b, roul, pb, pf) => { const L = b - a, xc = (a + b)/2, zc = 0.15;
+    [-0.07, 0.37].forEach(z => { box(L, 0.05, 0.05, xc, H - 0.03, z, mt.galva); box(L - 0.12, 0.03, 0.03, xc, 0.32, z, mt.galva); });
+    [a + 0.06, b - 0.06].forEach(x => { [-0.07, 0.37].forEach(z => { box(0.045, H - 0.055, 0.045, x, (H - 0.055)/2, z, mt.galva); box(0.09, 0.008, 0.09, x, 0.004, z, M.noir); }); box(0.03, 0.03, 0.41, x, 0.32, zc, mt.galva); });
+    if(roul){ for(let x = a + 0.09; x < b - 0.04; x += 0.26){ cyl(0.026, 0.39, x, H - 0.026, zc, M.rouleau, 'z', 20); if(x + 0.26 < b - 0.04) box(0.19, 0.004, 0.39, x + 0.13, H - 0.002, zc, mt.galva); } }
+    else { box(L, 0.004, 0.39, xc, H - 0.002, zc, mt.galva); for(let x = a + 0.15; x < b - 0.1; x += 0.26){ const f = box(0.014, 0.0004, 0.36, x, H, zc, M.noir); f.castShadow = false; } }
+    pb.forEach(x => cyl(0.0125, 0.20, x, H + 0.10, -0.013, M.noir, 'y', 12)); pf.forEach(x => cyl(0.0125, 0.20, x, H + 0.10, 0.33, M.noir, 'y', 12)); };
+  tab(0.57, 2.05, true, [1.20, 1.75], [0.90, 1.55]); tab(-1.91, -0.43, false, [-0.76, -1.41], [-0.61, -1.26]); rangement();   /* V378 : la table d'amenée revient à sa place (photos), l'archet ne tourne plus à gauche */
+  /* butée de longueur (principe de la butée FMB, fiche du constructeur : tige graduée, noix, tige de butée ; non visible sur les photos de l'atelier) */
+  const yR = H + 0.06, zR = -0.055;
+  const fixB = [tg(cyl(0.009, 0.77, 0.68, yR, zR, mt.tige, 'x', 14), 'tige'), box(0.02, 0.126, 0.02, 0.305, yB + 0.063, zR, mt.fonte), box(0.02, 0.065, 0.02, 1.055, H + 0.0275, zR - 0.006, mt.galva)];
+  const STOP = new THREE.Group(); STOP.position.set(0.3, yR, zR); root.add(STOP); P.stop = STOP;
+  cyl(RBU, 0.45, 0.225, ZBU - 0.06, ZBU - zR, M.noir, 'x', 14, STOP);
+  P.noix = new THREE.Group(); STOP.add(P.noix); tg(box(0.036, 0.04, 0.04, 0, 0, 0, M.noir, P.noix), 'tige'); tg(lien(V3(0, 0, 0), V3(0, ZBU - 0.06, ZBU - zR), 0.018, 0.014, M.noir, P.noix), 'tige'); box(0.03, 0.028, 0.028, 0, ZBU - 0.054, ZBU - zR, M.noir, P.noix); cyl(0.005, 0.03, 0, 0.03, 0, M.acier, 'y', 8, P.noix);
+  [...fixB, STOP].forEach(o => o.traverse(q => { q.visible = !!m.butee; }));   /* V376 : butée dessinée seulement si la machine en a une */
+  /* pupitre */
+  const pt = std({map:pupitreTex(k), roughness:0.5});
+  if(m.panel === 'pendant'){ const g = new THREE.Group(); g.position.set(0.19, yT - 0.11, zA + 0.07); g.rotation.x = -0.50; root.add(g);
+    box(0.17, 0.25, 0.06, 0, 0, 0, M.noir, g); plane(0.16, 0.235, pt, 0, 0, 0.0305, 0, g); cyl(0.024, 0.02, 0.05, -0.095, 0.04, M.rouge, 'z', 16, g);
+    box(0.05, 0.03, 0.10, 0.19, yT - 0.015, zA - 0.02, M.noir); P.pup = [0.19, yT - 0.05, zA + 0.12]; P.au = [0.24, yT - 0.20, zA + 0.14]; }
+  else pupitreMK(bx, yT, P, mt);   /* V378 : pupitre de la Metallkraft d'après la photo */
+  /* fiche de sécurité FSP 016 : sur le pied de la table de droite (photos) */
+  try { FSP149.plaque({n:'016', THREE, root, camera, canvas, renderer, h:0.26, pos:[0.63, 0.60, 0.397], rot:[0, 0, 0]}); } catch(e) {}
+  P.fsp = [0.63, 0.76, 0.40];
+  S.bx = bx; ST.stopX = 0.3;
+  newBar(); setHead(ST.phi); setVice(0); guides(); setStop(0.30); setTheta(thetaUp());
+}
+
+/* ---------- réglages de la machine ---------- */
+const P_ = () => pose377(PROFS[ST.prof], ST.rot, ST.mir);   /* V377 : profil dans sa pose */
+/* étau : à gauche de la lame pour 0° et les onglets à droite, à droite pour les onglets à gauche ; u = 0 ouvert, 1 serré sur la barre */
+function setVice(u){ ST.vice = u; const P = S.P, w = P_().w/1000, side = GAUCHE && ST.phi < -0.5*D2R ? 1 : -1;   /* V378 : l'étau reste à gauche de la lame */
+  P.etau.position.x = side*XV; P.jm.position.x = -side*0.04; P.kipp.position.set(side*0.117, -0.012, 0.345); P.kipp.rotation.y = side > 0 ? Math.PI/2 : 0;
+  P.arm.position.z = w + OUV*(1 - u); P.vol.rotation.z = 0.25 - 1.15*u; }
+function setHead(phi){ ST.phi = phi; S.P.turn.rotation.y = phi; setVice(ST.vice); }   /* plan de coupe : x = z·tan(φ) (monde), il passe par la face du mors fixe */
+function setTheta(th){ ST.theta = th; S.P.bow.rotation.x = -th; }
+/* butée de longueur : bout de la tige à l'abscisse X ; elle se relève (noix tournée sur la tige graduée) pour les pièces plus longues que sa course */
+function setStop(X){ ST.stopX = X; const P = S.P; P.stop.position.x = X; P.noix.position.x = Math.min(1.01, Math.max(0.38, X + 0.40)) - X; }
+/* archet levé : le bas de la lame passe 30 mm au-dessus de la barre, et au moins TMIN (lame et guide-lames au-dessus des mors pour tourner) */
+function thetaUp(){ const hv = P_().h/1000 + 0.03; for(let th = TMIN; th < 70*D2R; th += 0.25*D2R) if(YP - YP*Math.cos(th) - ZP*Math.sin(th) >= hv) return th; return 70*D2R; }
+const edgeY = th => YP - YP*Math.cos(th) - ZP*Math.sin(th);
+const VA = new THREE.Vector3();
+function tiltPt(x, y, z){ VA.set(x, y, z); return VA.applyEuler(S.P.tilt.rotation).add(S.P.tilt.position).clone(); }   /* point du repère incliné → repère BOW */
+/* ruban de la lame : 27 × 0,9 mm, denture vers le bas ; à plat sur les volants (sous les carters), vrillé par les guide-lames, vertical entre eux */
+function lameGeo(zgB, zgF){ const R = S.m.R, zf = S.zf, zb = S.zb, T = S.P.tilt, W0 = V3(Math.sin(AL), Math.cos(AL), 0), WX = V3(1, 0, 0), C = [], E = [], N = 14;
+  const add = (y, z, e) => { C.push(V3(0, y, z).applyEuler(T.rotation).add(T.position)); E.push(e.clone().applyEuler(T.rotation)); }, mix = t => W0.clone().lerp(WX, t).normalize();
+  for(let z = zgB; z < zgF - 1e-6; z += 0.004) add(0, z, W0); add(0, zgF, W0);
+  for(let i = 1; i <= N; i++) add(0, zgF + (zf - zgF)*i/N, mix(i/N));
+  for(let i = 1; i <= 24; i++){ const a = Math.PI*i/24; add(R - R*Math.cos(a), zf + R*Math.sin(a), WX); }
+  for(let i = 1; i <= 8; i++) add(2*R, zf + (zb - zf)*i/8, WX);
+  for(let i = 1; i <= 24; i++){ const a = Math.PI*i/24; add(R + R*Math.cos(a), zb - R*Math.sin(a), WX); }
+  for(let i = 1; i <= N; i++) add(0, zb + (zgB - zb)*i/N, mix(1 - i/N));
+  const n = C.length, pos = [], uv = [], idx = []; let s = 0;
+  for(let i = 0; i < n; i++){ if(i) s += C[i].distanceTo(C[i - 1]); const t = C[Math.min(n - 1, i + 1)].clone().sub(C[Math.max(0, i - 1)]).normalize(), nn = t.cross(E[i]).normalize();
+    [0.00045, -0.00045].forEach(o => [1, -1].forEach(q => { const p = C[i].clone().addScaledVector(E[i], q*0.0135).addScaledVector(nn, o); pos.push(p.x, p.y, p.z); uv.push(s/0.128, q > 0 ? 1 : 0); })); }
+  for(let i = 0; i < n - 1; i++) [0, 2].forEach(o => { const a = 4*i + o, b = a + 1, c = a + 4, d = a + 5; idx.push(a, b, c, b, d, c); });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; }
+function guides(){ const P = S.P, w = P_().w/1000, t = Math.abs(Math.tan(ST.phi)), zgB = -0.105, wz = w/Math.cos(ST.phi) + 0.02*t, zgF = Math.min(S.zf - 0.15, Math.max(0.07, wz + 0.035, ZP + 0.025 + Math.sqrt(Math.pow(Math.hypot(wz - ZP, P_().h/1000 - YP) + 0.012, 2) - Math.pow(YP - 0.0025, 2))))   /* V377 : le guide avant passe au large du coin haut de la barre quand l'archet se lève */, bw = (x, y, z) => V3(x - XP, y - YP, z - ZP), yt = 2*S.m.R + RH;
+  P.gF.position.copy(bw(0, YBL + 0.021, zgF)); poser(P.pF, bw(0, 0.058, zgF), bw(0, 0.10, zgF)); poser(P.bras, bw(0, 0.089, zgF - 0.015), tiltPt(0.025, 0.085, 0.34));   /* V378 : le bras reste à droite du mors mobile */
+  P.etoile.position.copy(bw(0.022, 0.089, zgF + 0.03)); poser(P.tuyF, bw(0.022, 0.06, zgF), bw(0.022, 0.10, zgF + 0.004));
+  P.lame.geometry.dispose(); P.lame.geometry = lameGeo(zgB, zgF); S.zg = [zgB, zgF]; }
+
+/* V377 (Pep : « réaliser des rotations de la barre à débiter pour avoir plus de liberté sur nos découpes », « importer des mises en
+   barre pour les simuler ») — poses de la barre. La barre tourne sur son axe (angle rot) et se retourne bout pour bout (miroir) ; les
+   poses proposées suivent la logique du profilé (à plat / sur chant, couché / debout, cornière en toit, U dos en bas…).
+   Les deux bouts de la barre sont gardés dans le repère de la matière : {z, s:[su, sv]} = plan z = z − s·(u, v), (u, v) pris depuis le
+   centre de la section de base. Pour la pose courante, (x, y) = R·(u, v) + tr : endM() donne le plan vu par la machine. */
+const PC377 = {}, CAND377 = [0, 90, 180, 270, 45, 135, 225, 315];
+let JIMP = null;                                    /* mise en barre importée d'un fichier (prime sur celle envoyée par l'appli) */
+function polyOf(p){ const w = p.w, h = p.h, Q = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
+  if(p.s === 'box') return {out:Q(-w/2, 0, w/2, h), holes:[Q(-w/2 + p.t, p.t, w/2 - p.t, h - p.t)]};
+  if(p.s === 'Ih'){ const a = w/2, f = p.tf, t2 = p.tw/2, m = h/2; return {out:[[-a, 0], [-a + f, 0], [-a + f, m - t2], [a - f, m - t2], [a - f, 0], [a, 0], [a, h], [a - f, h], [a - f, m + t2], [-a + f, m + t2], [-a + f, h], [-a, h]], holes:[]}; }
+  if(p.s === 'L') return {out:[[-w/2, 0], [w/2, 0], [w/2, p.t], [-w/2 + p.t, p.t], [-w/2 + p.t, h], [-w/2, h]], holes:[]};
+  if(p.s === 'U') return {out:[[-w/2, 0], [w/2, 0], [w/2, h], [w/2 - p.t, h], [w/2 - p.t, p.t], [-w/2 + p.t, p.t], [-w/2 + p.t, h], [-w/2, h]], holes:[]};
+  return {out:Q(-w/2, 0, w/2, h), holes:[]}; }
+/* profil posé : base tournée de rot (sens direct, vu depuis la sortie) et retournée si mir, puis reposée sur la table et centrée */
+function pose377(b, rot, mir){ rot = ((+rot || 0) % 360 + 360) % 360; const key = [b.lib, b.s, b.w, b.h, b.t, rot, mir ? 1 : 0].join('|'); if(PC377[key] && PC377[key].base === b) return PC377[key];
+  const a = rot*D2R, c = Math.cos(a), s = Math.sin(a), m = mir ? -1 : 1, g = polyOf(b), h0 = b.h/2, f = ([x, y]) => [c*m*x - s*(y - h0), s*m*x + c*(y - h0)];
+  const out = g.out.map(f), xs = out.map(q => q[0]), ys = out.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), t = [-(x0 + x1)/2, -y0], mv = l => l.map(([x, y]) => [x + t[0], y + t[1]]);
+  const p = rondP(b) || (!rot && !mir) ? Object.assign({}, b) : {lib:b.lib, s:'poly', out:mv(out), holes:g.holes.map(l => mv(l.map(f))), w:Math.round((x1 - x0)*1e6)/1e6, h:Math.round((y1 - y0)*1e6)/1e6};
+  p.base = b; p.R = [c*m, -s, s*m, c]; p.tr = rondP(b) ? [0, h0] : t; p.rot = rot; p.mir = !!mir; return PC377[key] = p; }
+const endM = (e, p) => { const S0 = p.R[0]*e.s[0] + p.R[1]*e.s[1], S1 = p.R[2]*e.s[0] + p.R[3]*e.s[1]; return {c:e.z + (S0*p.tr[0] + S1*p.tr[1])/1000, tx:S0, ty:S1}; };   /* plan z = c − x·tx − y·ty (section posée, m) */
+const endOf = (c, tx, p) => ({z:c - tx*p.tr[0]/1000, s:[p.R[0]*tx, p.R[1]*tx]});                                                                                      /* coupe de la machine → repère de la matière */
+/* tronçon de barre entre deux plans quelconques (onglets dans les deux plans après un quart de tour) */
+function tronc377(p, E0, E1, mat){ const g = new THREE.ExtrudeGeometry(section(p), {depth:1, bevelEnabled:false, curveSegments:28}), a = g.attributes.position;
+  for(let i = 0; i < a.count; i++){ const x = a.getX(i), y = a.getY(i), E = a.getZ(i) < 0.5 ? E0 : E1; a.setZ(i, E.c - x*E.tx - y*E.ty); }
+  a.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat || M.barre); m.castShadow = m.receiveShadow = true; m.userData.ends = [E0.c, E0.tx, E0.ty, E1.c, E1.tx, E1.ty]; return m; }
+/* où se trouve le talon de la cornière ou le dos du U sur la barre posée : [−1 mors fixe … +1 mors mobile, −1 table … +1 dessus] */
+function repere377(p){ const b = p.base, m = b.s === 'L' ? [-b.w/2, 0] : b.s === 'U' ? [0, b.t/2] : null; if(!m) return null;
+  const u = m[0], v = m[1] - b.h/2; return [(p.R[0]*u + p.R[1]*v + p.tr[0])/(p.w/2), (p.R[2]*u + p.R[3]*v + p.tr[1] - p.h/2)/(p.h/2)]; }
+const pres377 = (a, v) => Math.abs(a - v) < 0.3;
+function poseLib(p){ const b = p.base, r = repere377(p), dim = ` — ${f0(p.w)} × ${f0(p.h)} mm`, N = pres377, QT = ['Pose de départ', 'Quart de tour', 'Demi-tour', 'Trois quarts de tour'][Math.round(p.rot/90) % 4];
+  if(b.s === 'L') return (N(r[1], -1) && N(r[0], -1) ? 'Une aile à plat, l\'autre contre le mors fixe' : N(r[1], -1) && N(r[0], 1) ? 'Une aile à plat, l\'autre côté mors mobile' : N(r[1], 1) && N(r[0], 0) ? 'En toit : arête en haut, posée sur ses deux ailes' : N(r[1], 1) && N(r[0], -1) ? 'Retournée : une aile en haut, l\'autre contre le mors fixe' : N(r[1], 1) && N(r[0], 1) ? 'Retournée : une aile en haut, l\'autre côté mors mobile' : N(r[1], -1) ? 'En V : arête en bas' : 'Sur une arête') + dim;
+  if(b.s === 'U') return (N(r[1], -1) ? 'Dos en bas (ouvert vers le haut)' : N(r[1], 1) ? 'Dos en haut (ouvert vers le bas)' : N(r[0], -1) ? 'Sur le côté, dos contre le mors fixe' : N(r[0], 1) ? 'Sur le côté, dos côté mors mobile' : 'En biais') + dim;
+  if(rondP(b)) return QT + ' (rond : seuls les bouts tournent)';
+  if(Math.abs(b.w - b.h) < 0.5 && b.s !== 'Ih') return QT + dim;
+  return (b.s === 'Ih' ? (p.w > p.h ? 'Couché (âme à plat)' : 'Debout (âme verticale)') : (p.w > p.h ? 'À plat' : 'Sur chant')) + (p.rot >= 180 ? ', retourné (demi-tour)' : '') + dim; }
+/* V378 : les quatre quarts de tour pour tous les profilés (un demi-tour donne l'onglet dans l'autre sens, l'archet ne tournant qu'à droite) ; cornière : aussi en toit */
+function poseOk(p){ const r = repere377(p); return p.rot % 90 === 0 || (p.base.s === 'L' && pres377(r[1], 1) && pres377(r[0], 0)); }
+/* bout droit sur un profilé symétrique : le demi-tour ne change rien, il n'est pas proposé */
+function poseUI(){ const sel = document.getElementById('s-pose'); if(!sel || !BAR) return; const sym = BAR.b.s !== 'L' && BAR.b.s !== 'U', droit = Math.hypot(BAR.e0.s[0], BAR.e0.s[1]) < 1e-6;
+  const L = CAND377.map(r => pose377(BAR.b, r, ST.mir)).filter(p => p.rot === ST.rot || (poseOk(p) && !(sym && droit && (p.rot >= 180 || (rondP(BAR.b) && p.rot)))));
+  sel.innerHTML = L.map(p => `<option value="${p.rot}">${poseLib(p)}${droit ? '' : ' · ' + boutTxt(endM(BAR.e0, p)).replace(/^.*pointe /, 'pointe ')}</option>`).join(''); sel.value = String(ST.rot);
+  const o = document.getElementById('o-bout'); if(o) o.textContent = `Bout devant la lame : ${boutTxt(endM(BAR.e0, BAR.p))}. Coupe à venir : ${ST.ang > 0 ? 'archet à ' + ST.ang + '° à droite, le grand côté de la pièce contre le mors fixe' : 'droite'}.${droit ? '' : ' Pour envoyer l\'onglet du bout ailleurs, changer la pose : un quart de tour le met en haut ou en bas, un demi-tour de l\'autre côté.'}`; }
+function tourner(rot){ if(ST.run) return; ST.rot = ((+rot || 0) % 360 + 360) % 360; barMesh(); guides(); setVice(0); setTheta(thetaUp()); coupeUI(); }
+/* bout pour bout : le bout du fond vient devant la lame ; vu de la machine, la section est retournée (miroir) */
+function retourner(){ if(ST.run) return; const a = BAR.e0, b = BAR.e1, K = a.z + b.z; BAR.e0 = {z:K - b.z, s:[-b.s[0], -b.s[1]]}; BAR.e1 = {z:K - a.z, s:[-a.s[0], -a.s[1]]};
+  ST.rot = (360 - ST.rot) % 360; ST.mir = !ST.mir; const p = pose377(BAR.b, ST.rot, ST.mir), E = endM(BAR.e0, p), hw = p.w/2000, hh = p.h/1000; let mn = 1e9;
+  [-hw, hw].forEach(x => [0, hh].forEach(y => { mn = Math.min(mn, E.c - x*E.tx - y*E.ty); })); BAR.e0.z += 0.02 - mn; BAR.e1.z += 0.02 - mn;
+  if(Math.hypot(BAR.e0.s[0], BAR.e0.s[1]) < 1e-9) BAR.n = 0;
+  barMesh(); guides(); setVice(0); setTheta(thetaUp()); coupeUI(); say('Barre retournée bout pour bout : son autre bout est devant la lame.'); }
+/* débit de l'appli : quart de tour quand une coupe d'onglet est dans l'autre plan que le plan par défaut (même test que le libellé de cutsBar) */
+function rots377(j, n, cuts){ const B = j.bars[n], sgn = c => c.flip ? -1 : 1, phiL = c => sgn(c)*(90 - (+c.al || 90))*D2R, phiR = c => -sgn(c)*(90 - (+c.ar || 90))*D2R, q = (ang, pl) => (+ang || 90) < 89.99 ? (pl !== j.df ? 90 : 0) : undefined;
+  let k = 0, first = true, prev = 0;
+  B.c.forEach(c => { if(first || Math.abs(phiL(c) - prev) > 1e-6){ if(cuts[k]) cuts[k].rot = q(c.al, c.pl); k++; first = false; } prev = phiR(c); if(cuts[k]) cuts[k].rot = q(c.ar, c.pr); k++; });
+  return cuts; }
+/* import d'une mise en barre enregistrée par l'outil « Débit et mise en barre » (fichier .json) */
+function jobOk(j){ return !!j && typeof j === 'object' && !!j.prof && typeof j.prof === 'object' && Array.isArray(j.bars) && j.bars.length > 0 && j.bars.length <= 200 && j.bars.every(b => b && Array.isArray(b.c) && b.c.length > 0 && b.c.length <= 500 && b.c.every(c => c && isFinite(+c.tip) && +c.tip > 0)); }
+function importer(txt){ let j = null; try { j = typeof txt === 'string' ? JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1)) : txt; } catch(e) {} const o = document.getElementById('o-imp');
+  if(!jobOk(j)){ o.textContent = 'Fichier non reconnu : il faut une mise en barre enregistrée par l\'outil « Débit et mise en barre » de L\'Apprenti Chaudro (fichier .json, ou texte copié par « Copier la mise en barre »).'; o.className = 'ko'; return false; }
+  JIMP = j; JB = 0; if(A.on) stop(''); debUI(); o.className = ''; o.textContent = `Mise en barre importée : ${j.bars.length} barre(s), ${j.bars.reduce((s, b) => s + b.c.length, 0)} pièce(s). « ▶ Débiter la barre » pour la jouer.`; return true; }
+
+/* ---------- la barre ---------- */
+/* BARG z du plan de coupe sur l'axe de la barre : l'axe est à une demi-largeur de la face du mors fixe, où passe l'axe des onglets */
+const zcut = phi => -(BAR.p.w/2000)*Math.tan(phi);
+function newBar(lenM, keep){ if(BAR && BAR.mesh && BAR.mesh.parent) BAR.mesh.parent.remove(BAR.mesh); if(!keep){ PIECES.forEach(q => q.mesh.parent && q.mesh.parent.remove(q.mesh)); PIECES = []; slot0(); DEBN = -1; }
+  const L = lenM || ST.stockLen; BAR = {b:PROFS[ST.prof], p:null, e0:{z:0, s:[0, 0]}, e1:{z:L, s:[0, 0]}, mesh:null, n:0, z0:0, z1:L, phi0:0}; barMesh(); guides(); }
+function barMesh(){ if(BAR.mesh && BAR.mesh.parent) BAR.mesh.parent.remove(BAR.mesh); const p = BAR.p = pose377(BAR.b, ST.rot, ST.mir), E0 = endM(BAR.e0, p), E1 = endM(BAR.e1, p);
+  BAR.mesh = tronc377(p, E0, E1); BAR.mesh.position.set(p.w/2000, S.m.H, 0); BAR.mesh.userData.g = 'BAR'; BAR.z0 = E0.c - E0.ty*p.h/2000; BAR.z1 = E1.c - E1.ty*p.h/2000; BAR.phi0 = Math.atan(E0.tx); S.P.barg.add(BAR.mesh); treteaux(); }
+
+/* V376 — pas de butée de longueur sur la FMB de l'atelier : la longueur est tracée au mètre ; trait rouge sur la barre, amené sous la lame */
+function trait(z, phi){ const p = BAR.p, m = new THREE.Mesh(new THREE.BoxGeometry(p.w/1000/Math.cos(phi), 0.0006, 0.0025), M.rouge); m.position.set(0, p.h/1000 + 0.0002, z); m.rotation.y = phi; m.userData.g = 'X'; m.castShadow = false; BAR.mesh.add(m); }
+
+/* ---------- capacités ---------- */
+function classe(deg){ const a = Math.abs(deg); if(a < 1) return '0'; if(deg > 0) return a <= 45.5 ? '45R' : '60R'; return '45L'; }
+function capOk(p, deg, mm){ const m = mm || S.m, c = m.cap[classe(deg)] || m.cap['0'], w = p.w, h = p.h;
+  if(deg < -0.01 && !GAUCHE) return {ok:false, msg:'Pas de rotation à gauche à l\'atelier : retourner la barre (demi-tour sur son axe) et couper archet à droite.'};
+  if(Math.abs(deg) > (deg > 0 ? m.angR : m.angL) + 0.01) return {ok:false, msg:`Angle hors course de l'archet (${deg > 0 ? m.angR + '° à droite' : m.angL + '° à gauche'} au plus) : retourner la barre pour couper de l'autre côté.`};
+  if(!c) return {ok:true, msg:''};
+  /* fiche FMB : les rectangles sont donnés hauteur × largeur (V375 : ils étaient lus dans les deux sens, un IPE 200 passait à 45°) */
+  const fit = rondP(p) ? w <= c[0] : c[2].some(([a, b]) => h <= a && w <= b) || (c[1] && w <= c[1] && h <= c[1]);
+  return fit ? {ok:true, msg:`Dans la capacité de la machine à ${Math.abs(Math.round(deg))}°${m.est ? ' (capacités estimées)' : ''}.`} : {ok:false, msg:`Barre trop grande pour la capacité de la machine à ${Math.abs(Math.round(deg))}° (${rondP(p) ? 'Ø ' + c[0] : c[2].map(x => x.join(' × ')).join(' ou ')} mm, hauteur × largeur).`}; }
+
+/* V378 (Pep, 29/11/2026 : « Chez nous on retourne la barre plutôt que de changer l'étau de place. Nous n'utilisons pas la rotation vers
+   la gauche. Ajoute tout le catalogue de profilé qu'on puisse débiter sur les scies […]. Impossible de faire des rotations de la barre
+   pour avoir un angle qui part vers le haut et l'autre qui part vers la droite. Estime aussi les vitesses de descente et de coupe pour
+   pouvoir avoir une durée […]. Le panneau de commande de la Metallkraft n'est pas du tout bien fait […]. Résout les problèmes dus aux
+   limites »).
+   · l'archet ne tourne qu'à droite (GAUCHE = false) et l'étau reste à gauche de la lame : pour l'onglet dans l'autre sens, la barre fait
+     un demi-tour sur son axe ; pour un onglet vers le haut ou vers le bas, un quart de tour (les 4 quarts de tour sont proposés) ;
+   · catalogue de l'appli (window.parent.SCIE378.cat()) : familles, dimensions, ce qui passe à 0°, 45° et 60° ;
+   · durée de descente estimée : section coupée ÷ débit de sciage (CP, valeurs de REF175.scie378 dans l'appli) ;
+   · débit de l'appli : cuts378 choisit la pose de chaque coupe d'après son plan et son sens (plus de coupe commune fausse) ;
+   · pupitre de la Metallkraft redessiné d'après la photo (le coup de poing de 40 mm sert d'échelle). */
+const GAUCHE = false;
+const AMIN = () => GAUCHE ? -S.m.angL : 0;
+function rondP(p){ return p.s === 'tube' || p.s === 'rond'; }
+/* paramètres de coupe : débit de sciage q (cm²/min, plein, acier doux), coefficient des tubes et profilés, coefficient de la petite vitesse,
+   descente la plus rapide (mm/min), vitesses de lame (m/min), barème par coupe (Ch) et son seuil de section (mm²) */
+let CP = {q:23.8, kc:0.5, k35:0.4, vmax:120, vc:[70, 35], ch:[0.42, 0.95], s0:600};
+const FAMS = [['demo', 'Barres de démonstration']];
+let CATN = '', CATOK = false, PKEY = '';
+function catLoad(){ let c = null; Object.keys(PROFS).forEach(k => { if(!PROFS[k].fam) PROFS[k].fam = 'demo'; });
+  try { if(window.parent !== window && window.parent.SCIE378){ c = window.parent.SCIE378.cat(); const q = window.parent.SCIE378.coupe(); if(q && q.q > 0) CP = Object.assign({}, CP, q);
+      const z = window.parent.SCIE378.cap && window.parent.SCIE378.cap(); if(z && z.cap){ Object.keys(MODELS).forEach(k => { if(z.cap[k]) MODELS[k].cap = z.cap[k]; }); if(Array.isArray(z.dent) && z.dent.length) DENT = z.dent; if(+z.chute > 0) CHUTE = SEUIL = +z.chute; } } } catch(e) { c = null; }
+  if(!c || !Array.isArray(c.fams)) return false;
+  c.fams.forEach(f => { FAMS.push([f.k, f.lib]); f.it.forEach(p => { PROFS[f.k + '|' + p.lib] = Object.assign({fam:f.k}, p); }); }); CATN = c.note || ''; CATOK = true; return true; }
+function aire(b){ if(b.A > 0) return b.A; if(b.s === 'tube'){ const r = b.w/2, i = Math.max(0, r - b.t); return Math.PI*(r*r - i*i); } if(b.s === 'rond') return Math.PI*b.w*b.w/4;
+  const g = polyOf(b), sh = l => Math.abs(l.reduce((s, q, i) => { const n = l[(i + 1) % l.length]; return s + q[0]*n[1] - n[0]*q[1]; }, 0))/2; return sh(g.out) - g.holes.reduce((s, l) => s + sh(l), 0); }
+/* durée de descente (s) d'une coupe : section coupée ÷ débit de sciage, sans descendre plus vite que vmax */
+function duree(p, deg){ const b = p.base || p, plein = b.s === 'plein' || b.s === 'rond', lent = ST.mat === 'dur', A = aire(b)/Math.cos(Math.abs(deg)*D2R), Q = CP.q*(plein ? 1 : CP.kc)*(lent ? CP.k35 : 1), tq = A/100/Q*60, tv = p.h/CP.vmax*60, t = Math.max(tq, tv);
+  return {t, vd:p.h/t*60, vc:CP.vc[lent ? 1 : 0], A, Q, lim:tv > tq, ch:aire(b) <= CP.s0 ? CP.ch[0] : CP.ch[1]}; }
+const fT = s => { const n = Math.round(s); return n < 60 ? n + ' s' : Math.floor(n/60) + ' min ' + String(n % 60).padStart(2, '0') + ' s'; };
+const fC = x => String(Math.round(x*100)/100).replace('.', ',');
+function dureeTxt(p, deg){ const d = duree(p, deg); return `Descente estimée : ${fT(d.t)}, soit ${f0(d.vd)} mm/min${d.lim ? ' (descente la plus rapide retenue)' : ''}, lame à ${d.vc} m/min${S.m.est ? ' (vitesses de la FMB ; celles de la Metallkraft sont à relever)' : ''}. Barème du dossier ressources : ${fC(d.ch)} Ch = ${fT(d.ch*36)}.`; }
+/* où part l'onglet du bout de la barre (plan z = c − x·tx − y·ty, x vers l'opérateur, y vers le haut) */
+function boutTxt(E){ const t = Math.hypot(E.tx, E.ty); if(t < 1e-6) return 'coupe droite';
+  const d = []; if(E.ty > 1e-6) d.push('en haut'); if(E.ty < -1e-6) d.push('en bas'); if(E.tx > 1e-6) d.push('côté opérateur'); if(E.tx < -1e-6) d.push('côté mors fixe');
+  return `onglet de ${Math.round(Math.atan(t)/D2R)}°, pointe ${d.join(', ')}`; }
+/* pose de départ d'un profilé : la première qui passe à 0° */
+function fit0(b, m){ return [0, 90].some(r => capOk(pose377(b, r, false), 0, m).ok); }
+function rot0(b){ return !capOk(pose377(b, 0, false), 0).ok && capOk(pose377(b, 90, false), 0).ok ? 90 : 0; }
+/* listes « Famille » et « Barre » : seuls les profilés qui passent à 0° sur la machine choisie sont proposés (la liste complète est dans « Capacités ») */
+function profUI(){ const f = document.getElementById('s-fam'), s = document.getElementById('s-prof'); if(!f || !s || !S) return; if(!PROFS[ST.prof]) ST.prof = 'rhs';
+  const fam = PROFS[ST.prof].fam || 'demo', key = S.k + '|' + fam + '|' + Object.keys(PROFS).length + '|' + (PROFS.job ? PROFS.job.lib : '');
+  if(key !== PKEY){ PKEY = key; f.innerHTML = FAMS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
+    s.innerHTML = Object.entries(PROFS).filter(([k, p]) => (p.fam || 'demo') === fam && (fam === 'demo' || k === ST.prof || fit0(p))).map(([k, p]) => `<option value="${k}">${p.lib}${k === 'job' ? ' (débit)' : ''}</option>`).join(''); }
+  f.value = fam; s.value = ST.prof; }
+function famSet(fam){ if(ST.run){ profUI(); return; } const k = Object.keys(PROFS).find(k => (PROFS[k].fam || 'demo') === fam && (fam === 'demo' || fit0(PROFS[k])));
+  if(!k){ profUI(); say('Aucun profilé de cette famille ne passe sur cette scie à 0° : voir « Capacités ».', true); return; }
+  ST.prof = k; ST.rot = rot0(PROFS[k]); ST.mir = false; newBar(); setVice(0); setTheta(thetaUp()); coupeUI(); }
+/* ---------- capacités : ce qui passe, profilé par profilé ---------- */
+const nomsPose = b => b.s === 'Ih' ? ['couché', 'debout'] : b.s === 'U' ? ['dos en bas', 'sur le côté'] : (b.s === 'L' || rondP(b) || Math.abs(b.w - b.h) < 0.5) ? ['', ''] : ['à plat', 'sur chant'];
+function passe(b, deg){ const a = capOk(pose377(b, 0, false), deg).ok, q = capOk(pose377(b, 90, false), deg).ok, n = nomsPose(b); return !a && !q ? '✗' : (a && q) || !n[0] ? '✓' : '✓ ' + n[a ? 0 : 1]; }
+/* plaque de la Metallkraft (photo) : [épaisseur mini, maxi (mm), dents au pouce], tubes et profilés ; copie de secours de REF175.scie379.dent (V379) */
+let DENT = [[1, 2, '10/14'], [2, 4, '8/12'], [4, 8, '6/10'], [8, 12, '5/8'], [12, 20, '4/6'], [20, 30, '3/4'], [30, 50, '2/3'], [50, 70, '1,4/2']];
+/* denture proposée : première ligne du tableau qui contient l'épaisseur à scier (à la limite de deux lignes, la plus fine) */
+function denture(b){ if(b.s === 'plein' || b.s === 'rond') return {plein:1};
+  const t = b.s === 'Ih' ? Math.min(b.tw, b.tf) : +b.t, r = DENT.find(d => t >= d[0] - 1e-9 && t <= d[1] + 1e-9);
+  return r ? {t, d:r[2], lib:r[0] + ' à ' + r[1]} : {t, hors:1}; }
+function dentTxt(b){ const d = denture(b); return d.plein ? 'Denture : la colonne des pleins n\'est pas lisible sur la photo de la plaque ; à relever sur la machine.' : d.hors ? `Denture : épaisseur de ${f1(d.t)} mm hors du tableau de la plaque (1 à 70 mm).` : `Denture conseillée : ${d.d} dents au pouce (épaisseur à scier ${f1(d.t)} mm, ligne « ${d.lib} mm » de la plaque de la Metallkraft, tubes et profilés ; à vérifier sur la machine).`; }
+function capUI(){ const m = S.m, L = {'0':'0°', '45R':'45° droite', '60R':'60° droite', '45L':'45° gauche'}, fam = FAMS.some(f => f[0] === ST.capf) ? ST.capf : (PROFS[ST.prof] && PROFS[ST.prof].fam) || 'demo';
+  const it = Object.entries(PROFS).filter(([k, p]) => (p.fam || 'demo') === fam), n0 = it.filter(([k, p]) => fit0(p)).length;
+  const row = ([k, p]) => { const r = rot0(p), ok = fit0(p); return `<tr><td style="text-align:left">${p.lib}${p.av ? ' *' : ''}</td>${[0, 45, 60].map(a => `<td>${passe(p, a)}</td>`).join('')}<td>${ok ? fT(duree(pose377(p, r, false), 0).t) : '—'}</td></tr>`; };
+  R_('o-tcap').innerHTML = `<table class="cap"><tr><th>Archet</th><th>Rond Ø</th><th>Carré</th><th>Rectangle h × l</th></tr>${Object.entries(m.cap).filter(([k]) => GAUCHE || k !== '45L').map(([k, c]) => `<tr><td>${L[k]}</td><td>${c[0] || '—'}</td><td>${c[1] ? c[1] + ' × ' + c[1] : '—'}</td><td>${c[2].map(x => x.join(' × ')).join('<br>')}</td></tr>`).join('')}</table>
+<p style="margin-top:6px">${m.est ? 'Capacités estimées d\'après le nom du modèle : à confirmer avec la plaque ou la notice.' : 'Fiche constructeur FMB (mm), hauteur × largeur ; à 0°, 200 × 310 avec l\'option.'} La rotation à gauche (jusqu'à ${m.angL}°) existe sur la machine mais n'est pas utilisée à l'atelier : on retourne la barre.</p>
+<b style="margin-top:6px">Ce qui passe sur cette scie</b>
+<label>Famille<select id="s-capf">${FAMS.map(([k, l]) => `<option value="${k}"${k === fam ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+<table class="cap"><tr><th>Profilé</th><th>0°</th><th>45°</th><th>60°</th><th>Coupe à 0°</th></tr>${it.map(row).join('')}</table>
+<p>${n0} sur ${it.length} passent à 0°. ✓ : passe (la pose est écrite quand une seule convient) ; ✗ : trop grand pour cette scie. Dernière colonne : durée de descente estimée.${it.some(([k, p]) => p.av) ? ' * : dimensions courantes du commerce, à vérifier chez le fournisseur.' : ''}${CATOK ? '' : ' Le catalogue complet (IPE, HEA, HEB, HEM, UPN, tubes, cornières, plats, ronds) s\'affiche quand la maquette est ouverte dans L\'Apprenti Chaudro.'}${CATN ? ' ' + CATN : ''}</p>
+<b style="margin-top:6px">Vitesses et durée (estimation)</b>
+<p>Vitesse de coupe (lame) : ${CP.vc[0]} m/min en acier doux, ${CP.vc[1]} m/min en inox et aciers durs${m.est ? ' (vitesses de la FMB ; le commutateur « m/min » de la Metallkraft a deux positions, valeurs à relever)' : ''}. Débit de sciage retenu : ${f0(CP.q)} cm²/min dans le plein (rythme du barème : ${CP.s0} mm² en ${fC(CP.ch[0])} Ch), ${f0(CP.q*CP.kc)} cm²/min dans les tubes et profilés (coupe interrompue) ; à ${CP.vc[1]} m/min, × ${fC(CP.k35)}. Durée de descente = section coupée ÷ débit ; vitesse de descente = hauteur ÷ durée, au plus ${CP.vmax} mm/min. Valeurs estimées : à chronométrer sur les scies avant de les mettre dans un support.</p>
+<b style="margin-top:6px">Denture de la lame</b>
+<table class="cap"><tr><th>Épaisseur à scier (mm)</th><th>Dents au pouce</th></tr>${DENT.map(d => `<tr><td>${d[0]} à ${d[1]}</td><td>${d[2]}</td></tr>`).join('')}</table>
+<p>Lu sur la plaque de la Metallkraft (photo du 29/11/2026), tubes et profilés ; la colonne des pleins n'est pas lisible sur la photo. À vérifier sur la machine.</p>`; }
+/* ---------- débit de l'appli : pose de chaque coupe ---------- */
+/* barre du débit : un profilé en I part de sa pose couchée ; « debout » = quart de tour de départ (r0) */
+function job378(j){ const p = j.prof || {}; if(p.tf && p.fam !== 'upn' && p.type !== 'CHS'){ const h = +p.h || 100, b = +p.b || h, r0 = j.side === 'b' ? 90 : 0; return {p:{lib:(p.name || 'Profilé I') + (r0 ? ' debout' : ' couché'), s:'Ih', w:h, h:b, tw:+p.tw || 6, tf:+p.tf || 9}, r0}; } return {p:profJob(j), r0:0}; }
+/* Chaque coupe est décrite par la pente de son plan dans le repère de la barre posée au départ : [selon la largeur, selon la hauteur].
+   L'archet ne tourne qu'à droite : la pose (0, 90, 180 ou 270° de plus que la pose de départ) amène cette pente du bon côté.
+   Deux pièces voisines n'ont une coupe commune que si leurs deux plans sont les mêmes (angle, plan et sens). */
+function cuts378(j, n){ const B = j.bars[n], k = (+j.k || 3)/1000, J0 = job378(j), P0 = pose377(J0.p, J0.r0, false), W = P0.w/2000, Hh = P0.h/2000, out = [];
+  const sg = c => c.flip ? -1 : 1, sl = (ang, pl, s) => { const t = s*Math.tan((90 - (+ang || 90))*D2R); return Math.abs(t) < 1e-9 ? [0, 0] : (pl === undefined || pl === j.df) ? [t, 0] : [0, -t]; };
+  const ext = s => Math.abs(s[0])*W + Math.abs(s[1])*Hh, same = (a, b) => Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6;
+  const rel = s => s[0] > 1e-9 ? 0 : s[0] < -1e-9 ? 180 : s[1] < -1e-9 ? 90 : s[1] > 1e-9 ? 270 : undefined;
+  const mk = (s, feed, lab, chute) => { const r = rel(s), o = {feed, phi:Math.atan(Math.hypot(s[0], s[1])), lab}; if(r !== undefined) o.rot = (J0.r0 + r) % 360; if(chute) o.chute = true; return o; };
+  let first = true, prev = [0, 0];
+  B.c.forEach((c, i) => { const L = sl(c.al, c.pl, sg(c)), Rr = sl(c.ar, c.pr, -sg(c)), ax = (+c.tip - (+c.oL || 0)/2 - (+c.oR || 0)/2)/1000, nx = B.c[i + 1];
+    if(first || !same(L, prev)){ out.push(mk(L, (first ? 0.010 : k) + ext(prev) + ext(L), `Barre ${n + 1} — ${first ? 'affranchissement' : 'chute entre deux pièces'} : coupe d'extrémité de la pièce ${i + 1} à ${+c.al || 90}°.`, true)); first = false; }
+    out.push(mk(Rr, ax + k, `Barre ${n + 1} — pièce ${i + 1}/${B.c.length} : ${f0(+c.tip)} mm (plus grand côté), coupes ${+c.al || 90}° / ${+c.ar || 90}°${nx && same(Rr, sl(nx.al, nx.pl, sg(nx))) && (Rr[0] || Rr[1]) ? ', coupe commune avec la pièce suivante (tête-bêche)' : ''}.`)); prev = Rr; });
+  out[out.length - 1].fin = `Barre ${n + 1} débitée : ${B.c.length} pièce(s), chute restante ${f0(+B.rest || 0)} mm.${n + 1 < j.bars.length ? ' « Barre suivante » pour continuer.' : ''}`;
+  return out; }
+function tot378(j, n){ const J0 = job378(j), C = cuts378(j, n); let rot = J0.r0, t = 0, ch = 0; C.forEach(c => { if(c.rot !== undefined) rot = c.rot; const d = duree(pose377(J0.p, rot, false), c.phi/D2R); t += d.t; ch += d.ch; }); return {n:C.length, t, ch}; }
+/* ---------- pupitre de la Metallkraft (photo du 29/11/2026) : plaque blanche de 385 × 148 mm, cotes en mm depuis son coin haut gauche ---------- */
+function pupMkTex(){ return cvTex(1540, 592, (g, w, h) => { const k = 4, R = (x, y, a, b, c) => { g.fillStyle = c; g.fillRect(x*k, y*k, a*k, b*k); };
+  const L = (pts, c, lw) => { g.strokeStyle = c; g.lineWidth = lw || 3; g.lineJoin = 'round'; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x*k, y*k) : g.moveTo(x*k, y*k)); g.stroke(); };
+  const T = (s, x, y, c, px) => { g.fillStyle = c; g.font = `bold ${px}px Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x*k, y*k); };
+  const dents = (x0, x1, y, c) => { const p = []; for(let x = x0, i = 0; x <= x1 + 1e-6; x += 1.5, i++) p.push([x, y + (i % 2 ? 1.6 : 0)]); L(p, c, 2.5); };
+  const N = '#1b1d1f', B = '#f2f2ee';
+  R(0, 0, 385, 148, '#e6e3da'); R(32, 35, 336, 82, '#efe8cf'); R(32, 55, 58, 55, '#d5d3cc'); R(89.5, 39.5, 225.5, 74, '#47525c'); R(317, 39, 44, 75, '#f0c20e');
+  [180, 221, 263].forEach(x => R(x, 49, 33, 29, '#e6e3da'));
+  [[5, 5], [192, 5], [380, 5], [5, 143], [192, 143], [380, 143]].forEach(([x, y]) => { g.fillStyle = '#9da1a4'; g.beginPath(); g.arc(x*k, y*k, 1.6*k, 0, 7); g.fill(); });
+  /* vitesse de lame : « m/min » dans une flèche, sur une ligne de dents */
+  L([[50, 42.5], [68, 42.5], [68, 41], [73, 46], [68, 51], [68, 49.5], [50, 49.5], [50, 42.5]], N, 2.5); T('m/min', 59, 46.2, N, 22); dents(50, 68, 50.5, N);
+  /* mise sous tension (éclair) ; le pictogramme du second bouton vert n'est pas lisible sur la photo : bouton laissé vide (V449, pas de symbole inventé) */
+  L([[98.5, 43], [95.5, 47.5], [98.5, 47.5], [95.5, 52]], B, 4);
+  
+  /* marche et arrêt du cycle */
+  L([[129, 42.5], [145, 42.5], [145, 49.5], [129, 49.5], [129, 42.5]], B, 2); T('START', 137, 46.2, B, 17);
+  L([[131, 80.5], [145, 80.5], [145, 87.5], [131, 87.5], [131, 80.5]], B, 2); T('STOP', 138, 84.2, B, 17);
+  T('RESET', 196.5, 54.5, N, 20);
+  /* étau : pièce desserrée, pièce serrée */
+  [[229.5, 2.2], [245.5, 0]].forEach(([x, j]) => { g.strokeStyle = N; g.lineWidth = 2.5; g.beginPath(); g.arc(x*k, 57*k, 2.6*k, 0, 7); g.stroke(); L([[x - 6, 54], [x - 2.8 - j, 54], [x - 2.8 - j, 61], [x - 6, 61]], N, 2.5); L([[x + 6, 54], [x + 2.8 + j, 54], [x + 2.8 + j, 61], [x + 6, 61]], N, 2.5); });
+  L([[237.5, 52], [237.5, 76]], N, 2);
+  /* archet : descente (flèche vers les dents), montée */
+  L([[279.5, 52], [279.5, 76]], N, 2); L([[271.5, 53], [271.5, 60]], N, 3.5); L([[269, 57.5], [271.5, 60.5], [274, 57.5]], N, 3); dents(266, 277, 63, N);
+  dents(282, 293, 55, N); L([[287.5, 68], [287.5, 61]], N, 3.5); L([[285, 63.5], [287.5, 60.5], [290, 63.5]], N, 3);
+  T('EMERGENCY STOP', 339, 44, N, 15); L([[322, 51], [329, 51]], N, 4); L([[327, 49], [329.5, 51], [327, 53]], N, 3); L([[356, 51], [349, 51]], N, 4); L([[351, 49], [348.5, 51], [351, 53]], N, 3); }); }
+function potMkTex(){ return cvTex(224, 264, (g, w, h) => { const k = 4, c = [28*k, 23*k]; g.fillStyle = '#d9d7cf'; g.fillRect(0, 0, w, h); g.strokeStyle = '#1b1d1f'; g.fillStyle = '#1b1d1f'; g.font = 'bold 22px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  /* graduations lues sur la photo : 5 en haut à droite, 1 en bas à droite (la moitié gauche du cadran n'est pas sur la photo) */
+  for(let i = 0; i <= 16; i++){ const a = (-62 + i*7.75)*Math.PI/180, r0 = 15.5*k, r1 = (i % 4 ? 17.3 : 18.8)*k; g.lineWidth = i % 4 ? 2 : 3.5; g.beginPath(); g.moveTo(c[0] + Math.cos(a)*r0, c[1] + Math.sin(a)*r0); g.lineTo(c[0] + Math.cos(a)*r1, c[1] + Math.sin(a)*r1); g.stroke();
+    if(i % 4 === 0) g.fillText(String(5 - i/4), c[0] + Math.cos(a)*22.8*k, c[1] + Math.sin(a)*22.8*k); }
+  g.lineWidth = 3; g.beginPath(); for(let x = 8, i = 0; x <= 48; x += 2.5, i++) g[i ? 'lineTo' : 'moveTo'](x*k, (58 + (i % 2 ? 4 : 0))*k); g.stroke(); g.strokeRect(8*k, 52*k, 40*k, 6*k); }); }
+function plaqueMkTex(t){ return cvTex(384, t === 'dent' ? 416 : 300, (g, w, h) => { g.fillStyle = '#b8bbbd'; g.fillRect(0, 0, w, h); g.textBaseline = 'middle';
+  if(t !== 'dent'){ g.strokeStyle = '#3a3d40'; g.lineWidth = 4; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = '#2a2c2e'; g.font = 'italic bold 34px Arial'; g.fillText('/metallkraft', 96, 44); g.lineWidth = 2;
+    for(let y = 78; y < 200; y += 24){ g.beginPath(); g.moveTo(20, y); g.lineTo(w - 20, y); g.stroke(); } g.beginPath(); g.moveTo(w/2, 78); g.lineTo(w/2, 174); g.stroke(); g.font = 'bold 44px Arial'; g.fillText('CE', 60, 246); return; }
+  g.fillStyle = '#2f5da8'; g.fillRect(0, 0, w, 64); g.fillStyle = '#fff'; g.font = 'italic bold 40px Arial'; g.fillText('/metallkraft', 40, 34);
+  g.fillStyle = '#2a2c2e'; g.font = 'bold 24px Arial'; g.fillText('T (mm)', 24, 96); g.fillText('Z / Z', 172, 96); g.strokeStyle = '#3a3d40'; g.lineWidth = 2;
+  DENT.forEach((d, i) => { const y = 136 + i*34; g.beginPath(); g.moveTo(12, y - 17); g.lineTo(w - 12, y - 17); g.stroke(); g.fillText(d[0] + ' - ' + d[1], 24, y); g.fillText(String(d[2]).replace('/', ' / '), 172, y); }); }); }
+function pupitreMK(bx, yT, P, mt){ const zf = bx[3], Wc = 0.70, Hc = 0.19, top = yT - 0.005, g = new THREE.Group(), blanc = std({color:0xe6e3da, roughness:0.6}), vert = std({color:0x1f9a55, roughness:0.35, emissive:0x0b4a26}), clair = std({color:0xd8d5c8, roughness:0.4});
+  box(Wc, Hc, 0.05, 0, top - Hc/2, zf + 0.025, mt.base); box(Wc + 0.012, 0.006, 0.066, 0, top + 0.003, zf + 0.033, mt.base);        /* console et son rebord, sous le bac */
+  g.position.set(Wc/2 - 0.022 - 0.1925, top - 0.032 - 0.074, zf + 0.05); root.add(g);
+  box(0.385, 0.148, 0.002, 0, 0, 0.001, blanc, g); const pl = plane(0.385, 0.148, std({map:pupMkTex(), roughness:0.55}), 0, 0, 0.0023, 0, g); pl.castShadow = false;
+  const X = x => (x - 192.5)/1000, Y = y => (74 - y)/1000, bt = (x, y, mat) => { cyl(0.0145, 0.004, X(x), Y(y), 0.004, M.chrome, 'z', 20, g); cyl(0.0122, 0.008, X(x), Y(y), 0.008, mat, 'z', 20, g); };
+  cyl(0.028, 0.012, X(58.5), Y(83), 0.008, M.noir, 'z', 28, g); const man = box(0.013, 0.052, 0.014, X(58.5), Y(83), 0.021, M.noir, g); man.rotation.z = 0.62;     /* commutateur de vitesse de lame */
+  bt(111, 62, vert); bt(112, 102, vert); bt(156, 62, clair); bt(156, 102, M.noir); bt(197.5, 82, vert);                                                        /* deux voyants verts, START clair, STOP noir, RESET vert */
+  [[238, -0.55], [280, 0.25]].forEach(([x, a]) => { cyl(0.014, 0.004, X(x), Y(82), 0.004, M.chrome, 'z', 20, g); cyl(0.0115, 0.012, X(x), Y(82), 0.009, M.noir, 'z', 20, g); const b = box(0.007, 0.03, 0.008, X(x), Y(82), 0.019, M.noir, g); b.rotation.z = a; });   /* sélecteurs : étau, archet */
+  cyl(0.015, 0.012, X(344), Y(85), 0.008, M.noir, 'z', 20, g); cyl(0.020, 0.016, X(344), Y(85), 0.022, M.rouge, 'z', 24, g);                                      /* coup de poing */
+  box(0.13, 0.123, 0.002, X(-70), Y(61.5), 0.001, M.noir, g); const ec = plane(0.056, 0.066, std({map:potMkTex(), roughness:0.55}), X(-73), Y(61), 0.0023, 0, g); ec.castShadow = false;
+  cyl(0.014, 0.02, X(-73), Y(51), 0.012, M.noir, 'z', 24, g);                                                                                                   /* plaque noire : bouton gradué de 1 à 5 */
+  P.pup = [g.position.x, top + 0.03, zf + 0.09]; P.au = [g.position.x + X(344), g.position.y + Y(85) - 0.035, zf + 0.10]; P.pot = [g.position.x + X(-73), g.position.y + Y(51) + 0.04, zf + 0.10]; }
+
+/* ---------- V380 : rangement des pièces coupées (Pep, 29/11/2026 : « Les pièces qui ont été coupées à la scie devront aller sur un chariot
+   avec une palette […] pour ne pas encombrer la table de découpe. Les chutes […] iront dans un rack à chutes, le reste ira dans une benne » ;
+   seuil choisi par Pep : 500 mm partout, comme le réglage « chute réutilisable » de l'outil Débit).
+   Chariot, palette, rack et benne sont SCHÉMATIQUES : aucune photo ni cote, place à confirmer. Cotes en m, repère de la machine.
+   RG : px = bout gauche des pièces sur la palette, pz0..pz1 = largeur utile de la palette, py = dessus de la palette ; rx = bout gauche des
+   chutes au rack, rz0..rz1 = profondeur utile des bras, ry = niveaux, rzin = couloir de descente entre la table et le rack ;
+   bx, bz = place dans la benne, by = fond, bh = hauteur de remplissage. */
+const RG = {px0:2.00, px1:3.20, pz0:0.87, pz1:1.63, py:0.444, ph:0.40, rx:1.15, rz0:-1.12, rz1:-0.78, ry:[0.47, 0.87, 1.27], rzin:-0.42, bx:2.38, by:0.03, bh:0.50, tx0:2.66, tp:1.50};
+let CHUTE = 500, SEUIL = 500, SLOT = null, DEBN = -1;
+function slot0(){ SLOT = {pal:{z:RG.pz0, g:[]}, rack:{z:RG.rz0, l:0}, ben:{y:RG.by}}; }
+slot0();
+/* V381 (Pep, 29/11/2026 : « quand la barre dépasse, prévoir tréteaux avec rouleaux pour soutenir la barre. Les barres dépassant la longueur de
+   la palette doivent être placées à l'équilibre au milieu de la palette […] et celles qui sont plus petites, les répartir par taille […] pour
+   pouvoir les repérer facilement. Il faudra donc que tu déplaces le chariot […] » ; choix : chariot devant la table, parallèle ; tréteaux à
+   l'amenée seulement ; une file par repère). Chariot centré en x 2,60 / z 1,25 ; benne au bout de la table de sortie ; tréteaux tous les
+   RG.tp m à partir de RG.tx0 m de la lame, visibles seulement sous la barre. */
+function rangement(){
+  const bois = std({color:0xb98b55, roughness:0.85, metalness:0}), bleu = std({color:0x2a5d9c, roughness:0.5, metalness:0.3}), gris = std({color:0x4a4f55, roughness:0.6, metalness:0.4}), vert = std({color:0x3f6b4a, roughness:0.6, metalness:0.3});
+  const cx = (RG.px0 + RG.px1)/2, cz = (RG.pz0 + RG.pz1)/2, H = S.m.H;
+  /* V386 : chariot, rack et benne dans des groupes à part (placés un par un dans l'atelier 3D) */
+  const gC = new THREE.Group(), gR = new THREE.Group(), gB = new THREE.Group(); gC.name = 'chariot'; gR.name = 'rack'; gB.name = 'benne'; root.add(gC, gR, gB); S.P.chariot = gC; S.P.rack = gR; S.P.benne = gB;
+  /* chariot : plateau (dessus à 0,30 m), quatre roues, deux montants au bout (pas de traverse : les barres longues passent entre eux) */
+  box(1.25, 0.04, 0.85, cx, 0.28, cz, bleu, gC);
+  [[-0.52, -0.35], [-0.52, 0.35], [0.52, -0.35], [0.52, 0.35]].forEach(([x, z]) => { cyl(0.08, 0.05, cx + x, 0.08, cz + z, M.noir, 'z', 18, gC); box(0.05, 0.10, 0.05, cx + x, 0.21, cz + z, bleu, gC); });
+  [-0.41, 0.41].forEach(z => box(0.03, 0.70, 0.03, cx + 0.61, 0.65, cz + z, bleu, gC));
+  /* palette 1 200 × 800 × 144 posée sur le plateau */
+  [-0.35, 0, 0.35].forEach(z => { box(1.20, 0.022, 0.10, cx, 0.311, cz + z, bois, gC); [-0.53, 0, 0.53].forEach(x => box(0.145, 0.078, 0.10, cx + x, 0.361, cz + z, bois, gC)); });
+  [-0.53, 0, 0.53].forEach(x => box(0.145, 0.022, 0.80, cx + x, 0.411, cz, bois, gC));
+  for(let i = 0; i < 5; i++) box(1.20, 0.022, 0.12, cx, 0.433, cz - 0.34 + i*0.17, bois, gC);
+  /* rack à chutes : montants, pieds, trois niveaux de bras, lisse du haut */
+  [1.22, 1.55, 1.95, 2.40].forEach(x => { box(0.06, 1.55, 0.06, x, 0.775, -1.20, gris, gR); box(0.06, 0.05, 0.55, x, 0.025, -0.95, gris, gR); RG.ry.forEach(y => box(0.04, 0.04, 0.42, x, y - 0.02, -0.96, gris, gR)); });
+  box(1.24, 0.05, 0.03, 1.81, 1.50, -1.185, gris, gR);
+  /* benne au bout de la table de sortie : fond et quatre parois */
+  box(1.10, 0.02, 0.60, 2.85, 0.02, 0.15, vert, gB); [2.31, 3.39].forEach(x => box(0.02, 0.52, 0.60, x, 0.29, 0.15, vert, gB)); [-0.14, 0.44].forEach(z => box(1.10, 0.52, 0.02, 2.85, 0.29, z, vert, gB));
+  /* tréteaux à rouleaux du côté de l'amenée (le rouleau affleure le dessus des tables) */
+  S.P.tret = []; for(let k = 0; k < 7; k++){ const X = RG.tx0 + k*RG.tp, g = new THREE.Group(); root.add(g);
+    cyl(0.03, 0.40, -X, H - 0.03, 0.15, M.rouleau, 'z', 16, g); [-0.075, 0.375].forEach(z => { box(0.04, H - 0.01, 0.04, -X, (H - 0.01)/2, z, gris, g); box(0.50, 0.03, 0.05, -X, 0.015, z, gris, g); }); box(0.04, 0.04, 0.41, -X, 0.30, 0.15, gris, g);
+    g.visible = false; S.P.tret.push({g, X}); } }
+/* un tréteau n'est montré que si la barre le couvre */
+function treteaux(){ if(!S || !S.P.tret) return; const end = BAR && BAR.mesh ? BAR.z1 : 0; S.P.tret.forEach(t => { t.g.visible = t.X < end - 0.10; }); }
+function vider(dest){ PIECES = PIECES.filter(q => { if(q.dest !== dest) return true; if(q.mesh.parent) q.mesh.parent.remove(q.mesh); return false; }); }
+/* palette : une file par repère (pièces de même longueur, à 6 mm près). La file a la largeur du plus grand côté du profilé ; les pièces s'y
+   empilent jusqu'à RG.ph m ; une pièce plus courte qu'une demi-palette a deux piles bout à bout ; une pièce plus longue que la palette est
+   centrée (à l'équilibre). */
+function palLane(Lmm, m, h){ const G = RG, s = SLOT.pal, cols = Lmm/1000 <= (G.px1 - G.px0)/2 - 0.03 ? 2 : 1; let g = s.g.find(q => Math.abs(q.L - Lmm) <= 6); if(!g){ g = {L:Lmm, lanes:[]}; s.g.push(g); }
+  for(const a of g.lanes) for(let c = 0; c < cols; c++) if(a.hc[c] + h <= G.ph + 1e-9){ const y = G.py + a.hc[c]; a.hc[c] += h; return {z:a.z + m/2, y, col:c}; }
+  if(s.z + m > G.pz1 + 1e-9){ vider('pal'); SLOT.pal = {z:G.pz0, g:[]}; return palLane(Lmm, m, h); }
+  g.lanes.push({z:s.z, hc:[0, 0]}); s.z += m + 0.012; return palLane(Lmm, m, h); }
+/* débit de l'appli : les files sont réservées d'avance, du repère le plus long (côté table) au plus court (côté opérateur) */
+function palPlan(j){ const J0 = job378(j), P0 = pose377(J0.p, J0.r0, false), m = Math.max(P0.w, P0.h)/1000, h = Math.min(P0.w, P0.h)/1000, G = RG, s = SLOT.pal, N = {};
+  j.bars.forEach(B => B.c.forEach(c => { const k = Math.round(+c.tip); N[k] = (N[k] || 0) + 1; }));
+  Object.keys(N).map(Number).sort((a, b) => b - a).forEach(L => { const cols = L/1000 <= (G.px1 - G.px0)/2 - 0.03 ? 2 : 1, per = Math.max(1, Math.floor(G.ph/h + 1e-6))*cols, g = {L, lanes:[]}; s.g.push(g);
+    for(let i = 0; i < Math.ceil(N[L]/per) && s.z + m <= G.pz1 + 1e-9; i++){ g.lanes.push({z:s.z, hc:[0, 0]}); s.z += m + 0.012; } }); }
+/* place de rangement et trajet d'une pièce (positions du maillage dans le repère de la barre : x = profondeur, y = hauteur, z = −x de la machine).
+   Pièce : palette du chariot ; chute de SEUIL mm ou plus : rack ; chute plus courte : benne. Le trajet glisse sur les rouleaux, lève la pièce
+   au-dessus des pions de guidage, puis la pose. */
+function ranger(piece, bb, w2, p, Lmm, etau){ const H = S.m.H, w = p.w/1000, h = p.h/1000, L = Lmm > 0 ? Lmm/1000 : bb.max.z - bb.min.z, Lb = bb.max.z - bb.min.z, X = xw => -xw - bb.max.z, up = H + 0.26, zs = Math.min(0, X(1.15)), G = RG, s = SLOT, cx = piece.mesh.position.x;
+  const dest = !piece.chute ? 'pal' : L*1000 >= SEUIL - 1e-6 ? 'rack' : 'ben', zb = etau ? Math.max(0, 0.50 - bb.min.z) : zs, way = [[cx, piece.mesh.position.y, piece.mesh.position.z], [w2, H, zb], [w2, up, zb]]; let zt, yt;   /* etau (V382) : la pièce restée dans l'étau recule sur la table d'amenée avant d'être levée */
+  if(dest === 'pal'){ const a = palLane(Math.round(Lb*1000), Math.max(w, h), h), mid = (G.px0 + G.px1)/2, xm = Lb > G.px1 - G.px0 ? mid - Lb/2 : a.col ? mid + 0.02 : G.px0 + 0.02;
+    piece.centre = Lb > G.px1 - G.px0; way.push([a.z, up, zb], [a.z, up, X(xm)], [a.z, a.y, X(xm)]); }
+  else if(dest === 'rack'){ if(s.rack.z + w > G.rz1 + 1e-9){ s.rack.z = G.rz0; s.rack.l++; } if(s.rack.l >= G.ry.length){ vider('rack'); s.rack = {z:G.rz0, l:0}; }
+    zt = s.rack.z + w/2; yt = G.ry[s.rack.l]; s.rack.z += w + 0.006; way.push([G.rzin, up, zs], [G.rzin, yt + 0.03, zs], [zt, yt + 0.03, zs], [zt, yt, zs]); }
+  else { if(s.ben.y + h > G.bh){ vider('ben'); s.ben.y = G.by; } yt = s.ben.y; s.ben.y += h; way.push([w2, up, X(G.bx)], [w2, yt, X(G.bx)]); }
+  piece.dest = dest; piece.L = L*1000; piece.way = way; return way; }
+const destTxt = q => q.dest === 'pal' ? (q.centre ? ' → Pièce plus longue que la palette : posée à l\'équilibre, au milieu de la palette du chariot.' : ' → Pièce posée sur la palette du chariot, dans la file de son repère.') : q.dest === 'rack' ? ` → Chute de ${f0(q.L)} mm (${f0(SEUIL)} mm ou plus) : au rack à chutes.` : ` → Chute de ${f0(q.L)} mm (moins de ${f0(SEUIL)} mm) : à la benne.`;
+/* reste de la barre du débit, rangé quand on passe à la barre suivante */
+function rangerReste(rest){ if(!BAR || !BAR.mesh || !BAR.n) return ''; const m = BAR.mesh; m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox; if(bb.max.z - bb.min.z < 0.001) return '';
+  const q = {mesh:m, chute:true}, way = ranger(q, bb, BAR.p.w/2000, BAR.p, rest), e = way[way.length - 1]; m.position.set(e[0], e[1], e[2]); m.userData.g = 'PC'; PIECES.push(q); BAR.mesh = null; treteaux(); return destTxt(q); }
+
+/* ---------- cycle de coupe ---------- */
+/* une coupe : {feed (m, le long de la barre), phi (rad), lab, quart} ; phases : amenée, archet tourné, étau serré, descente, remontée, étau ouvert, évacuation */
+const PH = [['feed', 1.4], ['turn', 0.9], ['clamp', 0.5], ['down', 4.0], ['up', 1.1], ['open', 0.4], ['evac', 2.6]];
+const A = {on:false, q:[], i:0, ph:0, t:0, from:null, piece:null, cb:null, fp:0, sx:0.3, up:false};
+const stepEl = document.getElementById('step');
+function say(t, ko){ stepEl.hidden = !t; stepEl.textContent = t || ''; stepEl.classList.toggle('ko', !!ko); }
+function run(cuts, cb){ if(!cuts.length) return; A.on = true; A.q = cuts; A.i = 0; A.ph = 0; A.t = 0; A.cb = cb || null; ST.run = true; begin(); }
+function stop(msg){ A.on = false; ST.run = false; if(msg !== undefined) say(msg); }
+/* ---------- V382 : retournement bout pour bout (Pep, 29/11/2026 : « Quand une partie à couper est supérieur à la partie dans l'étau, retourner
+   la barre pour avoir la partie la plus petite hors de l'étau » ; règle validée : à chaque coupe du débit).
+   flips382 : pour chaque pièce de la barre n, vrai si la pièce (plus grand côté) est plus longue que ce qui reste après elle (pièces suivantes,
+   traits de scie et chute). Même règle dans l'appli (flip382, fiche de débit) : le contrôle « Version 382 » compare les deux.
+   Déroulé d'une coupe retournée : la barre est retournée, le reste est amené hors de l'étau, la coupe se fait au même endroit de la matière ;
+   la pièce, restée dans l'étau, recule sur la table d'amenée puis part sur la palette ; le reste redevient la barre (ou est rangé). */
+function flips382(j, n){ const B = j.bars[n], k = +j.k || 3, out = []; let after = +B.rest || 0; for(let i = B.c.length - 1; i >= 0; i--){ out[i] = after > 5 && +B.c[i].tip > after; after += +B.c[i].tip + k; } return out; }
+function flip0(){ const a = BAR.e0, b = BAR.e1, K = a.z + b.z; BAR.e0 = {z:K - b.z, s:[-b.s[0], -b.s[1]]}; BAR.e1 = {z:K - a.z, s:[-a.s[0], -a.s[1]]}; ST.rot = (360 - ST.rot) % 360; ST.mir = !ST.mir; return K; }
+function retPrep(c){ const etait = !!BAR.ret; if(etait){ flip0(); BAR.ret = false; }
+  if(BAR.back) c.unc = true;
+  if(!c.ret || c.chute){ if(etait){ barMesh(); guides(); c.lab += ' La barre est remise dans son sens de départ.'; } return; }
+  if(c.rot !== undefined) ST.rot = c.rot; ST.mir = false; barMesh(); const tq = Math.tan(c.phi), fpN = c.feed + BAR.z0 - (BAR.n ? KERF/2 : 0) - zcut(c.phi);
+  BAR.e0.z -= fpN; BAR.e1.z -= fpN; const Em = endOf(zcut(c.phi), tq, BAR.p), K = flip0(), Ef = {z:K - Em.z, s:[-Em.s[0], -Em.s[1]]}; let ok = null;
+  [ST.rot, 0, 90, 180, 270].some(r => { const q = pose377(BAR.b, r, ST.mir), E = endM(Ef, q); if(Math.abs(E.ty) < 1e-6 && E.tx > -1e-9){ ok = {r, E}; return true; } return false; });
+  if(!ok){ flip0(); BAR.e0.z += fpN; BAR.e1.z += fpN; c.ret = false; barMesh(); return; }
+  ST.rot = ok.r; c.phi = Math.atan(Math.max(0, ok.E.tx)); delete c.rot; c.flip = true; BAR.ret = BAR.back = true; barMesh();
+  c.fpR = endM(Ef, BAR.p).c - zcut(c.phi); guides(); setVice(0); setTheta(thetaUp()); coupeUI();
+  c.lab += etait ? ' La barre reste retournée bout pour bout : le reste, plus court que la pièce, dépasse de l\'étau.' : ' Pièce plus longue que le reste de la barre : la barre est retournée bout pour bout, c\'est le reste (court) qui dépasse de l\'étau ; la pièce reste serrée.'; }
+
+function begin(){ const c = A.q[A.i], [nm] = PH[A.ph];
+  A.from = {theta:ST.theta, phi:ST.phi, vice:ST.vice, z0:BAR.z0, z1:BAR.z1, sx:ST.stopX};
+  if(nm === 'evac' && A.piece) say(c.lab + destTxt(A.piece) + (A.piece2 ? destTxt(A.piece2) : ''));
+  if(nm !== 'feed') return;
+  if(c.job) retPrep(c);   /* V382 : retournement bout pour bout */
+  if(c.rot !== undefined && (c.rot !== ST.rot || ST.mir)){ const dr = ((c.rot - ST.rot) % 360 + 360) % 360; ST.rot = c.rot; ST.mir = false; barMesh(); guides(); setVice(0); setTheta(thetaUp()); coupeUI(); c.lab += dr === 180 ? ' La barre est retournée (demi-tour sur son axe) : l\'onglet part de l\'autre côté, l\'archet reste à droite.' : ' Quart de tour de la barre : l\'onglet est coupé dans l\'autre plan.'; }
+  const deg = Math.round(c.phi/D2R), k = capOk(BAR.p, deg); if(!k.ok){ stop(c.lab + ' — ' + k.msg); say(c.lab + ' — ' + k.msg, true); return; }
+  /* l'axe des onglets est sur le mors fixe : quand l'angle change, l'amenée rattrape le déplacement du plan de coupe sur l'axe de la barre */
+  const fp0 = c.feed + BAR.z0 - (BAR.n ? KERF/2 : 0) - zcut(c.phi); A.fp = c.fpR !== undefined ? c.fpR : c.unc ? fp0 : Math.max(0, fp0);   /* V382 : une barre retournée peut reculer */
+  const E0 = endM(BAR.e0, BAR.p), tq = Math.tan(c.phi), hw = BAR.p.w/2000, hh = BAR.p.h/1000; let ep = 1e9;          /* les deux coupes ne doivent pas se croiser dans la barre */
+  [-hw, hw].forEach(x => [0, hh].forEach(y => { ep = Math.min(ep, (zcut(c.phi) - KERF/2 - x*tq) - (E0.c - A.fp - x*E0.tx - y*E0.ty)); }));
+  if(ep < 1e-6){ stop(); say(c.lab + ' — pièce trop courte pour ces deux angles de coupe sur cette barre : il faut au moins ' + f0((c.feed - KERF - ep)*1000 + 2) + ' mm sur l\'axe.', true); return; }
+  const E1 = endM(BAR.e1, BAR.p); let r1 = 1e9;                                                                       /* V378 : il doit rester 20 mm de matière à chaque coin (le bout du fond peut être en biais après un bout pour bout) */
+  [-hw, hw].forEach(x => [0, hh].forEach(y => { r1 = Math.min(r1, (E1.c - A.fp - x*E1.tx - y*E1.ty) - (zcut(c.phi) + KERF/2 - x*tq)); }));
+  if(r1 < 0.02){ stop(); say(c.lab + ' — barre trop courte pour cette pièce : charger une nouvelle barre.', true); return; }
+  /* la tige de butée reçoit le bout de la barre (au ras de la table et du guide) ; au-delà de sa course, elle est relevée */
+  if(!S.m.butee){ A.up = false; A.sx = ST.stopX; trait(zcut(c.phi) + A.fp, c.phi); say(c.lab); return; }   /* V376 : pas de butée, longueur tracée */
+  const t = Math.tan(BAR.phi0), xs = -(BAR.z0 - A.fp) - (BAR.p.w/2000 - ZBU)*t + RBU*Math.abs(t) + 0.0003;
+  A.up = xs > 0.98; A.sx = A.up ? 0.70 : Math.max(0.04, xs); S.P.stop.rotation.x = A.up ? -1.92 : 0;
+  say(c.lab + (A.up ? ' Pièce plus longue que la course de la butée : butée relevée, longueur prise au mètre.' : '')); }
+function ease(u){ return u < .5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2)/2; }
+function stepA(dt){
+  if(!A.on) return; const c = A.q[A.i], [nm, d] = PH[A.ph]; A.t += dt; const u = Math.min(1, A.t/d), e = ease(u), F = A.from;
+  if(nm === 'feed'){ BAR.mesh.position.z = -A.fp*e; setStop(F.sx + (A.sx - F.sx)*ease(Math.min(1, u/0.4))); }
+  else if(nm === 'turn'){ setHead(F.phi + (c.phi - F.phi)*e); guides(); }
+  else if(nm === 'clamp'){ setVice(e); }
+  else if(nm === 'down'){ const tu = thetaUp(); setTheta(tu*(1 - u)); lameTex.offset.x -= dt*6; chips(dt, u); }
+  else if(nm === 'up'){ setTheta(thetaUp()*e); lameTex.offset.x -= dt*6*(1 - u); }
+  else if(nm === 'open'){ setVice(1 - e); }
+  else if(nm === 'evac' && A.piece){ /* V380 : la pièce glisse sur les rouleaux, est levée au-dessus des pions puis posée sur la palette, au rack ou dans la benne */
+    [A.piece, A.piece2].forEach(P => { if(!P) return; const W = P.way, n = W.length - 1, f = Math.min(n - 1e-9, u*n), i = Math.floor(f), g = ease(f - i), a = W[i], b = W[i + 1];
+      P.mesh.position.set(a[0] + (b[0] - a[0])*g, a[1] + (b[1] - a[1])*g, a[2] + (b[2] - a[2])*g); }); }
+  if(u < 1) return;
+  /* fin de phase */
+  if(nm === 'feed'){ BAR.e0.z -= A.fp; BAR.e1.z -= A.fp; barMesh(); if(!S.m.butee) trait(zcut(c.phi), c.phi); }
+  if(nm === 'turn'){ setTheta(thetaUp()); }
+  if(nm === 'down'){ cut(c); }
+  if(nm === 'evac' && A.piece){ [A.piece, A.piece2].forEach(P => { if(!P) return; const e = P.way[P.way.length - 1]; P.mesh.position.set(e[0], e[1], e[2]); }); A.piece = A.piece2 = null; }
+  A.ph++; A.t = 0;
+  if(A.ph >= PH.length){ A.ph = 0; A.i++; if(A.i >= A.q.length){ A.on = false; ST.run = false; say(A.q[A.q.length - 1].fin || 'Coupe terminée.'); if(A.cb) A.cb(); return; } }
+  begin();
+}
+/* coupe : la partie de la barre à droite du plan de coupe devient une pièce ; le trait de scie est partagé de part et d'autre du plan */
+function cut(c){ const zc = zcut(c.phi), w2 = BAR.p.w/2000, e0 = BAR.e0, tq = Math.tan(c.phi);
+  const piece = {mesh:tronc377(BAR.p, endM(BAR.e0, BAR.p), {c:zc - KERF/2, tx:Math.tan(c.phi), ty:0}, c.chute || c.flip ? std({color:0x6e7275, roughness:0.5, metalness:0.7}) : M.barre), chute:!!c.chute || !!c.flip, x0:w2};
+  piece.mesh.position.set(w2, S.m.H, 0); piece.mesh.userData.g = 'PC'; S.P.barg.add(piece.mesh);
+  if(c.flip){ /* V382 : barre retournée. La pièce est la partie restée dans l'étau ; la partie sortie est le reste de la barre */
+    BAR.e0 = endOf(zc + KERF/2, tq, BAR.p); BAR.n++; barMesh();
+    const q = {mesh:BAR.mesh, chute:false}; q.mesh.userData.g = 'PC'; q.mesh.geometry.computeBoundingBox(); ranger(q, q.mesh.geometry.boundingBox, w2, BAR.p, 0, true); PIECES.push(q); BAR.mesh = null;
+    if(c.last){ piece.mesh.geometry.computeBoundingBox(); ranger(piece, piece.mesh.geometry.boundingBox, w2, BAR.p, c.restMm); PIECES.push(piece); A.piece = piece; A.piece2 = q; treteaux(); }
+    else { S.P.barg.remove(piece.mesh); BAR.e1 = endOf(zc - KERF/2, tq, BAR.p); BAR.e0 = e0; barMesh(); A.piece = q; }
+    coupeUI(); return; }
+  piece.mesh.geometry.computeBoundingBox(); ranger(piece, piece.mesh.geometry.boundingBox, w2, BAR.p);   /* V380 : palette, rack ou benne */
+  PIECES.push(piece); A.piece = piece;
+  BAR.e0 = endOf(zc + KERF/2, Math.tan(c.phi), BAR.p); BAR.n++; barMesh(); coupeUI(); }   /* V378 : les poses et le sens du bout suivent la coupe */
+/* copeaux */
+function chips(dt, u){ if(CH.length < 90 && Math.random() < 0.8){ const p = P_(), y = S.m.H + Math.max(0, Math.min(p.h/1000, edgeY(ST.theta))), z = Math.random()*p.w/1000;
+    const m = box(0.003, 0.0015, 0.004, z*Math.tan(ST.phi), y, z, M.copeau); m.castShadow = false; m.userData.g = 'X'; m.userData.v = new THREE.Vector3((Math.random() - 0.5)*0.3, 0.2 + Math.random()*0.3, (Math.random() - 0.5)*0.3); CH.push(m); } }
+function chipsMove(dt){ const H = S.m.H; for(let i = CH.length - 1; i >= 0; i--){ const m = CH[i], v = m.userData.v; v.y -= 9.8*dt; m.position.addScaledVector(v, dt); m.rotation.x += dt*9;
+  if(m.position.y < H - 0.12){ root.remove(m); m.geometry.dispose(); CH.splice(i, 1); } } }
+
+/* ---------- coupe à la main (panneau « Coupe ») ---------- */
+const R_ = id => document.getElementById(id);
+function coupeUI(){ const deg = ST.ang; R_('o-l').textContent = f0(ST.len) + ' mm'; R_('o-a').textContent = deg === 0 ? '0° (coupe droite)' : `${Math.abs(deg)}° ${deg > 0 ? 'à droite' : 'à gauche'} → pièce à ${90 - Math.abs(deg)}°`;
+  poseUI(); R_('r-a').min = AMIN(); R_('r-a').max = S.m.angR; R_('r-l').value = ST.len; R_('r-a').value = deg; profUI();
+  const k = capOk(P_(), deg), o = R_('o-cap'); o.textContent = k.msg; o.className = k.ok ? '' : 'ko'; R_('o-dur').textContent = k.ok ? dureeTxt(P_(), deg) : ''; R_('o-dent').textContent = dentTxt(P_().base || P_()); }
+R_('s-fam').addEventListener('change', e => famSet(e.target.value));
+R_('s-prof').addEventListener('change', e => { if(ST.run) return; ST.prof = e.target.value; ST.rot = rot0(PROFS[ST.prof]); ST.mir = false; newBar(); setVice(0); setTheta(thetaUp()); coupeUI(); });
+R_('r-l').addEventListener('input', e => { ST.len = +e.target.value; coupeUI(); });
+R_('r-a').addEventListener('input', e => { ST.ang = +e.target.value; coupeUI(); if(!ST.run){ setHead(ST.ang*D2R); guides(); setTheta(thetaUp()); } });
+document.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => { ST.ang = Math.max(AMIN(), Math.min(S.m.angR, +b.dataset.a)); coupeUI(); if(!ST.run){ setHead(ST.ang*D2R); guides(); setTheta(thetaUp()); } }));
+R_('b-cut').addEventListener('click', () => { if(ST.run) return; if(!BAR.mesh) newBar(); SEUIL = CHUTE; const phi = ST.ang*D2R, first = !BAR.n, hw = P_().w/2000;
+  const cuts = []; if(first) cuts.push({feed:0.010 + hw*Math.abs(Math.tan(phi)), phi, lab:'Affranchissement : on coupe 10 mm au bout de la barre pour avoir une face propre.', chute:true});
+  cuts.push({feed:ST.len/1000 + (first ? 0.0015 : 0.0015), phi, lab:`Pièce de ${f0(ST.len)} mm sur l'axe, archet à ${Math.abs(ST.ang)}°${ST.ang ? (ST.ang > 0 ? ' à droite' : ' à gauche') : ''} : ${S.m.butee ? 'amenée contre la butée' : 'trait de longueur amené sous la lame'}, serrage, descente de l'archet.`, fin:'Pièce coupée et posée sur la palette du chariot. ' + dureeTxt(P_(), ST.ang) + ' « ▶ Couper » pour la suivante.'});
+  run(cuts); });
+R_('b-new').addEventListener('click', () => { if(ST.run) return; newBar(); coupeUI(); say('Nouvelle barre chargée sur la table d\'amenée.'); });
+R_('b-stop').addEventListener('click', () => { if(!A.on) return; stop('Arrêt : l\'archet reste où il est. « Nouvelle barre » pour recommencer.'); });
+
+R_('s-pose').addEventListener('change', e => tourner(e.target.value));
+R_('b-flip').addEventListener('click', retourner);
+function matUI(){ R_('s-mat').innerHTML = `<option value="doux">Acier doux (lame à ${CP.vc[0]} m/min)</option><option value="dur">Inox, acier dur (lame à ${CP.vc[1]} m/min)</option>`; R_('s-mat').value = ST.mat; }
+R_('s-mat').addEventListener('change', e => { ST.mat = e.target.value; coupeUI(); if(!R_('cap').hidden) capUI(); if(!R_('deb').hidden) debUI(); });
+R_('o-tcap').addEventListener('change', e => { if(e.target.id === 's-capf'){ ST.capf = e.target.value; capUI(); } });
+R_('b-col').addEventListener('click', () => { const t = R_('t-imp').value.trim(); if(!t){ const o = R_('o-imp'); o.textContent = 'Coller d\'abord le texte copié par le bouton « Copier la mise en barre » de l\'outil « Débit et mise en barre ».'; o.className = 'ko'; return; } if(importer(t)) R_('t-imp').value = ''; });
+['dragover', 'drop'].forEach(n => R_('deb').addEventListener(n, e => { e.preventDefault(); if(n !== 'drop' || !e.dataTransfer) return; const f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if(f){ const r = new FileReader(); r.onload = () => importer(String(r.result)); r.readAsText(f); } else { const t = e.dataTransfer.getData('text'); if(t) importer(t); } }));
+R_('b-imp').addEventListener('click', () => R_('f-imp').click());
+R_('f-imp').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => importer(String(r.result)); r.readAsText(f); e.target.value = ''; });
+
+/* ---------- débit envoyé par l'appli (outil « Débit et mise en barre », bouton « Voir sur la scie ») ---------- */
+let J = null, JB = 0;
+function readJob(){ if(JIMP) return JIMP; let j = null; try { if(window.parent !== window && window.parent.SCIE373) j = window.parent.SCIE373; } catch(e) {}
+  if(!j) try { j = JSON.parse(localStorage.getItem('ac_scie373') || 'null'); } catch(e) {}
+  return j && Array.isArray(j.bars) && j.bars.length ? j : null; }
+function profJob(j){ const p = j.prof || {}, t = p.type, h = +p.h || 50, b = +p.b || h, side = j.side === 'b';
+  const hz = side ? b : h, vt = side ? h : b;
+  if(t === 'CHS') return {lib:p.name || 'Tube rond', s:'tube', w:+p.D || h, h:+p.D || h, t:+p.t || 3};
+  if(p.fam === 'plat') return {lib:p.name, s:'plein', w:hz, h:vt};
+  if(p.fam === 'corn') return {lib:p.name, s:'L', w:hz, h:vt, t:+p.t || 5};
+  if(p.fam === 'upn') return {lib:p.name, s:'U', w:hz, h:vt, t:+p.t || 5};
+  if(t === 'RHS' || t === 'SHS' || p.fam === 'man' || /RHS|SHS/.test(String(p.fam))) return {lib:p.name || 'Tube', s:'box', w:hz, h:vt, t:+p.t || 3};
+  if(p.tf) return side ? {lib:(p.name || 'Profilé I') + ' debout', s:'plein', w:b, h, tw:p.tw, tf:p.tf} : {lib:(p.name || 'Profilé I') + ' couché', s:'Ih', w:h, h:b, tw:+p.tw || 6, tf:+p.tf || 9};
+  return {lib:p.name || 'Barre', s:'box', w:hz, h:vt, t:+p.t || 3}; }
+function cutsBar(j, n){ const B = j.bars[n], k = (+j.k || 3)/1000, out = [], hw = profJob(j).w/2000, ta = x => Math.abs(Math.tan(x)); let first = true, prev = 0;
+  const sgn = c => c.flip ? -1 : 1, phiL = c => sgn(c)*(90 - (+c.al || 90))*D2R, phiR = c => -sgn(c)*(90 - (+c.ar || 90))*D2R;
+  B.c.forEach((c, i) => { const ax = (+c.tip - (+c.oL || 0)/2 - (+c.oR || 0)/2)/1000, pa = c.al < 89.99 && c.pl !== j.df ? ' (¼ tour : coupe dans l\'autre plan)' : '';
+    if(first || Math.abs(phiL(c) - prev) > 1e-6){ out.push({feed:(first ? 0.010 : k) + hw*(ta(prev) + ta(phiL(c))), phi:phiL(c), lab:`Barre ${n + 1} — ${first ? 'affranchissement' : 'chute entre deux pièces'} : coupe d'extrémité de la pièce ${i + 1} à ${+c.al || 90}°${pa}.`, chute:true}); first = false; }
+    prev = phiR(c); out.push({feed:ax + k, phi:phiR(c), lab:`Barre ${n + 1} — pièce ${i + 1}/${B.c.length} : ${f0(+c.tip)} mm (plus grand côté), coupes ${+c.al || 90}° / ${+c.ar || 90}°${B.c[i + 1] && B.c[i + 1].gain > 0 ? ', coupe commune avec la pièce suivante (tête-bêche)' : ''}.`}); });
+  out[out.length - 1].fin = `Barre ${n + 1} débitée : ${B.c.length} pièce(s), chute restante ${f0(+B.rest || 0)} mm.${n + 1 < j.bars.length ? ' « Barre suivante » pour continuer.' : ''}`;
+  return out; }
+function debUI(){ J = readJob(); const o = R_('o-deb'), l = R_('l-deb');
+  if(!J){ o.textContent = 'Aucun débit reçu. Dans L\'Apprenti Chaudro : Outils › Débit et mise en barre, puis « Voir sur la scie ». Le débit de chaque barre est alors joué ici. Ou bien « Importer une mise en barre » : le fichier enregistré par cet outil (bouton « Enregistrer la mise en barre »), ou le texte copié par « Copier la mise en barre », à coller ci-dessous.'; l.innerHTML = ''; R_('b-deb').disabled = R_('b-next').disabled = true; return; }
+  const p = job378(J).p, tt = tot378(J, JB); o.textContent = `${p.lib} · ${J.bars.length} barre(s) · trait de scie ${J.k || 3} mm. Sciage estimé de la barre ${JB + 1} : ${tt.n} coupes, ${fT(tt.t)} de descente (barème : ${fC(tt.ch)} Ch = ${fT(tt.ch*36)}). Barre ${JB + 1} :`;
+  l.innerHTML = J.bars[JB].c.map((c, i) => `<li>${i + 1}. ${f0(+c.tip)} mm · ${+c.al || 90}° / ${+c.ar || 90}°</li>`).join('');
+  R_('b-deb').disabled = false; R_('b-next').disabled = JB + 1 >= J.bars.length; }
+function debit(n){ J = readJob(); if(!J || ST.run) return; JB = Math.max(0, Math.min(J.bars.length - 1, n)); const J0 = job378(J), p = J0.p; PROFS.job = Object.assign({fam:'demo'}, p); ST.prof = 'job'; ST.rot = J0.r0; ST.mir = false;
+  SEUIL = +J.mn > 0 ? +J.mn : CHUTE; const keep = JB > 0 && DEBN === JB - 1, av = keep ? rangerReste(+J.bars[JB - 1].rest || 0) : '';   /* V380 : le reste de la barre d'avant est rangé */
+  newBar(Math.min(12, (+J.bars[JB].L || +J.L || 6000)/1000), keep); if(!keep) palPlan(J); DEBN = JB; setVice(0); setTheta(thetaUp()); debUI(); coupeUI();
+  const cuts = cuts378(J, JB), rest = +J.bars[JB].rest || 0; if(av) cuts[0].lab = 'Barre d\'avant' + av.replace(' → Chute', ' : reste') + ' ' + cuts[0].lab;
+  cuts[cuts.length - 1].fin += rest > 0 ? ` Reste de ${f0(rest)} mm : ${rest >= SEUIL ? 'au rack à chutes, repéré' : 'à la benne'}.` : '';
+  const F = flips382(J, JB); let pi = 0; cuts.forEach(c => { c.job = true; if(!c.chute) c.ret = F[pi++]; }); cuts[cuts.length - 1].last = true; cuts[cuts.length - 1].restMm = rest;   /* V382 */
+  run(cuts); }
+R_('b-deb').addEventListener('click', () => debit(JB));
+R_('b-next').addEventListener('click', () => { if(J && JB + 1 < J.bars.length) debit(JB + 1); });
+
+/* ---------- capacités (panneau) ---------- */
+
+/* ---------- repères de nomenclature ---------- */
+const labels = R_('labels'), nom = R_('nom'); let tags = [];
+function reperes(){ const m = S.m, H = m.H, P = S.P;
+  root.updateMatrixWorld(true); const T = (x, y, z) => P.tilt.localToWorld(V3(x, y, z)).toArray(), W = (o, dy = 0, dz = 0) => { const p = o.getWorldPosition(V3(0, 0, 0)); return [p.x, p.y + dy, p.z + dz]; }, yt = 2*m.R + RH, fmb = S.k === 'fmb';
+  const R = [
+    ['Archet : porte les deux volants et la lame ; il pivote sur sa charnière à l\'arrière et se lève par la poignée avant ; son haut penche vers la gauche (côté étau), le moteur est à droite', T(TB/2 + 0.01, yt - 0.03, 0.12)],
+    [`Lame à ruban ${m.lame} : ruban d\'acier, denture vers le bas ; on la voit entre les deux carters, verticale entre les guide-lames (les carters des volants sont fermés sur les photos)`, W(P.gF, 0, -0.07)],
+    ['Volants (roues) de la lame sous leurs carters, dans un plan incliné de 32° ; volant de tension (étoile noire) à l\'avant', T(-TB/2 - 0.02, m.R, S.zf)],
+    ['Guide-lames : ils vrillent la lame pour qu\'elle coupe à la verticale ; le guide arrière est fixe, derrière le mors fixe ; le guide avant se règle sur la largeur de la barre', W(P.gF, 0.05, 0)],
+    ['Moteur et réducteur de la lame (arrière de l\'archet, côté droit)', T(...S.mot)],
+    [fmb ? 'Ressorts d\'équilibrage (deux) et vérin hydraulique de descente de l\'archet, à l\'arrière ; la vitesse d\'avance se règle par la valve de débit (bouton noir à l\'avant droit)' : 'Vérin hydraulique de descente de l\'archet (corps blanc) ; la photo montre aussi un ressort de rappel près de la charnière (il n\'est pas dessiné) ; la vitesse de descente se règle sans doute par le bouton gradué de 1 à 5 du pupitre (à confirmer)', [0.17, H + 0.15, -0.52]],
+    ['Étau à serrage rapide : mors fixe à l\'arrière, prolongé à droite de la lame par un guide d\'appui percé ; mors mobile au bout d\'un bras en fonte, levier de serrage vers l\'opérateur. L\'étau reste à gauche de la lame : l\'archet ne tourne qu\'à droite ; pour un onglet dans l\'autre sens, on retourne la barre', [P.etau.position.x, H + 0.13, 0.30]],
+    [`Plateau tournant et échelle graduée noire, devant : onglets de 0 à ${m.angR}° à droite, lus par l\'index jaune (l\'échelle va aussi jusqu\'à ${m.angL}° à gauche : non utilisé à l\'atelier) ; butées mécaniques à 0°, 45° et 60° (une seule est dessinée, d\'après la fiche : la place des autres ne se voit pas) ; levier de blocage sous le bac, à l\'avant`, [0.17, H - 0.03, 0.24]],
+    [m.panel === 'pendant' ? 'Pupitre (avant droit) : afficheur, touches de l\'archet (A / B), vitesse de lame, arrosage, compteur de coupes, réglage d\'angle (SET)' : 'Pupitre en façade (d\'après la photo) : à gauche, bouton gradué de 1 à 5 sur une plaque noire ; puis commutateur de vitesse de lame (m/min), deux boutons verts lumineux, START (clair) et STOP (noir), RESET (vert), sélecteurs de l\'étau et de l\'archet', P.pup],
+    ['Arrêt d\'urgence (coup de poing)', P.au],
+    ['Arrosage : pompe dans le socle, tuyaux jaunes vers les deux guide-lames (lubrifie et refroidit la lame)', T(TB/2 + 0.03, yt - 0.08, -0.04)],
+    ['Bac à copeaux et à liquide de coupe', P.bac],
+    ['Tables : amenée à gauche (plaques fendues), sortie à droite (rouleaux) ; pions de guidage, ceux de l\'arrière dans le plan du mors fixe ; tôles de liaison vers le bâti', [-1.1, H + 0.03, 0.15]],
+    [m.butee ? 'Butée de longueur : tige graduée, noix et tige de butée qui reçoit le bout de la barre' : 'Longueur de la pièce : pas de butée de longueur sur cette scie' + (m.est ? ' (aucune sur les photos, à confirmer)' : ' (confirmé par Pep)') + ' ; la longueur est tracée au mètre et le trait (rouge dans l\'animation) est amené sous la lame', m.butee ? [0.78, H + 0.085, -0.055] : [0.75, H + 0.03, 0.10]],
+    [fmb ? 'Socle et interrupteur général (cadenassable) sur le bandeau avant' : 'Socle ; sur le côté droit : interrupteur général (HAUPTSCHALTER), plaque de la machine et tableau de choix de la denture', P.inter],
+    ['Fiche de sécurité FSP 016 (scie à ruban), sur le pied de la table de droite', P.fsp],
+    ['Chariot avec palette, devant la table de sortie (schématique, place à confirmer) : une file par repère, du plus long (côté table) au plus court ; une pièce plus longue que la palette est posée à l\'équilibre, au milieu', [2.60, 0.47, 1.25]],
+    [`Rack à chutes (schématique, place à confirmer) : chutes de ${f0(CHUTE)} mm et plus, repérées`, [1.80, 1.30, -0.96]],
+    [`Benne (schématique, place à confirmer) : affranchissements et chutes de moins de ${f0(CHUTE)} mm`, [2.85, 0.56, 0.15]],
+    ['Tréteaux à rouleaux (schématiques, un tous les 1,5 m : à confirmer) : ils soutiennent la barre qui dépasse de la table d\'amenée', [-2.66, H + 0.02, 0.15]],
+  ];
+  labels.innerHTML = ''; nom.innerHTML = '';
+  tags = R.map(([name, p], i) => { const t = document.createElement('div'); t.className = 'tag'; t.textContent = i + 1; t.title = name; labels.appendChild(t);
+    const li = document.createElement('li'); li.innerHTML = `<span>${String(i + 1).padStart(2, '0')}</span><div>${name}</div>`;
+    const on = v => { t.classList.toggle('on', v); li.classList.toggle('on', v); };
+    li.addEventListener('mouseenter', () => on(true)); li.addEventListener('mouseleave', () => on(false)); t.addEventListener('mouseenter', () => on(true)); t.addEventListener('mouseleave', () => on(false));
+    const V = new THREE.Vector3(...p), fsp = name.startsWith('Fiche de sécurité');
+    li.addEventListener('click', () => { if(fsp){ window.FSP149 && FSP149.open('016'); return; } flyTo(V.clone().add(new THREE.Vector3(0.7, 0.35, 1.1)), V); });
+    t.addEventListener('click', () => { if(fsp) window.FSP149 && FSP149.open('016'); });
+    nom.appendChild(li); return {el:t, p:V}; }); }
+let showTags = true; const btnRep = R_('t-rep');
+btnRep.addEventListener('click', () => { showTags = !showTags; btnRep.setAttribute('aria-pressed', showTags); labels.hidden = !showTags; });
+
+/* ---------- cartouche et choix de la machine ---------- */
+function cartouche(){ const m = S.m; R_('titre').textContent = m.nom; document.title = m.nom; const c0 = m.cap['0'];
+  R_('cart').innerHTML = [['Marque', m.marque], ['Année', m.an], ['Lame', m.lame], ['Vitesses', m.vit], ['Moteur', m.kw], ['Masse', m.masse], ['Capacité à 0°', `Ø ${c0[0]} · ${c0[2].map(x => x.join(' × ')).join(' / ')}${m.est ? ' *' : ''}`], ['Encombrement', m.enc]].map(([a, b]) => `<div><b>${a}</b>${b}</div>`).join('');
+  R_('note').textContent = `${m.src} ${m.manque} Chariot à palette, rack à chutes, benne et tréteaux à rouleaux : schématiques, sans photo ni cote, place et formes à confirmer. L'animation montre une coupe semi-automatique : ${m.butee ? 'amenée de la barre contre la butée' : 'trait de longueur amené sous la lame'}, onglet réglé, serrage de l'étau, descente de l'archet (vérin hydraulique), remontée, desserrage, puis rangement de la pièce (palette du chariot) ou de la chute (rack à chutes à partir de ${f0(CHUTE)} mm, benne en dessous) ; les vitesses sont accélérées. Pour la vraie machine, la fiche FSP 016 et la notice priment.`; }
+function linear(){ root.traverse(o => { if(o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mm => { mm.envMapIntensity = 0.6; if(!seen.has(mm)){ seen.add(mm); if(!mm.map && mm.color) mm.color.convertSRGBToLinear(); } }); }); }
+const seen = new Set();
+const PANS = [['t-coupe', 'coupe'], ['t-deb', 'deb'], ['t-cap', 'cap']];
+function panneau(id){ PANS.forEach(([b, p]) => { const on = p === id && R_(p).hidden; if(p === id || !R_(p).hidden){ R_(p).hidden = !on; R_(b).setAttribute('aria-pressed', on); } }); return !R_(id).hidden; }
+R_('t-coupe').addEventListener('click', () => { if(panneau('coupe')){ coupeUI(); go('lame'); } });
+R_('t-deb').addEventListener('click', () => { if(panneau('deb')) debUI(); });
+R_('t-cap').addEventListener('click', () => { if(panneau('cap')) capUI(); });
+function choose(k){ if(!MODELS[k]) k = 'fmb'; if(A.on) stop(''); CH.length = 0; ST.ang = Math.max(GAUCHE ? -MODELS[k].angL : 0, Math.min(MODELS[k].angR, ST.ang)); ST.phi = ST.ang*D2R;
+  if(PROFS[ST.prof] && PROFS[ST.prof].fam && PROFS[ST.prof].fam !== 'demo' && !fit0(PROFS[ST.prof], MODELS[k])){ ST.prof = 'rhs'; ST.rot = 0; ST.mir = false; }   /* V378 : profilé du catalogue trop grand pour l'autre scie */
+  build(k); linear(); reperes(); cartouche(); coupeUI(); if(!R_('cap').hidden) capUI();
+  document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === k)); views(); fit(); }
+document.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => choose(b.dataset.m)));
+
+/* ---------- vues ---------- */
+let VIEWS = {}, anim = null;
+function views(){ const H = S.m.H, C = new THREE.Vector3(0, H - 0.15, -0.05);
+  VIEWS = { '34':[[1.9, H + 1.0, 2.6], C], face:[[0, H + 0.45, 3.2], C], dessus:[[0.01, H + 3.0, 0.05], new THREE.Vector3(0, H, 0)], lame:[[0.62, H + 0.30, 0.80], new THREE.Vector3(0, H + 0.06, 0.08)], cote:[[3.2, H + 0.45, 0.05], C] }; }
+function flyTo(pos, tgt){ if(matchMedia('(prefers-reduced-motion: reduce)').matches){ camera.position.copy(pos); controls.target.copy(tgt); return; } anim = {p0:camera.position.clone(), t0:controls.target.clone(), p1:pos, t1:tgt, s:performance.now()}; }
+function go(v){ document.querySelectorAll('[data-v]').forEach(o => o.setAttribute('aria-pressed', o.dataset.v === v)); const [p, t] = VIEWS[v], a = v === 'lame' ? ST.phi : 0, Y = new THREE.Vector3(0, 1, 0); flyTo(new THREE.Vector3(...p).applyAxisAngle(Y, a), t.clone().applyAxisAngle(Y, a)); }   /* la vue « Lame » suit l'angle de l'archet */
+document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => go(b.dataset.v)));
+function fit(){ const [p, t] = VIEWS['34']; camera.position.set(...p); controls.target.copy(t); }
+
+/* ---------- rendu ---------- */
+function resize(){ const r = canvas.parentElement.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(canvas.parentElement); resize();
+const v = new THREE.Vector3(), ray = new THREE.Raycaster(), vA = new THREE.Vector3(), vB = new THREE.Vector3(), Yup = new THREE.Vector3(0, 1, 0); let tick = 0, last = 0;
+function verin(){ const P = S.P; root.updateMatrixWorld(true);   /* vérin (corps + tige) et ressort, entre le plateau et l'archet */
+  P.liens.forEach(l => { vA.copy(l.A).applyMatrix4(P.turn.matrixWorld); vB.copy(l.B).applyMatrix4(P.bow.matrixWorld);
+    const d = vB.clone().sub(vA), L = d.length(), q = new THREE.Quaternion().setFromUnitVectors(Yup, d.clone().normalize());
+    if(!l.t){ l.c.scale.y = L; l.c.position.copy(vA).addScaledVector(d, 0.5); l.c.quaternion.copy(q); return; }
+    l.c.scale.y = l.Lc; l.c.position.copy(vA).addScaledVector(d, l.Lc/2/L); l.c.quaternion.copy(q);
+    l.t.scale.y = Math.max(0.01, L - l.Lc + 0.02); l.t.position.copy(vA).addScaledVector(d, (l.Lc - 0.02 + L)/2/L); l.t.quaternion.copy(q); }); }
+function frame(now){ const dt = Math.min(0.05, (now - (last || now))/1000); last = now;
+  if(anim){ const k = Math.min(1, (now - anim.s) / (window.A11d ? A11d(900) : 900)), e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3)/2; camera.position.lerpVectors(anim.p0, anim.p1, e); controls.target.lerpVectors(anim.t0, anim.t1, e); if(k >= 1) anim = null; }
+  if(A.on) stepA(dt*(window.__speed || 1)); if(CH.length) chipsMove(dt); verin();
+  tick++; controls.update(); renderer.render(scene, camera);
+  if(showTags){ const w = canvas.clientWidth, h = canvas.clientHeight;
+    for(const t of tags){ v.copy(t.p).project(camera); let vis = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
+      if(vis && tick % 6 === 0){ const dir = t.p.clone().sub(camera.position), dist = dir.length(); ray.set(camera.position, dir.normalize()); ray.far = dist - 0.05; t.hid = ray.intersectObject(root, true).some(x => x.object.visible && !(x.object.material && x.object.material.transparent)); }
+      if(t.hid) vis = false; t.el.style.display = vis ? '' : 'none'; if(vis) t.el.style.transform = `translate(${(v.x*.5+.5)*w - 11}px,${(-v.y*.5+.5)*h - 11}px)`; } }
+  requestAnimationFrame(frame); }
+FSP149.ctx = {camera, controls, canvas};
+catLoad(); matUI(); choose(/mk/.test(location.hash) ? 'mk' : 'fmb');
+document.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', linear));
+requestAnimationFrame(frame);
+if(/debit/.test(location.hash)) setTimeout(() => { panneau('deb'); debUI(); debit(0); }, 500);
+/* crochet de test (contrôles hors page) : pas(dt, n) fait avancer l'animation volet masqué */
+/* V386 : point d'accès de l'atelier 3D (atelier.html, liste machines/maquettes.js). objet(k) rend {root, skip} : la maquette
+   telle qu'elle est dessinée ici (mètres, Y vers le haut, sol à y = 0) ; skip(o) écarte ce qui n'est pas la machine. */
+window.__maq3d = {v:1, modeles:{fmb:'Scie à ruban FMB Calipso', mk:'Scie à ruban Metallkraft', chariot:'Chariot et palette (pièces sciées)', rack:'Rack à chutes', benne:'Benne à chutes', treteau:'Tréteau à rouleaux'},
+  objet(k){ const sc = k === 'mk' || k === 'fmb'; choose(sc ? k : 'fmb'); const P = S.P, part = {chariot:P.chariot, rack:P.rack, benne:P.benne, treteau:P.tret[0].g};
+    if(!sc){ const g = part[k] || P.chariot; g.visible = true; return Promise.resolve({root:g, skip:o => o.isSprite}); }
+    verin(); return Promise.resolve({root, skip:o => o.isSprite || o === P.chariot || o === P.rack || o === P.benne || P.tret.some(t => t.g === o) || ['BAR', 'PC', 'X'].includes(o.userData.g)}); }};
+window.__scie = { choose, MODELS, PROFS, ST, A, GAUCHE, FAMS, cuts378, job378, tot378, flips382, duree, dureeTxt, boutTxt, catLoad, profUI, capUI, famSet, fit0, endM, get CP(){ return CP; }, tourner, retourner, importer, pose377, rots377, guides, setStop, zcut, verin, get root(){ return root; }, get BAR(){ return BAR; }, get PIECES(){ return PIECES; }, get S(){ return S; }, setHead, setTheta, setVice, thetaUp, edgeY, capOk, troncon, cutsBar, readJob, debit, run,
+  pas(dt, n){ for(let i = 0; i < (n || 1); i++) stepA(dt); verin(); renderer.render(scene, camera); },
+  cam(p, t){ anim = null; camera.position.set(...p); controls.target.set(...t); controls.update(); },
+  image(p, q, w, h){ w = w || 1200; h = h || 800; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); renderer.render(scene, camera); const u = canvas.toDataURL('image/jpeg', q || 0.88); resize(); return u; } };
+})();
+</script>
+</body></html>

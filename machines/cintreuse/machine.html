@@ -1,0 +1,463 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Cintreuse Comac 304</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="../../img/f/fonts72.css"><script src="../../confort.js"></script>
+<style>
+/* Mise en page : visionneuse plein écran, cartouche de plan en bandeau haut, nomenclature repliable à droite */
+:root{
+  --bg:#e9ebec; --panel:#f7f8f8; --ink:#16191c; --muted:#5b636b; --line:#c3c8cc;
+  --signal:#e3b505; --signal-ink:#1a1600; --stage:#cfd3d6;
+  --f-head:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14171a; --panel:#1c2024; --ink:#e7eaec; --muted:#9aa3ab; --line:#353b41;
+  --signal:#f0c419; --signal-ink:#1a1600; --stage:#23272b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14171a; --panel:#1c2024; --ink:#e7eaec; --muted:#9aa3ab; --line:#353b41;
+  --signal:#f0c419; --signal-ink:#1a1600; --stage:#23272b; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--f-body);display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none!important}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:end;
+  padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  border-bottom:1px solid var(--line);background:var(--panel)}
+h1{margin:0;font:600 clamp(18px,2.4vw,24px)/1.1 var(--f-head);letter-spacing:.01em;text-wrap:balance}
+.sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+.cartouche{display:grid;grid-template-columns:repeat(4,auto);border:1px solid var(--ink);font-family:var(--f-mono);font-size:11.5px;font-variant-numeric:tabular-nums}
+.cartouche div{padding:3px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);white-space:nowrap}
+.cartouche div:nth-child(4n){border-right:0}
+.cartouche div:nth-last-child(-n+4){border-bottom:0}
+.cartouche b{display:block;font:500 9.5px/1.2 var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+main{flex:1;display:flex;min-height:0;position:relative}
+#stage{flex:1;position:relative;min-width:0;background:var(--stage)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.views{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
+button{font:500 12.5px var(--f-body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--signal);color:var(--signal-ink);border-color:var(--signal)}
+.tag{position:absolute;left:0;top:0;pointer-events:auto;cursor:default;
+  width:22px;height:22px;border-radius:50%;background:var(--signal);color:var(--signal-ink);border:1.5px solid #16191c;
+  font:600 11px/19px var(--f-mono);text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.tag.on{outline:3px solid var(--panel)}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+aside{width:290px;border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:14px 16px 18px;padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+aside h2{margin:0;font:600 13px var(--f-head);text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+ol li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:baseline;padding:4px 6px;border-radius:3px;cursor:pointer}
+ol li:hover,ol li.on{background:color-mix(in srgb,var(--signal) 22%,transparent)}
+ol li span{font:500 11.5px var(--f-mono);color:var(--muted)}
+ol li em{font-style:normal;color:var(--muted);font-size:12px}
+.note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:0}
+.hint{position:absolute;right:12px;bottom:10px;font-size:11.5px;color:var(--muted);background:color-mix(in srgb,var(--panel) 80%,transparent);padding:3px 8px;border-radius:3px}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font:500 13px var(--f-mono)}
+@media (max-width:760px){
+  header{grid-template-columns:1fr}
+  .cartouche{grid-template-columns:repeat(2,auto);justify-self:start}
+  .cartouche div:nth-child(4n){border-right:1px solid var(--line)}
+  .cartouche div:nth-child(2n){border-right:0}
+  .cartouche div:nth-last-child(-n+4){border-bottom:1px solid var(--line)}
+  .cartouche div:nth-last-child(-n+2){border-bottom:0}
+  main{flex-direction:column}
+  aside{width:auto;max-height:34%;border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px))}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header>
+  <div>
+    <h1>Cintreuse à profilés Comac 304</h1>
+    <div class="sub">Atelier chaudronnerie — Pôle Formation Alsace, Mulhouse · modèle 3D aux cotes d'encombrement, textures tirées de photos de la machine</div>
+  </div>
+  <div class="cartouche" aria-label="Caractéristiques">
+    <div><b>Marque</b>Comac</div><div><b>Type</b>304 CNT 1V</div><div><b>Masse</b>1 280 kg</div><div><b>Échelle</b>1:1 (m)</div>
+    <div><b>Longueur</b>950 mm</div><div><b>Largeur</b>1 120 mm</div><div><b>Hauteur</b>1 120 mm</div><div><b>Pupitre</b>séparé</div>
+  </div>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="c" aria-label="Vue 3D de la cintreuse"></canvas>
+    <div id="labels"></div>
+    <div class="views" role="group" aria-label="Vues">
+      <button id="v-34" data-v="34" aria-pressed="true">3/4 avant</button>
+      <button id="v-face" data-v="face">Face</button>
+      <button id="v-galets" data-v="galets">Galets</button>
+      <button id="v-gauche" data-v="gauche">Gauche</button>
+      <button id="v-droite" data-v="droite">Droite</button>
+      <button id="v-arriere" data-v="arriere">Arrière</button>
+      <button id="t-rep" aria-pressed="true">Repères</button>
+    </div>
+    <div class="hint">Glisser : tourner · Molette / pincer : zoom · Clic droit : déplacer</div>
+    <div id="load">Chargement du modèle…</div>
+  </div>
+  <aside>
+    <h2>Nomenclature</h2>
+    <ol id="nom"></ol>
+    <p class="note">Encombrement et masse : données relevées sur la machine. Position et diamètre des galets, dimensions du pupitre et du coffret : relevés sur photos, à ±5 % près. Les repères marqués « à confirmer » sont à valider par le formateur. La sculpture inox posée sur le bâti n'est pas modélisée.</p>
+  </aside>
+</main>
+
+<script src="../../lib/three.min.js"></script><script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script src="../../lib/OrbitControls.js"></script><script>window.THREE&&THREE.OrbitControls||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>')</script>
+<script src="../../lib/RoomEnvironment.js"></script><script>window.THREE&&THREE.RoomEnvironment||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"><\/script>')</script>
+<script src="../../lib/GLTFExporter.js"></script><script>window.THREE&&THREE.GLTFExporter||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"><\/script>')</script>
+<script src="../../fsp149.js" data-base="../../"></script>
+<script>
+(function(){
+'use strict';
+// Repère : X = largeur (gauche opérateur → droite), Y = hauteur, Z = vers l'opérateur. Unité : mètre.
+// Bâti : 0,80 × 0,80 m, face porte-galets en z = 0 ; coffret électrique sur le flanc droit ; galets en saillie vers +z.
+const BW = 0.80, BD = 0.80, BH = 1.06;
+const PL0 = 0.51;                         // bas de la plaque porte-galets (relevé photo)
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.85;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xb9bcbd);
+scene.fog = new THREE.Fog(0xb9bcbd, 8, 20);
+const pm = new THREE.PMREMGenerator(renderer);
+scene.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(36, 1, 0.03, 50);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 0.6; controls.maxDistance = 9;
+
+scene.add(new THREE.HemisphereLight(0xe4e9ee, 0x6d675d, 0.22));
+const sun = new THREE.DirectionalLight(0xfff3e2, 1.25);
+sun.position.set(2.2, 4.5, 3.2); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left:-2.2, right:2.2, top:2.2, bottom:-2.2, near:0.5, far:12});
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.015;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xdfe8f2, 0.25); fill.position.set(-3, 2.5, -2); scene.add(fill);
+
+// ---------- textures ----------
+const loader = new THREE.TextureLoader();
+let pending = 0;
+function tex(url, srgb = true, rep){
+  pending++;
+  const t = loader.load(url, () => { if(--pending === 0) ready(); }, undefined, () => { if(--pending === 0) ready(); });
+  if(srgb) t.encoding = THREE.sRGBEncoding;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  if(rep){ t.wrapS = t.wrapT = THREE.RepeatWrapping; }
+  return t;
+}
+const T = {
+  face: tex('tex/face.jpg'), carter: tex('tex/carter.webp'), pictos: tex('tex/pictos.jpg'),
+  coffret: tex('tex/coffret.jpg'), warning: tex('tex/warning.jpg'),
+  pDessus: tex('tex/pupitre_dessus.jpg'), pFace: tex('tex/pupitre_face.jpg'), pBandeau: tex('tex/pupitre_bandeau.jpg'),
+  grise: tex('tex/peinture_grise.jpg', true, true), claire: tex('tex/peinture_claire.jpg', true, true),
+  rug: tex('tex/rugosite.jpg', false, true), sol: tex('tex/sol.jpg', true, true),
+};
+T.sol.repeat.set(7, 7);
+
+// ---------- matériaux ----------
+const photo = (map, o = {}) => new THREE.MeshStandardMaterial(Object.assign({map, roughness:0.75, metalness:0}, o));
+const M = {
+  grise: new THREE.MeshStandardMaterial({map:T.grise, roughnessMap:T.rug, roughness:0.8, metalness:0.15}),
+  claire: new THREE.MeshStandardMaterial({map:T.claire, roughnessMap:T.rug, roughness:0.75, metalness:0}),
+  galet: new THREE.MeshStandardMaterial({color:0x7d8287, roughness:0.34, metalness:1.0}),
+  galetSombre: new THREE.MeshStandardMaterial({color:0x4a4e52, roughness:0.38, metalness:0.95}),
+  alu: new THREE.MeshStandardMaterial({color:0xb9bcbd, roughness:0.45, metalness:0.85}),
+  acier: new THREE.MeshStandardMaterial({color:0x3b3f43, roughness:0.45, metalness:0.75}),
+  chrome: new THREE.MeshStandardMaterial({color:0xd8dadc, roughness:0.12, metalness:1.0}),
+  orange: new THREE.MeshStandardMaterial({color:0xe4621c, roughness:0.5, metalness:0.1, side:THREE.DoubleSide}),
+  noir: new THREE.MeshStandardMaterial({color:0x151617, roughness:0.45, metalness:0.1}),
+  sombre: new THREE.MeshStandardMaterial({color:0x202224, roughness:0.75, metalness:0.2}),
+  jaune: new THREE.MeshStandardMaterial({color:0xe9c21a, roughness:0.45, metalness:0.05}),
+  blanc: new THREE.MeshStandardMaterial({color:0xeeeeea, roughness:0.35, metalness:0}),
+  vert: new THREE.MeshStandardMaterial({color:0x2bd04a, roughness:0.2, emissive:0x22aa33, emissiveIntensity:0.6}),
+  rouge: new THREE.MeshStandardMaterial({color:0xc4151c, roughness:0.35}),
+  sol: new THREE.MeshStandardMaterial({map:T.sol, color:0x8f8d88, roughness:0.92, metalness:0}),
+};
+const gaineTex = (() => {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 16; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 64, 0); gr.addColorStop(0, '#5f6365'); gr.addColorStop(0.5, '#e6e8ea'); gr.addColorStop(1, '#5f6365');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 16);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(220, 1); return t;
+})();
+M.gaine = new THREE.MeshStandardMaterial({map:gaineTex, roughness:0.3, metalness:0.9});
+
+function boxUV(geo, w, h, d, tile = 0.8){
+  const uv = geo.attributes.uv, dims = [[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+  for(let f = 0; f < 6; f++) for(let i = 0; i < 4; i++){ const k = f*4+i; uv.setXY(k, uv.getX(k)*dims[f][0]/tile, uv.getY(k)*dims[f][1]/tile); }
+  return geo;
+}
+const root = new THREE.Group(); scene.add(root);
+function box(w, h, d, x, y, z, mat, o = {}){
+  const g = new THREE.BoxGeometry(w, h, d);
+  if(!Array.isArray(mat) && mat.map && mat.map.wrapS === THREE.RepeatWrapping) boxUV(g, w, h, d);
+  const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.castShadow = o.cast !== false; m.receiveShadow = true;
+  if(o.rot) m.rotation.set(...o.rot); (o.parent || root).add(m); return m;
+}
+function cyl(r, l, x, y, z, mat, axis = 'y', seg = 28, parent, r2){
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r2 === undefined ? r : r2, r, l, seg), mat);
+  if(axis === 'x') m.rotation.z = Math.PI/2; if(axis === 'z') m.rotation.x = Math.PI/2;
+  m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; (parent || root).add(m); return m;
+}
+function plane(w, h, mat, x, y, z, ry = 0, rx = 0, parent){
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0, 'YXZ');
+  m.receiveShadow = true; (parent || root).add(m); return m;
+}
+function tube(pts, r, mat, parent){
+  const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), 90, r, 10), mat);
+  m.castShadow = true; (parent || root).add(m); return m;
+}
+
+// ---------- sol ----------
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), M.sol);
+floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+
+// ---------- bâti ----------
+box(BW, BH - 0.02, BD, 0, (BH - 0.02)/2 + 0.02, -BD/2, M.grise);
+box(BW + 0.01, 0.012, BD + 0.01, 0, BH - 0.006, -BD/2, M.grise);                      // tôle de dessus
+[[-0.36, -0.06], [0.36, -0.06], [-0.36, -0.74], [0.36, -0.74]].forEach(([x, z]) => box(0.08, 0.02, 0.08, x, 0.01, z, M.acier));
+plane(BW, BH - PL0, photo(T.face, {roughness:0.6, metalness:0.2}), 0, (BH + PL0)/2, 0.002);
+box(BW - 0.06, PL0 - 0.02, 0.01, 0, PL0/2 + 0.01, -0.05, M.sombre);                      // retrait bas sous les galets
+// anneaux de levage
+[[-0.117, -0.12], [0.105, -0.12]].forEach(([x, z]) => {
+  const t = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.008, 12, 28), M.chrome); t.position.set(x, BH + 0.045, z); t.castShadow = true; root.add(t);
+  cyl(0.012, 0.02, x, BH + 0.01, z, M.chrome, 'y', 16);
+});
+
+// ---------- galets de cintrage (profil de révolution) ----------
+const PROF = [[0.062,0],[0.062,0.012],[0.117,0.014],[0.118,0.046],[0.106,0.048],[0.098,0.058],[0.098,0.066],[0.106,0.072],[0.113,0.074],[0.114,0.100],
+  [0.072,0.102],[0.071,0.130],[0.058,0.132],[0.058,0.200],[0.049,0.202],[0.049,0.258],[0.040,0.262],[0.0,0.262]];
+const galetGeo = new THREE.LatheGeometry(PROF.map(([r, z]) => new THREE.Vector2(r, z)), 72);
+M.galet.roughnessMap = T.rug;
+function galet(x, y, s){
+  const g = new THREE.Group(); g.position.set(x, y, 0.003); g.scale.setScalar(s); root.add(g);
+  const m = new THREE.Mesh(galetGeo, M.galet); m.rotation.x = Math.PI/2; m.castShadow = m.receiveShadow = true; g.add(m);
+  for(let k = 0; k < 7; k++){                                       // filets de l'écrou de serrage
+    const t = new THREE.Mesh(new THREE.TorusGeometry(0.049, 0.0032, 6, 40), M.galetSombre); t.position.z = 0.212 + k*0.007; g.add(t);
+  }
+  cyl(0.008, 0.004, 0, 0, 0.27, M.noir, 'z', 16, g);                // centre
+  [0.0, 2.1, 4.2].forEach(a => cyl(0.006, 0.006, 0.05*Math.cos(a), 0.05*Math.sin(a), 0.106, M.noir, 'z', 10, g)); // trous de vis
+  return g;
+}
+galet(0.034, 0.893, 1.0);
+galet(-0.114, 0.704, 0.93);
+galet(0.179, 0.704, 0.93);
+// vérins hydrauliques orange sous les galets inférieurs
+[-0.12, 0.19].forEach(x => { cyl(0.042, 0.24, x, 0.43, 0.05, M.orange); cyl(0.02, 0.10, x, 0.60, 0.05, M.chrome); });
+cyl(0.017, 0.07, 0.03, 0.70, 0.04, M.jaune, 'z', 20);              // capteur central (jaune)
+// équerres en V au-dessus du galet supérieur
+box(0.04, 0.13, 0.05, -0.065, 1.005, 0.03, M.alu, {rot:[0, 0, -0.75]});
+box(0.04, 0.13, 0.05, 0.135, 1.005, 0.03, M.alu, {rot:[0, 0, 0.75]});
+
+// ---------- galets de guidage latéraux ----------
+function guide(x, y, ang, side){
+  const g = new THREE.Group(); g.position.set(x, y, 0.06); g.rotation.z = ang; root.add(g);
+  box(0.15, 0.065, 0.11, 0, 0.13, 0, M.alu, {parent:g});
+  box(0.15, 0.065, 0.11, 0, -0.13, 0, M.alu, {parent:g});
+  box(0.02, 0.30, 0.10, -side*0.075, 0, -0.005, M.acier, {parent:g});
+  cyl(0.045, 0.20, 0.0, 0, 0.005, M.galetSombre, 'y', 32, g);
+  cyl(0.05, 0.012, 0.0, 0.095, 0.005, M.galet, 'y', 32, g); cyl(0.05, 0.012, 0.0, -0.095, 0.005, M.galet, 'y', 32, g);
+  cyl(0.022, 0.012, 0.04*side, 0.13, 0.06, M.blanc, 'z', 20, g);    // bouchon de graissage
+  [-0.05, 0.05].forEach(dx => [0.13, -0.13].forEach(dy => cyl(0.009, 0.004, dx, dy, 0.056, M.noir, 'z', 12, g)));
+  const rod = cyl(0.011, 0.26, side*0.05, -0.27, -0.01, M.galetSombre, 'y', 12, g);
+  for(let k = 0; k < 14; k++){ const t = new THREE.Mesh(new THREE.TorusGeometry(0.0115, 0.0025, 5, 16), M.acier); t.rotation.x = Math.PI/2; t.position.set(side*0.05, -0.17 - k*0.015, -0.01); g.add(t); }
+  void rod; return g;
+}
+guide(-0.325, 0.873, -0.34, -1);
+guide(0.384, 0.919, 0.34, 1);
+
+// ---------- carter de protection orange ----------
+{
+  const x0 = -0.33, x1 = 0.38, hR = 0.40, hL = 0.26, zf = 0.36;
+  const s = new THREE.Shape(); s.moveTo(x0, 0); s.lineTo(x1, 0); s.lineTo(x1, hR); s.lineTo(x0, hL); s.lineTo(x0, 0);
+  const g = new THREE.ShapeGeometry(s), p = g.attributes.position, uv = g.attributes.uv;
+  for(let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - x0)/(x1 - x0), p.getY(i)/hR);
+  const front = new THREE.Mesh(g, new THREE.MeshStandardMaterial({map:T.carter, roughness:0.55, side:THREE.DoubleSide}));
+  front.position.z = zf; front.castShadow = front.receiveShadow = true; root.add(front);
+  const side = (x, h) => { const m = plane(zf, h, M.orange, x, h/2, zf/2, Math.PI/2); m.castShadow = true; };
+  side(x0, hL); side(x1, hR);
+  const lip = (x, h) => box(0.01, 0.012, zf, x, h, zf/2, M.orange);
+  lip(x0, hL); lip(x1, hR);
+}
+
+// ---------- flanc droit : pictogrammes, coffret électrique ----------
+plane(0.68, 0.20, photo(T.pictos, {roughness:0.5}), BW/2 + 0.002, 0.94, -0.40, Math.PI/2);
+{
+  const z0 = -0.52, z1 = -0.14, h0 = 0.24, h1 = 0.84, x0 = BW/2, x1 = BW/2 + 0.15;
+  const door = photo(T.coffret, {roughness:0.45});
+  box(x1 - x0, h1 - h0, z1 - z0, (x0 + x1)/2, (h0 + h1)/2, (z0 + z1)/2, [door, M.claire, M.claire, M.claire, M.claire, M.claire]);
+  box(0.10, 0.012, 0.10, (x0 + x1)/2, h1 + 0.006, -0.25, M.noir);                     // grille de ventilation
+  box(0.05, 0.08, 0.07, (x0 + x1)/2 - 0.02, h0 - 0.04, -0.21, M.alu);                  // connecteur
+  tube([[(x0 + x1)/2 - 0.02, h0 - 0.08, -0.21], [(x0 + x1)/2 + 0.02, 0.05, -0.12], [0.75, 0.025, 0.25], [0.55, 0.025, 0.75], [0.0, 0.025, 0.72], [-0.55, 0.03, 0.55]], 0.014, M.gaine);
+}
+
+// ---------- flanc gauche : trappe, commande, filtre-régulateur, plaque d'avertissement ----------
+{
+  const xs = -BW/2 - 0.002;
+  box(0.012, 0.30, 0.20, -BW/2 + 0.004, 0.72, -0.16, M.sombre, {cast:false});          // trappe
+  box(0.02, 0.32, 0.012, xs - 0.004, 0.72, -0.05, M.grise); box(0.02, 0.32, 0.012, xs - 0.004, 0.72, -0.27, M.grise);
+  cyl(0.03, 0.02, xs - 0.01, 0.95, -0.12, M.acier, 'x', 24);                             // moyeu de commande
+  box(0.03, 0.022, 0.09, xs - 0.03, 0.95, -0.18, M.noir);                                 // levier
+  plane(0.17, 0.12, photo(T.warning, {roughness:0.4}), xs, 0.96, -0.60, -Math.PI/2);
+  const frl = new THREE.Group(); frl.position.set(xs - 0.04, 0.85, -0.74); root.add(frl);
+  box(0.05, 0.06, 0.05, 0, 0.06, 0, M.noir, {parent:frl});
+  cyl(0.022, 0.09, 0, -0.02, 0, new THREE.MeshStandardMaterial({color:0x99a3aa, roughness:0.15, metalness:0.1, transparent:true, opacity:0.7}), 'y', 20, frl);
+  cyl(0.018, 0.012, -0.03, 0.07, 0, M.blanc, 'x', 20, frl);
+  cyl(0.012, 0.03, 0, 0.11, 0, M.rouge, 'y', 16, frl);
+}
+
+// ---------- roue de mesure (avant gauche) ----------
+{
+  const g = new THREE.Group(); g.position.set(-0.47, 0, 0.16); root.add(g);
+  box(0.025, 0.62, 0.025, 0, 0.31, 0, M.noir, {parent:g});
+  box(0.16, 0.025, 0.025, 0.06, 0.52, 0, M.noir, {parent:g});
+  cyl(0.034, 0.075, 0.0, 0.40, 0.04, M.blanc, 'z', 28, g);
+  cyl(0.009, 0.01, 0.0, 0.40, 0.08, M.vert, 'z', 12, g);
+}
+
+// ---------- pupitre de commande séparé ----------
+const pup = new THREE.Group(); pup.position.set(-1.02, 0, 0.42); pup.rotation.y = 0.18; root.add(pup);
+{
+  const W = 0.62, D = 0.42, H = 0.86;
+  box(W, H, D, 0, H/2 + 0.03, 0, [M.claire, M.claire, M.claire, M.claire, photo(T.pFace), M.claire], {parent:pup});
+  box(W - 0.04, 0.03, D - 0.04, 0, 0.015, 0, M.acier, {parent:pup});
+  // pupitre incliné
+  const TW = 0.80, zf = 0.25, zr = -0.29, hf = 0.90, hfr = 0.98, hr = 1.07;
+  const s = new THREE.Shape(); s.moveTo(zf, hf); s.lineTo(zf, hfr); s.lineTo(zr, hr); s.lineTo(zr, hf); s.lineTo(zf, hf);
+  const eg = new THREE.ExtrudeGeometry(s, {depth:TW, bevelEnabled:false});
+  const desk = new THREE.Mesh(eg, M.claire); desk.rotation.y = -Math.PI/2; desk.position.x = TW/2; desk.castShadow = desk.receiveShadow = true; pup.add(desk);
+  const slope = Math.atan2(hr - hfr, zf - zr), len = Math.hypot(hr - hfr, zf - zr);
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(TW, len), photo(T.pDessus, {roughness:0.5}));
+  top.rotation.x = -Math.PI/2 + slope; top.position.set(0, (hfr + hr)/2 + 0.002, (zf + zr)/2); top.receiveShadow = true; pup.add(top);
+  plane(TW, hfr - hf, photo(T.pBandeau, {roughness:0.5}), 0, (hf + hfr)/2, zf + 0.002, 0, 0, pup);
+  // relief : arrêt d'urgence et boutons principaux
+  const nrm = new THREE.Vector3(0, Math.cos(slope), Math.sin(slope));
+  const onTop = (u, v) => new THREE.Vector3((u - 0.5)*TW, hfr + (1 - v)*(hr - hfr), zf - (1 - v)*(zf - zr)).addScaledVector(nrm, 0.004);
+  const au = onTop(0.488, 0.86);
+  const mush = new THREE.Mesh(new THREE.SphereGeometry(0.026, 20, 12, 0, Math.PI*2, 0, Math.PI/2), M.rouge);
+  mush.position.copy(au).addScaledVector(nrm, 0.022); mush.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), nrm); mush.castShadow = true; pup.add(mush);
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.022, 16), M.jaune);
+  col.position.copy(au).addScaledVector(nrm, 0.011); col.quaternion.copy(mush.quaternion); pup.add(col);
+}
+
+// ---------- servante à rouleau (flanc droit) ----------
+{
+  const g = new THREE.Group(); g.position.set(0.95, 0, -0.35); g.rotation.y = 0.15; root.add(g);
+  box(0.42, 0.03, 0.10, 0, 0.015, 0, M.acier, {parent:g}); box(0.10, 0.03, 0.42, 0, 0.015, 0, M.acier, {parent:g});
+  box(0.05, 0.78, 0.05, 0, 0.42, 0, M.acier, {parent:g});
+  box(0.30, 0.03, 0.05, 0, 0.82, 0, M.acier, {parent:g});
+  box(0.02, 0.07, 0.05, -0.14, 0.85, 0, M.acier, {parent:g}); box(0.02, 0.07, 0.05, 0.14, 0.85, 0, M.acier, {parent:g});
+  cyl(0.024, 0.26, 0, 0.865, 0, M.galet, 'x', 24, g);
+}
+
+// ---------- repères de nomenclature ----------
+const REP = [
+  ['Galet supérieur', [0.034, 0.893, 0.28]],
+  ['Galets inférieurs', [0.179, 0.704, 0.26]],
+  ['Galets de guidage latéraux', [-0.33, 0.87, 0.13]],
+  ['Vérins de positionnement des galets inférieurs', [-0.12, 0.47, 0.10], 'à confirmer'],
+  ['Carter de protection', [0.05, 0.18, 0.37]],
+  ['Bâti', [-0.10, 0.80, -0.60]],
+  ['Anneaux de levage', [0.105, 1.11, -0.12]],
+  ['Coffret électrique 400 V et sectionneur', [0.56, 0.62, -0.30]],
+  ['Pupitre de commande à écran tactile', [-1.02, 1.05, 0.38]],
+  ['Arrêt d\'urgence', [-1.01, 1.06, 0.26]],
+  ['Roue de mesure', [-0.47, 0.40, 0.22], 'à confirmer'],
+  ['Filtre-régulateur pneumatique', [-0.45, 0.88, -0.74], 'à confirmer'],
+  ['Servante à rouleau', [0.95, 0.88, -0.35], 'à confirmer'],
+  ['Fiche de sécurité FSP 017', [-0.415, 0.955, -0.30], 'emplacement à confirmer'],
+];
+const labels = document.getElementById('labels'), nom = document.getElementById('nom');
+const tags = REP.map(([name, p, conf], i) => {
+  const t = document.createElement('div'); t.className = 'tag'; t.textContent = i + 1; t.title = name; labels.appendChild(t);
+  const li = document.createElement('li'); li.innerHTML = `<span>${String(i+1).padStart(2,'0')}</span><div>${name}${conf ? ` <em>(${conf})</em>` : ''}</div>`;
+  const on = v => { t.classList.toggle('on', v); li.classList.toggle('on', v); };
+  li.addEventListener('mouseenter', () => on(true)); li.addEventListener('mouseleave', () => on(false));
+  t.addEventListener('mouseenter', () => on(true)); t.addEventListener('mouseleave', () => on(false));
+  li.addEventListener('click', () => { const P = new THREE.Vector3(...p); flyTo(P.clone().add(P.clone().setY(0).normalize().multiplyScalar(1.3)).add(new THREE.Vector3(0, 0.35, 0.4)), P); });
+  nom.appendChild(li);
+  if(name.startsWith('Fiche de sécurité FSP')){ const f149 = () => window.FSP149 && FSP149.open(name.slice(-3)); li.addEventListener('click', f149); t.addEventListener('click', f149); }
+  return {el:t, p:new THREE.Vector3(...p)};
+});
+let showTags = true;
+const btnRep = document.getElementById('t-rep');
+btnRep.addEventListener('click', () => { showTags = !showTags; btnRep.setAttribute('aria-pressed', showTags); labels.hidden = !showTags; });
+
+// ---------- vues ----------
+const C = new THREE.Vector3(-0.20, 0.62, -0.05);
+const VIEWS = {
+  '34':    [[ 2.2, 1.55, 2.7], C],
+  face:    [[-0.15, 0.95, 3.6], C],
+  galets:  [[ 0.35, 1.05, 1.35], new THREE.Vector3(0.03, 0.78, 0.1)],
+  gauche:  [[-3.0, 1.2, -1.7], C],
+  droite:  [[ 3.2, 1.0, -0.25], C],
+  arriere: [[-1.4, 1.5, -3.0], C],
+};
+let anim = null;
+function flyTo(pos, tgt){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ camera.position.copy(pos); controls.target.copy(tgt); return; }
+  anim = {p0:camera.position.clone(), t0:controls.target.clone(), p1:pos, t1:tgt, s:performance.now()};
+}
+document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-v]').forEach(o => o.setAttribute('aria-pressed', o === b));
+  const [p, t] = VIEWS[b.dataset.v]; flyTo(new THREE.Vector3(...p), t.clone());
+}));
+camera.position.set(...VIEWS['34'][0]); controls.target.copy(C);
+
+const seen = new Set();
+root.traverse(o => { if(o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.envMapIntensity = 0.6; if(!seen.has(m)){ seen.add(m); if(!m.map && m.color) m.color.convertSRGBToLinear(); if(m.emissive && !m.map) m.emissive.convertSRGBToLinear(); } }); });
+M.galet.envMapIntensity = 1.0; M.chrome.envMapIntensity = 1.0; floor.material.envMapIntensity = 0.3;
+
+// ---------- rendu ----------
+function resize(){
+  const r = canvas.parentElement.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(canvas.parentElement); resize();
+const v = new THREE.Vector3(), ray = new THREE.Raycaster(); let tick = 0;
+function frame(now){
+  if(anim){
+    const k = Math.min(1, (now - anim.s) / (window.A11d ? A11d(900) : 900)), e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3)/2;
+    camera.position.lerpVectors(anim.p0, anim.p1, e); controls.target.lerpVectors(anim.t0, anim.t1, e);
+    if(k >= 1) anim = null;
+  }
+  tick++; controls.update(); renderer.render(scene, camera);
+  if(showTags){
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    for(const t of tags){
+      v.copy(t.p).project(camera);
+      let vis = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
+      if(vis && tick % 6 === 0){
+        const dir = t.p.clone().sub(camera.position), dist = dir.length();
+        ray.set(camera.position, dir.normalize()); ray.far = dist - 0.04;
+        t.hid = ray.intersectObject(root, true).length > 0;
+      }
+      if(t.hid) vis = false;
+      t.el.style.display = vis ? '' : 'none';
+      if(vis) t.el.style.transform = `translate(${(v.x*.5+.5)*w - 11}px,${(-v.y*.5+.5)*h - 11}px)`;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+function ready(){ document.getElementById('load').hidden = true; }
+setTimeout(ready, 8000);
+requestAnimationFrame(frame);
+
+window.__modeleGLB = () => new Promise(res => new THREE.GLTFExporter().parse(root, r => res(r), {binary:true, maxTextureSize:2048}));
+/* V386 : point d'accès de l'atelier 3D (atelier.html, liste machines/maquettes.js). objet(k) rend {root, skip} : la maquette
+   telle qu'elle est dessinée ici (mètres, Y vers le haut, sol à y = 0) ; skip(o) écarte ce qui n'est pas la machine. */
+window.__maq3d = {v:1, modeles:{cintreuse:'Cintreuse à galets Comac 304'}, objet(k){ return Promise.resolve({root, skip:o => o.isSprite}); }};
+
+/* V149 : fiche de sécurité au poste FSP 017 (lecteur de l'application, QR net) */
+FSP149.ctx = {camera, controls, canvas};
+FSP149.plaque({n:'017', THREE, root, camera, canvas, renderer, pos:[-0.403, 0.78, -0.30], rot:[0, -Math.PI/2, 0]});
+})();
+</script>
+
+</body></html>

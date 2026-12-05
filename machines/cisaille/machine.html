@@ -1,0 +1,803 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Cisaille Boutillon CIPJ 3008</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="../../img/f/fonts72.css"><script src="../../confort.js"></script>
+<style>
+/* Mise en page : visionneuse plein écran, cartouche de plan en bandeau haut, nomenclature repliable à droite */
+:root{
+  --bg:#e9ebec; --panel:#f7f8f8; --ink:#16191c; --muted:#5b636b; --line:#c3c8cc;
+  --signal:#e3b505; --signal-ink:#1a1600; --stage:#cfd3d6;
+  --f-head:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14171a; --panel:#1c2024; --ink:#e7eaec; --muted:#9aa3ab; --line:#353b41;
+  --signal:#f0c419; --signal-ink:#1a1600; --stage:#23272b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14171a; --panel:#1c2024; --ink:#e7eaec; --muted:#9aa3ab; --line:#353b41;
+  --signal:#f0c419; --signal-ink:#1a1600; --stage:#23272b; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--f-body);display:flex;flex-direction:column;overflow:hidden}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:end;
+  padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  border-bottom:1px solid var(--line);background:var(--panel)}
+h1{margin:0;font:600 clamp(18px,2.4vw,24px)/1.1 var(--f-head);letter-spacing:.01em;text-wrap:balance}
+.sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+.cartouche{display:grid;grid-template-columns:repeat(4,auto);border:1px solid var(--ink);font-family:var(--f-mono);font-size:11.5px;font-variant-numeric:tabular-nums}
+.cartouche div{padding:3px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);white-space:nowrap}
+.cartouche div:nth-child(4n){border-right:0}
+.cartouche div:nth-last-child(-n+4){border-bottom:0}
+.cartouche b{display:block;font:500 9.5px/1.2 var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+main{flex:1;display:flex;min-height:0;position:relative}
+#stage{flex:1;position:relative;min-width:0;background:var(--stage)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.views{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
+button{font:500 12.5px var(--f-body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--signal);color:var(--signal-ink);border-color:var(--signal)}
+.tag{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:default;
+  width:22px;height:22px;border-radius:50%;background:var(--signal);color:var(--signal-ink);border:1.5px solid #16191c;
+  font:600 11px/19px var(--f-mono);text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.tag.on{outline:3px solid var(--panel)}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+aside{width:290px;border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:14px 16px 18px;padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+aside h2{margin:0;font:600 13px var(--f-head);text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+ol li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:baseline;padding:4px 6px;border-radius:3px;cursor:pointer}
+ol li:hover,ol li.on{background:color-mix(in srgb,var(--signal) 22%,transparent)}
+ol li span{font:500 11.5px var(--f-mono);color:var(--muted)}
+ol li em{font-style:normal;color:var(--muted);font-size:12px}
+.note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:0}
+.hint{position:absolute;right:12px;bottom:10px;font-size:11.5px;color:var(--muted);background:color-mix(in srgb,var(--panel) 80%,transparent);padding:3px 8px;border-radius:3px}
+[hidden]{display:none!important}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font:500 13px var(--f-mono)}
+@media (max-width:760px){
+  header{grid-template-columns:1fr}
+  .cartouche{grid-template-columns:repeat(2,auto);justify-self:start}
+  .cartouche div:nth-child(4n){border-right:1px solid var(--line)}
+  .cartouche div:nth-child(2n){border-right:0}
+  .cartouche div:nth-last-child(-n+4){border-bottom:1px solid var(--line)}
+  .cartouche div:nth-last-child(-n+2){border-bottom:0}
+  main{flex-direction:column}
+  aside{width:auto;max-height:34%;border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px))}
+}
+.cut{position:absolute;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:12px;max-width:680px;
+  background:color-mix(in srgb,var(--panel) 95%,transparent);border:1px solid var(--line);border-radius:4px;padding:10px 12px;box-shadow:0 2px 12px rgba(0,0,0,.18);display:grid;gap:6px}
+.cut-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.cut-top b{font:600 13px var(--f-head);text-transform:uppercase;letter-spacing:.06em}
+.cut-btns{display:flex;gap:6px}
+.cut-btns button{min-height:34px;min-width:38px}
+.cut p{margin:0;font-size:13.5px;line-height:1.5}
+.bar{height:3px;background:var(--line);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--signal)}
+.data{font:500 11.5px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+#cote{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;background:#16191c;color:#f4f6f7;border:1.5px solid var(--signal);border-radius:3px;padding:2px 7px;font:600 12.5px var(--f-mono);font-variant-numeric:tabular-nums}
+body.cutting #labels{display:none}
+@media (max-width:760px){
+  body.cutting aside, body.cutting .cartouche, body.cutting .sub{display:none}
+  body.cutting .views button:not(#t-cut):not(#t-eco){display:none}
+  .cut{left:0;right:0;bottom:0;max-width:none;border-radius:0;border-width:1px 0 0;padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));gap:4px}
+  .cut-top b{font-size:12px}
+  .cut p{font-size:13px;line-height:1.4}
+  .data{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header>
+  <div>
+    <h1>Cisaille guillotine Boutillon CIPJ 3008</h1>
+    <div class="sub">Atelier chaudronnerie — Pôle Formation Alsace, Mulhouse · modèle 3D aux cotes d'encombrement, textures tirées de photos de la machine</div>
+  </div>
+  <div class="cartouche" aria-label="Caractéristiques">
+    <div><b>Marque</b>Boutillon</div><div><b>Type</b>CIPJ 3008</div><div><b>Année</b>1997</div><div><b>Masse</b>6 200 kg</div>
+    <div><b>Longueur</b>3 700 mm</div><div><b>Largeur</b>2 300 mm</div><div><b>Hauteur</b>1 800 mm</div><div><b>Échelle</b>1:1 (m)</div>
+    <div><b>Capacité de coupe</b>3 100 × 8 mm</div><div><b>Butée arrière</b>motorisée, 650 mm</div><div><b>Bande mini</b>50 mm (atelier)</div><div><b>Sécurité</b>FSP n° 20</div>
+  </div>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="c" aria-label="Vue 3D de la cisaille"></canvas>
+    <div id="labels"></div>
+    <div class="views" role="group" aria-label="Vues">
+      <button id="v-34" data-v="34" aria-pressed="true">3/4 avant</button>
+      <button id="v-face" data-v="face">Face</button>
+      <button id="v-gauche" data-v="gauche">Gauche</button>
+      <button id="v-droite" data-v="droite">Droite</button>
+      <button id="v-arriere" data-v="arriere">Arrière</button>
+      <button id="v-dessus" data-v="dessus">Dessus</button>
+      <button id="t-cut" aria-pressed="false">▶ Débit en 5 étapes</button>
+      <button id="t-eco" aria-pressed="false">Écorché</button>
+      <button id="t-rep" aria-pressed="true">Repères</button>
+    </div>
+    <div class="hint">Glisser : tourner · Molette / pincer : zoom · Clic droit : déplacer</div>
+    <div id="load">Chargement du modèle…</div>
+    <div id="cote" hidden aria-hidden="true"></div>
+    <div id="cut" class="cut" hidden role="region" aria-label="Animation du débit à la cisaille">
+      <div class="cut-top"><b id="c-step"></b><div class="cut-btns"><button id="c-prev" aria-label="Étape précédente">◂ Précédent</button><button id="c-play" aria-pressed="false">Pause</button><button id="c-next" aria-label="Étape suivante">Suivant ▸</button><button id="c-close">Fermer</button></div></div>
+      <p id="c-cap" aria-live="polite"></p>
+      <div class="bar"><i id="c-bar"></i></div>
+      <div class="data" id="c-data"></div>
+    </div>
+  </div>
+  <aside>
+    <h2>Nomenclature</h2>
+    <ol id="nom"></ol>
+    <p class="note">Encombrement, masse et année : données relevées sur la machine. Détails (hauteur de table, position de l'armoire, bras d'appui) relevés sur photos, à ±5 % près. Les repères marqués « à confirmer » sont à valider par le formateur.</p>
+    <p class="note">Animation « Débit en 5 étapes » : exemple du cours « Implantation économique » (tôle 2 000 × 1 000 × 1,5, bandes de 450, flancs de 104). Données de l'atelier : capacité 3 100 × 8, butée motorisée de course 650 mm, bande mini 50 mm. Dessinés sans relevé, à vérifier : angle et course de la lame, nombre et course des presse-tôles, cadence, position exacte de la barrière immatérielle, équerre latérale. La fiche de sécurité FSP n° 20 et le formateur priment.</p>
+  </aside>
+</main>
+
+<script src="../../lib/three.min.js"></script><script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script src="../../lib/OrbitControls.js"></script><script>window.THREE&&THREE.OrbitControls||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>')</script>
+<script src="../../lib/RoomEnvironment.js"></script><script>window.THREE&&THREE.RoomEnvironment||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"><\/script>')</script>
+<script src="../../lib/GLTFExporter.js"></script><script>window.THREE&&THREE.GLTFExporter||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"><\/script>')</script>
+<script src="../../fsp149.js" data-base="../../"></script>
+<script>
+(function(){
+'use strict';
+// Repère : X = longueur (gauche opérateur → droite), Y = hauteur, Z = vers l'opérateur. Unité : mètre.
+const FX = 1.70, FT = 0.05;              // demi-largeur hors flasques, épaisseur de flasque
+const ZR = -0.918, ZF = 0.918;           // arrière / avant du bâti
+const HT = 0.7065;                       // dessus de table (relevé photo)
+const HA = 0.83, HS = 1.053, HTOP = 1.80;// bas protège-doigts, haut protège-doigts, haut tablier
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.82;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xb9bcbd);
+scene.fog = new THREE.Fog(0xb9bcbd, 12, 28);
+const pm = new THREE.PMREMGenerator(renderer);
+scene.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 80);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 1.2; controls.maxDistance = 16;
+
+scene.add(new THREE.HemisphereLight(0xe4e9ee, 0x6d675d, 0.22));
+const sun = new THREE.DirectionalLight(0xfff3e2, 1.25);
+sun.position.set(3.5, 7, 5); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left:-4.5, right:4.5, top:4.5, bottom:-4.5, near:1, far:20});
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xdfe8f2, 0.22); fill.position.set(-5, 4, -3); scene.add(fill);
+
+// ---------- textures ----------
+const loader = new THREE.TextureLoader();
+let pending = 0;
+const CLONES = new Map();
+function tex(url, srgb = true, rep){
+  pending++;
+  const t = loader.load(url, () => { (CLONES.get(t) || []).forEach(c => { c.image = t.image; c.needsUpdate = true; }); if(--pending === 0) ready(); }, undefined, () => { if(--pending === 0) ready(); });
+  if(srgb) t.encoding = THREE.sRGBEncoding;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  if(rep){ t.wrapS = t.wrapT = THREE.RepeatWrapping; }
+  return t;
+}
+const T = {
+  tablier: tex('tex/tablier.jpg'),
+  panneau: tex('tex/panneau.jpg'),
+  flanc: tex('tex/flanc_gauche.webp'),
+  armoire: tex('tex/armoire.jpg'),
+  peinture: tex('tex/peinture.jpg', true, true),
+  rug: tex('tex/peinture_rugosite.jpg', false, true),
+  sol: tex('tex/sol.jpg', true, true),
+  table: tex('tex/table.jpg', true, true),
+};
+T.sol.repeat.set(9, 9);
+
+// ---------- matériaux ----------
+const M = {
+  paint: new THREE.MeshStandardMaterial({map:T.peinture, roughnessMap:T.rug, roughness:0.85, metalness:0}),
+  photo: (map) => new THREE.MeshStandardMaterial({map, roughness:0.78, metalness:0}),
+  yellow: new THREE.MeshStandardMaterial({color:0xe2bd1b, roughness:0.55, metalness:0.05}),
+  blue: new THREE.MeshStandardMaterial({color:0x234f8d, roughness:0.5, metalness:0.1}),
+  steel: new THREE.MeshStandardMaterial({color:0x3b3f43, roughness:0.42, metalness:0.75}),
+  steelLight: new THREE.MeshStandardMaterial({color:0x9ea4a8, roughness:0.32, metalness:0.9}),
+  dark: new THREE.MeshStandardMaterial({color:0x1d1f21, roughness:0.7, metalness:0.2}),
+  black: new THREE.MeshStandardMaterial({color:0x111213, roughness:0.35, metalness:0.1}),
+  table: new THREE.MeshStandardMaterial({map:T.table, roughness:0.5, metalness:0.55}),
+  green: new THREE.MeshStandardMaterial({color:0x2f6a41, roughness:0.55, metalness:0.15}),
+  red: new THREE.MeshStandardMaterial({color:0xc4151c, roughness:0.35, metalness:0.05}),
+  redDark: new THREE.MeshStandardMaterial({color:0x7a1b1b, roughness:0.5, metalness:0.2}),
+  rubber: new THREE.MeshStandardMaterial({color:0x1a1a1a, roughness:0.85, metalness:0}),
+  floor: new THREE.MeshStandardMaterial({map:T.sol, color:0x8f8d88, roughness:0.92, metalness:0}),
+};
+
+// UV à l'échelle réelle (1 motif = 1,2 m) pour les boîtes peintes
+function boxUV(geo, w, h, d, tile = 1.2){
+  const uv = geo.attributes.uv, dims = [[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+  for(let f = 0; f < 6; f++) for(let i = 0; i < 4; i++){
+    const k = f*4 + i; uv.setXY(k, uv.getX(k)*dims[f][0]/tile, uv.getY(k)*dims[f][1]/tile);
+  }
+  return geo;
+}
+const root = new THREE.Group(); scene.add(root);
+const GH = [];                          // V166 : pièces rendues translucides par « Écorché »
+const ZB = 0.43;                        // V166 : ligne de coupe (lame)
+function box(w, h, d, x, y, z, mat, opts = {}){
+  const g = new THREE.BoxGeometry(w, h, d);
+  if(!Array.isArray(mat) && mat.map && mat.map.wrapS === THREE.RepeatWrapping) boxUV(g, w, h, d);
+  const m = new THREE.Mesh(g, mat);
+  m.position.set(x, y, z); m.castShadow = opts.cast !== false; m.receiveShadow = true;
+  if(opts.rot) m.rotation.set(...opts.rot);
+  (opts.parent || root).add(m); return m;
+}
+function cyl(r, l, x, y, z, mat, axis = 'y', seg = 24, parent){
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, seg), mat);
+  if(axis === 'x') m.rotation.z = Math.PI/2; if(axis === 'z') m.rotation.x = Math.PI/2;
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; (parent || root).add(m); return m;
+}
+function cropTex(t, u0, v0, u1, v1){ const c = t.clone(); if(!CLONES.has(t)) CLONES.set(t, []); CLONES.get(t).push(c); if(t.image) c.needsUpdate = true; c.offset.set(u0, v0); c.repeat.set(u1-u0, v1-v0); return c; }
+
+// ---------- sol ----------
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), M.floor);
+floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+
+// ---------- flasques (profil relevé sur la vue de côté) ----------
+const prof = [[ZR,0],[ZR,1.782],[0.518,HTOP],[0.443,1.1115],[0.45,HT],[ZF,HT],[ZF,0]];
+const shape = new THREE.Shape(); prof.forEach(([z,h], i) => i ? shape.lineTo(z,h) : shape.moveTo(z,h));
+function flasque(xOuter, side){
+  const g = new THREE.ExtrudeGeometry(shape, {depth:FT, bevelEnabled:false});
+  const uv = g.attributes.uv; for(let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i)/1.2, uv.getY(i)/1.2);
+  const m = new THREE.Mesh(g, M.paint); m.rotation.y = -Math.PI/2; m.castShadow = m.receiveShadow = true;
+  m.position.x = side > 0 ? xOuter : xOuter + FT; root.add(m); return m;
+}
+flasque(FX, 1); flasque(-FX, -1);
+// face extérieure gauche : photo redressée (IMG_2101)
+{
+  const g = new THREE.ShapeGeometry(shape);
+  const p = g.attributes.position, uv = g.attributes.uv;
+  for(let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - ZR) / (ZF - ZR), p.getY(i) / 1.809);
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({map:T.flanc, roughness:0.8, transparent:true, alphaTest:0.5}));
+  m.rotation.y = -Math.PI/2; m.position.x = -FX - 0.002; m.receiveShadow = true; root.add(m);
+}
+
+// ---------- tablier porte-lame + protège-doigts (photo IMG_2099) ----------
+const vSplit = (HS - HA) / (HTOP - HA);
+{
+  const tilt = Math.atan((0.518 - 0.47) / (HTOP - HS));
+  const len = (HTOP - HS) / Math.cos(tilt);
+  const g = new THREE.PlaneGeometry(2*FX, len);
+  const uv = g.attributes.uv; for(let i = 0; i < uv.count; i++) uv.setY(i, vSplit + uv.getY(i) * (1 - vSplit));
+  const m = new THREE.Mesh(g, M.photo(T.tablier));
+  m.rotation.x = tilt; m.position.set(0, (HS + HTOP)/2, (0.47 + 0.518)/2 + 0.004); m.receiveShadow = true; root.add(m); GH.push(m);
+  // corps du tablier
+  GH.push(box(2*FX - 2*FT, HTOP - HS, 0.72, 0, (HS + HTOP)/2, 0.47 - 0.36 - 0.002, M.paint));
+  GH.push(box(2*FX - 2*FT, 0.012, 0.76, 0, HTOP - 0.006, 0.12, M.paint));
+  // pupitre de commande en saillie
+  const u0 = 0.200, u1 = 0.320, vt = 1 - 0.344, vb = 1 - 0.591;
+  const hT = HA + vt*(HTOP-HA), hB = HA + vb*(HTOP-HA);
+  const pup = M.photo(cropTex(T.tablier, u0, vb, u1, vt));
+  const grey = new THREE.MeshStandardMaterial({color:0xcfcfcb, roughness:0.6});
+  GH.push(box((u1-u0)*2*FX, hT-hB, 0.09, -FX + (u0+u1)/2*2*FX, (hT+hB)/2, 0.5 + 0.045, [grey,grey,grey,grey,pup,grey]));
+}
+{ // protège-doigts jaune
+  const front = M.photo(cropTex(T.tablier, 0, 0, 1, vSplit));
+  GH.push(box(2*FX - 0.01, HS - HA, 0.13, 0, (HA + HS)/2, 0.47, [M.yellow,M.yellow,M.yellow,M.yellow,front,M.yellow]));
+  GH.push(box(2*FX - 2*FT, HA - HT - 0.032, 0.008, 0, (HA + HT + 0.032)/2, 0.531, M.dark, {cast:false}));   // fond sombre sous le protège-doigts
+}
+// V166 : lame supérieure inclinée sur son coulisseau (angle et course dessinés, à vérifier)
+const LAME = new THREE.Group(); root.add(LAME);
+{
+  const ang = 1.5 * Math.PI/180, Lb = 3.20;
+  box(2*FX - 2*FT - 0.02, 0.20, 0.05, 0, HT + 0.31, ZB - 0.034, M.paint, {parent:LAME});
+  const b = box(Lb, 0.16, 0.012, 0, HT + 0.035 + 0.08 + Math.tan(ang)*Lb/2, ZB - 0.006, M.steelLight, {parent:LAME, rot:[0, 0, ang]});
+  void b;
+}
+box(2*FX - 2*FT, 0.022, 0.022, 0, HT + 0.007, ZB + 0.011, M.steelLight);   // lame inférieure, fixe
+// V166 : presse-tôles (nombre dessiné : 10, à vérifier)
+const PT = new THREE.Group(); root.add(PT);
+for(let k = 0; k < 10; k++){
+  const x = -1.40 + k * 2.80/9;
+  cyl(0.030, 0.085, x, HT + 0.0195 + 0.041 + 0.0425, ZB + 0.075, M.steel, 'y', 20, PT);
+  cyl(0.020, 0.05, x, HT + 0.0195 + 0.041 + 0.11, ZB + 0.075, M.steelLight, 'y', 14, PT);
+}
+
+// ---------- table, bâti bas, panneaux ----------
+const ARMS = [-1.50, -0.44, 0.63];
+box(2*FX, HT - 0.06, ZF - (ZB + 0.002), 0, (HT - 0.06)/2 + 0.03, (ZF + ZB + 0.002)/2, M.paint);  // bâti bas arrêté à la ligne de lame (V355) : les pièces coupées tombent derrière
+box(2*FX + 0.02, 0.035, 0.05, 0, HT - 0.015, ZF + 0.005, M.paint);                                // nez de table
+{
+  const edges = [-FX + FT, ...ARMS.flatMap(a => [a - 0.035, a + 0.035]), FX - FT];
+  const xs = [-FX+FT, ARMS[0]-0.035, ARMS[0]+0.035, ARMS[1]-0.035, ARMS[1]+0.035, ARMS[2]-0.035, ARMS[2]+0.035, FX-FT];
+  for(let i = 0; i < xs.length; i += 2){
+    const a = xs[i], b = xs[i+1], n = Math.max(1, Math.round((b - a) / 0.55)), w = (b - a) / n;
+    for(let k = 0; k < n; k++){
+      const g = new THREE.BoxGeometry(w - 0.02, 0.018, 0.40); boxUV(g, w, 0.018, 0.40, 0.8);
+      const m = new THREE.Mesh(g, M.table); m.position.set(a + w*k + w/2, HT + 0.009, 0.68); m.castShadow = m.receiveShadow = true; root.add(m);
+    }
+  }
+  void edges;
+}
+[-1.12, 0, 1.12].forEach(x => {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.69, 0.40), M.photo(T.panneau));
+  m.position.set(x, 0.37, ZF + 0.002); m.receiveShadow = true; root.add(m);
+});
+// pieds d'appui
+[[-FX+0.05, ZR+0.10],[-FX+0.05, ZF-0.10],[FX-0.05, ZR+0.10],[FX-0.05, ZF-0.10]].forEach(([x,z]) => {
+  box(0.20, 0.03, 0.20, x + (x < 0 ? -0.04 : 0.04), 0.015, z, M.steel);
+  cyl(0.025, 0.04, x + (x < 0 ? -0.08 : 0.08), 0.045, z, M.steelLight, 'y', 6);
+});
+
+// ---------- bras d'appui avec règle graduée ----------
+const ruleTex = (() => {
+  const c = document.createElement('canvas'); c.width = 4096; c.height = 64; const g = c.getContext('2d');
+  g.fillStyle = '#c9c6bb'; g.fillRect(0, 0, 4096, 64); g.fillStyle = '#1c1c1c';
+  for(let mm = 0; mm <= 1400; mm += 10){
+    const x = mm / 1400 * 4096, l = mm % 100 === 0 ? 40 : mm % 50 === 0 ? 28 : 16;
+    g.fillRect(x, 0, 2, l);
+    if(mm % 100 === 0 && mm){ g.font = '20px monospace'; g.fillText(String(mm / 10), x + 4, 60); }   // V353 (Pep) : long réglet gradué en cm
+  }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t;
+})();
+const ruleMat = new THREE.MeshStandardMaterial({map:ruleTex, roughness:0.4, metalness:0.5});
+ARMS.forEach(x => {
+  const L = 1.40, z0 = 0.52, zc = z0 + L/2;
+  box(0.055, 0.06, L, x, HT + 0.018 - 0.03, zc, M.steel);                               // V352 : dessus du bras au niveau de la table (la tôle glisse dessus)
+  if(x !== ARMS[0]){ const r = new THREE.Mesh(new THREE.PlaneGeometry(L, 0.04), ruleMat);
+  r.rotation.set(-Math.PI/2, 0, -Math.PI/2); r.position.set(x, HT + 0.0185, zc); root.add(r); }   // V353 : sur l'équerre, la règle est côté intérieur
+  box(0.07, 0.08, 0.04, x, HT + 0.018 + 0.01, z0 + L + 0.02, M.redDark);
+  box(0.06, 0.03, 0.10, x, HT + 0.018 + 0.015, z0 + L - 0.12, M.steel);
+});
+// V352 : équerre latérale (butée latérale) sur le bras gauche : règle verticale, face d'appui en x = −1,47 (rive gauche de la tôle)
+box(0.012, 0.035, 1.92 - (ZB + 0.012), -1.47 - 0.006, HT + 0.018 + 0.0175, (ZB + 0.012 + 1.92) / 2, M.steelLight);
+box(0.012, 0.004, 1.92 - (ZB + 0.012), -1.47 - 0.006, HT + 0.018 + 0.037, (ZB + 0.012 + 1.92) / 2, M.redDark);
+// V353 (Pep) : graduation de l'équerre vers l'intérieur : règle posée contre la face d'appui, côté tôle, sur une bande d'appui
+box(0.046, 0.012, 1.40, -1.47 + 0.023, HT + 0.018 - 0.006, ZB + 0.70, M.steel);
+{ const r = new THREE.Mesh(new THREE.PlaneGeometry(1.40, 0.04), ruleMat); r.rotation.set(-Math.PI/2, 0, -Math.PI/2); r.position.set(-1.47 + 0.021, HT + 0.0186, ZB + 0.70); root.add(r); }   // 0 à la lame, mesure qui grandit vers l'opérateur
+
+// ---------- arrière : poutre, butée arrière, bac ----------
+GH.push(box(2*FX - 2*FT, 0.24, 0.30, 0, HS - 0.12 + 0.02, -0.12, M.paint));          // dos du porte-lame
+box(2*FX - 2*FT, 0.004, -ZR + 0.20, 0, 0.002, (ZR + 0.20)/2, M.dark, {cast:false}); // bac de réception
+// V166 : butée arrière motorisée, mobile (course 650 mm) ; BUT.position.z = ligne de coupe − cote
+const BUT = new THREE.Group(); BUT.position.z = ZB - 0.650; root.add(BUT);
+{
+  box(3.10, 0.055, 0.07, 0, HT + 0.0125, -0.035, M.paint, {parent:BUT});                 // barre de butée, face d'appui en z = 0
+  box(3.10, 0.006, 0.012, 0, HT + 0.022, -0.004, M.steelLight, {parent:BUT});            // réglet d'appui
+  [-1.58, 1.58].forEach(x => {
+    box(0.10, 0.09, 0.14, x, HT - 0.035, -0.07, M.steel, {parent:BUT});                  // chariots
+    box(0.05, 0.05, 0.76, x, HT - 0.075, ZB - 0.40, M.paint);                            // glissières fixes
+    cyl(0.014, 0.76, x, HT - 0.030, ZB - 0.40, M.steelLight, 'z');                       // vis d'entraînement
+  });
+  box(0.16, 0.14, 0.22, 1.50, HT - 0.10, ZB - 0.86, M.blue);                             // motoréducteur de butée
+}
+// V166 : barrière immatérielle de la zone arrière (FSP n° 20) ; position exacte à vérifier
+{
+  const zc = ZR - 0.60, beam = new THREE.MeshBasicMaterial({color:0xe02020, transparent:true, opacity:0.55});
+  [-1, 1].forEach(s => { box(0.07, 1.15, 0.07, s*(FX + 0.12), 0.575, zc, M.yellow); box(0.20, 0.02, 0.20, s*(FX + 0.12), 0.01, zc, M.steel); box(0.045, 0.90, 0.02, s*(FX + 0.12) - s*0.036, 0.62, zc, M.black); });
+  for(let k = 0; k < 6; k++){ const m = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 2*FX + 0.17, 6), beam); m.rotation.z = Math.PI/2; m.position.set(0, 0.22 + k*0.16, zc); root.add(m); }
+}
+// V166 : arrêt d'urgence du bâti, à l'emplacement visible sur la photo du tablier (à droite du nom BOUTILLON)
+{
+  const x = -FX + 0.742 * 2*FX, y = HTOP - 0.150 * (HTOP - HA), z = 0.47 + (0.518 - 0.47) * (y - HS) / (HTOP - HS) + 0.004;
+  GH.push(box(0.085, 0.085, 0.04, x, y, z + 0.02, M.yellow)); GH.push(cyl(0.026, 0.03, x, y, z + 0.052, M.red, 'z', 24));
+  window.__au166 = [x, y, z + 0.08];
+}
+// carters arrière grillagés
+const grilleTex = (() => {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = '#ddb81c'; g.fillRect(0, 0, 512, 512); g.globalCompositeOperation = 'destination-out';
+  for(let y = 6; y < 512; y += 12) for(let x = (y/12 % 2) * 6 + 6; x < 512; x += 12){ g.beginPath(); g.arc(x, y, 3.6, 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); return t;
+})();
+const grilleMat = new THREE.MeshStandardMaterial({map:grilleTex, transparent:true, alphaTest:0.3, side:THREE.DoubleSide, roughness:0.6, metalness:0.2});
+[-1, 1].forEach(s => {
+  const g = new THREE.Group(); g.position.set(s*(FX - 0.02), 0, ZR - 0.24); root.add(g);
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 1.05), grilleMat); p.rotation.y = Math.PI/2; p.position.y = 0.60; p.castShadow = true; g.add(p);
+  box(0.03, 1.10, 0.03, 0, 0.58, -0.24, M.yellow, {parent:g}); box(0.03, 1.10, 0.03, 0, 0.58, 0.24, M.yellow, {parent:g});
+  box(0.03, 0.03, 0.50, 0, 1.12, 0, M.yellow, {parent:g}); box(0.03, 0.03, 0.50, 0, 0.07, 0, M.yellow, {parent:g});
+});
+
+// ---------- armoire électrique (flanc gauche) ----------
+{
+  const z0 = -1.143, z1 = -0.401, h0 = 0.695, h1 = 1.80, x0 = -FX - 0.30, x1 = -FX;
+  const face = M.photo(T.armoire);
+  box(x1 - x0, h1 - h0, z1 - z0, (x0 + x1)/2, (h0 + h1)/2, (z0 + z1)/2, [M.blue, face, M.blue, M.blue, M.blue, M.blue]);
+  const lamps = [[0xf0a020, 1.45], [0xd23030, 1.30], [0xf2f2f2, 1.16], [0x2fa04a, 1.02]];
+  lamps.forEach(([c, h]) => {
+    cyl(0.016, 0.03, x0 + 0.07, h, z1 + 0.015, new THREE.MeshStandardMaterial({color:c, roughness:0.2, emissive:c, emissiveIntensity:0.15}), 'z', 16);
+    cyl(0.022, 0.008, x0 + 0.07, h, z1 + 0.004, M.black, 'z', 16);
+  });
+  box(0.10, 0.10, 0.012, x0 + 0.10, 0.83, z1 + 0.006, M.yellow);                       // sectionneur
+  cyl(0.032, 0.04, x0 + 0.10, 0.83, z1 + 0.03, M.red, 'z', 20);
+  box(0.06, 0.016, 0.02, x0 + 0.10, 0.83, z1 + 0.055, M.red);
+  box(0.12, 0.10, 0.14, x0 + 0.13, h0 - 0.05, -0.78, M.steelLight);                   // presse-étoupe
+  const cable = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(x0 + 0.13, h0 - 0.10, -0.78), new THREE.Vector3(x0 + 0.10, 0.35, -0.70),
+    new THREE.Vector3(x0 + 0.02, 0.03, -0.45), new THREE.Vector3(x0 - 0.40, 0.02, 0.10), new THREE.Vector3(x0 - 0.90, 0.02, 0.05)]);
+  const cm = new THREE.Mesh(new THREE.TubeGeometry(cable, 60, 0.016, 10), M.rubber); cm.castShadow = true; root.add(cm);
+}
+
+let VOL353 = null;   // V353 : volant de réglage, tourné pendant le mode opératoire
+// ---------- flanc droit : plaque boulonnée, volant, bride, tuyauterie ----------
+{
+  const xo = FX + 0.006;
+  const plateMat = new THREE.MeshStandardMaterial({color:0xe3ddd0, roughness:0.7});
+  const plate = box(0.03, 0.46, 0.30, xo + 0.007, 1.42, 0.16, plateMat, {rot:[-0.08, 0, 0]});
+  const bolt = new THREE.CylinderGeometry(0.017, 0.017, 0.016, 6);
+  for(let r = 0; r < 7; r++) for(const dz of [-0.09, 0.09]){
+    const b = new THREE.Mesh(bolt, M.steelLight); b.rotation.z = Math.PI/2;
+    b.position.set(0.02, -0.19 + r*0.063, dz); b.castShadow = true; plate.add(b);
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.004, 20), M.steel); w.rotation.z = Math.PI/2; w.position.set(0.016, -0.19 + r*0.063, dz); plate.add(w);
+  }
+  // volant de réglage
+  const vol = new THREE.Group(); vol.position.set(FX + 0.06, 1.40, -0.30); root.add(vol); VOL353 = vol;
+  cyl(0.055, 0.04, 0, 0, 0, M.black, 'x', 32, vol);
+  cyl(0.03, 0.07, -0.03, 0, 0, M.steel, 'x', 20, vol);
+  for(let k = 0; k < 3; k++){
+    const a = k * 2*Math.PI/3 + 0.5, arm = new THREE.Group(); arm.rotation.x = a; vol.add(arm);
+    cyl(0.008, 0.16, 0.01, 0.08, 0, M.black, 'y', 10, arm);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.017, 16, 12), M.black); ball.position.set(0.01, 0.165, 0); ball.castShadow = true; arm.add(ball);
+  }
+  cyl(0.008, 0.06, 0.04, 0.0, 0.0, M.black, 'x', 10, vol);
+  // bride à 6 trous
+  cyl(0.07, 0.012, FX + 0.006, 1.06, -0.30, M.paint, 'x', 32);
+  for(let k = 0; k < 6; k++){ const a = k*Math.PI/3; cyl(0.010, 0.016, FX + 0.012, 1.06 + 0.05*Math.sin(a), -0.30 + 0.05*Math.cos(a), M.dark, 'x', 12); }
+  // anneau / bouchon en partie haute et tube hydraulique
+  cyl(0.035, 0.03, FX + 0.015, 1.70, -0.05, M.paint, 'x', 24);
+  const pipe = new THREE.CatmullRomCurve3([new THREE.Vector3(FX + 0.03, 1.80, 0.50), new THREE.Vector3(FX + 0.03, 1.40, 0.46), new THREE.Vector3(FX + 0.03, 1.12, 0.43), new THREE.Vector3(FX + 0.05, 1.05, 0.40)]);
+  const pm2 = new THREE.Mesh(new THREE.TubeGeometry(pipe, 30, 0.012, 10), M.paint); pm2.castShadow = true; root.add(pm2);
+  // carter jaune d'extrémité de lame
+  box(0.012, 0.16, 0.13, FX + 0.01, 0.98, 0.50, M.yellow);
+  box(0.06, 0.10, 0.12, FX - 0.03, 0.90, 0.56, M.yellow);
+}
+
+// ---------- pédale de commande ----------
+const pedal = new THREE.Group(); pedal.position.set(-0.55, 0, 1.95); pedal.rotation.y = -0.12; root.add(pedal);
+{
+  box(0.22, 0.05, 0.36, 0, 0.025, 0, M.green, {parent:pedal});
+  box(0.20, 0.10, 0.18, 0, 0.10, -0.09, M.green, {parent:pedal});
+  box(0.16, 0.03, 0.20, 0, 0.075, 0.08, M.dark, {parent:pedal, rot:[0.18, 0, 0]});
+  // V353 : capot sur la pédale (joues, dessus, séparation arrière), ouvert devant pour le pied
+  [-1, 1].forEach(sx => box(0.012, 0.17, 0.30, sx*0.115, 0.135, -0.01, M.green, {parent:pedal}));
+  box(0.242, 0.012, 0.32, 0, 0.226, -0.02, M.green, {parent:pedal, rot:[0.10, 0, 0]});
+  box(0.18, 0.006, 0.006, 0, 0.215, 0.135, M.yellow, {parent:pedal});
+  const post = box(0.06, 0.40, 0.05, 0, 0.42, -0.16, M.green, {parent:pedal, rot:[-0.06, 0, 0]});   // V353 : sommet sous les supports de tôle
+  const head = new THREE.Group(); head.position.set(0, 0.60, -0.175); pedal.add(head);
+  box(0.11, 0.07, 0.11, 0, 0, 0, M.yellow, {parent:head});
+  cyl(0.016, 0.02, 0, 0.045, 0, M.dark, 'y', 16, head);
+  const mush = new THREE.Mesh(new THREE.SphereGeometry(0.03, 20, 12, 0, Math.PI*2, 0, Math.PI/2), M.red); mush.position.set(0, 0.055, 0); mush.castShadow = true; head.add(mush);
+  cyl(0.016, 0.20, 0.15, 0, 0, M.black, 'x', 14, head);
+  void post;
+  const c = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.08, -0.18), new THREE.Vector3(0.05, 0.02, -0.45), new THREE.Vector3(-0.35, 0.015, -0.70), new THREE.Vector3(-0.20, 0.015, -1.0), new THREE.Vector3(-0.30, 0.04, -1.03)]);
+  const m = new THREE.Mesh(new THREE.TubeGeometry(c, 50, 0.011, 8), M.rubber); m.castShadow = true; pedal.add(m);
+}
+
+// ---------- repères de nomenclature ----------
+const REP = [
+  ['Tablier porte-lame', [0.35, 1.62, 0.55]],
+  ['Protège-doigts', [0.9, 0.94, 0.56]],
+  ['Pupitre de commande', [-0.81, 1.35, 0.62]],
+  ['Table de cisaillage', [1.25, HT + 0.03, 0.70]],
+  ['Bras d\'appui gradué', [0.63, HT + 0.07, 1.55]],
+  ['Pédale de commande sous capot et arrêt d\'urgence', [-0.55, 0.72, 1.76]],
+  ['Armoire électrique', [-2.02, 1.30, -0.77]],
+  ['Flasque du bâti', [FX + 0.01, 0.40, -0.30]],
+  ['Volant de réglage', [FX + 0.12, 1.40, -0.30]],                       // confirmé par Pep le 27/11/2026 (V353)
+  ['Butée arrière motorisée, course 650 mm', [0.6, 0.76, -0.24]],
+  ['Carter arrière grillagé', [FX, 0.85, ZR - 0.24]],
+  ['Fiche de sécurité FSP 020', [-0.403, 1.585, 0.53]],
+  ['Barrière immatérielle, zone arrière', [0, 1.05, ZR - 0.60], 'position à confirmer'],
+  ['Arrêt d\'urgence du bâti (tablier, à droite)', window.__au166],
+  ['Lame et presse-tôles, sous le protège-doigts', [0.2, 0.78, 0.55], 'angle, course et nombre à confirmer'],
+  ['Équerre latérale (butée latérale), à gauche, graduation côté intérieur', [-1.48, HT + 0.08, 1.30]],   // confirmé par Pep le 27/11/2026 (V353)
+];
+const labels = document.getElementById('labels'), nom = document.getElementById('nom');
+const tags = REP.map(([name, p, conf], i) => {
+  const t = document.createElement('div'); t.className = 'tag'; t.textContent = i + 1; t.title = name; labels.appendChild(t);
+  const li = document.createElement('li'); li.innerHTML = `<span>${String(i+1).padStart(2,'0')}</span><div>${name}${conf ? ` <em>(${conf})</em>` : ''}</div>`;
+  const on = v => { t.classList.toggle('on', v); li.classList.toggle('on', v); };
+  li.addEventListener('mouseenter', () => on(true)); li.addEventListener('mouseleave', () => on(false));
+  t.addEventListener('mouseenter', () => on(true)); t.addEventListener('mouseleave', () => on(false));
+  li.addEventListener('click', () => flyTo(new THREE.Vector3(...p).add(new THREE.Vector3(p[0] > FX - 0.1 ? 2.2 : p[0] < -FX ? -2.2 : 0.8, 0.6, p[2] > 0 ? 2.0 : -2.0)), new THREE.Vector3(...p)));
+  nom.appendChild(li);
+  if(name.startsWith('Fiche de sécurité FSP')){ const f149 = () => window.FSP149 && FSP149.open(name.slice(-3)); li.addEventListener('click', f149); t.addEventListener('click', f149); }
+  return {el:t, p:new THREE.Vector3(...p)};
+});
+let showTags = true;
+const btnRep = document.getElementById('t-rep');
+btnRep.addEventListener('click', () => { showTags = !showTags; btnRep.setAttribute('aria-pressed', showTags); labels.hidden = !showTags; });
+
+// ---------- vues ----------
+const C = new THREE.Vector3(-0.15, 0.85, 0.2);
+const VIEWS = {
+  '34':     [[ 4.4, 2.6,  5.6], C],
+  face:     [[-0.15, 1.30, 7.2], C],
+  gauche:   [[-6.4, 1.30, 0.20], C],
+  droite:   [[ 6.2, 1.30, 0.20], C],
+  arriere:  [[-2.6, 2.1, -5.6], C],
+  dessus:   [[-0.15, 8.2, 0.9], new THREE.Vector3(-0.15, 0, 0.35)],
+};
+let anim = null;
+function flyTo(pos, tgt){
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){ camera.position.copy(pos); controls.target.copy(tgt); return; }
+  anim = {p0:camera.position.clone(), t0:controls.target.clone(), p1:pos, t1:tgt, s:performance.now()};
+}
+document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-v]').forEach(o => o.setAttribute('aria-pressed', o === b));
+  const [p, t] = VIEWS[b.dataset.v]; flyTo(new THREE.Vector3(...p), t.clone());
+}));
+camera.position.set(...VIEWS['34'][0]); controls.target.copy(C);
+
+root.traverse(o => { if(o.material){ (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.envMapIntensity = 0.55; }); } });
+floor.material.envMapIntensity = 0.3;
+
+/* ===== V166 — débit à la cisaille en 5 étapes (R7 lot 2) : exemple du cours « Implantation économique »,
+   bande de 450 dans une tôle 2 000 × 1 000 × 1,5, puis recoupe à 104. Valeurs non relevées sur la machine : « à vérifier ». ===== */
+const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const sg = (t, a, b) => cl((t - a) / (b - a));
+const ez = k => k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2)/2;
+const fr1 = v => v.toFixed(1).replace('.', ',');
+const EX = {L:2.000, l:1.000, e:0.0015, b:0.450, a:0.104, nx:19, ny:2, rx:0.024, ry:0.100};   // données du cours (IMP164)
+const XL = -1.47;                       // rive gauche de la tôle, contre l'équerre latérale (à vérifier)
+const YS = HT + 0.018;                  // dessus de la table
+const LAME_C = 0.125, PT_C = 0.041;     // courses dessinées (valeurs réelles à vérifier)
+
+// tôles : boîte unité mise à l'échelle, origine au coin arrière gauche
+const plateGeo = new THREE.BoxGeometry(1, 1, 1); plateGeo.translate(0.5, 0.5, 0.5);
+const edgeGeo = new THREE.EdgesGeometry(plateGeo);
+function plate(w, d, col, line = 0x23272b){
+  const mat = new THREE.MeshStandardMaterial({color:col, roughness:0.38, metalness:0.75, transparent:true, opacity:1, envMapIntensity:0.55});
+  const m = new THREE.Mesh(plateGeo, mat); m.scale.set(w, EX.e, d); m.castShadow = m.receiveShadow = true; m.visible = false;
+  const e = new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({color:line, transparent:true})); m.add(e);
+  m.userData = {w, d}; ANIM.add(m); return m;
+}
+const ANIM = new THREE.Group(); scene.add(ANIM);
+function put(m, zRear, d, y = YS, x = XL){ m.visible = true; m.position.set(x, y, zRear); m.rotation.set(0, 0, 0); m.scale.z = Math.max(1e-4, d); m.material.opacity = 1; m.children[0].material.opacity = 1; }
+function fade(m, k){ m.material.opacity = k; m.children[0].material.opacity = k; m.visible = k > 0.01; }
+// chute libre vers le bac de réception (k de 0 à 1), n = rang dans la pile
+// V355 : chute réaliste de la pièce coupée : elle bascule sur son bord arrière (resté contre la butée), descend devant la butée,
+// puis glisse sous la barre de butée jusqu'au bac ; elle ne traverse ni la barre ni le bâti
+function drop(m, d, k, n, zEnd){
+  k = cl(k); m.visible = true; m.scale.z = d; m.material.opacity = 1; m.children[0].material.opacity = 1;
+  const z0 = ZB - d, yF = 0.012 + n * 0.0022, yLow = Math.max(d + 0.04, 0.14), a = ez(sg(k, 0, 0.35)), b = ez(sg(k, 0.35, 0.62)), c = ez(sg(k, 0.62, 1));
+  const th = 1.45 * a * (1 - c), yc = yF + (yLow - yF) * (1 - c);
+  const y = c > 0 ? Math.max(yc, yF + d * Math.sin(th) + 0.003) : YS + (yLow - YS) * b;
+  m.position.set(XL + (n % 3) * 0.012, y, z0 + (zEnd - z0) * c); m.rotation.set(th, 0, 0);
+}
+const TOLE = plate(EX.L, EX.l, 0xb9bec3), BANDES = [plate(EX.L, EX.b, 0xb9bec3), plate(EX.L, EX.b, 0xb9bec3)];
+const BANDE = plate(EX.b, EX.L, 0xb9bec3), POUSSE = plate(EX.b, 0.60, 0x2f66ad, 0x10233d), BOUT = plate(EX.b, EX.rx, 0xb9bec3);
+const FLANCS = Array.from({length:EX.nx}, () => plate(EX.b, EX.a, 0xc4c9cd));
+POUSSE.material.metalness = 0.25; POUSSE.material.roughness = 0.5;
+
+// mise en position de la tôle : 6 appuis (3 plan, 2 linéaire, 1 ponctuel)
+const DOF = new THREE.Group(); DOF.visible = false; ANIM.add(DOF);
+[[XL + 0.30, YS + 0.03, ZB + 0.18], [XL + 1.70, YS + 0.03, ZB + 0.18], [XL + 1.00, YS + 0.03, ZB + 0.48],
+ [XL + 0.30, YS + 0.05, ZB - EX.b], [XL + 1.70, YS + 0.05, ZB - EX.b], [XL, YS + 0.05, ZB + 0.30]].forEach((p, i) => {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  g.fillStyle = i < 3 ? '#16191c' : i < 5 ? '#234f8d' : '#7a1b1b'; g.beginPath(); g.arc(32, 32, 29, 0, 7); g.fill();
+  g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke(); g.fillStyle = '#fff'; g.font = '600 38px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i + 1), 32, 35);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), depthTest:false, transparent:true}));
+  s.scale.set(0.085, 0.085, 1); s.position.set(...p); s.renderOrder = 5; DOF.add(s);
+});
+
+// V352 : 6 degrés de liberté de la tôle (3 translations, 3 rotations), repère au coin avant gauche
+{
+  const o = new THREE.Vector3(XL, YS + 0.004, ZB + EX.l - EX.b), lab = (txt, col, w = 128) => { const c = document.createElement('canvas'); c.width = w; c.height = 64; const g = c.getContext('2d');
+    g.fillStyle = 'rgba(255,255,255,.92)'; g.fillRect(0, 8, w, 48); g.strokeStyle = col; g.lineWidth = 4; g.strokeRect(2, 10, w - 4, 44); g.fillStyle = col; g.font = '600 30px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w/2, 33);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), depthTest:false, transparent:true})); sp.scale.set(0.085 * w / 64, 0.085, 1); sp.renderOrder = 6; return sp; };
+  [[[1, 0, 0], '#b3261e', 'Tx Rx'], [[0, 0, -1], '#1f6f2b', 'Ty Ry'], [[0, 1, 0], '#1d4f9a', 'Tz Rz']].forEach(([d, col, txt]) => {
+    const v = new THREE.Vector3(...d), L = 0.30, a = new THREE.ArrowHelper(v, o, L, new THREE.Color(col).getHex(), 0.05, 0.03); a.renderOrder = 6; a.traverse(m => { if(m.material){ m.material.depthTest = false; m.material.transparent = true; } }); DOF.add(a);
+    const sp = lab(txt, col, 160); sp.position.copy(o).addScaledVector(v, L + 0.09); DOF.add(sp);
+  });
+  const t6 = lab('6 degrés de liberté', '#16191c', 384); t6.position.set(XL + 1.0, YS + 0.22, ZB + 0.60); DOF.add(t6);
+}
+window.__bascule352 = (prof, derriere) => derriere <= prof / 2;   // V352 : la partie derrière la lame ne dépasse jamais la moitié de la tôle
+
+// ---------- chronologie ----------
+const STEPS = [
+  [0,  'Réglages : volant de réglage, puis butée arrière à 450', 's1'],
+  [5,  'Tôle contre la butée latérale, puis la butée arrière', 's2'],
+  [11, 'Descente des presse-tôles', 's3'],
+  [15, 'Descente de la lame : la bande tombe à l\'arrière', 's4'],
+  [27, 'Recoupe à 104', 's5'],
+];
+const TEND = 51.5;
+const CAMS = {
+  v:  [[ 3.0, 1.75, 1.0], [ 1.70, 1.30, -0.25]],
+  s1: [[-0.9, 3.3, -3.5], [-0.40, 0.70, 0.05]],
+  s2: [[-3.0, 2.7,  3.7], [-0.45, 0.72, 0.55]],
+  s3: [[-2.7, 1.55, 2.6], [-0.55, 0.78, 0.42]],
+  s4: [[-1.2, 3.0, -3.4], [-0.45, 0.50, 0.00]],
+  s5: [[-0.3, 3.1, -2.8], [-1.0, 0.30, -0.05]],
+  s5b:[[ 0.2, 1.75, 2.3], [-1.20, 0.74, 0.42]],
+};
+// coupes de recoupe : [début, durée] ; 1 lente, 2 à 16 rapides, 17 et 18 avec la tôle pousseuse
+const CUTS = [[30, 4.8]]; for(let k = 2; k <= 16; k++) CUTS.push([35 + (k - 2) * 0.3, 0.3]); CUTS.push([40.6, 1.5], [42.1, 1.5]);
+const THR_A = 0.072, THR_B = 0.031;      // enfoncement de la lame inclinée pour finir la coupe (tôle de 2 000, bande de 450)
+const pAdv = p => ez(sg(p, 0.02, 0.30)), pPT = p => ez(sg(p, 0.30, 0.44)) * (1 - ez(sg(p, 0.92, 1))), pLame = p => sg(p, 0.45, 0.74) * (1 - ez(sg(p, 0.76, 0.91)));
+const pCut = thr => 0.45 + 0.29 * thr / LAME_C;   // instant (0 à 1) où la coupe est finie
+
+const A = {open:false, play:false, t:0, step:-1, sub:'', eco:false};
+function applyT(t){
+  let cote = 0.650, pt = 0, d = 0, nB = 0, nF = 0, sub = '';
+  [TOLE, BANDE, POUSSE, BOUT, ...BANDES, ...FLANCS].forEach(m => { m.visible = false; });
+  DOF.visible = t >= 9.7 && t < 15;
+  // --- étape 1 : butée à 450 ---
+  cote = 0.650 - 0.200 * ez(sg(t, 2.6, 4.6));
+  if(VOL353) VOL353.rotation.x = -3 * Math.PI * ez(sg(t, 0.5, 2.3));   // V353 : volant de réglage (repère 9), premier geste
+  // --- étape 2 : tôle posée puis poussée ---
+  if(t >= 5 && t < 27){
+    let zr = ZB + 0.25 - (0.25 + EX.b) * ez(sg(t, 7.6, 9.6)), dep = EX.l, xl = XL + 0.12 * (1 - ez(sg(t, 6.0, 7.3)));   // V352 : équerre latérale, puis butée arrière
+    // --- étape 3 : presse-tôles ---
+    pt = ez(sg(t, 12, 14)) * (1 - ez(sg(t, 18.8, 19.3)));
+    // --- étape 4 : première bande ---
+    d = sg(t, 15.5, 17.4) * (1 - ez(sg(t, 17.6, 18.7)));
+    const c1 = 15.5 + 1.9 * THR_A / LAME_C, c2 = 22.4 + 1.9 * THR_A / LAME_C;
+    if(t >= c1){ nB = 1; dep = EX.l - EX.b; zr = ZB - EX.ry * ez(sg(t, 20.3, 21.1)); drop(BANDES[0], EX.b, (t - c1) / 1.1, 0, -0.30); }
+    if(t >= 19.3) cote = EX.b - (EX.b - EX.ry) * ez(sg(t, 19.4, 20.2));   // V352 : butée à 100 (point de basculement)
+    if(t >= 19.3){ pt = ez(sg(t, 21.2, 21.9)) * (1 - ez(sg(t, 25.5, 26))); d = sg(t, 22.4, 24.3) * (1 - ez(sg(t, 24.5, 25.4))); }
+    if(t >= c2){ nB = 2; dep = EX.b; zr = ZB + 0.9 * ez(sg(t, 26, 27)); drop(BANDES[1], EX.ry, (t - c2) / 1.1, 1, -0.30); }   // V352 : la chute de 100 tombe, la 2e bande reste sur la table
+    put(TOLE, zr, dep, YS, xl); fade(TOLE, Math.min(sg(t, 5.2, 6.2), 1 - sg(t, 26.3, 27)));
+  }
+  // --- étape 5 : recoupe à 104 ---
+  if(t >= 27){
+    nB = 2; drop(BANDES[1], EX.ry, 1, 1, -0.30);           // V352 : la chute de 100 est dans le bac ; la 1re bande est reprise
+    cote = EX.ry + (EX.a - EX.ry) * ez(sg(t, 27.4, 29.6));
+    let len = EX.L, zr = ZB + 0.06, nDone = 0;
+    CUTS.forEach(([t0, du], i) => {
+      const p = (t - t0) / du; if(p < 0) return;
+      if(p >= pCut(THR_B)){ nDone = i + 1; drop(FLANCS[i], EX.a, (t - t0 - du * pCut(THR_B)) / 0.55, i + 3, -0.12); }
+      if(p < 1){ pt = pPT(p); d = pLame(p); }
+    });
+    const cur = CUTS.findIndex(([t0, du]) => t >= t0 && t < t0 + du);
+    len = EX.L - nDone * EX.a;
+    if(cur >= 0){ const [t0, du] = CUTS[cur], p = (t - t0) / du; zr = p >= pCut(THR_B) ? ZB : (cur === 0 ? ZB + 0.06 - (0.06 + EX.a) * pAdv(p) : ZB - EX.a * pAdv(p)); }
+    else zr = nDone ? ZB : ZB + 0.06;
+    sub = t < 30 ? 'a' : nDone < 16 ? 'b' : 'c';
+    // dernière coupe : butée à 24, le bout tombe, le flanc reste sur la table puis est poussé à l'arrière
+    if(t >= 43.6){
+      sub = 'd'; cote = EX.a - (EX.a - EX.rx) * ez(sg(t, 43.8, 45.2));
+      zr = ZB - EX.rx * ez(sg(t, 45.3, 46)); pt = ez(sg(t, 46, 46.4)) * (1 - ez(sg(t, 47.9, 48.2))); d = sg(t, 46.5, 47.2) * (1 - ez(sg(t, 47.3, 47.8)));
+      const c = 46.5 + 0.7 * THR_B / LAME_C;
+      if(t >= c){
+        drop(BOUT, EX.rx, (t - c) / 0.5, 24, -0.02); nDone = EX.nx; len = EX.a;
+        cote = EX.rx + (0.650 - EX.rx) * ez(sg(t, 48.2, 49.3));
+        const k = sg(t, 49.4, 50.3); zr = ZB - (EX.a + 0.02) * ez(k);
+        if(t >= 50.3){ drop(FLANCS[EX.nx - 1], EX.a, (t - 50.3) / 0.6, EX.nx + 2, -0.12); len = 0; }
+      }
+    }
+    nF = nDone;
+    if(len > 1e-4){ put(BANDE, zr, len); fade(BANDE, sg(t, 28.2, 29.2)); }
+    if(t >= 39.6){ put(POUSSE, len > 1e-4 ? zr + len : ZB - 0.02, 0.60); fade(POUSSE, sg(t, 39.6, 40.4)); }
+  }
+  BUT.position.z = ZB - cote; LAME.position.y = -d * LAME_C; PT.position.y = -pt * PT_C;
+  A.cote = cote; A.nB = nB; A.nF = nF; A.sub = sub;
+}
+const SUBS = {
+  v: 'Premier geste : le volant de réglage (repère 9), sur le flanc droit, règle l\'épaisseur à couper : il change l\'angle de coupe et le jeu entre lames. Ici 1,5 mm, avant toute coupe ; lire la graduation de la machine. Jeu trop grand : grosse bavure ; trop petit : la lame force. Avant de commencer : EPI, arrêts d\'urgence testés, personne en zone arrière.',
+  s1: 'Butée arrière motorisée : afficher 450,0 mm au pupitre, c\'est la largeur de la bande du cours. Course de la butée : 650 mm. Avant de commencer : EPI, arrêts d\'urgence testés, personne en zone arrière (barrière immatérielle).',
+  s2: 'Poser la tôle 2 000 × 1 000 × 1,5 à plat sur la table et les bras d\'appui (elle glisse dessus). La pousser d\'abord contre l\'équerre latérale (butée latérale, à gauche), puis, en gardant ce contact, jusqu\'à la butée arrière. Une tôle libre a 6 degrés de liberté : 3 translations (Tx le long de la lame, Ty vers la butée arrière, Tz vertical) et 3 rotations (Rx, Ry, Rz). Appui plan sur la table (1, 2, 3) : supprime Tz, Rx, Ry ; appui linéaire sur la butée arrière (4, 5) : Ty, Rz ; appui ponctuel sur l\'équerre (6) : Tx. Les 6 sont supprimés (mise en position isostatique 3-2-1) : chaque tôle est placée pareil. Point de basculement : la partie derrière la lame (450) doit rester plus petite que la moitié de la tôle (500), sinon elle bascule et quitte la butée. Gants anti-coupures.',
+  s3: 'Pédale : les presse-tôles descendent et maintiennent la tôle avant la lame. Ils serrent la tôle sans changer sa position : c\'est un maintien, pas un appui de plus. Les mains restent devant le protège-doigts, jamais dessous. Nombre de presse-tôles dessiné : à vérifier.',
+  s4: 'La lame inclinée cisaille de proche en proche : la bande de 450 × 2 000 tombe à l\'arrière. Il reste 550 : mettre 450 derrière la lame dépasserait le point de basculement (centre de gravité derrière la lame, 275 seulement sur la table) et la tôle quitterait la butée. Butée réglée à 100 : la chute de 100 tombe à l\'arrière et la 2e bande de 450 reste sur la table. Contrôler chaque bande au mètre ruban. Angle et course de lame : à vérifier.',
+  a: 'Nouveau réglage : butée à 104,0 mm, la longueur développée du flanc (104 derrière la lame, bien moins que la moitié de la bande : pas de basculement). La bande de 450 est présentée en long et recoupée en 19 flancs de 104 × 450. Contrôler le premier flanc.',
+  b: 'Même geste à chaque coupe : pousser la bande contre la butée, presse-tôles, lame. Chaque flanc de 104 tombe dans le bac arrière ; la bande raccourcit de 104 mm par coupe.',
+  c: 'Dernières coupes : le morceau est court. On le pousse avec une autre tôle (en bleu), jamais les doigts sous le protège-doigts.',
+  d: 'Dernière coupe : il reste 128 mm (104 + 24). Butée à 24,0 mm : le bout de 24 tombe, le flanc de 104 reste tenu sur la table et ne bascule pas. Il est ensuite poussé à l\'arrière avec la tôle. Les flancs tombent dans le bac arrière : on les récupère machine à l\'arrêt.',
+};
+const ui = {panel:document.getElementById('cut'), step:document.getElementById('c-step'), cap:document.getElementById('c-cap'), bar:document.getElementById('c-bar'), data:document.getElementById('c-data'), play:document.getElementById('c-play'), cote:document.getElementById('cote'), bt:document.getElementById('t-cut'), eco:document.getElementById('t-eco')};
+function camTo(name){
+  const [p, tg] = CAMS[name], P = new THREE.Vector3(...p), T0 = new THREE.Vector3(...tg);
+  if(camera.aspect < 0.9) P.sub(T0).multiplyScalar(1.5).add(T0);
+  flyTo(P, T0);
+}
+function hud(){
+  let i = 0; while(i < STEPS.length - 1 && A.t >= STEPS[i + 1][0]) i++;
+  const v = i === 0 && A.t < 2.5, key = v ? 'v' : i < 4 ? STEPS[i][2] : A.sub || 'a', cam = v ? 'v' : i < 4 ? STEPS[i][2] : (A.sub === 'c' ? 's5b' : 's5');   // V353 : volant au début de l'étape 1
+  if(i !== A.step || key !== A.key){
+    A.step = i; A.key = key;
+    ui.step.textContent = `Étape ${i + 1} / ${STEPS.length} · ${STEPS[i][1]}`; ui.cap.textContent = SUBS[key];
+    if(cam !== A.cam){ A.cam = cam; camTo(cam); }
+  }
+  ui.bar.style.width = (A.t / TEND * 100).toFixed(1) + '%';
+  ui.data.textContent = `Butée ${fr1(A.cote * 1000)} mm · bandes ${A.nB} / ${EX.ny} · flancs ${A.nF} / ${EX.nx} · gamme complète : 40 coupes, 38 flancs par tôle`;
+  ui.cote.textContent = 'BUTÉE ' + fr1(A.cote * 1000);
+}
+function setPlay(v){ A.play = v; ui.play.textContent = v ? 'Pause' : (A.t >= TEND ? 'Rejouer' : 'Lecture'); ui.play.setAttribute('aria-pressed', v); }
+function seek(t){ A.t = cl(t, 0, TEND); applyT(A.t); hud(); }
+function gotoStep(i){
+  i = cl(i, 0, STEPS.length - 1);
+  // mouvement réduit : on montre l'état à la fin de l'étape, sans animation
+  seek(RM() ? (i < STEPS.length - 1 ? STEPS[i + 1][0] - 0.05 : TEND) : STEPS[i][0]);
+}
+function setEco(v){
+  A.eco = v; ui.eco.setAttribute('aria-pressed', v);
+  GH.forEach(m => {
+    if(!m.userData.m0){ m.userData.m0 = m.material; const g = x => { const c = x.clone(); c.transparent = true; c.opacity = 0.13; c.depthWrite = false; c.alphaTest = 0; return c; }; m.userData.m1 = Array.isArray(m.material) ? m.material.map(g) : g(m.material); m.userData.cs = m.castShadow; }
+    m.material = v ? m.userData.m1 : m.userData.m0; m.castShadow = v ? false : m.userData.cs; m.renderOrder = v ? 3 : 0;
+  });
+}
+function openCut(){
+  A.open = true; A.step = -1; A.cam = ''; ui.panel.hidden = false; ui.cote.hidden = false; document.body.classList.add('cutting'); requestAnimationFrame(resize);
+  ui.bt.setAttribute('aria-pressed', true); document.querySelector('.hint').hidden = true; setEco(true);
+  if(RM()){ setPlay(false); gotoStep(0); } else { seek(0); setPlay(true); }
+}
+function closeCut(){
+  A.open = false; setPlay(false); applyT(0); [TOLE, BANDE, POUSSE, BOUT, ...BANDES, ...FLANCS].forEach(m => { m.visible = false; }); DOF.visible = false;
+  ui.panel.hidden = true; ui.cote.hidden = true; document.body.classList.remove('cutting'); requestAnimationFrame(resize);
+  ui.bt.setAttribute('aria-pressed', false); document.querySelector('.hint').hidden = false; setEco(false);
+  document.querySelectorAll('[data-v]').forEach(o => o.setAttribute('aria-pressed', o.dataset.v === '34')); flyTo(new THREE.Vector3(...VIEWS['34'][0]), C.clone());
+}
+ui.bt.addEventListener('click', () => A.open ? closeCut() : openCut());
+ui.eco.addEventListener('click', () => setEco(!A.eco));
+ui.play.addEventListener('click', () => { if(A.t >= TEND){ seek(0); setPlay(true); } else setPlay(!A.play); });
+document.getElementById('c-prev').addEventListener('click', () => gotoStep(A.step - 1));
+document.getElementById('c-next').addEventListener('click', () => gotoStep(A.step + 1));
+document.getElementById('c-close').addEventListener('click', closeCut);
+let lastNow = 0; const VC = new THREE.Vector3();
+function updCut(now){
+  const dt = Math.min(0.1, (now - (lastNow || now)) / 1000); lastNow = now;
+  if(!A.open) return;
+  if(A.play){ A.t = Math.min(TEND, A.t + dt); applyT(A.t); hud(); if(A.t >= TEND) setPlay(false); }
+  VC.set(XL + 1.0, YS + 0.10, BUT.position.z - 0.03).project(camera);
+  const on = VC.z < 1 && Math.abs(VC.x) < 1 && Math.abs(VC.y) < 1; ui.cote.style.visibility = on ? '' : 'hidden';
+  if(on) ui.cote.style.transform = `translate(${(VC.x*.5+.5)*canvas.clientWidth}px,${(-VC.y*.5+.5)*canvas.clientHeight}px) translate(-50%,-130%)`;
+}
+applyT(0);
+window.__cis166 = {A, STEPS, TEND, EX, CUTS, applyT, seek, openCut, closeCut, gotoStep, setEco, parts:{TOLE, BANDE, BANDES, FLANCS, POUSSE, BOUT, BUT, LAME, PT},
+  image: (p, q, w, h) => { const c = camera.clone(); c.aspect = w / h; c.position.set(...p); c.lookAt(new THREE.Vector3(...q)); c.updateProjectionMatrix(); renderer.setSize(w, h, false); renderer.render(scene, c); const d = renderer.domElement.toDataURL('image/jpeg', 0.9); resize(); return d; }};   // V352 : image pour les contrôles
+if(/debit/.test(location.hash)) setTimeout(openCut, 400);
+
+// ---------- rendu ----------
+function resize(){
+  const r = canvas.parentElement.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(canvas.parentElement); resize();
+const v = new THREE.Vector3(), ray = new THREE.Raycaster(); let tick = 0;
+function frame(now){
+  updCut(now);
+  if(anim){
+    const k = Math.min(1, (now - anim.s) / (window.A11d ? A11d(900) : 900)), e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3)/2;
+    camera.position.lerpVectors(anim.p0, anim.p1, e); controls.target.lerpVectors(anim.t0, anim.t1, e);
+    if(k >= 1) anim = null;
+  }
+  tick++; controls.update(); renderer.render(scene, camera);
+  if(showTags){
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    for(const t of tags){
+      v.copy(t.p).project(camera);
+      let vis = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
+      if(vis && tick % 6 === 0){
+        const dir = t.p.clone().sub(camera.position), dist = dir.length();
+        ray.set(camera.position, dir.normalize()); ray.far = dist - 0.06;
+        t.hid = ray.intersectObject(root, true).length > 0;
+      }
+      if(t.hid) vis = false;
+      t.el.style.display = vis ? '' : 'none';
+      if(vis) t.el.style.transform = `translate(${(v.x*.5+.5)*w - 11}px,${(-v.y*.5+.5)*h - 11}px)`;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+document.querySelectorAll('.tag').forEach(t => { t.style.left = '0'; t.style.top = '0'; });
+function ready(){ document.getElementById('load').hidden = true; }
+setTimeout(ready, 8000);
+requestAnimationFrame(frame);
+
+// export GLB (utilisé pour fournir le modèle exploitable)
+window.__cisailleGLB = () => new Promise(res => new THREE.GLTFExporter().parse(root, r => res(r), {binary:true, maxTextureSize:2048}));
+/* V386 : point d'accès de l'atelier 3D (atelier.html, liste machines/maquettes.js). objet(k) rend {root, skip} : la maquette
+   telle qu'elle est dessinée ici (mètres, Y vers le haut, sol à y = 0) ; skip(o) écarte ce qui n'est pas la machine. */
+window.__maq3d = {v:1, modeles:{cisaille:'Cisaille guillotine Boutillon CIPJ 3008'}, objet(k){ return Promise.resolve({root, skip:o => o.isSprite || o === DOF}); }};
+
+/* V149 : fiche de sécurité au poste FSP 020 (lecteur de l'application, QR net) */
+FSP149.ctx = {camera, controls, canvas};
+FSP149.plaque({n:'020', THREE, root, camera, canvas, renderer, pos:[-0.403, 1.405, 0.4976], rot:[0.0642, 0, 0]});
+})();
+</script>
+
+</body></html>

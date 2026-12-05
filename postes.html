@@ -1,0 +1,1280 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Postes MIG-MAG de l'atelier</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="img/f/fonts72.css">
+<style>
+/* Mise en page : barre d'atelier en haut, vue 3D à gauche, établi (fiche + simulateur) à droite ; empilé sur téléphone.
+   Une seule ambiance sombre, choisie pour le vidéoprojecteur. */
+:root{
+  color-scheme: dark;
+  --bg:#0e1316;          /* fond atelier */
+  --panel:#151d22;       /* établi */
+  --panel-2:#1b252b;
+  --line:#2a3840;
+  --fg:#e7eef1;
+  --muted:#93a7b1;
+  --arc:#3cc3f0;         /* bleu de l'arc */
+  --petrole:#0b6a8f;     /* bleu EASI éclairci pour fond sombre */
+  --chaud:#f2a03a;       /* métal chaud / sortie */
+  --ok:#4cc985;
+  --warn:#f2a03a;
+  --bad:#ff6f5e;
+  --f-display:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--f-body);overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:auto 1fr;height:100%}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:10px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font:700 22px/1 var(--f-display);letter-spacing:.02em;margin:0;text-transform:uppercase;white-space:nowrap}
+h1 small{display:block;font:500 12px/1.3 var(--f-body);letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin-top:3px}
+.tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:8px;border:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:7px 14px;border-radius:6px;cursor:pointer;font-weight:600;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--petrole);color:#fff}
+.tools{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel-2);padding:6px 11px;border-radius:6px;cursor:pointer;font-weight:600;font-size:13.5px}
+.btn:hover{border-color:var(--arc)}
+.btn[aria-pressed="true"]{background:var(--arc);color:#062431;border-color:var(--arc)}
+:focus-visible{outline:2px solid var(--arc);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:0}
+.viewer{position:relative;min-width:0;min-height:0;overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lab{position:absolute;max-width:190px;padding:4px 8px 5px;border-radius:5px;background:rgba(14,19,22,.86);border:1px solid var(--line);
+  font:600 12.5px/1.25 var(--f-body);pointer-events:auto;cursor:pointer;white-space:normal}
+.lab b{display:block;font:700 13.5px/1.15 var(--f-display);letter-spacing:.03em;text-transform:uppercase}
+.lab.t-in{border-left:3px solid #9fc3d6}
+.lab.t-out{border-left:3px solid var(--chaud)}
+.lab.t-gaz{border-left:3px solid var(--arc)}
+.lab.t-part{border-left:3px solid #e7eef1}
+.lab.title{background:var(--petrole);border-color:var(--petrole);color:#fff;text-align:center}
+.lab.title b{font-size:15px}
+.lab.title span{font-weight:500;font-size:11.5px;opacity:.9}
+.chips{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;
+  padding:10px max(12px,env(safe-area-inset-left,0px)) 12px max(12px,env(safe-area-inset-right,0px));
+  background:linear-gradient(transparent,rgba(14,19,22,.9))}
+.chip{border:1px solid var(--line);background:rgba(27,37,43,.92);padding:6px 11px;border-radius:999px;cursor:pointer;font-weight:600;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.legend-key{position:absolute;left:12px;top:12px;display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);
+  background:rgba(14,19,22,.7);padding:5px 9px;border-radius:6px;pointer-events:none}
+.legend-key i{display:inline-block;width:10px;height:3px;margin-right:5px;vertical-align:middle}
+.nogl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted)}
+aside{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;min-width:0;
+  padding:16px max(16px,env(safe-area-inset-right,0px)) 24px 16px}
+.eyebrow{font:600 11.5px/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--arc);margin:0 0 6px}
+h2{font:700 25px/1.05 var(--f-display);text-transform:uppercase;letter-spacing:.02em;margin:0 0 6px;text-wrap:balance}
+h3{font:700 16px/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.05em;margin:18px 0 8px;color:var(--muted)}
+p{margin:0 0 8px}
+.lead{color:var(--muted);margin-bottom:12px}
+.kv{display:grid;grid-template-columns:118px 1fr;gap:5px 10px;font-size:14px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line)}
+.pill.syn{background:#103a4c;border-color:#1d6a88;color:#bfe9fb}
+.pill.man{background:#3a2a10;border-color:#7a5520;color:#ffd9a3}
+.pill.pul{background:#123b2a;border-color:#2b7a55;color:#b8f1d3}
+.sim{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+.field select{width:100%;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg)}
+.slider{margin:6px 0 10px}
+.slider .top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.slider .top output{font:700 14px var(--f-mono);color:var(--fg);text-transform:none}
+input[type=range]{width:100%;accent-color:var(--arc)}
+.seg{display:flex;gap:4px;margin:4px 0 10px}
+.seg button{flex:1;border:1px solid var(--line);background:var(--bg);padding:6px 4px;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--petrole);border-color:var(--petrole);color:#fff}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.readout div{background:#06090b;border:1px solid #23313a;border-radius:6px;padding:6px 8px;text-align:center}
+.readout b{display:block;font:700 21px/1.1 var(--f-mono);color:#7fe0ff;font-variant-numeric:tabular-nums}
+.readout span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+#arcview{width:100%;height:170px;display:block;border-radius:6px;background:#06090b;border:1px solid #23313a}
+.verdict{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:6px;margin-top:8px;font-size:14px;border:1px solid var(--line)}
+.verdict .dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px}
+.v-ok{background:#0f2a1d;border-color:#245c3f}.v-ok .dot{background:var(--ok)}
+.v-warn{background:#2c2010;border-color:#6b4a1c}.v-warn .dot{background:var(--warn)}
+.v-bad{background:#2f1512;border-color:#6e2b23}.v-bad .dot{background:var(--bad)}
+.small{font-size:12.5px;color:var(--muted)}
+.compare{width:100%;border-collapse:collapse;font-size:13px}
+.compare th,.compare td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+.compare th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+.tablewrap{overflow-x:auto}
+.info{border:1px solid var(--arc);border-radius:8px;padding:10px 12px;margin-top:12px;background:#0f2530}
+.info h4{margin:0 0 4px;font:700 16px var(--f-display);text-transform:uppercase;letter-spacing:.04em;color:var(--arc)}
+.info ul{margin:4px 0 0;padding-left:18px}
+.quiz{border:1px dashed var(--chaud);border-radius:8px;padding:10px 12px;margin-top:12px}
+.quiz .q{font-weight:600;margin-bottom:6px}
+.quiz .a{margin-top:6px;color:#ffd9a3}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:16px}
+@media (max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100%}
+  main{grid-template-columns:1fr}
+  .viewer{height:62vh;min-height:360px}
+  aside{border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));overflow:visible}
+  .lab{max-width:130px;font-size:11px}.lab b{font-size:12px}
+  .lab span.sub{display:none}
+  .lab.title{max-width:110px;padding:3px 6px}.lab.title b{font-size:12.5px}
+  .tools{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+
+<div class="app">
+  <header>
+    <h1>Postes MIG-MAG de l'atelier<small>Technologie soudage · 131 / 135</small></h1>
+    <div class="tabs" role="tablist" aria-label="Vue">
+      <button role="tab" id="tab-postes" aria-selected="true">Les 4 postes</button>
+      <button role="tab" id="tab-torche" aria-selected="false">La torche et son faisceau</button>
+    </div>
+    <div class="tools">
+      <button class="btn" id="btn-labels" aria-pressed="true">Légendes</button>
+      <button class="btn" id="btn-prof" aria-pressed="false">Mode formateur</button>
+      <button class="btn" id="btn-full">Plein écran</button>
+      <button class="btn" id="btn-fsp" title="Fiche de sécurité au poste MIG-MAG (AC-FSP038-01, refaite par l'application)">Fiche de sécurité</button>
+    </div>
+  </header>
+  <main>
+    <div class="viewer" id="viewer">
+      <canvas id="c" aria-label="Vue 3D interactive"></canvas>
+      <svg id="leaders"></svg>
+      <div id="labels"></div>
+      <div class="legend-key" id="key"><span><i style="background:#e7eef1"></i>pièce du poste</span><span><i style="background:#9fc3d6"></i>ce qu'on règle</span><span><i style="background:#3cc3f0"></i>gaz</span><span><i style="background:#f2a03a"></i>fil / courant</span></div>
+      <div class="chips" id="chips"></div>
+      <div class="nogl" id="nogl">La 3D n'est pas disponible sur ce navigateur. Les fiches et le simulateur, à droite, restent utilisables.</div>
+    </div>
+    <aside id="panel" aria-live="polite"></aside>
+  </main>
+</div>
+
+<script src="fsp149.js" data-base=""></script>
+<script>/* V433 (R9 6d) : Three.js 0.160 (modules) lu dans la copie locale lib/three160/ (même version, copies exactes) ;
+   secours : si la copie manque, la table d'import pointe sur le CDN d'avant. */
+(function () {
+  var L = './lib/three160/', C = /* une adresse relative de table d'import doit commencer par ./ */'https://cdn.jsdelivr.net/npm/three@0.160.0/', ok = false;
+  try { var x = new XMLHttpRequest(); x.open('HEAD', L + 'three.module.js', false); x.send(); ok = x.status >= 200 && x.status < 300; } catch (e) { ok = false; }
+  var m = ok ? { 'three': L + 'three.module.js', 'three/addons/': L + 'addons/' } : { 'three': C + 'build/three.module.js', 'three/addons/': C + 'examples/jsm/' };
+  window.__three433 = ok ? 'local' : 'cdn';
+  document.write('<script type="importmap">' + JSON.stringify({ imports: m }) + '<\/script>');
+})();
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* =====================================================================
+   DONNÉES : réglages de départ de la fiche atelier (fil acier Ø 1,0, Ferroline C8)
+   [Imin, Imax, Umin, Umax, remarque] ; null = position à éviter
+   ===================================================================== */
+const EPS = ['1', '1,5', '2', '3', '4', '5', '6 – 8', '10 et +'];
+const EPN = [1, 1.5, 2, 3, 4, 5, 7, 10];
+const POS = [
+  { k: 'PA/PB', nom: 'PA / PB – à plat, angle à plat' },
+  { k: 'PC', nom: 'PC – corniche' },
+  { k: 'PF', nom: 'PF – montante' },
+  { k: 'PG', nom: 'PG – descendante' },
+  { k: 'PD/PE', nom: 'PD / PE – plafond' },
+];
+const T = [
+  [[50,65,15,16],[45,60,15,16],[45,60,15,16],[55,70,15.5,16.5],[45,60,15,16]],
+  [[65,85,16,17],[60,80,15.5,16.5],[60,75,15.5,16.5],[70,90,16,17],[60,75,15.5,16.5]],
+  [[85,105,16.5,17.5],[80,100,16,17],[75,95,16,17],[90,110,17,18],[75,95,16,17]],
+  [[110,130,17.5,18.5],[100,120,17,18],[95,115,16.5,17.5],[110,130,17.5,18.5,'racine seule'],[95,115,16.5,17.5]],
+  [[130,150,18,19],[120,140,17.5,18.5],[105,125,17,18],null,[105,125,17,18]],
+  [[140,160,18.5,19.5],[125,145,18,19],[110,130,17,18,'2 passes'],null,[110,130,17,18,'2 passes']],
+  [[200,240,25,28,'pulvérisation axiale, multipasse'],[130,150,18,19,'multipasse'],[110,135,17,18.5,'multipasse'],null,[110,130,17,18,'multipasse']],
+  [[220,260,26,29,'pulvérisation axiale, multipasse'],[130,150,18,19,'multipasse'],[115,140,17,18.5,'multipasse'],null,[110,130,17,18,'multipasse']],
+];
+const wfsFromI = I => Math.max(1, (I - 10) / 23);           // fil acier Ø 1,0 : ordre de grandeur
+const IFromWfs = w => 23 * w + 10;
+function idealU(I) {                                         // tension « juste » pour une intensité donnée
+  if (I <= 165) return 13.2 + 0.04 * I;
+  if (I >= 195) return 17 + 0.042 * I;
+  const a = 13.2 + 0.04 * 165, b = 17 + 0.042 * 195;
+  return a + (b - a) * (I - 165) / 30;
+}
+
+/* =====================================================================
+   LES POSTES
+   ===================================================================== */
+const POSTES = [
+  { id: 'powertec', nom: 'Lincoln Powertec i320C Advanced', court: 'Powertec i320C', type: 'syn', pulse: false, compact: true,
+    ui: 'screen', accent: 0xc8473d,
+    fiche: { Type: '<span class="pill syn">Synergique</span> écran couleur', Dévidoir: 'Intégré (poste compact)',
+      'Je choisis': 'MIG-MAG synergique, matériau acier, fil Ø 1,0, gaz mélange Ar / CO₂',
+      'Je règle': "L'épaisseur : le poste affiche la vitesse de fil et l'intensité",
+      'Je corrige': "Longueur d'arc (±), inductance (arc doux ou dur)", Pulsé: 'Non' },
+    quiz: ["Sur ce poste, quel est le seul réglage principal une fois le programme choisi ?", "L'épaisseur (ou la vitesse de fil) : le poste calcule la tension grâce à la synergie. On corrige ensuite la longueur d'arc à l'oreille."] },
+  { id: 'citosteel', nom: 'Citosteel III 420', court: 'Citosteel III 420', type: 'syn', pulse: false, compact: false,
+    ui: 'led', accent: 0x2f7fc1,
+    fiche: { Type: '<span class="pill syn">Synergique</span> afficheurs', Dévidoir: 'Séparé, posé sur le générateur (à confirmer)',
+      'Je choisis': 'Programme synergique acier Ø 1,0, gaz mélange Ar / CO₂',
+      'Je règle': "La vitesse de fil ou l'épaisseur", 'Je corrige': "Réglage fin de longueur d'arc (±), dynamique", Pulsé: 'Non' },
+    quiz: ["Quel avantage a un dévidoir séparé du générateur ?", "On le rapproche de la pièce sans déplacer le générateur : on soude plus loin avec un faisceau de torche court, donc un dévidage plus régulier."] },
+  { id: 'citopuls', nom: 'Citopuls III 320C', court: 'Citopuls III 320C', type: 'syn', pulse: true, compact: true,
+    ui: 'led', accent: 0x2aa2a0,
+    fiche: { Type: '<span class="pill syn">Synergique</span> <span class="pill pul">+ pulsé</span>', Dévidoir: 'Intégré (poste compact)',
+      'Je choisis': 'Court-circuit synergique ou pulsé, puis le programme',
+      'Je règle': "La vitesse de fil ou l'épaisseur", 'Je corrige': "Réglage fin de longueur d'arc (±)", Pulsé: 'Oui : inox, aluminium, positions, soudures visibles' },
+    quiz: ["Pourquoi choisir le pulsé sur une tôle inox de 3 mm ?", "Une goutte par impulsion, sans court-circuit : très peu de projections, apport de chaleur maîtrisé, bel aspect. C'est aussi utilisable en position."] },
+  { id: 'neomig', nom: 'Selco Neomig', court: 'Neomig', type: 'man', pulse: false, compact: true,
+    ui: 'switches', accent: 0x8a96a0,
+    fiche: { Type: '<span class="pill man">Manuel</span> à commutateurs (version standard)', Dévidoir: 'Intégré',
+      'Je choisis': 'Rien : le soudeur fait tous les réglages',
+      'Je règle': 'La vitesse de fil (m/min), avec le tableau de la fiche atelier',
+      'Je corrige': 'La tension : commutateur grossier puis commutateur fin', Pulsé: 'Non' },
+    quiz: ["Sur ce poste, que se passe-t-il si tu montes la vitesse de fil sans toucher à la tension ?", "L'intensité augmente mais l'arc raccourcit : le fil tape dans la pièce, à-coups et projections. Il faut remonter la tension (commutateurs) pour retrouver le grésillement régulier."] },
+];
+
+/* =====================================================================
+   PIÈCES (infos au clic)
+   ===================================================================== */
+const PARTS = {
+  ecran: { t: 'Écran / afficheurs', d: ["Affiche le programme, la vitesse de fil (m/min), l'intensité (A) et la tension (V).", "Pendant le soudage, certains postes affichent les valeurs réelles mesurées."] },
+  bouton: { t: 'Bouton principal', d: ["Poste synergique : règle l'épaisseur ou la vitesse de fil. Le poste calcule la tension.", "Poste manuel : règle la vitesse de fil, donc l'intensité."] },
+  correction: { t: "Correction d'arc", d: ["Allonge (+) ou raccourcit (–) l'arc autour de la valeur calculée par la synergie.", "Se règle à l'oreille : grésillement régulier = bon réglage."] },
+  commut: { t: 'Commutateurs de tension', d: ["Commutateur grossier puis commutateur fin : ils règlent la tension, donc la longueur d'arc.", "Se manœuvrent hors soudage."] },
+  euro: { t: 'Prise torche (raccord Euro)', d: ["Un seul raccord pour le fil, le gaz, le courant et la gâchette.", "Serrer l'écrou à fond : sinon échauffement et fuite de gaz."] },
+  masse: { t: 'Prise de masse', d: ["Reçoit le câble de masse. Pince de masse au plus près de la soudure, sur métal propre.", "Mauvaise masse = arc instable, échauffement des câbles."] },
+  devidoir: { t: 'Dévidoir : bobine et galets', d: ["La bobine (souvent 15 kg) est freinée pour garder le fil légèrement tendu.", "Les galets poussent le fil : gorge en V pour l'acier, en U pour l'aluminium, molettés pour le fil fourré."] },
+  bouteille: { t: 'Bouteille de Ferroline C8', d: ["Argon + 8 % CO₂ (groupe M20) : MAG des aciers.", "Toujours arrimée par une chaîne. Ogive vert vif : mélange inerte (code couleur EN 1089-3)."] },
+  detendeur: { t: 'Détendeur-débitmètre', d: ["Abaisse la pression de la bouteille et règle le débit en l/min.", "Contrôler le débit à la buse avec un débitmètre de buse : MAG = Ø buse + 2."] },
+  faisceau: { t: 'Faisceau de torche', d: ["Amène le fil, le gaz, le courant et la commande de gâchette jusqu'à la torche.", "Éviter les boucles serrées : le fil frotte dans la gaine et dévide mal."] },
+  pince: { t: 'Pince de masse', d: ["Ferme le circuit électrique entre la pièce et le poste.", "À placer sur métal propre, près de la soudure."] },
+  interrupteur: { t: 'Interrupteur général', d: ["Mise sous tension du poste. Torche posée sur son support, jamais sur la pièce."] },
+  generateur: { t: 'Générateur', d: ["Transforme le courant du secteur en courant de soudage continu (fil au +).", "Les postes à onduleur sont plus légers et plus précis que les anciens postes à transformateur."] },
+  // torche
+  buse: { t: 'Buse gaz', d: ["Dirige le gaz de protection sur le bain de fusion.", "Entretien : retirer les projections (pince multifonction, produit anti-adhérent). Buse encrassée = soufflures."] },
+  tube: { t: 'Tube contact', d: ["Transmet le courant au fil. Son trou doit avoir le Ø du fil (marqué 1.0 pour un fil de 1,0).", "Consommable : trou ovalisé = arc instable, à changer."] },
+  support: { t: 'Support tube contact / diffuseur', d: ["Porte le tube contact et lui transmet le courant.", "Ses trous répartissent le gaz autour du tube contact."] },
+  isolant: { t: 'Isolant', d: ["Isole la buse du courant : la buse ne doit jamais être sous tension.", "À changer s'il est fendu ou brûlé."] },
+  col: { t: 'Col de cygne', d: ["Guide le fil, le gaz et le courant jusqu'à la tête de torche.", "Sa courbure facilite l'accès au joint."] },
+  poignee: { t: 'Poignée et gâchette', d: ["La gâchette commande le gaz, le dévidage et le courant.", "2 temps : on garde la gâchette appuyée. 4 temps : on appuie et relâche pour démarrer, de même pour arrêter."] },
+  euroT: { t: 'Connecteur Euro (raccord central)', d: ["Branche la torche sur le poste en un seul raccord : fil, gaz, courant, gâchette.", "Serrer l'écrou à la main, à fond."] },
+  gaine: { t: 'Gaine guide-fil', d: ["Guide le fil sur toute la longueur du faisceau.", "Acier spiralé pour le fil acier ; téflon pour l'aluminium et l'inox. À souffler à l'air comprimé, à changer si le fil accroche."] },
+  cuivre: { t: 'Câble de puissance (cuivre)', d: ["Amène le courant de soudage jusqu'à la torche.", "Fils de cuivre fins torsadés : souple et peu résistant."] },
+  gaz: { t: 'Passage du gaz', d: ["Sur la plupart des torches refroidies par air, le gaz circule dans le même tuyau que la gaine, autour d'elle."] },
+  cmd: { t: 'Fils de commande', d: ["Relient la gâchette au poste (basse tension)."] },
+  eau: { t: 'Circuit d\'eau (torche refroidie)', d: ["Aller et retour d'eau jusqu'à la tête de torche, pour les fortes intensités ou les longues soudures.", "Vérifier le niveau du liquide de refroidissement (étape 6 de la mise en service)."] },
+  fil: { t: 'Fil-électrode', d: ["Fil acier Ø 1,0 : à la fois électrode et métal d'apport.", "Terminal libre : 10 à 15 mm en court-circuit."] },
+};
+
+const QUIZ_GENERAL = {
+  overview: ["Quelle est la différence entre un poste synergique et un poste à commutateurs ?", "Sur un poste synergique, on choisit un programme (matériau, Ø de fil, gaz) et on règle un seul paramètre : le poste calcule la tension. Sur un poste à commutateurs, le soudeur règle lui-même la vitesse de fil et la tension."],
+  torche: ["Pourquoi le tube contact doit-il avoir le même diamètre que le fil ?", "Pour que le courant passe bien du tube au fil. Trop grand ou ovalisé : mauvais contact, arc instable, fil qui colle au tube."],
+};
+
+/* =====================================================================
+   ÉTAT
+   ===================================================================== */
+const S = {
+  tab: 'postes', focus: 'overview', labels: true, prof: false,
+  sim: {}, // par poste
+  part: null,
+  torch: { explode: 0, coupe: true, gaine: 'acier', eau: false, trigger: false },
+};
+for (const p of POSTES) S.sim[p.id] = { ep: 3, pos: 0, corr: 0, induct: 0, pulse: false, wfs: 5, g: 1, f: 6, door: true };
+
+/* =====================================================================
+   CALCUL DU SIMULATEUR
+   ===================================================================== */
+function compute(p) {
+  const s = S.sim[p.id];
+  const row = T[s.ep][s.pos];
+  const res = { row, ep: EPS[s.ep], epn: EPN[s.ep], pos: POS[s.pos] };
+  let I, U, Uideal;
+  if (p.type === 'syn') {
+    const r = row || T[s.ep][2];          // en PG trop épais : la synergie calcule quand même
+    I = (r[0] + r[1]) / 2;
+    Uideal = idealU(I);
+    if (s.pulse) Uideal = Uideal + 1.5;
+    U = Uideal + 0.35 * s.corr;
+  } else {
+    I = IFromWfs(s.wfs);
+    Uideal = idealU(I);
+    U = 14 + (s.g - 1) * 10 + (s.f - 1) * 1.1;
+  }
+  res.I = I; res.U = U; res.wfs = wfsFromI(I); res.dU = U - Uideal;
+  // longueur d'arc
+  if (res.dU < -1.3) res.arc = 'court'; else if (res.dU > 1.5) res.arc = 'long'; else res.arc = 'bon';
+  // mode de transfert
+  if (p.pulse && s.pulse) res.mode = 'pulse';
+  else if (I >= 195 && U >= 23.5) res.mode = 'spray';
+  else if (I >= 160) res.mode = 'glob';
+  else res.mode = 'cc';
+  // diagnostic
+  const msgs = [];
+  let level = 'ok';
+  if (!row) { msgs.push(['bad', `Descendante (PG) au-delà de 3 mm : risque de collage. Passer en montante (PF).`]); level = 'bad'; }
+  if (row) {
+    if (I < row[0] - 12) { msgs.push(['bad', "Énergie trop faible pour cette épaisseur : collage, manque de pénétration."]); level = 'bad'; }
+    else if (I > row[1] + 20) { msgs.push(['bad', s.ep <= 2 ? "Énergie trop forte pour une tôle fine : percement." : "Énergie trop forte pour cette position : le bain coule, caniveaux."]); level = 'bad'; }
+  }
+  if (res.mode === 'spray' && s.pos !== 0) { msgs.push(['bad', "Pulvérisation axiale en position : bain trop fluide, il coule. À réserver à PA / PB."]); level = 'bad'; }
+  if (res.mode === 'glob') { msgs.push(['warn', "Zone globulaire : arc instable, grosses gouttes, beaucoup de projections. Baisser en court-circuit ou monter en pulvérisation axiale (PA / PB)."]); if (level === 'ok') level = 'warn'; }
+  if (res.arc === 'court') { msgs.push(['warn', "Arc trop court : le fil tape dans la pièce, à-coups et projections. " + (p.type === 'syn' ? 'Correction vers le +.' : 'Monter la tension (commutateurs).')]); if (level === 'ok') level = 'warn'; }
+  if (res.arc === 'long') { msgs.push(['warn', "Arc trop long : arc irrégulier, cordon large et plat, caniveaux, risque de soufflures. " + (p.type === 'syn' ? 'Correction vers le –.' : 'Baisser la tension (commutateurs).')]); if (level === 'ok') level = 'warn'; }
+  if (p.id === 'powertec' && s.induct < -3 && res.mode === 'cc') msgs.push(['warn', "Inductance au minimum (arc dur) : plus de projections en court-circuit."]);
+  if (!msgs.length) msgs.push(['ok', res.mode === 'pulse' ? "Bon réglage : une goutte par impulsion, peu de projections." : res.mode === 'spray' ? "Bon réglage : pulvérisation axiale stable, sifflement continu, peu de projections." : "Bon réglage : grésillement régulier (« friture »), cordon bien raccordé."]);
+  res.level = level; res.msgs = msgs;
+  res.son = res.mode === 'spray' ? 'sifflement continu' : res.mode === 'pulse' ? 'bourdonnement régulier' : res.mode === 'glob' ? 'crépitement irrégulier' :
+    res.arc === 'court' ? 'claquements, à-coups' : res.arc === 'long' ? 'souffle irrégulier' : 'grésillement régulier';
+  return res;
+}
+const MODE_NOM = { cc: 'Court-circuit', glob: 'Globulaire', spray: 'Pulvérisation axiale', pulse: 'Pulsé' };
+
+/* =====================================================================
+   PANNEAU
+   ===================================================================== */
+const panel = document.getElementById('panel');
+const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+function quizHTML(q) {
+  if (!S.prof || !q) return '';
+  return `<div class="quiz"><div class="eyebrow" style="color:var(--chaud)">Question pour la classe</div><div class="q">${esc(q[0])}</div>
+    <button class="btn" data-act="answer">Afficher la réponse</button><div class="a" hidden>${esc(q[1])}</div></div>`;
+}
+function partHTML() {
+  if (!S.part || !PARTS[S.part]) return '';
+  const P = PARTS[S.part];
+  return `<div class="info"><h4>${esc(P.t)}</h4><ul>${P.d.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+}
+
+function renderPanel() {
+  if (S.tab === 'torche') return renderPanelTorche();
+  if (S.focus === 'overview') {
+    panel.innerHTML = `
+      <p class="eyebrow">Vue d'ensemble</p>
+      <h2>Quatre postes, deux façons de régler</h2>
+      <p class="lead">Clique sur un poste (ou sur son nom en bas de la vue) pour l'approcher, ouvrir son dévidoir et le régler dans le simulateur.</p>
+      <div class="tablewrap"><table class="compare">
+        <tr><th>Poste</th><th>Réglage</th><th>Dévidoir</th><th>Pulsé</th></tr>
+        ${POSTES.map(p => `<tr><td><b>${esc(p.court)}</b></td><td>${p.type === 'syn' ? '<span class="pill syn">Synergique</span>' : '<span class="pill man">Manuel</span>'}</td>
+          <td>${p.compact ? 'Intégré' : 'Séparé'}</td><td>${p.pulse ? 'Oui' : 'Non'}</td></tr>`).join('')}
+      </table></div>
+      <h3>Synergique</h3>
+      <p>On choisit un <b>programme</b> (matériau, Ø de fil, gaz), puis on règle <b>un seul paramètre</b> : l'épaisseur ou la vitesse de fil. Le poste calcule la tension. On corrige l'arc à l'oreille.</p>
+      <h3>Manuel à commutateurs</h3>
+      <p>Le soudeur règle tout : la <b>vitesse de fil</b> (donc l'intensité) et la <b>tension</b> (commutateurs grossier et fin). Il s'aide du tableau de la fiche atelier.</p>
+      ${quizHTML(QUIZ_GENERAL.overview)}
+      ${partHTML()}
+      <p class="note">Modèles 3D schématiques : formes et couleurs simplifiées, ce ne sont pas des reproductions exactes des postes. Les réglages viennent de la fiche atelier (fil acier Ø 1,0, Ferroline C8) et restent des valeurs de départ à valider sur une chute.</p>`;
+    return;
+  }
+  const p = POSTES.find(x => x.id === S.focus);
+  const s = S.sim[p.id];
+  const r = compute(p);
+  const fiche = Object.entries(p.fiche).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('');
+  const posBtns = POS.map((x, i) => `<option value="${i}" ${i === s.pos ? 'selected' : ''}>${esc(x.nom)}</option>`).join('');
+  const epBtns = EPS.map((x, i) => `<option value="${i}" ${i === s.ep ? 'selected' : ''}>${esc(x)} mm</option>`).join('');
+  let controls = '';
+  if (p.type === 'syn') {
+    controls += p.pulse ? `<div class="field"><label>Mode</label></div><div class="seg" role="group" aria-label="Mode">
+        <button data-pulse="0" aria-pressed="${!s.pulse}">Court-circuit synergique</button><button data-pulse="1" aria-pressed="${s.pulse}">Pulsé</button></div>` : '';
+    controls += `<div class="slider"><div class="top"><label for="corr">Correction d'arc</label><output>${s.corr > 0 ? '+' : ''}${s.corr}</output></div>
+      <input type="range" id="corr" min="-8" max="8" step="1" value="${s.corr}"></div>`;
+    if (p.id === 'powertec') controls += `<div class="slider"><div class="top"><label for="induct">Inductance (dur ↔ doux)</label><output>${s.induct > 0 ? '+' : ''}${s.induct}</output></div>
+      <input type="range" id="induct" min="-5" max="5" step="1" value="${s.induct}"></div>`;
+  } else {
+    controls += `<div class="slider"><div class="top"><label for="wfs">Vitesse de fil</label><output>${s.wfs.toFixed(1).replace('.', ',')} m/min</output></div>
+      <input type="range" id="wfs" min="1.5" max="12" step="0.1" value="${s.wfs}"></div>
+      <div class="field"><label>Commutateur grossier</label></div><div class="seg" role="group" aria-label="Commutateur grossier">
+        <button data-g="1" aria-pressed="${s.g === 1}">1</button><button data-g="2" aria-pressed="${s.g === 2}">2</button></div>
+      <div class="slider"><div class="top"><label for="fin">Commutateur fin</label><output>${s.f}</output></div>
+      <input type="range" id="fin" min="1" max="10" step="1" value="${s.f}"></div>`;
+  }
+  const row = r.row;
+  const cible = row ? `${row[0]} – ${row[1]} A · ${String(row[2]).replace('.', ',')} – ${String(row[3]).replace('.', ',')} V${row[4] ? ' · ' + row[4] : ''}` : 'à éviter (collage)';
+  const gorge = r.epn >= 10 ? '0,7 × e' : (Math.round(0.7 * r.epn * 2) / 2).toString().replace('.', ',') + ' mm';
+  panel.innerHTML = `
+    <p class="eyebrow">${p.type === 'syn' ? 'Poste synergique' : 'Poste manuel'}</p>
+    <h2>${esc(p.nom)}</h2>
+    <dl class="kv">${fiche}</dl>
+    <div class="ctl"><button class="btn" data-act="door" aria-pressed="${s.door}">${s.door ? 'Fermer' : 'Ouvrir'} le dévidoir</button>
+      <button class="btn" data-act="overview">Retour aux 4 postes</button></div>
+    ${quizHTML(p.quiz)}
+    <h3>Simulateur de réglage</h3>
+    <div class="sim">
+      <div class="row">
+        <div class="field"><label for="ep">Épaisseur</label><select id="ep">${epBtns}</select></div>
+        <div class="field"><label for="pos">Position</label><select id="pos">${posBtns}</select></div>
+      </div>
+      <p class="small" style="margin:-2px 0 8px">Fiche atelier : <b style="color:var(--fg)">${cible}</b> · gorge a ≈ ${gorge}</p>
+      ${controls}
+      <div class="readout">
+        <div><b id="ro-w">${r.wfs.toFixed(1).replace('.', ',')}</b><span>m/min</span></div>
+        <div><b id="ro-i">${Math.round(r.I)}</b><span>A</span></div>
+        <div><b id="ro-u">${r.U.toFixed(1).replace('.', ',')}</b><span>V</span></div>
+      </div>
+      <canvas id="arcview" width="720" height="340" aria-label="Animation du transfert de métal"></canvas>
+      <div id="sim-dyn">${dynHTML(r)}</div>
+      <p class="small" style="margin-top:8px">${p.type === 'syn' ? "La synergie calcule l'intensité et la tension à partir de l'épaisseur. Les valeurs affichées sont celles de la fiche atelier, pas celles du programme réel du poste." : "Tension simulée : sur le vrai poste, repérer la position des commutateurs qui donne le bon grésillement, puis la noter sur la fiche."}</p>
+    </div>
+    ${partHTML()}
+    <p class="note">Modèle 3D schématique, pas une reproduction exacte du poste. Clique sur une légende ou sur une pièce pour sa fiche.</p>`;
+  bindPanel(p);
+  arcState = r;
+}
+
+function dynHTML(r) {
+  return `<p class="small" style="margin:6px 0 0">Transfert : <b style="color:var(--fg)">${MODE_NOM[r.mode]}</b> · Arc : <b style="color:var(--fg)">${r.arc === 'bon' ? 'bonne longueur' : r.arc === 'court' ? 'trop court' : 'trop long'}</b> · On entend : <b style="color:var(--fg)">${r.son}</b> · animation au ralenti</p>
+      ${r.msgs.map(([lv, m]) => `<div class="verdict v-${lv}"><span class="dot"></span><span>${esc(m)}</span></div>`).join('')}`;
+}
+// mise à jour sans reconstruire les curseurs (sinon le glisser s'interrompt)
+function updateLive() {
+  const p = POSTES.find(x => x.id === S.focus); if (!p) return;
+  const s = S.sim[p.id], r = compute(p);
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('ro-w', r.wfs.toFixed(1).replace('.', ',')); set('ro-i', Math.round(r.I)); set('ro-u', r.U.toFixed(1).replace('.', ','));
+  const out = (id, v) => { const el = document.getElementById(id); if (el && el.previousElementSibling) el.parentElement.querySelector('output').textContent = v; };
+  out('corr', (s.corr > 0 ? '+' : '') + s.corr); out('induct', (s.induct > 0 ? '+' : '') + s.induct);
+  out('wfs', s.wfs.toFixed(1).replace('.', ',') + ' m/min'); out('fin', s.f);
+  const d = document.getElementById('sim-dyn'); if (d) d.innerHTML = dynHTML(r);
+  arcState = r; updateDisplays();
+}
+function bindPanel(p) {
+  const s = S.sim[p.id];
+  const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+  on('ep', 'change', e => { s.ep = +e.target.value; refresh(); });
+  on('pos', 'change', e => { s.pos = +e.target.value; refresh(); });
+  on('corr', 'input', e => { s.corr = +e.target.value; updateLive(); });
+  on('induct', 'input', e => { s.induct = +e.target.value; updateLive(); });
+  on('wfs', 'input', e => { s.wfs = +e.target.value; updateLive(); });
+  on('fin', 'input', e => { s.f = +e.target.value; updateLive(); });
+  panel.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { s.g = +b.dataset.g; refresh(); });
+  panel.querySelectorAll('[data-pulse]').forEach(b => b.onclick = () => { s.pulse = b.dataset.pulse === '1'; refresh(); });
+}
+panel.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'answer') { b.nextElementSibling.hidden = false; b.remove(); }
+  if (a === 'overview') goFocus('overview');
+  if (a === 'door') { const s = S.sim[S.focus]; s.door = !s.door; renderPanel(); }
+  if (a === 'explode') { S.torch.explode = S.torch.explode > 0.5 ? 0 : 1; renderPanel(); }
+  if (a === 'coupe') { S.torch.coupe = !S.torch.coupe; renderPanel(); }
+  if (a === 'gaine') { S.torch.gaine = S.torch.gaine === 'acier' ? 'teflon' : 'acier'; buildCutaway(); renderPanel(); }
+  if (a === 'eau') { S.torch.eau = !S.torch.eau; buildCutaway(); renderPanel(); }
+  if (a === 'trigger') { S.torch.trigger = !S.torch.trigger; renderPanel(); }
+});
+// rafraîchir en gardant le focus du curseur
+function refresh(keepFocus) {
+  const id = document.activeElement && document.activeElement.id;
+  renderPanel();
+  if (id) { const el = document.getElementById(id); if (el) el.focus(); }
+  updateDisplays();
+}
+
+function renderPanelTorche() {
+  const t = S.torch;
+  panel.innerHTML = `
+    <p class="eyebrow">La torche et son faisceau</p>
+    <h2>Torche MIG-MAG refroidie par air</h2>
+    <p class="lead">Fais tourner la vue, éclate la tête de torche et regarde l'intérieur du faisceau. Clique sur une pièce pour sa fiche.</p>
+    <div class="ctl">
+      <button class="btn" data-act="explode" aria-pressed="${t.explode > 0.5}">${t.explode > 0.5 ? 'Remonter' : 'Éclater'} la tête</button>
+      <button class="btn" data-act="coupe" aria-pressed="${t.coupe}">Coupe du faisceau</button>
+      <button class="btn" data-act="trigger" aria-pressed="${t.trigger}">${t.trigger ? 'Relâcher' : 'Appuyer sur'} la gâchette</button>
+    </div>
+    <div class="ctl">
+      <button class="btn" data-act="gaine" aria-pressed="${t.gaine === 'teflon'}">Gaine : ${t.gaine === 'acier' ? 'acier (fil acier)' : 'téflon (fil alu / inox)'}</button>
+      <button class="btn" data-act="eau" aria-pressed="${t.eau}">Refroidissement : ${t.eau ? 'eau' : 'air'}</button>
+    </div>
+    <h3>De l'avant vers l'arrière</h3>
+    <div class="tablewrap"><table class="compare">
+      <tr><th>Pièce</th><th>Rôle</th></tr>
+      <tr><td><b>Buse gaz</b></td><td>Dirige le gaz sur le bain</td></tr>
+      <tr><td><b>Tube contact</b></td><td>Donne le courant au fil (Ø = Ø fil)</td></tr>
+      <tr><td><b>Support / diffuseur</b></td><td>Porte le tube contact, répartit le gaz</td></tr>
+      <tr><td><b>Isolant</b></td><td>Isole la buse du courant</td></tr>
+      <tr><td><b>Col de cygne</b></td><td>Guide fil, gaz et courant</td></tr>
+      <tr><td><b>Poignée, gâchette</b></td><td>Commande (2 temps / 4 temps)</td></tr>
+      <tr><td><b>Faisceau</b></td><td>Gaine + fil, gaz, cuivre, fils de commande${t.eau ? ', eau aller / retour' : ''}</td></tr>
+      <tr><td><b>Connecteur Euro</b></td><td>Branche tout sur le poste en un raccord</td></tr>
+    </table></div>
+    ${quizHTML(QUIZ_GENERAL.torche)}
+    ${partHTML()}
+    <p class="note">Coupe schématique de la construction la plus courante des faisceaux refroidis par air (gaz autour de la gaine, cuivre autour du tuyau). Selon les marques, la disposition intérieure peut varier.</p>`;
+}
+
+/* =====================================================================
+   3D : MOTEUR
+   ===================================================================== */
+const canvas = document.getElementById('c');
+const viewer = document.getElementById('viewer');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: false });
+} catch (e) {
+  document.getElementById('nogl').style.display = 'flex';
+}
+const hasGL = !!renderer;
+if (hasGL) {
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+}
+const camera = new THREE.PerspectiveCamera(38, 1, 0.02, 100);
+const controls = hasGL ? new OrbitControls(camera, canvas) : null;
+if (controls) { controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxPolarAngle = Math.PI * 0.49; controls.minDistance = 0.35; controls.maxDistance = 14; }
+
+const scenes = { postes: new THREE.Scene(), torche: new THREE.Scene() };
+let envTex = null;
+if (hasGL) {
+  const pm = new THREE.PMREMGenerator(renderer);
+  envTex = pm.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+}
+for (const sc of Object.values(scenes)) {
+  sc.background = new THREE.Color(0x0e1316);
+  sc.environment = envTex;
+  sc.add(new THREE.HemisphereLight(0xcfe6ff, 0x1a1410, 0.55));
+  const key = new THREE.DirectionalLight(0xffffff, 1.6);
+  key.position.set(3, 5, 4); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -5; key.shadow.camera.right = 5; key.shadow.camera.top = 4; key.shadow.camera.bottom = -3;
+  key.shadow.bias = -0.0004;
+  sc.add(key);
+  const rim = new THREE.DirectionalLight(0x9fd8ff, 0.5); rim.position.set(-4, 3, -3); sc.add(rim);
+}
+
+// matériaux
+const mat = (color, roughness = 0.5, metalness = 0.1, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+const M = {
+  body: mat(0x2c353b, 0.42, 0.35), body2: mat(0x3a454c, 0.45, 0.35), panel: mat(0x15191c, 0.55, 0.2),
+  black: mat(0x0d0f10, 0.6, 0.1), rubber: mat(0x161616, 0.9, 0), steel: mat(0xb9c2c8, 0.28, 0.95), chrome: mat(0xdfe5ea, 0.15, 1),
+  brass: mat(0xc9a14a, 0.3, 1), copper: mat(0xc0703a, 0.32, 1), white: mat(0xe9e6df, 0.6, 0), floor: mat(0x30363a, 0.85, 0.05),
+  bottle: mat(0x6f7a80, 0.4, 0.5), shoulder: mat(0x3fbf3a, 0.45, 0.2), knob: mat(0x202427, 0.4, 0.2), red: mat(0xc0392b, 0.5, 0.1),
+  blueHose: mat(0x2a6fb5, 0.6, 0), redHose: mat(0xb8392b, 0.6, 0), gasHose: mat(0x2f8f4f, 0.6, 0),
+};
+
+// sol d'atelier
+{
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#3a4146'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 9000; i++) { const v = 50 + Math.random() * 30; g.fillStyle = `rgba(${v},${v + 6},${v + 10},0.25)`; g.fillRect(Math.random() * 512, Math.random() * 512, 2, 2); }
+  g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 3; g.strokeRect(0, 0, 512, 512);
+  const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(8, 8); tex.colorSpace = THREE.SRGBColorSpace;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, metalness: 0.05 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
+  scenes.postes.add(floor);
+  // marquage jaune de zone
+  const zone = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 0.06), mat(0xe0b020, 0.6, 0));
+  zone.rotation.x = -Math.PI / 2; zone.position.set(0, 0.002, 1.05); scenes.postes.add(zone);
+}
+
+function box(w, h, d, m, r = 0) {
+  const g = r > 0 ? new RoundedBoxGeometry(w, h, d, 3, r) : new THREE.BoxGeometry(w, h, d);
+  const o = new THREE.Mesh(g, m); o.castShadow = true; o.receiveShadow = true; return o;
+}
+function cyl(rt, rb, h, m, seg = 40) { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); o.castShadow = true; o.receiveShadow = true; return o; }
+function tube(points, r, m, seg = 120, rs = 14) {
+  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+  const o = new THREE.Mesh(new THREE.TubeGeometry(curve, seg, r, rs, false), m); o.castShadow = true; return o;
+}
+function tag(obj, part) { obj.traverse(o => { if (o.isMesh) o.userData.part = part; }); return obj; }
+
+// textures d'écran (dessinées à chaque changement de réglage)
+function makeScreen(w, h) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  return { c, g: c.getContext('2d'), tex };
+}
+
+/* --------------------------- un poste --------------------------- */
+const posteObjs = {};   // id -> {group, anchors, door, screen, knobs...}
+function buildPoste(p, x) {
+  const G = new THREE.Group(); G.position.x = x; scenes.postes.add(G);
+  const o = { p, group: G, anchors: [], knobs: {} };
+  const W = 0.5, D = 0.9, H = p.compact ? 0.74 : 0.62, y0 = 0.14;
+  const accent = mat(p.accent, 0.45, 0.25);
+
+  // châssis et roues
+  const base = box(W + 0.04, 0.05, D + 0.28, M.black, 0.01); base.position.set(0, y0 - 0.02, -0.1); G.add(base);
+  for (const sx of [-1, 1]) {
+    const wh = cyl(0.11, 0.11, 0.05, M.rubber); wh.rotation.z = Math.PI / 2; wh.position.set(sx * (W / 2 + 0.03), 0.11, -0.38); G.add(wh);
+    const hub = cyl(0.045, 0.045, 0.055, M.steel); hub.rotation.z = Math.PI / 2; hub.position.copy(wh.position); G.add(hub);
+    const cs = cyl(0.045, 0.045, 0.035, M.rubber); cs.rotation.z = Math.PI / 2; cs.position.set(sx * (W / 2 - 0.06), 0.045, 0.36); G.add(cs);
+    const fk = box(0.02, 0.07, 0.03, M.steel); fk.position.set(sx * (W / 2 - 0.06), 0.085, 0.36); G.add(fk);
+  }
+  // caisson : si compact, la partie haute gauche est un logement dévidoir fermé par une porte
+  const cav = p.compact ? 0.21 : 0;
+  const lowH = p.compact ? H * 0.45 : H;
+  const low = box(W, lowH, D, M.body, 0.022); low.position.set(0, y0 + lowH / 2, 0); G.add(tag(low, 'generateur'));
+  if (p.compact) {
+    const upH = H - lowH;
+    const up = box(W - cav, upH, D, M.body, 0.022); up.position.set(cav / 2, y0 + lowH + upH / 2, 0); G.add(tag(up, 'generateur'));
+    const roof = box(cav + 0.02, 0.02, D, M.body, 0.008); roof.position.set(-W / 2 + cav / 2, y0 + H - 0.01, 0); G.add(roof);
+    const backw = box(cav, upH, 0.02, M.body); backw.position.set(-W / 2 + cav / 2, y0 + lowH + upH / 2, -D / 2 + 0.01); G.add(backw);
+    const frontw = box(cav, upH, 0.02, M.body); frontw.position.set(-W / 2 + cav / 2, y0 + lowH + upH / 2, D / 2 - 0.01); G.add(frontw);
+    const inner = box(0.01, upH - 0.02, D - 0.04, M.panel); inner.position.set(-W / 2 + cav - 0.005, y0 + lowH + upH / 2, 0); G.add(inner);
+  }
+  // bandes d'identification (couleur arbitraire, pas celle du constructeur)
+  for (const sx of [-1, 1]) { const b = box(0.004, 0.035, D * 0.94, accent); b.position.set(sx * (W / 2 + 0.002), y0 + 0.07, 0); G.add(b); }
+  // poignées
+  for (const sz of [-1, 1]) {
+    const hd = tube([[-W / 2 + 0.06, y0 + H, sz * 0.36], [-W / 2 + 0.08, y0 + H + 0.08, sz * 0.36], [W / 2 - 0.08, y0 + H + 0.08, sz * 0.36], [W / 2 - 0.06, y0 + H, sz * 0.36]], 0.012, M.black, 40, 10);
+    G.add(hd);
+  }
+  // façade
+  const fz = D / 2;
+  const face = box(W - 0.05, H - 0.06, 0.012, M.panel, 0.006); face.position.set(0, y0 + H / 2, fz + 0.004); G.add(tag(face, 'generateur'));
+  const topY = y0 + H - 0.16;
+  // interface
+  if (p.ui === 'screen') {
+    o.screen = makeScreen(640, 400);
+    const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.13), new THREE.MeshBasicMaterial({ map: o.screen.tex, toneMapped: false }));
+    sc.position.set(0, topY + 0.02, fz + 0.012); G.add(tag(sc, 'ecran'));
+    const bez = box(0.235, 0.155, 0.01, M.black, 0.006); bez.position.set(0, topY + 0.02, fz + 0.007); G.add(tag(bez, 'ecran'));
+    o.anchors.push(['ecran', 'Écran tactile', 'programme, m/min, A, V', [0, topY + 0.07, fz + 0.015], 'part']);
+    for (const [k, kx] of [['bouton', -0.07], ['correction', 0.07]]) {
+      const kn = knob(0.026); kn.position.set(kx, topY - 0.1, fz + 0.012); G.add(tag(kn, k)); o.knobs[k] = kn;
+    }
+    o.anchors.push(['bouton', 'Bouton principal', "épaisseur → le poste calcule", [-0.07, topY - 0.1, fz + 0.03], 'in']);
+    o.anchors.push(['correction', "Correction d'arc", 'et inductance', [0.07, topY - 0.1, fz + 0.03], 'in']);
+  } else if (p.ui === 'led') {
+    o.screen = makeScreen(640, 200);
+    const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.094), new THREE.MeshBasicMaterial({ map: o.screen.tex, toneMapped: false }));
+    sc.position.set(0, topY + 0.05, fz + 0.012); G.add(tag(sc, 'ecran'));
+    const bez = box(0.32, 0.11, 0.01, M.black, 0.005); bez.position.set(0, topY + 0.05, fz + 0.007); G.add(tag(bez, 'ecran'));
+    o.anchors.push(['ecran', 'Afficheurs', 'vitesse de fil, A, V', [0, topY + 0.09, fz + 0.015], 'part']);
+    for (const [k, kx] of [['bouton', -0.1], ['correction', 0.1]]) {
+      const kn = knob(0.03); kn.position.set(kx, topY - 0.07, fz + 0.012); G.add(tag(kn, k)); o.knobs[k] = kn;
+    }
+    for (let i = 0; i < 4; i++) { const k = box(0.025, 0.014, 0.008, M.knob, 0.003); k.position.set(-0.045 + i * 0.03, topY - 0.07, fz + 0.012); G.add(tag(k, 'ecran')); }
+    o.anchors.push(['bouton', 'Bouton principal', 'vitesse de fil ou épaisseur', [-0.1, topY - 0.07, fz + 0.03], 'in']);
+    o.anchors.push(['correction', "Réglage fin de l'arc", '±', [0.1, topY - 0.07, fz + 0.03], 'in']);
+  } else {
+    // commutateurs + potentiomètre
+    o.screen = null;
+    const pl = box(0.36, 0.2, 0.008, M.black, 0.005); pl.position.set(0, topY - 0.02, fz + 0.008); G.add(pl);
+    const s1 = selector(0.038); s1.position.set(-0.11, topY - 0.02, fz + 0.014); G.add(tag(s1, 'commut')); o.knobs.g = s1;
+    const s2 = selector(0.038); s2.position.set(0.0, topY - 0.02, fz + 0.014); G.add(tag(s2, 'commut')); o.knobs.f = s2;
+    const kn = knob(0.03); kn.position.set(0.11, topY - 0.02, fz + 0.014); G.add(tag(kn, 'bouton')); o.knobs.wfs = kn;
+    o.anchors.push(['commut', 'Commutateurs de tension', 'grossier puis fin', [-0.055, topY + 0.03, fz + 0.03], 'in']);
+    o.anchors.push(['bouton', 'Vitesse de fil', 'potentiomètre, m/min', [0.11, topY - 0.02, fz + 0.03], 'in']);
+  }
+  // interrupteur
+  const sw = cyl(0.03, 0.03, 0.02, M.black); sw.rotation.x = Math.PI / 2; sw.position.set(W / 2 - 0.07, y0 + H - 0.07, fz + 0.012); G.add(tag(sw, 'interrupteur'));
+  const swh = box(0.045, 0.012, 0.012, M.red, 0.003); swh.position.set(W / 2 - 0.07, y0 + H - 0.07, fz + 0.025); G.add(tag(swh, 'interrupteur'));
+  // raccord Euro et prise de masse
+  let euroPos;
+  if (p.compact) {
+    euroPos = new THREE.Vector3(-0.1, y0 + 0.2, fz + 0.012);
+    const eu = euro(); eu.position.copy(euroPos); G.add(tag(eu, 'euro'));
+    o.anchors.push(['euro', 'Prise torche', 'raccord Euro', [euroPos.x, euroPos.y, euroPos.z + 0.03], 'part']);
+  }
+  const ms = cyl(0.022, 0.022, 0.03, M.black); ms.rotation.x = Math.PI / 2; ms.position.set(0.12, y0 + 0.2, fz + 0.02); G.add(tag(ms, 'masse'));
+  const msr = cyl(0.012, 0.012, 0.032, M.brass); msr.rotation.x = Math.PI / 2; msr.position.copy(ms.position); msr.position.z += 0.002; G.add(tag(msr, 'masse'));
+  if (p.id === 'neomig') {
+    const ms2 = ms.clone(); ms2.position.x = 0.19; G.add(ms2);
+  }
+  o.anchors.push(['masse', 'Prise de masse', p.id === 'neomig' ? 'prises de self' : '', [0.12, y0 + 0.2, fz + 0.04], 'part']);
+
+  // dévidoir
+  let feedBase;
+  if (p.compact) {
+    feedBase = new THREE.Vector3(-W / 2 + 0.105, y0 + lowH, 0);
+  } else {
+    // dévidoir séparé posé sur le générateur
+    const dv = new THREE.Group(); dv.position.set(0, y0 + H + 0.03, -0.02); G.add(dv);
+    const plat = cyl(0.2, 0.2, 0.02, M.black); plat.position.y = 0.0; dv.add(plat);
+    const cw = 0.3, ch = 0.36, cd = 0.62;
+    const cbody = box(cw - 0.2, ch, cd, M.body2, 0.018); cbody.position.set(0.1, ch / 2 + 0.01, 0); dv.add(tag(cbody, 'devidoir'));
+    const croof = box(cw, 0.02, cd, M.body2, 0.008); croof.position.set(0, ch + 0.01, 0); dv.add(croof);
+    const cfl = box(cw, 0.02, cd, M.body2, 0.008); cfl.position.set(0, 0.02, 0); dv.add(cfl);
+    for (const sz of [-1, 1]) { const w2 = box(cw, ch, 0.02, M.body2); w2.position.set(0, ch / 2 + 0.01, sz * (cd / 2 - 0.01)); dv.add(w2); }
+    const hd = tube([[-0.08, ch + 0.02, -0.15], [-0.06, ch + 0.1, -0.15], [0.06, ch + 0.1, -0.15], [0.08, ch + 0.02, -0.15]], 0.011, M.black, 30, 10); dv.add(hd);
+    for (const sx of [-1, 1]) { const b = box(0.004, 0.03, cd * 0.9, accent); b.position.set(sx * (cw / 2 + 0.002), 0.06, 0); dv.add(b); }
+    euroPos = new THREE.Vector3(0, y0 + H + 0.03 + 0.12, -0.02 + cd / 2 + 0.012);
+    const eu = euro(); eu.position.copy(euroPos); G.add(tag(eu, 'euro'));
+    // petite façade du dévidoir
+    const dface = box(cw - 0.03, ch - 0.06, 0.01, M.panel, 0.005); dface.position.set(0, ch / 2 + 0.01, cd / 2 + 0.002); dv.add(dface);
+    const dk = knob(0.022); dk.position.set(0.07, ch - 0.07, cd / 2 + 0.008); dv.add(tag(dk, 'bouton'));
+    // faisceau intermédiaire
+    G.add(tube([[0.08, y0 + H + 0.2, -0.3], [0.2, y0 + H + 0.05, -0.5], [0.15, y0 + H - 0.2, -0.47], [0.15, y0 + 0.4, -0.46]], 0.018, M.rubber, 60, 12));
+    o.anchors.push(['euro', 'Prise torche', 'sur le dévidoir', [euroPos.x, euroPos.y, euroPos.z + 0.03], 'part']);
+    feedBase = new THREE.Vector3(-cw / 2 + 0.105, y0 + H + 0.05, -0.02);
+    o.dvGroup = dv;
+  }
+  // intérieur du dévidoir : bobine, galets, fil
+  const inside = new THREE.Group(); inside.position.copy(feedBase); G.add(inside); o.inside = inside;
+  const spoolR = 0.15, spoolW = 0.1;
+  const spool = new THREE.Group();
+  const flange = cyl(spoolR, spoolR, 0.008, mat(0x2a2f33, 0.5, 0.2), 48);
+  const f1 = flange.clone(); f1.rotation.z = Math.PI / 2; f1.position.x = -spoolW / 2; spool.add(f1);
+  const f2 = flange.clone(); f2.rotation.z = Math.PI / 2; f2.position.x = spoolW / 2; spool.add(f2);
+  const wound = cyl(spoolR - 0.012, spoolR - 0.012, spoolW - 0.01, mat(0xb26b3c, 0.35, 0.85), 48); wound.rotation.z = Math.PI / 2; spool.add(wound);
+  const hubS = cyl(0.03, 0.03, spoolW + 0.04, M.steel); hubS.rotation.z = Math.PI / 2; spool.add(hubS);
+  const bobZ = p.compact ? -0.18 : -0.1;
+  spool.position.set(0, (p.compact ? 0.2 : 0.2), bobZ); inside.add(tag(spool, 'devidoir')); o.spool = spool;
+  // platine et galets
+  const plate = box(0.012, 0.14, 0.16, M.panel, 0.004); plate.position.set(0.04, 0.12, p.compact ? 0.17 : 0.16); inside.add(tag(plate, 'devidoir'));
+  o.rolls = [];
+  for (const [dy, dz] of [[0.06, 0.12], [0.06, 0.2], [0.17, 0.12], [0.17, 0.2]]) {
+    const r = cyl(0.026, 0.026, 0.016, M.steel, 28); r.rotation.z = Math.PI / 2; r.position.set(0.015, dy + 0.0 + (dy > 0.1 ? -0.035 : 0.035) + 0.05, dz + (p.compact ? 0.0 : -0.01)); inside.add(tag(r, 'devidoir')); o.rolls.push(r);
+  }
+  const wire = tube([[0, 0.2 + spoolR - 0.02, bobZ + 0.02], [0.015, 0.14, 0.05], [0.015, 0.14, 0.12], [0.015, 0.14, 0.3], [0.015, 0.14, p.compact ? 0.44 : 0.31]], 0.0025, M.copper, 60, 6);
+  inside.add(tag(wire, 'devidoir'));
+  o.anchors.push(['devidoir', 'Dévidoir', 'bobine + galets', [feedBase.x - 0.02, feedBase.y + 0.2, feedBase.z + 0.05], 'out']);
+
+  // porte du dévidoir (charnière à l'arrière)
+  const doorH = p.compact ? H - lowH - 0.02 : 0.34, doorD = p.compact ? D - 0.04 : 0.6;
+  const pivot = new THREE.Group();
+  if (p.compact) pivot.position.set(-W / 2 - 0.006, y0 + lowH + (H - lowH) / 2, -D / 2 + 0.02);
+  else pivot.position.set(-0.15 - 0.006, y0 + H + 0.03 + 0.19, -0.02 - 0.3);
+  const door = box(0.012, doorH, doorD, M.body2, 0.006); door.position.set(0, 0, doorD / 2); pivot.add(tag(door, 'devidoir'));
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(doorD * 0.45, doorH * 0.5), new THREE.MeshStandardMaterial({ color: 0x0b1418, roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.55 }));
+  win.rotation.y = -Math.PI / 2; win.position.set(-0.007, 0.02, doorD * 0.35); pivot.add(win);
+  G.add(pivot); o.door = pivot; o.doorAngle = 0;
+
+  // bouteille, détendeur, chaîne
+  const bz = -D / 2 - 0.15, bx = 0;
+  const bot = cyl(0.1, 0.1, 1.1, M.bottle, 40); bot.position.set(bx, 0.05 + 0.55 + 0.05, bz); G.add(tag(bot, 'bouteille'));
+  const sh = new THREE.Mesh(new THREE.SphereGeometry(0.1, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), M.shoulder); sh.position.set(bx, 1.2, bz); sh.castShadow = true; G.add(tag(sh, 'bouteille'));
+  const neck = cyl(0.025, 0.03, 0.06, M.shoulder); neck.position.set(bx, 1.32, bz); G.add(tag(neck, 'bouteille'));
+  const valve = cyl(0.018, 0.018, 0.06, M.brass); valve.position.set(bx, 1.38, bz); G.add(tag(valve, 'detendeur'));
+  const reg = cyl(0.03, 0.03, 0.05, M.brass); reg.rotation.x = Math.PI / 2; reg.position.set(bx, 1.4, bz + 0.05); G.add(tag(reg, 'detendeur'));
+  for (const gx of [-0.05, 0.05]) {
+    const gg = cyl(0.03, 0.03, 0.022, M.chrome); gg.rotation.x = Math.PI / 2; gg.position.set(bx + gx, 1.44, bz + 0.07); G.add(tag(gg, 'detendeur'));
+    const dial = new THREE.Mesh(new THREE.CircleGeometry(0.026, 32), mat(0xf4f1e8, 0.6, 0)); dial.position.set(bx + gx, 1.44, bz + 0.082); G.add(tag(dial, 'detendeur'));
+  }
+  const fl = cyl(0.012, 0.012, 0.09, new THREE.MeshStandardMaterial({ color: 0xcfe8f5, roughness: 0.05, transparent: true, opacity: 0.6 })); fl.position.set(bx + 0.06, 1.36, bz + 0.03); G.add(tag(fl, 'detendeur'));
+  const chain = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.006, 8, 48), M.steel); chain.rotation.x = Math.PI / 2; chain.position.set(bx, 0.95, bz); G.add(chain);
+  const support = box(0.3, 0.6, 0.02, M.black, 0.005); support.position.set(0, 0.55, -D / 2 - 0.035); G.add(support);
+  const shelf = box(0.3, 0.02, 0.26, M.black); shelf.position.set(0, 0.04, bz); G.add(shelf);
+  G.add(tag(tube([[bx + 0.06, 1.31, bz + 0.03], [bx + 0.12, 1.1, bz + 0.0], [0.15, 0.9, -D / 2 - 0.02], [0.15, 0.7, -D / 2 + 0.002]], 0.006, M.gasHose, 50, 8), 'detendeur'));
+  o.anchors.push(['bouteille', 'Ferroline C8', 'Ar + 8 % CO₂', [bx, 0.9, bz + 0.1], 'gaz']);
+  o.anchors.push(['detendeur', 'Détendeur-débitmètre', 'l/min', [bx + 0.05, 1.47, bz + 0.09], 'gaz']);
+
+  // faisceau de torche accroché sur le côté droit
+  const e = euroPos;
+  const hookY = y0 + H + 0.02;
+  const pts = [[e.x, e.y, e.z + 0.02], [e.x, e.y - 0.02, e.z + 0.22], [e.x + 0.15, 0.06, fz + 0.45], [W / 2 + 0.15, 0.05, fz + 0.2], [W / 2 + 0.12, 0.3, 0.1], [W / 2 + 0.06, hookY - 0.05, 0.05], [W / 2 + 0.03, hookY, 0.0]];
+  const fz2 = tube(pts, 0.016, M.rubber, 160, 12); G.add(tag(fz2, 'faisceau'));
+  const hook = tube([[W / 2 - 0.02, hookY - 0.02, 0.0], [W / 2 + 0.05, hookY + 0.01, 0.0], [W / 2 + 0.07, hookY - 0.04, 0.0]], 0.006, M.steel, 20, 6); G.add(hook);
+  const torch = miniTorch(); torch.position.set(W / 2 + 0.05, hookY - 0.02, 0.0); torch.rotation.set(0, Math.PI / 2, -1.2); G.add(tag(torch, 'faisceau'));
+  o.anchors.push(['faisceau', 'Faisceau de torche', '', [W / 2 + 0.15, 0.08, fz + 0.2], 'part']);
+  // câble et pince de masse
+  const mp = [0.12, y0 + 0.2, fz + 0.04];
+  G.add(tag(tube([mp, [0.14, 0.1, fz + 0.2], [0.05, 0.02, fz + 0.45], [-0.15, 0.02, fz + 0.6]], 0.012, M.rubber, 60, 10), 'pince'));
+  const clamp = box(0.09, 0.03, 0.035, M.copper, 0.008); clamp.position.set(-0.2, 0.02, fz + 0.62); clamp.rotation.y = 0.5; G.add(tag(clamp, 'pince'));
+
+  // ancre du titre
+  o.titleAnchor = new THREE.Vector3(0, p.compact ? y0 + H + 0.22 : y0 + H + 0.55, 0.0);
+  posteObjs[p.id] = o;
+  return o;
+}
+function knob(r) {
+  const g = new THREE.Group();
+  const k = cyl(r, r * 1.08, 0.025, M.knob, 32); k.rotation.x = Math.PI / 2; k.position.z = 0.012; g.add(k);
+  const cap = cyl(r * 0.7, r * 0.7, 0.004, mat(0x3b4247, 0.35, 0.6), 32); cap.rotation.x = Math.PI / 2; cap.position.z = 0.026; g.add(cap);
+  const ind = box(r * 0.12, r * 0.75, 0.004, mat(0xf2a03a, 0.4, 0)); ind.position.set(0, r * 0.45, 0.029); g.add(ind);
+  return g;
+}
+function selector(r) {
+  const g = new THREE.Group();
+  const ring = new THREE.Mesh(new THREE.RingGeometry(r * 1.05, r * 1.5, 40), mat(0x30373b, 0.5, 0.2)); ring.position.z = 0.002; g.add(ring);
+  for (let i = 0; i < 10; i++) {
+    const a = -2.2 + i * (4.4 / 9);
+    const t = box(0.003, 0.008, 0.002, mat(0xdfe5ea, 0.5, 0)); t.position.set(Math.sin(a) * r * 1.3, Math.cos(a) * r * 1.3, 0.004); t.rotation.z = -a; g.add(t);
+  }
+  const k = cyl(r, r, 0.02, M.knob, 32); k.rotation.x = Math.PI / 2; k.position.z = 0.01; g.add(k);
+  const bar = box(r * 0.35, r * 1.9, 0.018, mat(0x262c30, 0.4, 0.3), 0.004); bar.position.z = 0.025; g.add(bar);
+  const ind = box(r * 0.12, r * 0.6, 0.004, mat(0xf2a03a, 0.4, 0)); ind.position.set(0, r * 0.62, 0.036); g.add(ind);
+  g.userData.rot = new THREE.Group();
+  return g;
+}
+function euro() {
+  const g = new THREE.Group();
+  const b = cyl(0.03, 0.03, 0.02, M.black); b.rotation.x = Math.PI / 2; g.add(b);
+  const n = cyl(0.022, 0.022, 0.025, M.brass, 6); n.rotation.x = Math.PI / 2; n.position.z = 0.015; g.add(n);
+  const c = cyl(0.008, 0.008, 0.03, M.copper); c.rotation.x = Math.PI / 2; c.position.z = 0.02; g.add(c);
+  return g;
+}
+function miniTorch() {
+  const g = new THREE.Group();
+  const h = new THREE.Mesh(new THREE.CapsuleGeometry(0.02, 0.1, 6, 16), M.black); h.rotation.z = Math.PI / 2; g.add(h);
+  const neck = tube([[0.07, 0, 0], [0.12, 0, 0], [0.16, -0.03, 0], [0.19, -0.07, 0]], 0.009, M.black, 20, 10); g.add(neck);
+  const n = cyl(0.016, 0.012, 0.05, M.chrome); n.position.set(0.205, -0.095, 0); n.rotation.z = 0.7; g.add(n);
+  return g;
+}
+
+/* ----------------------- disposition des 4 postes ----------------------- */
+const SPACING = 1.55;
+if (hasGL) POSTES.forEach((p, i) => buildPoste(p, (i - 1.5) * SPACING));
+/* V149 : fiche de sécurité au poste MIG-MAG (AC-FSP038-01, refaite par l'application) sur un panneau à gauche des postes — emplacement à confirmer */
+if (hasGL && window.FSP149) {
+  const px = -1.5 * SPACING - 0.85, pz = 0.1;
+  const pied = cyl(0.018, 0.018, 1.5, M.steel); pied.position.set(px, 0.75, pz - 0.03); scenes.postes.add(pied);
+  const sabot = box(0.32, 0.03, 0.26, M.black, 0.005); sabot.position.set(px, 0.015, pz - 0.03); scenes.postes.add(sabot);
+  const pan = box(0.27, 0.36, 0.012, M.black, 0.004); pan.position.set(px, 1.32, pz - 0.012); scenes.postes.add(pan);
+  FSP149.ctx = { camera, controls, canvas };
+  FSP149.plaque({ n: '038', THREE, root: scenes.postes, camera, canvas, renderer, pos: [px, 1.32, pz], rot: [0, 0, 0] });
+}
+document.getElementById('btn-fsp').onclick = () => window.FSP149 && FSP149.open('038');
+
+/* --------------------------- écrans --------------------------- */
+function digits(g, x, y, txt, size, color) {
+  g.font = `700 ${size}px "JetBrains Mono", Consolas, monospace`; g.fillStyle = color; g.textBaseline = 'middle'; g.fillText(txt, x, y);
+}
+function updateDisplays() {
+  if (!hasGL) return;
+  for (const p of POSTES) {
+    const o = posteObjs[p.id]; if (!o) continue;
+    const s = S.sim[p.id], r = compute(p);
+    const fmt = (v, n = 1) => v.toFixed(n).replace('.', ',');
+    if (o.screen && p.ui === 'screen') {
+      const { g, c } = o.screen;
+      g.fillStyle = '#0b1a24'; g.fillRect(0, 0, c.width, c.height);
+      g.fillStyle = '#123247'; g.fillRect(0, 0, c.width, 70);
+      g.font = '600 30px Barlow, Arial'; g.fillStyle = '#cfefff'; g.textBaseline = 'middle';
+      g.fillText('MIG synergique · Acier Ø1,0 · Ar/CO₂', 22, 36);
+      g.font = '500 26px Barlow, Arial'; g.fillStyle = '#8fb8cc';
+      g.fillText('Épaisseur', 24, 112); g.fillText('m/min', 360, 112); g.fillText('A', 360, 222); g.fillText('V', 360, 322);
+      digits(g, 24, 190, `${EPS[s.ep]} mm`, 66, '#ffffff');
+      digits(g, 450, 112, fmt(r.wfs), 46, '#7fe0ff');
+      digits(g, 450, 222, String(Math.round(r.I)), 46, '#7fe0ff');
+      digits(g, 450, 322, fmt(r.U), 46, '#7fe0ff');
+      g.font = '500 24px Barlow, Arial'; g.fillStyle = '#8fb8cc';
+      g.fillText(`Correction ${s.corr > 0 ? '+' : ''}${s.corr}   ·   Inductance ${s.induct > 0 ? '+' : ''}${s.induct}`, 24, 290);
+      g.fillText(POS[s.pos].k, 24, 340);
+      o.screen.tex.needsUpdate = true;
+    } else if (o.screen) {
+      const { g, c } = o.screen;
+      g.fillStyle = '#050607'; g.fillRect(0, 0, c.width, c.height);
+      for (const [x0, label, val] of [[10, 'm/min', fmt(r.wfs)], [330, s.pulse ? 'V  PULSÉ' : 'V', fmt(r.U)]]) {
+        g.fillStyle = '#190707'; g.fillRect(x0, 18, 300, 130);
+        digits(g, x0 + 22, 86, val.padStart(4, ' '), 92, '#ff4a2e');
+        g.font = '600 26px Barlow, Arial'; g.fillStyle = '#c9d2d6'; g.fillText(label, x0 + 10, 176);
+      }
+      o.screen.tex.needsUpdate = true;
+    }
+    // position des boutons
+    if (o.knobs.bouton) o.knobs.bouton.rotation.z = -(p.type === 'syn' ? (s.ep / 7) : (s.wfs - 1.5) / 10.5) * 4.4 + 2.2;
+    if (o.knobs.correction) o.knobs.correction.rotation.z = -(s.corr / 8) * 2.2;
+    if (o.knobs.wfs) o.knobs.wfs.rotation.z = -((s.wfs - 1.5) / 10.5) * 4.4 + 2.2;
+    if (o.knobs.g) o.knobs.g.rotation.z = s.g === 1 ? 0.6 : -0.6;
+    if (o.knobs.f) o.knobs.f.rotation.z = 2.2 - (s.f - 1) * (4.4 / 9);
+  }
+}
+
+/* =====================================================================
+   TORCHE (scène 2)
+   ===================================================================== */
+const TT = { parts: {}, anchors: [] };
+function buildTorch() {
+  const sc = scenes.torche;
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(6, 64), mat(0x1b2226, 0.9, 0)); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.62; ground.receiveShadow = true; sc.add(ground);
+  const root = new THREE.Group(); sc.add(root); TT.root = root;
+  // connecteur Euro
+  const eu = new THREE.Group();
+  const nut = cyl(0.07, 0.07, 0.09, M.brass, 6); nut.rotation.z = Math.PI / 2; eu.add(nut);
+  const body = cyl(0.055, 0.06, 0.16, M.black, 32); body.rotation.z = Math.PI / 2; body.position.x = 0.12; eu.add(body);
+  const pin = cyl(0.016, 0.016, 0.08, M.brass); pin.rotation.z = Math.PI / 2; pin.position.x = -0.07; eu.add(pin);
+  for (const dz of [-0.04, 0.04]) { const pp = cyl(0.006, 0.006, 0.05, M.brass); pp.rotation.z = Math.PI / 2; pp.position.set(-0.06, 0.03, dz); eu.add(pp); }
+  eu.position.set(-1.35, 0.0, 0); root.add(tag(eu, 'euroT'));
+  TT.anchors.push(['euroT', 'Connecteur Euro', 'fil + gaz + courant + gâchette', [-1.42, 0.08, 0], 'part']);
+  // faisceau
+  const fpts = [[-1.2, 0, 0], [-0.9, 0.05, 0.1], [-0.55, 0.1, 0.05], [-0.25, 0.08, 0], [-0.08, 0.04, 0]];
+  const fx = tube(fpts, 0.04, M.rubber, 120, 20); root.add(tag(fx, 'faisceau'));
+  TT.anchors.push(['faisceau', 'Faisceau', '3 à 5 m en réalité', [-0.7, 0.12, 0.08], 'part']);
+  // poignée + gâchette
+  const handle = new THREE.Group(); root.add(handle);
+  const hcaps = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.26, 8, 24), M.black); hcaps.rotation.z = Math.PI / 2; hcaps.position.x = 0.12; hcaps.castShadow = true; handle.add(hcaps);
+  const grip = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.12, 8, 24), mat(0x262b2e, 0.95, 0)); grip.rotation.z = Math.PI / 2; grip.position.x = 0.1; handle.add(grip);
+  const trig = box(0.07, 0.03, 0.03, mat(0x9aa4aa, 0.4, 0.5), 0.008); trig.position.set(0.16, -0.055, 0); handle.add(trig); TT.trigger = trig;
+  tag(handle, 'poignee');
+  TT.anchors.push(['poignee', 'Poignée et gâchette', '2 temps / 4 temps', [0.12, -0.08, 0.02], 'in']);
+  // col de cygne
+  const neckCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0.3, 0, 0), new THREE.Vector3(0.42, 0, 0), new THREE.Vector3(0.52, -0.04, 0), new THREE.Vector3(0.6, -0.12, 0)]);
+  const neck = new THREE.Mesh(new THREE.TubeGeometry(neckCurve, 60, 0.022, 20, false), mat(0x1c1f21, 0.5, 0.3)); neck.castShadow = true; root.add(tag(neck, 'col'));
+  TT.anchors.push(['col', 'Col de cygne', '', [0.47, -0.01, 0.02], 'part']);
+  // tête (axe = tangente en bout de col)
+  const end = neckCurve.getPoint(1), dir = neckCurve.getTangent(1).normalize();
+  const head = new THREE.Group(); head.position.copy(end);
+  head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); root.add(head); TT.head = head; TT.dir = dir;
+  // pièces le long de +Y local
+  const mk = (geo, m, key, y) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; o.position.y = y; o.userData.base = y; head.add(tag(o, key)); TT.parts[key] = o; return o; };
+  mk(new THREE.CylinderGeometry(0.019, 0.019, 0.05, 32), M.brass, 'support', 0.025);
+  mk(new THREE.CylinderGeometry(0.026, 0.026, 0.03, 32), M.white, 'isolant', 0.035);
+  mk(new THREE.CylinderGeometry(0.0075, 0.0085, 0.075, 24), M.copper, 'tube', 0.075);
+  const nozzleProfile = [new THREE.Vector2(0.03, 0), new THREE.Vector2(0.031, 0.03), new THREE.Vector2(0.028, 0.08), new THREE.Vector2(0.022, 0.115), new THREE.Vector2(0.019, 0.115), new THREE.Vector2(0.025, 0.08), new THREE.Vector2(0.027, 0.03), new THREE.Vector2(0.027, 0)];
+  const nozzle = mk(new THREE.LatheGeometry(nozzleProfile, 48), new THREE.MeshStandardMaterial({ color: 0xc8a47a, roughness: 0.25, metalness: 1, side: THREE.DoubleSide }), 'buse', 0.02);
+  // fil sortant
+  const filM = mat(0xc77d45, 0.3, 0.9);
+  const fil = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.05, 12), filM); fil.position.y = 0.137; head.add(tag(fil, 'fil')); TT.fil = fil;
+  // arc + gaz
+  const arc = new THREE.PointLight(0x9fe3ff, 0, 1.5); arc.position.y = 0.2; head.add(arc); TT.arcLight = arc;
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(0.018, 16, 12), new THREE.MeshBasicMaterial({ color: 0xdff6ff, transparent: true, opacity: 0 })); glow.position.y = 0.17; head.add(glow); TT.glow = glow;
+  const gas = []; const gm = new THREE.MeshBasicMaterial({ color: 0x3cc3f0, transparent: true, opacity: 0.7 });
+  for (let i = 0; i < 40; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.004, 6, 4), gm); s.visible = false; head.add(s); gas.push({ m: s, t: Math.random(), a: Math.random() * Math.PI * 2, r: 0.012 + Math.random() * 0.01 }); }
+  TT.gas = gas;
+  const H = (k, t, sub, y, typ) => TT.anchors.push([k, t, sub, () => head.localToWorld(new THREE.Vector3(0, TT.parts[k] ? TT.parts[k].position.y + y : y, 0)), typ]);
+  H('buse', 'Buse gaz', '', 0.09, 'gaz');
+  H('tube', 'Tube contact', 'Ø = Ø fil', 0.04, 'out');
+  H('support', 'Support / diffuseur', '', 0.0, 'part');
+  H('isolant', 'Isolant', '', 0.0, 'part');
+  // coupe agrandie du faisceau
+  TT.cut = new THREE.Group(); TT.cut.position.set(-0.75, -0.38, 0.15); root.add(TT.cut);
+  buildCutaway();
+}
+function buildCutaway() {
+  if (!hasGL || !TT.cut) return;
+  const C = TT.cut;
+  while (C.children.length) C.remove(C.children[0]);
+  TT.cutAnchors = [];
+  // câble dénudé par étages : chaque couche s'arrête un peu plus loin que celle qui l'entoure
+  const X0 = -0.5;
+  const seg = (r, x1, m, key, open = false) => {
+    const len = x1 - X0;
+    const g = new THREE.CylinderGeometry(r, r, len, 48, 1, open); g.rotateZ(Math.PI / 2);
+    const o = new THREE.Mesh(g, m); o.position.x = X0 + len / 2; o.castShadow = true; C.add(tag(o, key)); return o;
+  };
+  const sheathM = new THREE.MeshStandardMaterial({ color: 0x1f2122, roughness: 0.85 });
+  seg(0.12, -0.02, sheathM, 'faisceau');
+  // fils de commande qui sortent de la gaine extérieure
+  for (const [z, col] of [[0.035, 0xd23b2b], [-0.035, 0x2a2a2a]]) {
+    const w = tube([[X0 + 0.02, 0.095, z], [-0.02, 0.095, z], [0.05, 0.13, z * 1.6], [0.1, 0.15, z * 2]], 0.007, mat(col, 0.6, 0), 30, 8); C.add(tag(w, 'cmd'));
+  }
+  if (S.torch.eau) {
+    for (const [z, m] of [[0.06, M.blueHose], [-0.06, M.redHose]]) {
+      const w = tube([[X0 + 0.02, -0.07, z], [-0.02, -0.07, z], [0.06, -0.12, z * 1.5], [0.12, -0.15, z * 1.8]], 0.016, m, 30, 12); C.add(tag(w, 'eau'));
+    }
+  }
+  // câble de puissance : brins de cuivre torsadés
+  const cu = mat(0xc87a3e, 0.35, 1);
+  for (let k = 0; k < 22; k++) {
+    const pts = [], ph = (k / 22) * Math.PI * 2;
+    for (let i = 0; i <= 80; i++) { const t = i / 80; const a = ph + t * 5.0; pts.push(new THREE.Vector3(X0 + t * (0.17 - X0), Math.cos(a) * 0.062, Math.sin(a) * 0.062)); }
+    const s = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, 0.0075, 6, false), cu); s.castShadow = true; C.add(tag(s, 'cuivre'));
+  }
+  // tuyau de gaz (transparent) : le gaz circule autour de la gaine
+  const hoseM = new THREE.MeshStandardMaterial({ color: 0x9fe0ff, roughness: 0.1, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false });
+  seg(0.048, 0.3, hoseM, 'gaz', true);
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.003, 8, 40), new THREE.MeshStandardMaterial({ color: 0x9fe0ff, roughness: 0.2 })); lip.rotation.y = Math.PI / 2; lip.position.x = 0.3; C.add(lip);
+  // gaine guide-fil
+  if (S.torch.gaine === 'acier') {
+    const turns = 55, pts = [], x1 = 0.42;
+    for (let i = 0; i <= turns * 14; i++) { const t = i / (turns * 14); const a = t * turns * Math.PI * 2; pts.push(new THREE.Vector3(X0 + t * (x1 - X0), Math.cos(a) * 0.017, Math.sin(a) * 0.017)); }
+    const sp = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), turns * 14, 0.005, 8, false), M.steel); C.add(tag(sp, 'gaine'));
+  } else {
+    seg(0.021, 0.42, new THREE.MeshStandardMaterial({ color: 0xd8443a, roughness: 0.35 }), 'gaine', true);
+  }
+  // fil (texture qui défile quand on appuie sur la gâchette)
+  const fc = document.createElement('canvas'); fc.width = 256; fc.height = 16; const fg = fc.getContext('2d');
+  for (let i = 0; i < 16; i++) { fg.fillStyle = i % 2 ? '#a65a2a' : '#e09a62'; fg.fillRect(i * 16, 0, 16, 16); }
+  const ft = new THREE.CanvasTexture(fc); ft.wrapS = THREE.RepeatWrapping; ft.repeat.set(6, 1); ft.colorSpace = THREE.SRGBColorSpace; TT.filTex = ft;
+  seg(0.0085, 0.52, new THREE.MeshStandardMaterial({ map: ft, roughness: 0.35, metalness: 0.7 }), 'fil');
+  // particules de gaz dans le tuyau
+  const gm = new THREE.MeshBasicMaterial({ color: 0x3cc3f0, transparent: true, opacity: 0.9 });
+  TT.cutGas = [];
+  for (let i = 0; i < 60; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 6, 4), gm); C.add(s); TT.cutGas.push({ m: s, t: Math.random(), a: Math.random() * 6.28, r: 0.027 + Math.random() * 0.016 }); }
+  const A = (k, t, sub, p, typ) => TT.cutAnchors.push([k, t, sub, p, typ]);
+  A('faisceau', 'Gaine extérieure', 'caoutchouc', [-0.3, 0.12, 0], 'part');
+  A('cmd', 'Fils de commande', 'gâchette', [0.08, 0.145, 0.06], 'part');
+  A('cuivre', 'Câble de puissance', 'cuivre torsadé', [0.1, 0.06, 0.03], 'out');
+  A('gaz', 'Tuyau de gaz', 'le gaz passe autour de la gaine', [0.25, 0.045, 0.01], 'gaz');
+  A('gaine', 'Gaine guide-fil', S.torch.gaine === 'acier' ? 'acier spiralé' : 'téflon', [0.37, 0.02, 0], 'part');
+  A('fil', 'Fil Ø 1,0', 'avance quand on appuie', [0.5, 0.0, 0], 'out');
+  if (S.torch.eau) A('eau', 'Eau aller / retour', 'torche refroidie', [0.1, -0.15, 0.1], 'gaz');
+}
+if (hasGL) buildTorch();
+
+/* =====================================================================
+   CAMÉRA, FOCUS, ONGLETS
+   ===================================================================== */
+const VIEWS = {
+  overview: { pos: [0.6, 2.9, 7.6], tgt: [0, 0.45, -0.1] },
+};
+POSTES.forEach((p, i) => { const x = (i - 1.5) * SPACING; VIEWS[p.id] = { pos: [x - 1.55, 1.45, 2.35], tgt: [x - 0.05, 0.7, 0.05] }; });
+VIEWS.torche = { pos: [-0.3, 0.85, 3.7], tgt: [-0.32, -0.18, 0] };
+let fly = null;
+function flyTo(v, instant) {
+  if (!controls) return;
+  const to = { p: new THREE.Vector3(...v.pos), t: new THREE.Vector3(...v.tgt) };
+  const k = camera.aspect < 1.25 ? Math.min(2.3, 1.25 / camera.aspect) : 1;
+  if (k !== 1) to.p.sub(to.t).multiplyScalar(k).add(to.t);
+  if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { camera.position.copy(to.p); controls.target.copy(to.t); fly = null; return; }
+  fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: to.p, t1: to.t, k: 0, start: performance.now() };
+}
+function goFocus(id) {
+  S.focus = id; S.part = null;
+  flyTo(VIEWS[id]);
+  renderChips(); renderPanel(); updateDisplays();
+}
+function setTab(t) {
+  S.tab = t; S.part = null;
+  document.getElementById('tab-postes').setAttribute('aria-selected', t === 'postes');
+  document.getElementById('tab-torche').setAttribute('aria-selected', t === 'torche');
+  flyTo(t === 'torche' ? VIEWS.torche : VIEWS[S.focus], true);
+  renderChips(); renderPanel();
+  try { localStorage.setItem('mig3d-tab', t); } catch (e) {}
+}
+document.getElementById('tab-postes').onclick = () => setTab('postes');
+document.getElementById('tab-torche').onclick = () => setTab('torche');
+document.getElementById('btn-labels').onclick = e => { S.labels = !S.labels; e.currentTarget.setAttribute('aria-pressed', S.labels); };
+document.getElementById('btn-prof').onclick = e => { S.prof = !S.prof; e.currentTarget.setAttribute('aria-pressed', S.prof); renderPanel(); };
+document.getElementById('btn-full').onclick = () => {
+  const el = document.documentElement;
+  if (!document.fullscreenElement) { el.requestFullscreen && el.requestFullscreen().catch(() => {}); } else document.exitFullscreen && document.exitFullscreen();
+};
+const chips = document.getElementById('chips');
+function renderChips() {
+  if (S.tab === 'torche') {
+    chips.innerHTML = `<button class="chip" data-v="torche">Vue d'ensemble</button><button class="chip" data-v="tete">Tête de torche</button><button class="chip" data-v="coupe">Coupe du faisceau</button>`;
+  } else {
+    chips.innerHTML = `<button class="chip" data-f="overview" aria-pressed="${S.focus === 'overview'}">Les 4 postes</button>` +
+      POSTES.map(p => `<button class="chip" data-f="${p.id}" aria-pressed="${S.focus === p.id}">${esc(p.court)}</button>`).join('');
+  }
+}
+chips.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.f) goFocus(b.dataset.f);
+  if (b.dataset.v === 'torche') flyTo(VIEWS.torche);
+  if (b.dataset.v === 'tete') flyTo({ pos: [1.05, 0.2, 0.75], tgt: [0.68, -0.22, 0] });
+  if (b.dataset.v === 'coupe') { if (!S.torch.coupe) { S.torch.coupe = true; renderPanel(); } flyTo({ pos: [-0.6, 0.0, 1.45], tgt: [-0.72, -0.38, 0.15] }); }
+});
+
+/* =====================================================================
+   LÉGENDES FLÉCHÉES
+   ===================================================================== */
+const labelsEl = document.getElementById('labels');
+const svg = document.getElementById('leaders');
+const labelPool = new Map();
+function getLabel(key, title, sub, typ) {
+  let el = labelPool.get(key);
+  if (!el) {
+    el = document.createElement('div'); el.className = 'lab';
+    labelsEl.appendChild(el); labelPool.set(key, el);
+    el.addEventListener('click', () => {
+      const id = el.dataset.part; const f = el.dataset.focus;
+      if (f) { goFocus(f); return; }
+      if (id) { S.part = id; renderPanel(); }
+    });
+  }
+  el.className = 'lab t-' + typ;
+  const html = typ === 'title' ? `<b>${esc(title)}</b><span>${esc(sub)}</span>` : `<b>${esc(title)}</b>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}`;
+  if (el._h !== html) { el.innerHTML = html; el._h = html; }
+  if (typ === 'title') el.className = 'lab title';
+  return el;
+}
+const tmpV = new THREE.Vector3();
+function project(v, w, h) { tmpV.copy(v).project(camera); return { x: (tmpV.x * 0.5 + 0.5) * w, y: (-tmpV.y * 0.5 + 0.5) * h, front: tmpV.z < 1 }; }
+function layoutLabels() {
+  const w = viewer.clientWidth, h = viewer.clientHeight;
+  const used = new Set();
+  const items = [];
+  let paths = '';
+  if (S.tab === 'postes' && hasGL) {
+    if (S.focus === 'overview') {
+      POSTES.forEach((p, i) => {
+        const o = posteObjs[p.id];
+        const below = w < 700 && i % 2 === 1;   // écran étroit : un titre sur deux passe sous le poste
+        const wp = below ? new THREE.Vector3(0, 0, 0.75) : o.titleAnchor.clone(); o.group.localToWorld(wp);
+        const s = project(wp, w, h); if (!s.front) return;
+        const key = 't-' + p.id, el = getLabel(key, p.court, p.type === 'syn' ? (p.pulse ? 'synergique + pulsé' : 'synergique') : 'manuel', 'title');
+        el.dataset.focus = p.id; el.dataset.part = ''; el.hidden = false;
+        el.style.left = Math.max(4, Math.min(w - el.offsetWidth - 4, s.x - el.offsetWidth / 2)) + 'px'; el.style.top = (below ? s.y + 4 : s.y - el.offsetHeight) + 'px';
+        used.add(key);
+      });
+    } else if (S.labels) {
+      const o = posteObjs[S.focus];
+      for (const a of o.anchors) { const wp = new THREE.Vector3(...a[3]); o.group.localToWorld(wp); items.push({ key: S.focus + a[0] + a[1], part: a[0], t: a[1], sub: a[2], typ: a[4], wp }); }
+    }
+  } else if (S.tab === 'torche' && hasGL && S.labels) {
+    for (const a of TT.anchors) { const wp = typeof a[3] === 'function' ? a[3]() : TT.root.localToWorld(new THREE.Vector3(...a[3])); items.push({ key: 'T' + a[0] + a[1], part: a[0], t: a[1], sub: a[2], typ: a[4], wp }); }
+    if (S.torch.coupe) for (const a of TT.cutAnchors) { const wp = TT.cut.localToWorld(new THREE.Vector3(...a[3])); items.push({ key: 'C' + a[0] + a[1], part: a[0], t: a[1], sub: a[2], typ: a[4], wp }); }
+  }
+  // deux colonnes
+  const cols = { L: [], R: [] };
+  for (const it of items) {
+    const s = project(it.wp, w, h); if (!s.front || s.x < -50 || s.x > w + 50 || s.y < -50 || s.y > h + 50) continue;
+    it.s = s; (s.x < w / 2 ? cols.L : cols.R).push(it);
+  }
+  const margin = w < 600 ? 6 : 14, top = 46, bottom = h - 64;
+  for (const side of ['L', 'R']) {
+    const arr = cols[side].sort((a, b) => a.s.y - b.s.y);
+    const els = arr.map(it => { const el = getLabel(it.key, it.t, it.sub, it.typ); el.dataset.part = it.part; el.dataset.focus = ''; el.hidden = false; used.add(it.key); return el; });
+    let y = top;
+    const ys = arr.map((it, i) => { const hh = els[i].offsetHeight; const ty = Math.max(y, Math.min(it.s.y - hh / 2, bottom - hh)); y = ty + hh + 6; return ty; });
+    // si ça déborde en bas, on remonte
+    for (let i = arr.length - 1, lim = bottom; i >= 0; i--) { const hh = els[i].offsetHeight; if (ys[i] + hh > lim) ys[i] = lim - hh; lim = ys[i] - 6; }
+    arr.forEach((it, i) => {
+      const el = els[i], ww = el.offsetWidth, hh = el.offsetHeight;
+      const x = side === 'L' ? margin : w - margin - ww;
+      el.style.left = x + 'px'; el.style.top = ys[i] + 'px';
+      const ax = side === 'L' ? x + ww : x, ay = ys[i] + hh / 2;
+      const col = it.typ === 'out' ? '#f2a03a' : it.typ === 'gaz' ? '#3cc3f0' : it.typ === 'in' ? '#9fc3d6' : '#e7eef1';
+      const mx = side === 'L' ? ax + 18 : ax - 18;
+      paths += `<path d="M${ax},${ay} L${mx},${ay} L${it.s.x},${it.s.y}" fill="none" stroke="${col}" stroke-width="1.4" opacity=".9"/><circle cx="${it.s.x}" cy="${it.s.y}" r="3.2" fill="${col}"/>`;
+    });
+  }
+  for (const [k, el] of labelPool) if (!used.has(k)) el.hidden = true;
+  svg.innerHTML = paths;
+}
+
+/* =====================================================================
+   CLIC SUR LES PIÈCES
+   ===================================================================== */
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+let downAt = null;
+canvas.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', e => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6 || !hasGL) return;
+  const r = canvas.getBoundingClientRect();
+  mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const sc = scenes[S.tab];
+  const hits = ray.intersectObjects(sc.children, true);
+  const hit = hits.find(h => h.object.userData.part);
+  if (!hit) return;
+  if (S.tab === 'postes') {
+    let g = hit.object; while (g.parent && !Object.values(posteObjs).some(o => o.group === g)) g = g.parent;
+    const o = Object.values(posteObjs).find(o => o.group === g);
+    if (o && S.focus !== o.p.id) { goFocus(o.p.id); return; }
+  }
+  S.part = hit.object.userData.part; renderPanel();
+});
+
+/* =====================================================================
+   ANIMATION DU TRANSFERT (2D)
+   ===================================================================== */
+let arcState = null;
+function drawArc(t) {
+  const cv = document.getElementById('arcview'); if (!cv || !arcState) return;
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H);
+  const r = arcState;
+  // pièce et bain
+  const baseY = H - 70;
+  g.fillStyle = '#4a5358'; g.fillRect(0, baseY, W, 70);
+  const poolW = r.mode === 'spray' ? 230 : r.mode === 'glob' ? 200 : 170;
+  const grad = g.createRadialGradient(W / 2, baseY, 10, W / 2, baseY, poolW / 1.6);
+  grad.addColorStop(0, '#fff3c4'); grad.addColorStop(0.35, '#ffb347'); grad.addColorStop(1, 'rgba(255,120,40,0)');
+  g.fillStyle = grad; g.beginPath(); g.ellipse(W / 2, baseY + 4, poolW / 2, 22, 0, 0, Math.PI * 2); g.fill();
+  // tube contact + fil
+  const arcLen = r.arc === 'court' ? 26 : r.arc === 'long' ? 92 : 52;
+  const lenFactor = r.mode === 'spray' ? 1.15 : 1;
+  const tipY = baseY - arcLen * lenFactor;
+  g.fillStyle = '#b8743c'; g.fillRect(W / 2 - 22, 0, 44, 40);
+  g.fillStyle = '#d18a52'; g.fillRect(W / 2 - 6, 40, 12, tipY - 40);
+  g.font = '600 20px Barlow, Arial'; g.fillStyle = '#93a7b1'; g.fillText('tube contact', W / 2 + 30, 26); g.fillText('fil', W / 2 + 14, 70); g.fillText('bain de fusion', W / 2 + poolW / 2 + 10, baseY + 10);
+  const glow = (x, y, rad, a) => { const gg = g.createRadialGradient(x, y, 2, x, y, rad); gg.addColorStop(0, `rgba(230,250,255,${a})`); gg.addColorStop(0.4, `rgba(120,210,255,${a * 0.5})`); gg.addColorStop(1, 'rgba(60,195,240,0)'); g.fillStyle = gg; g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fill(); };
+  const drop = (x, y, rad) => { g.fillStyle = '#ffdca0'; g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(x - rad * 0.3, y - rad * 0.3, rad * 0.35, 0, Math.PI * 2); g.fill(); };
+  const sp = n => { for (let i = 0; i < n; i++) { const a = (i * 2.39 + t * 3) % (Math.PI); const d = ((t * 180 + i * 37) % 160); g.fillStyle = '#ffcf7a'; g.fillRect(W / 2 + Math.cos(a) * d * (i % 2 ? 1 : -1), baseY - Math.sin(a) * d * 0.7, 3, 3); } };
+  if (r.mode === 'cc') {
+    const per = 1.1, ph = (t % per) / per;
+    if (ph < 0.65) { const rr = 6 + ph * 18; glow(W / 2, tipY + rr, 70, 0.9); drop(W / 2, tipY + rr, rr); }
+    else { // court-circuit : pont liquide puis rupture
+      g.fillStyle = '#ffdca0'; g.beginPath(); g.moveTo(W / 2 - 10, tipY); g.quadraticCurveTo(W / 2 - 3, (tipY + baseY) / 2, W / 2 - 16, baseY); g.lineTo(W / 2 + 16, baseY); g.quadraticCurveTo(W / 2 + 3, (tipY + baseY) / 2, W / 2 + 10, tipY); g.fill();
+      if (ph > 0.9) glow(W / 2, (tipY + baseY) / 2, 50, 1);
+    }
+    if (r.arc === 'court') sp(10);
+  } else if (r.mode === 'glob') {
+    const per = 1.6, ph = (t % per) / per;
+    const rr = 8 + Math.min(ph, 0.7) * 34, wob = Math.sin(t * 14) * 6;
+    glow(W / 2, tipY + 20, 90, 0.8);
+    if (ph < 0.7) drop(W / 2 + wob, tipY + rr, rr); else drop(W / 2 + wob * 2, tipY + 40 + (ph - 0.7) / 0.3 * (baseY - tipY - 40), 26);
+    sp(18);
+  } else if (r.mode === 'spray') {
+    glow(W / 2, (tipY + baseY) / 2, 110, 0.95);
+    g.fillStyle = '#d18a52'; g.beginPath(); g.moveTo(W / 2 - 6, tipY - 14); g.lineTo(W / 2 + 6, tipY - 14); g.lineTo(W / 2, tipY + 4); g.fill();
+    for (let i = 0; i < 14; i++) { const y = tipY + ((t * 520 + i * 26) % (baseY - tipY)); drop(W / 2 + Math.sin(i * 5 + t * 30) * 2, y, 3.2); }
+  } else {
+    const per = 0.9, ph = (t % per) / per;
+    const peak = ph < 0.25;
+    glow(W / 2, tipY + 10, peak ? 110 : 55, peak ? 1 : 0.55);
+    if (ph < 0.3) drop(W / 2, tipY + 8 + ph * 30, 7 + ph * 10); else drop(W / 2, tipY + 18 + (ph - 0.3) / 0.7 * (baseY - tipY - 18), 9);
+    // courbe du courant
+    g.strokeStyle = '#4cc985'; g.lineWidth = 3; g.beginPath();
+    for (let x = 0; x < 200; x++) { const p2 = ((x / 200) * 3 + t / per) % 1; const y = p2 < 0.25 ? 120 : 152; if (x === 0) g.moveTo(W - 220 + x, y); else g.lineTo(W - 220 + x, y); }
+    g.stroke(); g.fillStyle = '#93a7b1'; g.fillText('courant pulsé', W - 220, 178);
+  }
+}
+
+/* =====================================================================
+   BOUCLE
+   ===================================================================== */
+function resize() {
+  const w = viewer.clientWidth, h = viewer.clientHeight;
+  if (hasGL) renderer.setSize(w, h, false);
+  camera.aspect = w / Math.max(h, 1); camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+const clock = new THREE.Clock();
+let t = 0;
+function loop() {
+  requestAnimationFrame(loop);
+  const dt = Math.min(clock.getDelta(), 0.05); t += dt;
+  if (hasGL) {
+    if (fly) {
+      fly.k = Math.min(1, (performance.now() - fly.start) / 1100);
+      const e = fly.k < 0.5 ? 4 * fly.k ** 3 : 1 - (-2 * fly.k + 2) ** 3 / 2;
+      camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e);
+      if (fly.k >= 1) fly = null;
+    }
+    controls.update();
+    // portes de dévidoir + rotation bobine
+    for (const p of POSTES) {
+      const o = posteObjs[p.id]; const s = S.sim[p.id];
+      const open = (S.focus === p.id && s.door);
+      o.doorAngle += ((open ? -1.75 : 0) - o.doorAngle) * Math.min(1, dt * 5);
+      o.door.rotation.y = o.doorAngle;
+      if (open) { o.spool.rotation.x -= dt * 0.8; o.rolls.forEach((r, i) => r.rotation.x += dt * (i % 2 ? 6 : -6)); }
+    }
+    // torche
+    if (TT.head) {
+      const ex = S.torch.explode;
+      TT.curEx = (TT.curEx || 0) + (ex - (TT.curEx || 0)) * Math.min(1, dt * 4);
+      const off = { support: 0.06, isolant: 0.12, tube: 0.24, buse: 0.36 };
+      for (const k in off) TT.parts[k].position.y = TT.parts[k].userData.base + off[k] * TT.curEx;
+      TT.fil.position.y = 0.137 + 0.24 * TT.curEx;
+      TT.cut.visible = S.torch.coupe;
+      const on = S.torch.trigger;
+      TT.trigger.position.x = on ? 0.17 : 0.16; TT.trigger.position.y = on ? -0.048 : -0.055;
+      TT.arcLight.intensity = on && TT.curEx < 0.1 ? 2.5 + Math.random() * 1.5 : 0;
+      TT.glow.material.opacity = on && TT.curEx < 0.1 ? 0.85 + Math.random() * 0.15 : 0;
+      for (const p of TT.gas) {
+        p.m.visible = on;
+        if (on) { p.t = (p.t + dt * 1.6) % 1; p.m.position.set(Math.cos(p.a) * p.r * (1 + p.t), 0.13 + TT.parts.buse.position.y - 0.02 + p.t * 0.09, Math.sin(p.a) * p.r * (1 + p.t)); }
+      }
+      if (TT.filTex && on) TT.filTex.offset.x -= dt * 0.6;
+      for (const p of TT.cutGas || []) {
+        p.m.visible = on && S.torch.coupe;
+        if (on) { p.t = (p.t + dt * 0.35) % 1; p.m.position.set(-0.48 + p.t * 0.76, Math.cos(p.a) * p.r, Math.sin(p.a) * p.r); }
+      }
+    }
+    renderer.render(scenes[S.tab], camera);
+    layoutLabels();
+  }
+  if (S.tab === 'postes' && S.focus !== 'overview') drawArc(t);
+}
+
+/* =====================================================================
+   DÉMARRAGE
+   ===================================================================== */
+try { const sv = localStorage.getItem('mig3d-tab'); if (sv === 'torche') S.tab = 'torche'; } catch (e) {}
+resize();
+flyTo(S.tab === 'torche' ? VIEWS.torche : VIEWS.overview, true);
+document.getElementById('tab-postes').setAttribute('aria-selected', S.tab === 'postes');
+document.getElementById('tab-torche').setAttribute('aria-selected', S.tab === 'torche');
+renderChips(); renderPanel(); updateDisplays();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateDisplays);
+loop();
+window.__mig = { S, goFocus, setTab, POSTES, compute };
+</script>
+
+</body></html>

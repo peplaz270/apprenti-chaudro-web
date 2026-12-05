@@ -1,0 +1,1520 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Aciérie 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="img/f/fonts72.css">
+<style>
+/* Layout : scène 3D plein cadre à gauche, fiche d'étape à droite, frise des étapes en bas. Thème unique « aciérie de nuit » (choix délibéré : le métal en fusion se lit mieux sur fond sombre). */
+:root {
+  --bg: #0e1316;
+  --panel: #151c20;
+  --panel-2: #1b2429;
+  --line: #2b373d;
+  --fg: #e9eef0;
+  --muted: #9cadb5;
+  --molten: #ff8a1f;
+  --molten-soft: rgba(255,138,31,.16);
+  --steel: #7fb2ca;
+  --elec: #39c7a0;
+  --elec-soft: rgba(57,199,160,.15);
+  --rust: #c0602f;
+  --f-display:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",Consolas,monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; overflow: hidden; }
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--molten); outline-offset: 2px; }
+
+.app { height: 100%; display: grid; grid-template-columns: minmax(0,1fr) 400px; grid-template-rows: auto minmax(0,1fr) auto; }
+.top { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  border-bottom: 1px solid var(--line); background: var(--panel); }
+.brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.brand h1 { margin: 0; font-family: var(--f-display); font-weight: 700; font-size: 26px; letter-spacing: .02em; text-transform: uppercase; line-height: 1; }
+.brand h1 span { color: var(--molten); }
+.brand small { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.route { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+.chip-btn { border: 1px solid var(--line); background: var(--panel-2); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.chip-btn[aria-pressed="true"] { color: var(--fg); border-color: var(--molten); background: var(--molten-soft); }
+.chip-btn.elec[aria-pressed="true"] { border-color: var(--elec); background: var(--elec-soft); }
+.chip-btn.tool[aria-pressed="true"] { border-color: var(--steel); background: rgba(127,178,202,.14); }
+
+.stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.tag { position: absolute; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 6px; padding: 3px 8px 3px 3px;
+  background: rgba(14,19,22,.82); border: 1px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap;
+  color: var(--muted); pointer-events: auto; cursor: pointer; transition: opacity .3s; }
+.tag b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--panel-2); color: var(--fg); font-family: var(--f-mono); font-size: 11px; }
+.tag.on { color: var(--fg); border-color: var(--molten); font-size: 14px; }
+.tag.on b { background: var(--molten); color: #1a0d02; }
+.tag.elec.on { border-color: var(--elec); }
+.tag.elec.on b { background: var(--elec); color: #04130e; }
+.tag.dim { opacity: .28; }
+.hint { position: absolute; left: max(12px, env(safe-area-inset-left, 0px)); bottom: 12px; font-size: 12px; color: var(--muted); background: rgba(14,19,22,.7); padding: 5px 9px; border-radius: 6px; pointer-events: none; }
+.stage-tools { position: absolute; right: 12px; top: 12px; display: flex; gap: 6px; }
+.icon-btn { border: 1px solid var(--line); background: rgba(21,28,32,.88); border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 600; }
+#leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+#leaders line { stroke-width: 1.6; }
+#callouts { position: absolute; inset: 0; pointer-events: none; }
+.co { position: absolute; max-width: 190px; padding: 5px 9px 6px; border-radius: 7px; font-size: 13px; line-height: 1.25; font-weight: 600;
+  background: rgba(12,17,20,.9); border: 1px solid var(--line); border-left: 4px solid var(--fg); color: var(--fg); transition: opacity .25s; }
+.co small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); }
+.co.in { border-left-color: var(--steel); }
+.co.out { border-left-color: var(--molten); }
+.co.part { border-left-color: #e9eef0; }
+.co.gas { border-left-color: #8fd3ff; }
+.co.r { border-left-width: 1px; border-right: 4px solid var(--fg); text-align: right; }
+.co.r.in { border-right-color: var(--steel); } .co.r.out { border-right-color: var(--molten); } .co.r.gas { border-right-color: #8fd3ff; }
+.legend { position: absolute; left: max(12px, env(safe-area-inset-left, 0px)); top: 12px; display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted);
+  background: rgba(14,19,22,.78); padding: 5px 9px; border-radius: 6px; pointer-events: none; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.nogl { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: var(--muted); }
+
+.sheet { grid-row: 2 / 3; grid-column: 2; min-height: 0; overflow-y: auto; border-left: 1px solid var(--line); background: var(--panel);
+  padding-block: 18px 20px; padding-left: 20px; padding-right: max(20px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 14px; }
+.eyebrow { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.pill { padding: 2px 8px; border-radius: 999px; font-size: 11px; letter-spacing: .06em; }
+.pill.fonte { background: var(--molten-soft); color: var(--molten); }
+.pill.elec { background: var(--elec-soft); color: var(--elec); }
+.pill.both { background: rgba(127,178,202,.14); color: var(--steel); }
+.sheet h2 { margin: 0; font-family: var(--f-display); font-weight: 700; font-size: 34px; line-height: 1.02; text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; }
+.lead { margin: 0; font-size: 16px; line-height: 1.5; color: var(--fg); }
+.io { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.io div { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.io span { display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.io p { margin: 0; font-size: 14px; line-height: 1.35; }
+.figs { display: flex; flex-wrap: wrap; gap: 6px; }
+.fig { display: flex; flex-direction: column; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); min-width: 0; }
+.fig strong { font-family: var(--f-mono); font-size: 15px; color: var(--molten); font-variant-numeric: tabular-nums; }
+.fig small { font-size: 11px; color: var(--muted); }
+.gauge { display: flex; flex-direction: column; gap: 6px; }
+.gauge-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); font-weight: 600; }
+.gauge-head b { font-family: var(--f-mono); color: var(--fg); font-weight: 500; }
+.bar { position: relative; height: 22px; border-radius: 4px; overflow: hidden; display: flex; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+.bar .acier { width: 40%; background: rgba(127,178,202,.28); display: grid; place-items: center; color: var(--steel); }
+.bar .fonte { flex: 1; background: rgba(192,96,47,.25); display: grid; place-items: center; color: var(--rust); }
+.bar .mark { position: absolute; top: -2px; bottom: -2px; width: 3px; background: var(--molten); box-shadow: 0 0 8px var(--molten); transition: left .8s cubic-bezier(.6,0,.2,1); }
+.bar .mark.na { display: none; }
+.scale { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 10px; color: var(--muted); }
+.retenir { border-left: 3px solid var(--molten); background: var(--molten-soft); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 14px; line-height: 1.45; }
+.retenir.elec { border-color: var(--elec); background: var(--elec-soft); }
+.retenir em { font-style: normal; font-weight: 700; display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.prof { border: 1px dashed var(--steel); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.prof em { font-style: normal; font-weight: 700; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--steel); }
+.prof p { margin: 0; font-size: 14px; line-height: 1.45; }
+.prof .answer { color: var(--muted); }
+.reveal { align-self: flex-start; border: 1px solid var(--steel); background: transparent; border-radius: 6px; padding: 4px 10px; font-size: 13px; font-weight: 600; color: var(--steel); }
+.nav { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; }
+.nav button { flex: 1; border: 1px solid var(--line); background: var(--panel-2); border-radius: 8px; padding: 10px; font-weight: 700; font-size: 15px; }
+.nav button.primary { background: var(--molten); border-color: var(--molten); color: #1a0d02; }
+.nav button:disabled { opacity: .35; cursor: default; }
+
+.rail { grid-column: 1 / -1; border-top: 1px solid var(--line); background: var(--panel); overflow-x: auto;
+  padding-block: 8px; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+.rail ol { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; min-width: max-content; }
+.rail li button { display: flex; align-items: center; gap: 6px; border: 1px solid transparent; background: transparent; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.rail li button b { font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+.rail li button[aria-current="step"] { border-color: var(--molten); color: var(--fg); background: var(--molten-soft); }
+.rail li button[aria-current="step"] b { color: var(--molten); }
+.rail li button.off { opacity: .3; }
+.rail li button:hover { color: var(--fg); }
+
+@media (max-width: 860px) {
+  .co { max-width: 128px; font-size: 11px; padding: 3px 6px; } .co small { display: none; } .legend { display: none; }
+  body { overflow: auto; }
+  .app { height: auto; min-height: 100%; grid-template-columns: minmax(0,1fr); grid-template-rows: auto 56vh auto auto; }
+  .stage { grid-row: 2; }
+  .rail { grid-row: 3; }
+  .sheet { grid-row: 4; grid-column: 1; border-left: 0; border-top: 1px solid var(--line); overflow: visible; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .route { margin-left: 0; }
+  .brand small { display: none; }
+  .hint { display: none; }
+  .sheet h2 { font-size: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { .bar .mark { transition: none; } }
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand"><h1>Aciérie <span>3D</span></h1><small>Du minerai à la tôle · 2nde Bac Pro TCI</small></div>
+    <div class="route" role="group" aria-label="Choisir la filière">
+      <button class="chip-btn" id="r-all" aria-pressed="true">Tout le parcours</button>
+      <button class="chip-btn" id="r-fonte" aria-pressed="false">Filière fonte</button>
+      <button class="chip-btn elec" id="r-elec" aria-pressed="false">Filière électrique</button>
+      <button class="chip-btn tool" id="prof-btn" aria-pressed="false">Mode formateur</button>
+    </div>
+  </header>
+
+  <section class="stage" aria-label="Vue 3D de l'aciérie">
+    <canvas id="scene"></canvas>
+    <svg id="leaders" aria-hidden="true"><defs>
+      <marker id="ah-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7fb2ca"/></marker>
+      <marker id="ah-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff8a1f"/></marker>
+      <marker id="ah-part" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e9eef0"/></marker>
+      <marker id="ah-gas" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8fd3ff"/></marker>
+    </defs><g id="leader-g"></g></svg>
+    <div id="callouts"></div>
+    <div class="tags" id="tags"></div>
+    <div class="legend" id="legend" hidden><span><i style="background:#7fb2ca"></i>Ce qui entre</span><span><i style="background:#ff8a1f"></i>Ce qui sort</span><span><i style="background:#8fd3ff"></i>Gaz / air</span><span><i style="background:#e9eef0"></i>Partie de l'installation</span></div>
+    <div class="stage-tools">
+      <button class="icon-btn" id="lbl-btn" aria-pressed="true">Légendes : oui</button>
+      <button class="icon-btn" id="tour-btn" aria-pressed="false">▶ Visite auto</button>
+      <button class="icon-btn" id="fs-btn">Plein écran</button>
+    </div>
+    <div class="hint" id="hint">Glisser pour tourner · molette ou pincer pour zoomer · ← → pour changer d'étape</div>
+  </section>
+
+  <aside class="sheet" id="sheet" aria-live="polite">
+    <div class="eyebrow"><span id="s-num">Étape 0 / 10</span><span class="pill both" id="s-pill">Vue d'ensemble</span></div>
+    <h2 id="s-title">L'usine sidérurgique</h2>
+    <p class="lead" id="s-lead"></p>
+    <div class="io"><div><span>Ce qui entre</span><p id="s-in"></p></div><div><span>Ce qui sort</span><p id="s-out"></p></div></div>
+    <div class="figs" id="s-figs"></div>
+    <div class="gauge">
+      <div class="gauge-head"><span>Teneur en carbone du métal</span><b id="s-carb">—</b></div>
+      <div class="bar"><div class="acier">ACIER &lt; 2 %</div><div class="fonte">FONTE &gt; 2 %</div><div class="mark na" id="s-mark"></div></div>
+      <div class="scale"><span>0 %</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5 %</span></div>
+    </div>
+    <div class="retenir" id="s-ret"><em>À retenir</em><span id="s-ret-t"></span></div>
+    <div class="prof" id="s-prof" hidden>
+      <em>Question à poser à la classe</em>
+      <p id="s-q"></p>
+      <button class="reveal" id="s-reveal">Afficher la réponse</button>
+      <p class="answer" id="s-a" hidden></p>
+    </div>
+    <div class="nav"><button id="prev">← Précédent</button><button class="primary" id="next">Suivant →</button></div>
+  </aside>
+
+  <nav class="rail" aria-label="Étapes de fabrication"><ol id="rail"></ol></nav>
+</div>
+
+<script src="lib/three.min.js"></script><script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script src="lib/OrbitControls.js"></script><script>window.THREE&&THREE.OrbitControls||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>')</script>
+<script>
+(function () {
+"use strict";
+
+/* ------------------------------------------------------------------ CONTENU PÉDAGOGIQUE */
+const STEPS = [
+  { id: "vue", name: "Vue d'ensemble", route: "both", pill: "Vue d'ensemble",
+    title: "L'usine sidérurgique",
+    lead: "Voici une usine qui fabrique de l'acier. À gauche, la filière fonte part du minerai. À droite du haut fourneau, la filière électrique part de la ferraille. Les deux se rejoignent pour l'affinage, la coulée continue et le laminage.",
+    inn: "Minerai de fer, charbon, ferraille", out: "Tôles, bobines, poutrelles, tubes",
+    figs: [["≈ 70 %", "de l'acier mondial par la fonte"], ["≈ 30 %", "par le four électrique"]],
+    carbon: null, ret: "Deux filières, une seule fin : affinage → coulée continue → laminage.",
+    q: "D'après toi, d'où vient l'acier des tôles de notre atelier ?", a: "Soit du minerai (filière fonte), soit de la ferraille recyclée (filière électrique).",
+    cam: [[18, 92, 112], [22, 0, 4]] },
+  { id: "minerai", name: "Minerai de fer", route: "fonte", pill: "Filière fonte",
+    title: "Le minerai de fer",
+    lead: "Dans la nature, le fer est collé à l'oxygène : c'est un oxyde de fer, comme la rouille. Le minerai arrive par bateau d'Australie ou du Brésil et attend sur un parc de stockage.",
+    inn: "Roche extraite à la mine", out: "Minerai stocké en tas",
+    figs: [["55 à 65 %", "de fer dans le minerai"], ["Fe₂O₃", "hématite"]],
+    carbon: null, ret: "Le minerai contient du fer, de l'oxygène et de la gangue (terre, cailloux).",
+    q: "Pourquoi le minerai a-t-il une couleur de rouille ?", a: "Parce que c'est de l'oxyde de fer : le fer y est combiné à l'oxygène, exactement comme dans la rouille.",
+    cam: [[-102, 22, 10], [-81, 2, -10]] },
+  { id: "coke", name: "Cokerie", route: "fonte", pill: "Filière fonte",
+    title: "La cokerie",
+    lead: "On chauffe du charbon très fort, à l'abri de l'air, dans des fours alignés en batterie. Il devient du coke : du carbone presque pur, dur et poreux. Une machine pousse le coke rouge hors du four.",
+    inn: "Charbon", out: "Coke",
+    figs: [["≈ 1 000 °C", "dans les fours"], ["sans air", "le charbon ne brûle pas"]],
+    carbon: null, ret: "Le coke chauffe le haut fourneau et arrache l'oxygène au minerai.",
+    q: "Pourquoi chauffe-t-on le charbon sans air ?", a: "Pour qu'il ne brûle pas : on veut le transformer en coke, pas le consumer.",
+    cam: [[-66, 17, 38], [-63, 4, 14]] },
+  { id: "agglo", name: "Agglomération", route: "fonte", pill: "Filière fonte",
+    title: "L'agglomération",
+    lead: "Le minerai fin est mélangé avec du calcaire (la castine), étalé sur une grille qui avance, puis cuit. On obtient l'aggloméré : des morceaux poreux de taille régulière.",
+    inn: "Minerai fin + castine", out: "Aggloméré",
+    figs: [["grille mobile", "qui cuit le minerai"]],
+    carbon: null, ret: "Des morceaux réguliers et poreux laissent bien passer les gaz dans le haut fourneau.",
+    q: "Que se passerait-il si on mettait de la poudre de minerai dans le haut fourneau ?", a: "La poudre boucherait le passage des gaz : la réaction ne se ferait pas bien.",
+    cam: [[-49, 8, -9], [-42, 3, -24]] },
+  { id: "hf", name: "Haut fourneau", route: "fonte", pill: "Filière fonte",
+    title: "Le haut fourneau",
+    lead: "On charge par le haut des couches de minerai et de coke. Par le bas, on souffle de l'air très chaud : le coke brûle et son gaz arrache l'oxygène au minerai. Le fer fond, se charge en carbone et coule en bas : c'est la fonte. Le laitier flotte dessus.",
+    inn: "Aggloméré + coke + air chaud", out: "Fonte liquide + laitier + gaz",
+    figs: [["≈ 1 200 °C", "vent chaud"], ["≈ 1 500 °C", "fonte liquide"], ["15 à 20 ans", "sans s'arrêter"]],
+    carbon: 4, carbTxt: "≈ 4 % (fonte)", ret: "Haut fourneau : on enlève l'oxygène du minerai. On obtient de la fonte, trop riche en carbone.",
+    q: "Pourquoi la fonte ne peut-elle pas être pliée en atelier ?", a: "Elle contient environ 4 % de carbone : elle est dure mais cassante.",
+    cam: [[-42, 26, 42], [-27, 13, 0]] },
+  { id: "conv", name: "Convertisseur", route: "fonte", pill: "Filière fonte",
+    title: "Le convertisseur à l'oxygène",
+    lead: "Un wagon-poche apporte la fonte. On la verse dans le convertisseur avec un quart de ferraille. Une lance souffle de l'oxygène pur : il brûle le carbone en trop. Puis on bascule le convertisseur pour verser l'acier.",
+    inn: "≈ 3/4 fonte + ≈ 1/4 ferraille + oxygène", out: "Acier liquide + laitier",
+    figs: [["≈ 20 min", "de soufflage"], ["≈ 1 650 °C", "acier liquide"], ["300 à 400 t", "par coulée"]],
+    carbon: 0.08, carbTxt: "< 0,1 %", ret: "Convertisseur : on brûle le carbone en trop de la fonte. On obtient de l'acier.",
+    q: "À quoi sert la ferraille ajoutée dans le convertisseur ?", a: "À refroidir le bain : brûler le carbone dégage énormément de chaleur.",
+    cam: [[-3, 15, 13], [-8, 6, -6]] },
+  { id: "eaf", name: "Four électrique", route: "elec", pill: "Filière électrique",
+    title: "Le four électrique à arc",
+    lead: "Ici, pas de minerai : on fond de la ferraille triée. Trois électrodes en graphite descendent dans le four. Un arc électrique géant, comme en soudage, fait fondre le métal.",
+    inn: "Ferraille triée + électricité", out: "Acier liquide + laitier",
+    figs: [["jusqu'à ≈ 3 500 °C", "dans l'arc"], ["100 %", "de ferraille possible"], ["≈ 3× moins", "de CO₂"]],
+    carbon: 0.1, carbTxt: "faible", ret: "La filière électrique recycle la ferraille. Exemple proche : l'aciérie BSW de Kehl, face à Strasbourg.",
+    q: "Quel procédé de l'atelier ressemble au four électrique ?", a: "Le soudage à l'arc : un arc électrique entre une électrode et le métal.",
+    cam: [[-19, 16, 31], [-8, 4, 19]] },
+  { id: "poche", name: "Affinage en poche", route: "both", pill: "Les deux filières",
+    title: "L'affinage en poche",
+    lead: "L'acier liquide arrive dans une poche. On prend un échantillon, on l'analyse et on ajoute ce qu'il faut : manganèse, chrome, nickel… Des bulles d'argon brassent l'acier pour que tout soit mélangé.",
+    inn: "Acier liquide brut + ajouts", out: "Acier à la bonne nuance",
+    figs: [["argon", "même gaz qu'en TIG"], ["S235, Corten, inox", "même base, recettes différentes"]],
+    carbon: 0.17, carbTxt: "≈ 0,2 % (S235)", ret: "C'est à l'affinage qu'on décide quel acier on fabrique : on règle la recette.",
+    q: "Qu'ajoute-t-on pour obtenir un acier inoxydable ?", a: "Beaucoup de chrome (≈ 18 %) et du nickel (≈ 8 à 10 %).",
+    cam: [[3, 14, 24], [10, 3, 4]] },
+  { id: "cc", name: "Coulée continue", route: "both", pill: "Les deux filières",
+    title: "La coulée continue",
+    lead: "L'acier coule sans arrêt dans une lingotière en cuivre refroidie à l'eau. Une peau solide se forme, la barre descend entre des rouleaux arrosés jusqu'à être solide à cœur, puis un chalumeau la coupe.",
+    inn: "Acier liquide", out: "Brames (demi-produits)",
+    figs: [["cuivre + eau", "la lingotière"], ["oxycoupage", "à la longueur"]],
+    carbon: 0.17, carbTxt: "≈ 0,2 % (S235)", ret: "Brame → tôles. Bloom → poutrelles. Billette → barres et fil.",
+    q: "Où retrouve-t-on le numéro de coulée en atelier ?", a: "Sur le certificat matière livré avec les tôles : c'est la traçabilité.",
+    cam: [[17, 13, 21], [28, 4, 2]] },
+  { id: "lam", name: "Laminage", route: "both", pill: "Les deux filières",
+    title: "Le laminage à chaud",
+    lead: "La brame est réchauffée, puis écrasée entre des cylindres qui tournent. À chaque cage, elle devient plus mince et plus longue. À la fin, la bande est enroulée en bobine.",
+    inn: "Brame réchauffée", out: "Tôles, bobines",
+    figs: [["≈ 1 200 °C", "réchauffage"], ["calamine", "peau d'oxyde noire"]],
+    carbon: 0.17, carbTxt: "≈ 0,2 % (S235)", ret: "Le métal garde un sens de laminage : on plie de préférence perpendiculairement à ce sens.",
+    q: "Pourquoi meule-t-on la calamine avant de souder ?", a: "C'est une couche d'oxyde : elle gêne le soudage et la peinture.",
+    cam: [[62, 9, 9], [88, 1, -1]] },
+  { id: "atelier", name: "Produits finis", route: "both", pill: "Les deux filières",
+    title: "Jusqu'à notre atelier",
+    lead: "Tôles, bobines, poutrelles et tubes partent chez les clients, comme notre atelier de chaudronnerie. Nos chutes de découpe vont dans la benne à ferraille… et repartent au four électrique.",
+    inn: "Produits laminés", out: "Pièces chaudronnées + chutes recyclées",
+    figs: [["2 000 × 1 000", "format de tôle courant (mm)"], ["∞", "l'acier se recycle"]],
+    carbon: 0.17, carbTxt: "≈ 0,2 % (S235)", ret: "La boucle est bouclée : la ferraille d'aujourd'hui fait l'acier de demain.",
+    q: "Que deviennent nos chutes de tôle ?", a: "Elles partent à la ferraille, puis sont refondues au four électrique.",
+    cam: [[104, 19, 42], [121, 2, 13]] },
+];
+const ROUTES = {
+  all: STEPS.map((_, i) => i),
+  fonte: [0, 1, 2, 3, 4, 5, 7, 8, 9, 10],
+  elec: [0, 6, 7, 8, 9, 10],
+};
+
+/* ------------------------------------------------------------------ ÉTAT UI */
+let tagEls = [];
+let route = "all", cur = 0, prof = false, tour = false, tourTimer = null;
+const $ = (id) => document.getElementById(id);
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function buildRail() {
+  const ol = $("rail"); ol.innerHTML = "";
+  STEPS.forEach((s, i) => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.innerHTML = `<b>${String(i).padStart(2, "0")}</b>${s.name}`;
+    b.addEventListener("click", () => go(i));
+    li.appendChild(b); ol.appendChild(li);
+  });
+}
+function updateRail() {
+  const list = ROUTES[route];
+  [...$("rail").querySelectorAll("button")].forEach((b, i) => {
+    b.toggleAttribute("aria-current", false);
+    if (i === cur) b.setAttribute("aria-current", "step");
+    b.classList.toggle("off", !list.includes(i));
+  });
+  const active = $("rail").querySelector('[aria-current="step"]');
+  if (active) active.scrollIntoView({ block: "nearest", inline: "center", behavior: reduce ? "auto" : "smooth" });
+}
+function render() {
+  const s = STEPS[cur];
+  const list = ROUTES[route];
+  const pos = list.indexOf(cur);
+  $("s-num").textContent = `Étape ${pos >= 0 ? pos : "—"} / ${list.length - 1}`;
+  const pill = $("s-pill");
+  pill.textContent = s.pill;
+  pill.className = "pill " + (s.route === "fonte" ? "fonte" : s.route === "elec" ? "elec" : "both");
+  $("s-title").textContent = s.title;
+  $("s-lead").textContent = s.lead;
+  $("s-in").textContent = s.inn;
+  $("s-out").textContent = s.out;
+  $("s-figs").innerHTML = s.figs.map(([v, l]) => `<div class="fig"><strong>${v}</strong><small>${l}</small></div>`).join("");
+  const mark = $("s-mark");
+  if (s.carbon == null) { mark.classList.add("na"); $("s-carb").textContent = s.id === "minerai" ? "fer encore oxydé" : "—"; }
+  else { mark.classList.remove("na"); mark.style.left = `calc(${Math.min(s.carbon, 5) / 5 * 100}% - 1px)`; $("s-carb").textContent = s.carbTxt; }
+  $("s-ret-t").textContent = s.ret;
+  $("s-ret").classList.toggle("elec", s.route === "elec");
+  $("s-q").textContent = s.q; $("s-a").textContent = s.a; $("s-a").hidden = true; $("s-reveal").textContent = "Afficher la réponse";
+  $("s-prof").hidden = !prof;
+  $("prev").disabled = pos <= 0;
+  $("next").disabled = pos === list.length - 1;
+  $("next").textContent = pos === list.length - 1 ? "Fin du parcours" : "Suivant →";
+  updateRail();
+  updateTags();
+}
+function go(i, fromTour) {
+  cur = i; render(); flyTo(STEPS[i].cam);
+  if (!fromTour) stopTour();
+}
+function step(d) {
+  const list = ROUTES[route];
+  let pos = list.indexOf(cur);
+  if (pos < 0) pos = 0;
+  const np = Math.max(0, Math.min(list.length - 1, pos + d));
+  go(list[np]);
+}
+function setRoute(r) {
+  route = r;
+  [["all", "r-all"], ["fonte", "r-fonte"], ["elec", "r-elec"]].forEach(([k, id]) => $(id).setAttribute("aria-pressed", String(k === r)));
+  if (!ROUTES[r].includes(cur)) cur = 0;
+  go(cur);
+}
+function stopTour() { tour = false; clearInterval(tourTimer); $("tour-btn").setAttribute("aria-pressed", "false"); $("tour-btn").textContent = "▶ Visite auto"; }
+function startTour() {
+  tour = true; $("tour-btn").setAttribute("aria-pressed", "true"); $("tour-btn").textContent = "❚❚ Pause";
+  tourTimer = setInterval(() => {
+    const list = ROUTES[route]; const pos = list.indexOf(cur);
+    go(list[(pos + 1) % list.length], true);
+  }, 9000);
+}
+
+$("prev").addEventListener("click", () => step(-1));
+$("next").addEventListener("click", () => step(1));
+$("r-all").addEventListener("click", () => setRoute("all"));
+$("r-fonte").addEventListener("click", () => setRoute("fonte"));
+$("r-elec").addEventListener("click", () => setRoute("elec"));
+$("prof-btn").addEventListener("click", () => { prof = !prof; $("prof-btn").setAttribute("aria-pressed", String(prof)); $("s-prof").hidden = !prof; });
+$("s-reveal").addEventListener("click", () => { const a = $("s-a"); a.hidden = !a.hidden; $("s-reveal").textContent = a.hidden ? "Afficher la réponse" : "Masquer la réponse"; });
+$("tour-btn").addEventListener("click", () => tour ? stopTour() : startTour());
+/* V140 : dans le cadre de l'application, le plein écran du navigateur est refusé ; on le demande à l'application (message fs140). */
+const fsUp140 = (t) => { try { if (window.parent && window.parent !== window) { window.parent.postMessage({ t }, "*"); return true; } } catch (e) {} return false; };
+$("fs-btn").addEventListener("click", () => {
+  const el = document.querySelector(".app");
+  try {
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    if (fsUp140("fs140")) return;
+    if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  } catch (e) { fsUp140("fs140"); }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") fsUp140("fs140x"); });
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest && e.target.closest("input,textarea")) return;
+  if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); step(1); }
+  if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); step(-1); }
+});
+
+buildRail();
+
+/* ------------------------------------------------------------------ 3D */
+const canvas = $("scene");
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+} catch (e) { renderer = null; }
+if (!renderer || typeof THREE === "undefined") {
+  document.querySelector(".stage").insertAdjacentHTML("beforeend", '<div class="nogl">La vue 3D ne peut pas s\'afficher sur cet appareil (WebGL indisponible). Les fiches des étapes restent utilisables à droite.</div>');
+  render();
+  return;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x56606a);
+scene.fog = new THREE.Fog(0x5d666e, 110, 300);
+(function () { // ciel de fin de journée, dégradé
+  const geo = new THREE.SphereGeometry(400, 32, 16);
+  const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { top: { value: new THREE.Color(0x1c2b3a) }, mid: { value: new THREE.Color(0x52606c) }, low: { value: new THREE.Color(0x9a8c80) } },
+    vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+    fragmentShader: "uniform vec3 top; uniform vec3 mid; uniform vec3 low; varying vec3 vP; void main(){ float h = vP.y; vec3 c = h > 0.08 ? mix(mid, top, smoothstep(0.08, 0.6, h)) : mix(low, mid, smoothstep(-0.05, 0.08, h)); gl_FragColor = vec4(c, 1.0); }" });
+  scene.add(new THREE.Mesh(geo, mat));
+})();
+const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 600);
+camera.position.set(-5, 70, 95);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI * 0.48; controls.minDistance = 8; controls.maxDistance = 200;
+controls.target.set(5, 0, 0);
+controls.addEventListener("start", () => { fly = null; if (tour) stopTour(); });
+
+scene.add(new THREE.HemisphereLight(0xc6d6e2, 0x2a2420, 0.7));
+const sun = new THREE.DirectionalLight(0xffe4c8, 1.05);
+sun.position.set(-40, 80, 50); sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004;
+Object.assign(sun.shadow.camera, { left: -125, right: 150, top: 75, bottom: -75, near: 10, far: 260 });
+scene.add(sun);
+
+/* textures procédurales (dessinées dans la page, aucun fichier externe) */
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function makeTex(size, draw, rx, ry, blur) {
+  const c = document.createElement("canvas"); c.width = c.height = size;
+  const x = c.getContext("2d"); draw(x, size);
+  if (blur !== 0) { const c2 = document.createElement("canvas"); c2.width = c2.height = size; const x2 = c2.getContext("2d");
+    x2.filter = `blur(${blur || 1.4}px)`; x2.drawImage(c, 0, 0); x.clearRect(0, 0, size, size); x.drawImage(c2, 0, 0); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx || 1, ry || 1);
+  t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
+}
+function noise(x, s, base, amp, n) {
+  x.fillStyle = base; x.fillRect(0, 0, s, s);
+  for (let i = 0; i < (n || 6000); i++) { const v = Math.random() * amp; x.fillStyle = `rgba(${Math.random() < .5 ? "0,0,0" : "255,255,255"},${v})`; x.fillRect(Math.random() * s, Math.random() * s, rnd(1, 3), rnd(1, 3)); }
+}
+function stains(x, s, col, n, rmax) {
+  for (let i = 0; i < n; i++) { const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); const cx = Math.random() * s, cy = Math.random() * s, r = rnd(rmax * .3, rmax);
+    g.addColorStop(0, col); g.addColorStop(1, "rgba(0,0,0,0)"); x.save(); x.translate(cx, cy); x.scale(r, r * rnd(.6, 1.6)); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 1, 0, 7); x.fill(); x.restore(); }
+}
+const TX = {
+  asphalt: makeTex(512, (x, s) => { noise(x, s, "#3a3f43", .12, 30000); stains(x, s, "rgba(20,20,20,.35)", 14, 90);
+  }, 24, 14),
+  concrete: makeTex(512, (x, s) => { noise(x, s, "#8d9093", .1, 9000); stains(x, s, "rgba(60,55,50,.25)", 10, 50);
+    x.strokeStyle = "rgba(0,0,0,.18)"; x.lineWidth = 1; x.strokeRect(0, 0, s, s); }),
+  rust: makeTex(512, (x, s) => { noise(x, s, "#6e4430", .14, 9000); stains(x, s, "rgba(150,70,30,.45)", 18, 40); stains(x, s, "rgba(40,30,25,.4)", 10, 40);
+    for (let i = 0; i < 40; i++) { x.fillStyle = "rgba(120,50,20,.25)"; x.fillRect(Math.random() * s, Math.random() * s, 2, rnd(20, 70)); } }),
+  plate: makeTex(512, (x, s) => { noise(x, s, "#6c7378", .08, 6000); stains(x, s, "rgba(120,70,40,.28)", 8, 50);
+    x.strokeStyle = "rgba(0,0,0,.35)"; x.lineWidth = 2; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(0, i * s / 4); x.lineTo(s, i * s / 4); x.stroke(); } }, 3, 2),
+  brick: makeTex(512, (x, s) => { x.fillStyle = "#3b2a24"; x.fillRect(0, 0, s, s);
+    const bh = s / 16, bw = s / 6; for (let r = 0; r < 16; r++) for (let c = -1; c < 7; c++) { const o = r % 2 ? bw / 2 : 0;
+      x.fillStyle = `hsl(${rnd(8, 18)},${rnd(35, 50)}%,${rnd(24, 34)}%)`; x.fillRect(c * bw + o + 1, r * bh + 1, bw - 2, bh - 2); } }, 2, 2, 0.6),
+  refr: makeTex(512, (x, s) => { x.fillStyle = "#6b5a4c"; x.fillRect(0, 0, s, s);
+    const bh = s / 12, bw = s / 5; for (let r = 0; r < 12; r++) for (let c = -1; c < 6; c++) { const o = r % 2 ? bw / 2 : 0;
+      x.fillStyle = `hsl(${rnd(24, 34)},${rnd(20, 32)}%,${rnd(55, 66)}%)`; x.fillRect(c * bw + o + 1, r * bh + 1, bw - 2, bh - 2); }
+    stains(x, s, "rgba(40,25,15,.35)", 10, 50); }, 6, 3, 0.6),
+  clad: makeTex(512, (x, s) => { const n = 16; for (let i = 0; i < n; i++) { const g = x.createLinearGradient(i * s / n, 0, (i + 1) * s / n, 0);
+      g.addColorStop(0, "#5f7684"); g.addColorStop(.5, "#8ea4b1"); g.addColorStop(1, "#4d6370"); x.fillStyle = g; x.fillRect(i * s / n, 0, s / n, s); }
+    stains(x, s, "rgba(90,60,40,.18)", 8, 60); }),
+  cladLight: makeTex(512, (x, s) => { const n = 16; for (let i = 0; i < n; i++) { const g = x.createLinearGradient(i * s / n, 0, (i + 1) * s / n, 0);
+      g.addColorStop(0, "#9b958a"); g.addColorStop(.5, "#c9c2b5"); g.addColorStop(1, "#8a8478"); x.fillStyle = g; x.fillRect(i * s / n, 0, s / n, s); }
+    stains(x, s, "rgba(80,60,40,.2)", 10, 60); }),
+  ore: makeTex(512, (x, s) => { noise(x, s, "#5e2614", .25, 20000); stains(x, s, "rgba(140,60,30,.4)", 20, 30); }, 3, 3),
+  coal: makeTex(512, (x, s) => { noise(x, s, "#18181a", .3, 20000); }, 3, 3),
+  coke: makeTex(512, (x, s) => { noise(x, s, "#4a4b4e", .3, 22000); for (let i = 0; i < 400; i++) { x.fillStyle = "rgba(0,0,0,.5)"; x.beginPath(); x.arc(Math.random() * s, Math.random() * s, rnd(1, 3), 0, 7); x.fill(); } }, 2, 2),
+  lime: makeTex(512, (x, s) => { noise(x, s, "#bdb6a4", .15, 15000); }, 3, 3),
+  graphite: makeTex(256, (x, s) => { noise(x, s, "#262626", .12, 4000); for (let i = 0; i < 6; i++) { x.fillStyle = "rgba(255,255,255,.05)"; x.fillRect(0, i * s / 6, s, 2); } }),
+  slab: makeTex(512, (x, s) => { noise(x, s, "#9a4c22", .15, 9000); stains(x, s, "rgba(40,20,10,.5)", 14, 40); }),
+};
+/* ouverture des vues en coupe : tournée vers +z (côté caméra) */
+const CUTL = 1.45 * Math.PI, CUT0 = (2 * Math.PI - CUTL) / 2;
+/* matériaux */
+const M = {
+  ground: new THREE.MeshStandardMaterial({ map: TX.asphalt, roughness: 0.95 }),
+  concrete: new THREE.MeshStandardMaterial({ map: TX.concrete, roughness: 0.9 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0x9aa6ad, roughness: 0.4, metalness: 0.7 }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x343d43, roughness: 0.7, metalness: 0.4 }),
+  rustSteel: new THREE.MeshStandardMaterial({ map: TX.rust, roughness: 0.8, metalness: 0.25 }),
+  brick: new THREE.MeshStandardMaterial({ map: TX.brick, roughness: 0.95 }),
+  refr: new THREE.MeshStandardMaterial({ map: TX.refr, roughness: 0.95, side: THREE.DoubleSide }),
+  shell: new THREE.MeshStandardMaterial({ map: TX.plate, roughness: 0.6, metalness: 0.45, side: THREE.DoubleSide }),
+  ore: new THREE.MeshStandardMaterial({ map: TX.ore, roughness: 1 }),
+  coal: new THREE.MeshStandardMaterial({ map: TX.coal, roughness: 0.9 }),
+  coke: new THREE.MeshStandardMaterial({ map: TX.coke, roughness: 0.95 }),
+  lime: new THREE.MeshStandardMaterial({ map: TX.lime, roughness: 1 }),
+  scrap: new THREE.MeshStandardMaterial({ map: TX.rust, roughness: 0.75, metalness: 0.4 }),
+  graphite: new THREE.MeshStandardMaterial({ map: TX.graphite, roughness: 0.5, metalness: 0.3 }),
+  copper: new THREE.MeshStandardMaterial({ color: 0xb8733e, roughness: 0.4, metalness: 0.8 }),
+  slag: new THREE.MeshStandardMaterial({ color: 0xd7b54a, emissive: 0x6a4a00, emissiveIntensity: 0.6, roughness: 0.6 }),
+  molten: new THREE.MeshStandardMaterial({ color: 0xffb347, emissive: 0xff6a00, emissiveIntensity: 1.4, roughness: 0.4 }),
+  hot: new THREE.MeshStandardMaterial({ color: 0xff8c3a, emissive: 0xd94a00, emissiveIntensity: 1.1, roughness: 0.6 }),
+  warm: new THREE.MeshStandardMaterial({ map: TX.slab, emissive: 0x7a2200, emissiveIntensity: 0.7, roughness: 0.7 }),
+  crane: new THREE.MeshStandardMaterial({ color: 0xd9a21b, roughness: 0.55, metalness: 0.3 }),
+  beam: new THREE.MeshStandardMaterial({ color: 0x3e4a52, roughness: 0.6, metalness: 0.5 }),
+  cable: new THREE.MeshBasicMaterial({ color: 0x1a1a1a }),
+  cold: new THREE.MeshStandardMaterial({ color: 0x55616a, roughness: 0.55, metalness: 0.6 }),
+  blue: new THREE.MeshStandardMaterial({ color: 0x2e6f8e, roughness: 0.6, metalness: 0.3 }),
+  water: new THREE.MeshStandardMaterial({ color: 0x4fb3e0, emissive: 0x0d4a6a, emissiveIntensity: 0.5, transparent: true, opacity: 0.8 }),
+  glass: new THREE.MeshStandardMaterial({ color: 0x9fd2e8, transparent: true, opacity: 0.35 }),
+  green: new THREE.MeshStandardMaterial({ color: 0x39c7a0, emissive: 0x0f5a45, emissiveIntensity: 0.6 }),
+  argon: new THREE.MeshStandardMaterial({ color: 0xe9f6ff, emissive: 0x6fa8c8, emissiveIntensity: 0.6, transparent: true, opacity: 0.85 }),
+  arc: new THREE.MeshBasicMaterial({ color: 0xfff3b0 }),
+  flame: new THREE.MeshBasicMaterial({ color: 0x8fe0ff, transparent: true, opacity: 0.85 }),
+  oxy: new THREE.MeshBasicMaterial({ color: 0x8fd3ff, transparent: true, opacity: 0.55 }),
+};
+/* métal liquide et laitier : matériaux animés (bruit 3D en mouvement, croûtes sombres qui dérivent) */
+const GLSL_NOISE = `
+float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float vnoise(vec3 x){ vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float fbm(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * vnoise(p); p *= 2.03; a *= 0.5; } return s; }`;
+const LIQ_U = { time: { value: 0 } };
+const liqVert = "varying vec3 vW; varying vec3 vN; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }";
+M.molten = new THREE.ShaderMaterial({ uniforms: LIQ_U, side: THREE.DoubleSide, vertexShader: liqVert, fragmentShader: GLSL_NOISE + `
+uniform float time; varying vec3 vW; varying vec3 vN;
+void main(){
+  float vert = 1.0 - abs(vN.y);                       // parois verticales = jet qui coule
+  vec3 q = vW * 1.6 + vec3(0.0, time * (0.35 + 2.6 * vert), time * 0.12);
+  float n = fbm(q);
+  float c = fbm(vW * 0.7 + vec3(time * 0.08, 0.0, -time * 0.05));
+  vec3 deep = vec3(0.86, 0.22, 0.02), mid = vec3(1.0, 0.52, 0.08), hot = vec3(1.0, 0.86, 0.48);
+  vec3 col = mix(deep, mid, smoothstep(0.30, 0.55, n));
+  col = mix(col, hot, smoothstep(0.55, 0.78, n));
+  float crust = smoothstep(0.60, 0.70, c) * (1.0 - vert);   // petites croûtes sombres en surface
+  col = mix(col, vec3(0.32, 0.10, 0.03), crust * 0.75);
+  gl_FragColor = vec4(col, 1.0);
+}` });
+M.slag = new THREE.ShaderMaterial({ uniforms: LIQ_U, side: THREE.DoubleSide, vertexShader: liqVert, fragmentShader: GLSL_NOISE + `
+uniform float time; varying vec3 vW; varying vec3 vN;
+void main(){
+  float n = fbm(vW * 1.3 + vec3(time * 0.06, 0.0, time * 0.04));
+  float crack = 1.0 - smoothstep(0.0, 0.06, abs(n - 0.5));
+  vec3 col = mix(vec3(0.42, 0.33, 0.20), vec3(0.62, 0.50, 0.30), n);
+  col = mix(col, vec3(1.0, 0.55, 0.12), crack * 0.9);
+  gl_FragColor = vec4(col, 1.0);
+}` });
+M.stripHot = new THREE.ShaderMaterial({ uniforms: { time: LIQ_U.time, x0: { value: 73 }, x1: { value: 97 } }, vertexShader: liqVert, fragmentShader: GLSL_NOISE + `
+uniform float time; uniform float x0; uniform float x1; varying vec3 vW; varying vec3 vN;
+void main(){
+  float u = clamp((vW.x - x0) / (x1 - x0), 0.0, 1.0);      // température : chaud à gauche, refroidi à droite
+  float n = fbm(vW * vec3(0.6, 4.0, 3.0));
+  vec3 hot = vec3(1.0, 0.55, 0.12), red = vec3(0.62, 0.12, 0.03), cold = vec3(0.20, 0.21, 0.22);
+  vec3 col = mix(hot, red, smoothstep(0.0, 0.45, u));
+  col = mix(col, cold, smoothstep(0.35, 0.95, u));
+  col *= 0.85 + 0.3 * n;
+  gl_FragColor = vec4(col, 1.0);
+}` });
+const hotMats = [M.molten, M.hot, M.slag];
+
+function mesh(geo, mat, x, y, z, parent) {
+  if (geo.type === "LatheGeometry" && (mat === M.molten || mat === M.slag || mat === M.hot || mat === M.ore || mat === M.coke)) { geo = geo.toNonIndexed(); geo.computeVertexNormals(); }
+  const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0);
+  m.castShadow = true; m.receiveShadow = true; (parent || scene).add(m); return m;
+}
+const box = (w, h, d, mat, x, y, z, p) => mesh(new THREE.BoxGeometry(w, h, d), mat, x, y, z, p);
+const cyl = (rt, rb, h, mat, x, y, z, p, seg) => mesh(new THREE.CylinderGeometry(rt, rb, h, Math.max(seg || 56, rt > 0.5 || rb > 0.5 ? 40 : 20)), mat, x, y, z, p);
+
+/* sol + voies */
+const ground = mesh(new THREE.PlaneGeometry(320, 180), M.ground, 0, 0, 0);
+ground.rotation.x = -Math.PI / 2; ground.castShadow = false;
+
+function rail(x1, z1, x2, z2) {
+  const len = Math.hypot(x2 - x1, z2 - z1), ang = Math.atan2(z2 - z1, x2 - x1);
+  [-0.7, 0.7].forEach((o) => {
+    const r = box(len, 0.15, 0.15, M.steel, (x1 + x2) / 2 - Math.sin(ang) * o, 0.1, (z1 + z2) / 2 + Math.cos(ang) * o);
+    r.rotation.y = -ang;
+  });
+  for (let d = 0; d < len; d += 1.1) {
+    const t = box(0.35, 0.1, 2.2, M.beam, x1 + Math.cos(ang) * d, 0.04, z1 + Math.sin(ang) * d); t.rotation.y = -ang; t.castShadow = false;
+  }
+}
+
+/* étiquettes des postes */
+const anchors = {};
+function anchor(id, x, y, z) { anchors[id] = new THREE.Vector3(x, y, z); }
+
+/* ============ 1. PARC À MINERAI */
+(function () {
+  const g = new THREE.Group(); g.position.set(-80, 0, -14); scene.add(g);
+  const pile = (x, z, r, h, len, mat) => { const m = mesh(new THREE.ConeGeometry(r, h, 48, 4), mat, x, h / 2, z, g); m.scale.set(1, 1, len); };
+  pile(-6, -2, 4, 4.5, 2.6, M.ore); pile(3, -2, 4, 4.2, 2.6, M.ore); pile(-6, 9, 3.2, 3, 1.6, M.lime); pile(3, 9, 3.6, 3.4, 1.6, M.coal);
+  // portique de reprise
+  box(0.6, 7, 0.6, M.blue, -10, 3.5, -6, g); box(0.6, 7, 0.6, M.blue, -10, 3.5, 6, g);
+  box(1, 0.8, 13, M.blue, -10, 7, 0, g);
+  anchor("minerai", -80, 7, -14);
+})();
+
+/* ============ 2. COKERIE */
+let cokeCar, cokeGlow;
+(function () {
+  const g = new THREE.Group(); g.position.set(-62, 0, 14); scene.add(g);
+  box(18, 6, 5, M.brick, 0, 3, 0, g);
+  for (let i = 0; i < 9; i++) box(0.5, 6.2, 5.2, M.dark, -8 + i * 2, 3.1, 0, g);
+  cyl(0.9, 1.2, 16, M.brick, 11, 8, 0, g); // cheminée
+  cyl(1.8, 1.8, 7, M.concrete, -13, 3.5, 4, g); // tour d'extinction
+  box(3.2, 1.2, 3.2, M.concrete, -13, 7.2, 4, g);
+  // charbon
+  const c = mesh(new THREE.ConeGeometry(4, 3, 40), M.coal, -4, 1.5, -8, g);
+  // wagon à coke incandescent
+  cokeCar = new THREE.Group(); cokeCar.position.set(0, 0, 4.3); g.add(cokeCar);
+  box(3.2, 1, 2.2, M.dark, 0, 1.0, 0, cokeCar);
+  [-1.1, 1.1].forEach((x) => [-0.72, 0.72].forEach((z) => { const w = cyl(0.32, 0.32, 0.14, M.beam, x, 0.38, z, cokeCar, 32); w.rotation.x = Math.PI / 2; }));
+  cokeGlow = box(3, 0.6, 2, M.hot, 0, 1.6, 0, cokeCar);
+  rail(-82, 18.3, -42, 18.3);
+  anchor("coke", -62, 9, 14);
+})();
+
+/* ============ 3. AGGLOMÉRATION (chaîne d'agglomération) */
+const SINT = { pallets: [], ret: [], chunks: [], cooler: null, drum: null, x0: -54, L: 24, z: -24 };
+(function () {
+  const z = SINT.z, x0 = SINT.x0, L = SINT.L, x1 = x0 + L;
+  const g = new THREE.Group(); scene.add(g);
+  // silos de dosage + tapis + tambour mélangeur
+  for (let i = 0; i < 4; i++) {
+    const x = -69 + i * 2.4;
+    cyl(1.05, 1.05, 4, M.shell, x, 7.4, z, g, 48);
+    mesh(new THREE.ConeGeometry(1.05, 1.6, 48), M.shell, x, 4.6, z, g).rotation.x = Math.PI;
+    box(0.25, 5.5, 0.25, M.beam, x - 0.9, 2.75, z - 0.9, g); box(0.25, 5.5, 0.25, M.beam, x + 0.9, 2.75, z + 0.9, g);
+  }
+  box(11, 0.3, 1.2, M.dark, -64.5, 3.6, z, g);
+  SINT.drum = cyl(1.3, 1.3, 4.5, M.rustSteel, -58.2, 3.2, z, g, 56); SINT.drum.rotation.z = Math.PI / 2;
+  [-59.8, -56.6].forEach((x) => { const r = mesh(new THREE.TorusGeometry(1.36, 0.12, 12, 64), M.dark, x, 3.2, z, g); r.rotation.y = Math.PI / 2; });
+  box(1.6, 2.2, 2.2, M.beam, -58.2, 1.1, z, g);
+  // trémie d'alimentation
+  box(2, 1.6, 3.6, M.rustSteel, x0 + 0.4, 5.4, z, g);
+  // structure de la chaîne
+  box(L + 4, 0.4, 0.4, M.beam, (x0 + x1) / 2, 2.35, z - 1.75, g); box(L + 4, 0.4, 0.4, M.beam, (x0 + x1) / 2, 2.35, z + 1.75, g);
+  for (let x = x0; x <= x1; x += 3) { box(0.4, 2.4, 0.4, M.beam, x, 1.2, z - 1.75, g); box(0.4, 2.4, 0.4, M.beam, x, 1.2, z + 1.75, g); }
+  // couche d'aggloméré vue en coupe : front de cuisson qui descend en avançant
+  const bedMat = new THREE.ShaderMaterial({ uniforms: { time: LIQ_U.time }, vertexShader: "varying vec3 vL; varying vec3 vW; varying vec3 vN; void main(){ vL = position; vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; vN = normal; gl_Position = projectionMatrix * viewMatrix * w; }",
+    fragmentShader: GLSL_NOISE + `
+uniform float time; varying vec3 vL; varying vec3 vW; varying vec3 vN;
+void main(){
+  float u = clamp((vL.x + ${L / 2}.0) / ${L}.0, 0.0, 1.0);
+  float v = clamp((vL.y + 0.7) / 1.4, 0.0, 1.0);
+  float n = fbm(vW * 3.0);
+  vec3 raw = mix(vec3(0.46, 0.36, 0.30), vec3(0.58, 0.46, 0.38), n);        // mélange cru
+  vec3 sint = mix(vec3(0.10, 0.10, 0.11), vec3(0.20, 0.19, 0.19), n);       // aggloméré cuit
+  float front = 1.0 - u / 0.85;                                            // hauteur du front
+  vec3 col;
+  if (vN.y > 0.5) {                                                        // dessus de la couche
+    col = mix(sint, raw, step(u, 0.04));
+    col = mix(col, vec3(1.0, 0.55, 0.12), (1.0 - smoothstep(0.04, 0.16, u)) * step(0.04, u) * (0.75 + 0.25 * n));
+  } else {
+    float d = v - front;
+    col = d > 0.0 ? mix(sint, vec3(0.9, 0.3, 0.05), exp(-d * 16.0) * 0.85) : raw;
+    col = mix(col, vec3(1.0, 0.72, 0.25), 1.0 - smoothstep(0.0, 0.1, abs(d) - 0.01 * sin(vW.x * 6.0 + time * 2.0)));
+  }
+  gl_FragColor = vec4(col, 1.0);
+}` });
+  SINT.bed = mesh(new THREE.BoxGeometry(L, 1.4, 3), bedMat, (x0 + x1) / 2, 3.6, z, g);
+  // chariots (grille mobile) : brin supérieur et brin de retour
+  for (let i = 0; i < 20; i++) {
+    const p = box(1.15, 0.38, 3.3, M.dark, 0, 2.7, z, g); p.userData.t = i / 20; SINT.pallets.push(p);
+    const r = box(1.15, 0.38, 3.3, M.dark, 0, 1.0, z, g); r.userData.t = i / 20; r.rotation.x = Math.PI; SINT.ret.push(r);
+  }
+  // hotte d'allumage + flamme
+  box(3.6, 1.6, 4, M.rustSteel, x0 + 3, 5.3, z, g);
+  box(3.2, 0.12, 3.4, new THREE.MeshBasicMaterial({ color: 0xffb04a }), x0 + 3, 4.45, z, g);
+  const ign = new THREE.PointLight(0xff9a3c, 1.6, 12, 2); ign.position.set(x0 + 3, 4.4, z + 1.6); g.add(ign); SINT.ign = ign;
+  // caissons d'aspiration sous la grille + gaine principale
+  for (let x = x0 + 2; x < x1 - 1; x += 2.4) {
+    const h = mesh(new THREE.CylinderGeometry(1.4, 0.35, 1.1, 4), M.rustSteel, x, 1.75, z, g); h.rotation.y = Math.PI / 4; h.scale.set(0.9, 1, 1.4);
+    const d = cyl(0.25, 0.25, 2.6, M.rustSteel, x, 1.1, z - 2.4, g, 24); d.rotation.x = Math.PI / 2;
+  }
+  const duct = cyl(1.1, 1.1, L + 2, M.shell, (x0 + x1) / 2, 1.3, z - 3.8, g, 48); duct.rotation.z = Math.PI / 2;
+  // filtre, ventilateur, cheminée
+  box(5, 6, 4, M.shell, -25, 3, -30.5, g);
+  cyl(1.6, 1.6, 2, M.dark, -21.5, 1.6, -30.5, g, 48).rotation.x = Math.PI / 2;
+  cyl(1.0, 1.5, 32, M.concrete, -22, 16, -33, g, 48);
+  const elb = cyl(1.1, 1.1, 5, M.shell, (x1 + 0.5), 1.3, -28.8, g, 40); elb.rotation.z = Math.PI / 2;
+  // déchargement : casseur, gâteau d'aggloméré qui tombe
+  box(2.4, 2.4, 3.4, M.dark, x1 + 1.6, 1.2, z, g);
+  for (let i = 0; i < 10; i++) { const c = box(rnd(0.3, 0.6), rnd(0.25, 0.45), rnd(0.3, 0.6), M.hot, 0, 0, 0, g); c.userData.t = i / 10; c.userData.z = rnd(-1.2, 1.2); SINT.chunks.push(c); }
+  // refroidisseur circulaire
+  const cg = new THREE.Group(); cg.position.set(-20, 0, z); g.add(cg); SINT.cooler = cg;
+  const ring = mesh(new THREE.CylinderGeometry(4.6, 4.6, 1.3, 96, 1, true), M.shell, 0, 1.2, 0, cg);
+  mesh(new THREE.CylinderGeometry(2.6, 2.6, 1.3, 72, 1, true), M.shell, 0, 1.2, 0, cg);
+  const floor = mesh(new THREE.RingGeometry(2.6, 4.6, 96), M.beam, 0, 0.7, 0, cg); floor.rotation.x = -Math.PI / 2;
+  for (let i = 0; i < 70; i++) {
+    const a = (i / 70) * Math.PI * 2, r = rnd(2.9, 4.3);
+    const k = i / 70;   // l'aggloméré refroidit en tournant
+    const mat = k < 0.25 ? M.hot : k < 0.55 ? M.warm : M.coke;
+    const b = box(rnd(0.4, 0.7), rnd(0.35, 0.6), rnd(0.4, 0.7), mat, Math.cos(a) * r, 1.1 + rnd(0, 0.35), Math.sin(a) * r, cg);
+    b.rotation.set(rnd(0, 1), rnd(0, 3), rnd(0, 1));
+  }
+  cyl(2.6, 2.6, 0.3, M.concrete, 0, 0.15, 0, cg, 64);
+  anchor("agglo", -42, 8, -24);
+})();
+
+/* ============ convoyeurs vers le gueulard */
+const belts = [];
+function belt(from, to, mat, n) {
+  const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to);
+  const len = a.distanceTo(b);
+  const mid = a.clone().add(b).multiplyScalar(0.5);
+  const geo = new THREE.BoxGeometry(len, 0.35, 1.2);
+  const m = mesh(geo, M.dark, mid.x, mid.y, mid.z);
+  m.lookAt(b); m.rotateY(Math.PI / 2);
+  // support : galerie
+  const items = [];
+  for (let i = 0; i < n; i++) items.push(box(0.7, 0.5, 0.7, mat, 0, 0, 0));
+  belts.push({ a, b, items });
+}
+belt([-16.5, 2.4, -20], [-27, 26.5, -1.5], M.coke, 9);
+belt([-52, 2.5, 12], [-27.5, 26.5, 1.5], M.coke, 7);
+
+/* ============ 4. HAUT FOURNEAU (en coupe) */
+let hfMolten, hfTap, hfStream;
+(function () {
+  const g = new THREE.Group(); g.position.set(-28, 0, 0); scene.add(g);
+  const prof = [[0, 0], [5.2, 0], [5.2, 4], [6.4, 8], [6.4, 10], [4.6, 22], [3, 24], [3, 25]].map(([r, y]) => new THREE.Vector2(r, y + 2));
+  
+  const shell = mesh(new THREE.LatheGeometry(prof, 96, CUT0, CUTL), M.shell, 0, 0, 0, g);
+  const inner = prof.slice(1).map((v) => new THREE.Vector2(Math.max(v.x - 0.6, 0.1), v.y));
+  mesh(new THREE.LatheGeometry(inner, 96, CUT0, CUTL), M.refr, 0, 0, 0, g);
+  box(12, 2, 12, M.concrete, 0, 1, 0, g); // socle
+  // couches de charge (vue en coupe)
+  const layerProf = (y0, y1) => {
+    const rAt = (y) => { y -= 2; if (y < 4) return 4.6; if (y < 8) return 4.6 + (y - 4) * 0.3; if (y < 10) return 5.8; return 5.8 - (y - 10) * (1.8 / 12); };
+    return [new THREE.Vector2(0.01, y0), new THREE.Vector2(rAt(y0), y0), new THREE.Vector2(rAt(y1), y1), new THREE.Vector2(0.01, y1)];
+  };
+  let y = 12, k = 0;
+  while (y < 25) {
+    const mat = k % 2 ? M.coke : M.ore;
+    mesh(new THREE.LatheGeometry(layerProf(y, Math.min(y + 1.6, 25.2)), 96, CUT0, CUTL), mat, 0, 0, 0, g);
+    y += 1.6; k++;
+  }
+  // zone chaude
+  mesh(new THREE.LatheGeometry(layerProf(7.5, 12), 96, CUT0, CUTL), M.hot, 0, 0, 0, g);
+  mesh(new THREE.LatheGeometry(layerProf(5.2, 7.5), 96, CUT0, CUTL), M.slag, 0, 0, 0, g);
+  hfMolten = mesh(new THREE.LatheGeometry(layerProf(2.4, 5.2), 96, CUT0, CUTL), M.molten, 0, 0, 0, g);
+  // couronne de vent chaud + tuyères
+  const ring = mesh(new THREE.TorusGeometry(7.6, 0.55, 20, 120), M.rustSteel, 0, 9, 0, g); ring.rotation.x = Math.PI / 2;
+  for (let i = 0; i < 10; i++) {
+    const a = i / 10 * Math.PI * 2;
+    const t = cyl(0.22, 0.22, 2, M.rustSteel, Math.cos(a) * 6.6, 8.6, Math.sin(a) * 6.6, g, 8);
+    t.rotation.z = Math.PI / 2; t.rotation.y = -a;
+  }
+  // cowpers (chauffent le vent)
+  for (let i = 0; i < 3; i++) {
+    const c = new THREE.Group(); c.position.set(-11 + i * 0, 0, -9 + i * 6.5); g.add(c);
+    c.position.set([-9, -9, -14][i], 0, [-10, -4, -7][i]);
+    cyl(2.3, 2.3, 18, M.rustSteel, 0, 9, 0, c);
+    mesh(new THREE.SphereGeometry(2.3, 56, 24, 0, Math.PI * 2, 0, Math.PI / 2), M.rustSteel, 0, 18, 0, c);
+  }
+  const hb = cyl(0.6, 0.6, 10, M.rustSteel, -7.5, 9, 0, g, 10); hb.rotation.z = Math.PI / 2;
+  // gaz : descente
+  const dc = cyl(0.8, 0.8, 12, M.steel, 3.5, 30, -3, g, 12); dc.rotation.x = 0.4;
+  cyl(0.8, 0.8, 30, M.steel, 6, 15, -6.5, g, 12);
+  // gueulard + structure
+  box(8, 1, 8, M.dark, 0, 27.4, 0, g);
+  [[-4, -4], [4, -4]].forEach(([x, z]) => box(0.5, 27, 0.5, M.dark, x * 1.65, 13.5, z * 1.65, g));
+  // halle de coulée + rigole + wagon-poche
+  box(9, 0.6, 7, M.concrete, 8, 3.5, 0, g);
+  hfTap = box(9, 0.25, 0.9, M.molten, 9, 3.9, 0.5, g);
+  hfStream = cyl(0.28, 0.28, 3.3, M.molten, 13.2, 1.8, 0.5, g, 10);
+  anchor("hf", -28, 29, 0);
+})();
+
+/* wagon-poche (torpille) HF → convertisseur */
+let torpedo;
+(function () {
+  rail(-24, 0.5, -8, 0.5); rail(-8, 0.5, -8, -6);
+  torpedo = new THREE.Group(); scene.add(torpedo);
+  const body = cyl(1.1, 1.1, 4, M.rustSteel, 0, 1.8, 0, torpedo, 16); body.rotation.z = Math.PI / 2;
+  [-2, 2].forEach((x) => mesh(new THREE.SphereGeometry(1.1, 40, 24), M.rustSteel, x, 1.8, 0, torpedo));
+  const top = cyl(0.5, 0.5, 0.3, M.molten, 0, 2.95, 0, torpedo, 32);
+  cyl(0.65, 0.65, 0.5, M.rustSteel, 0, 2.75, 0, torpedo, 40);
+  box(6.4, 0.35, 1.6, M.dark, 0, 0.75, 0, torpedo);
+  [-2.4, -1.4, 1.4, 2.4].forEach((x) => [-0.72, 0.72].forEach((z) => { const w = cyl(0.36, 0.36, 0.14, M.dark, x, 0.42, z, torpedo, 32); w.rotation.x = Math.PI / 2; }));
+  [-1.9, 1.9].forEach((x) => box(1.6, 0.3, 1.7, M.beam, x, 0.55, 0, torpedo));
+})();
+
+/* ============ 5. CONVERTISSEUR */
+let conv, convPour, lance, oxyJet, convLadle;
+(function () {
+  const g = new THREE.Group(); g.position.set(-8, 0, -6); scene.add(g);
+  box(14, 0.8, 10, M.concrete, 0, 0.4, 0, g);
+  box(1, 7.3, 1, M.dark, 0, 3.65, -4.6, g); box(1, 7.3, 1, M.dark, 0, 3.65, 4.6, g); // supports
+  conv = new THREE.Group(); conv.position.set(0, 7, 0); g.add(conv);
+  const p = [[0, -4], [2.6, -4], [3.4, -3], [3.6, 0], [3.4, 1.4], [1.8, 3.6], [1.6, 4.2]].map(([r, y]) => new THREE.Vector2(r, y));
+  mesh(new THREE.LatheGeometry(p, 96, CUT0, CUTL), M.shell, 0, 0, 0, conv);
+  mesh(new THREE.LatheGeometry(p.map((v) => new THREE.Vector2(Math.max(0.1, v.x - 0.45), v.y)), 96, CUT0, CUTL), M.refr, 0, 0, 0, conv);
+  mesh(new THREE.LatheGeometry([[0, -3.6], [2.6, -3.6], [3.1, -2], [3.15, -1.2], [0, -1.2]].map(([r, y]) => new THREE.Vector2(r, y)), 96, CUT0, CUTL), M.molten, 0, 0, 0, conv);
+  mesh(new THREE.LatheGeometry([[0, -1.2], [3.15, -1.2], [3.2, -0.6], [0, -0.6]].map(([r, y]) => new THREE.Vector2(r, y)), 96, CUT0, CUTL), M.slag, 0, 0, 0, conv);
+  const ring = mesh(new THREE.TorusGeometry(3.9, 0.35, 16, 96), M.dark, 0, 0.3, 0, conv); ring.rotation.x = Math.PI / 2;
+  const tr = cyl(0.6, 0.6, 10, M.dark, 0, 0.3, 0, conv, 12); tr.rotation.x = Math.PI / 2;
+  // lance à oxygène
+  lance = cyl(0.25, 0.25, 9, M.steel, 0, 14, 0, g, 10);
+  oxyJet = cyl(0.15, 0.9, 2.2, M.oxy, 0, 8.4, 0, g, 12);
+  box(3, 1, 3, M.dark, 0, 18.5, 0, g);
+  box(0.5, 19, 0.5, M.dark, -1.8, 9.5, -3, g); box(0.5, 19, 0.5, M.dark, 1.8, 9.5, -3, g);
+  // poche de réception + jet
+  convLadle = new THREE.Group(); convLadle.position.set(6.2, 0.8, 0); g.add(convLadle);
+  cyl(1.9, 1.5, 3.2, M.rustSteel, 0, 1.6, 0, convLadle);
+  cyl(1.75, 1.75, 0.2, M.molten, 0, 3.1, 0, convLadle);
+  convPour = cyl(0.3, 0.3, 4, M.molten, 5.2, 5.4, 0, g, 10); convPour.visible = false;
+  anchor("conv", -8, 15, -6);
+})();
+
+/* ============ 6. FERRAILLE + FOUR ÉLECTRIQUE */
+let eafArcs = [], eafLights = [], eafScrap = [];
+(function () {
+  // parc à ferraille
+  const sg = new THREE.Group(); sg.position.set(-24, 0, 25); scene.add(sg);
+  for (let i = 0; i < 70; i++) {
+    const b = box(0.6 + Math.random() * 1.6, 0.25 + Math.random() * 0.6, 0.4 + Math.random() * 1.2, M.scrap,
+      (Math.random() - 0.5) * 9, 0.3 + Math.random() * 1.6 * (1 - Math.abs(Math.random() - 0.5)), (Math.random() - 0.5) * 6, sg);
+    b.rotation.set(Math.random() * 0.8, Math.random() * 3, Math.random() * 0.8);
+  }
+  anchor("ferraille", -24, 4, 25);
+  // four
+  const g = new THREE.Group(); g.position.set(-8, 0, 20); scene.add(g);
+  box(12, 2.4, 10, M.concrete, 0, 1.2, 0, g);
+  const shellP = [[0, 0], [4.2, 0], [4.6, 1], [4.8, 5], [0, 5]].map(([r, y]) => new THREE.Vector2(r, y + 2.4));
+  mesh(new THREE.LatheGeometry(shellP.slice(0, 4), 96, CUT0, CUTL), M.shell, 0, 0, 0, g);
+  mesh(new THREE.LatheGeometry([[0, 2.6], [3.8, 2.6], [4.2, 3.4], [4.3, 4.2], [0, 4.2]].map(([r, y]) => new THREE.Vector2(r, y)), 96, CUT0, CUTL), M.molten, 0, 0, 0, g);
+  // ferraille dans le four
+  for (let i = 0; i < 22; i++) {
+    const a = CUT0 + Math.random() * CUTL, r = Math.random() * 3.6;
+    const b = box(0.4 + Math.random(), 0.3, 0.3 + Math.random() * 0.6, M.scrap, Math.cos(a) * r, 4.5 + Math.random() * 1.8, Math.sin(a) * r, g);
+    b.rotation.set(Math.random(), Math.random() * 3, Math.random()); eafScrap.push(b);
+  }
+  // voûte
+  const roof = mesh(new THREE.SphereGeometry(5.2, 96, 24, CUT0 + Math.PI / 2, CUTL, 0, Math.PI * 0.32), M.steel, 0, 3.4, 0, g);
+  roof.material = M.shell;
+  roof.scale.set(1, 0.9, 1);
+  roof.position.y = 3.2;
+  // électrodes
+  [[-1.4, 0.8], [1.4, 0.8], [0, -1.6]].forEach(([x, z]) => {
+    cyl(0.45, 0.45, 9, M.graphite, x, 11, z, g, 12);
+    const arc = cyl(0.12, 0.35, 1.6, M.arc, x, 5.8, z, g, 6); eafArcs.push(arc);
+    const L = new THREE.PointLight(0xffd27a, 1.2, 14, 2); L.position.set(x, 5.6, z); g.add(L); eafLights.push(L);
+  });
+  box(5, 0.8, 5, M.dark, 0, 15.6, 0, g);
+  box(0.6, 15, 0.6, M.dark, -3.5, 8, -3, g);
+  // bec de coulée
+  const spout = box(2.4, 0.5, 1, M.rustSteel, 5, 3, 0, g); spout.rotation.z = -0.2;
+  anchor("eaf", -8, 17, 20);
+})();
+
+/* ============ 7. AFFINAGE EN POCHE */
+let bubbles = [], lfLadle, alloyBits = [];
+(function () {
+  const g = new THREE.Group(); g.position.set(10, 0, 4); scene.add(g);
+  rail(-2, 6.3, 22, 6.3);
+  box(7, 0.8, 7, M.concrete, 0, 0.4, 0, g);
+  lfLadle = new THREE.Group(); lfLadle.position.set(0, 0.8, 0); g.add(lfLadle);
+  const lp = [[0, 0], [2.3, 0], [2.9, 4.6], [0, 4.6]].map(([r, y]) => new THREE.Vector2(r, y));
+  mesh(new THREE.LatheGeometry(lp.slice(0, 3), 96, CUT0, CUTL), M.rustSteel, 0, 0, 0, lfLadle);
+  mesh(new THREE.LatheGeometry([[0, 0.3], [2.1, 0.3], [2.6, 3.9], [0, 3.9]].map(([r, y]) => new THREE.Vector2(r, y)), 96, CUT0, CUTL), M.molten, 0, 0, 0, lfLadle);
+  mesh(new THREE.LatheGeometry([[0, 3.9], [2.6, 3.9], [2.68, 4.3], [0, 4.3]].map(([r, y]) => new THREE.Vector2(r, y)), 96, CUT0, CUTL), M.slag, 0, 0, 0, lfLadle);
+  for (let i = 0; i < 16; i++) {
+    const b = mesh(new THREE.SphereGeometry(0.16 + Math.random() * 0.12, 8, 6), M.argon, 0.8 + (Math.random() - 0.5) * 0.6, 0.5, -0.3 + (Math.random() - 0.5) * 0.6, lfLadle);
+    b.userData.t = Math.random(); bubbles.push(b);
+  }
+  // trémie d'ajouts
+  box(2.2, 2, 2.2, M.blue, -3.5, 10, -1, g);
+  const chute = cyl(0.25, 0.25, 4.5, M.steel, -2.2, 7.4, -0.6, g, 8); chute.rotation.z = -0.5;
+  for (let i = 0; i < 4; i++) { const b = box(0.35, 0.35, 0.35, M.lime, 0, 0, 0, g); b.userData.t = i / 4; alloyBits.push(b); }
+  // électrodes de chauffage (four-poche) + canne
+  [[-0.6, 0.6], [0.6, 0.6], [0, -0.7]].forEach(([x, z]) => cyl(0.28, 0.28, 6, M.graphite, x - 0.6, 9, z, g, 10));
+  box(3, 0.6, 3, M.dark, -0.6, 12.2, 0, g);
+  const probe = cyl(0.1, 0.1, 6, M.steel, 1.8, 7.5, 1.2, g, 6); probe.rotation.z = 0.15;
+  anchor("poche", 10, 13, 4);
+})();
+
+/* poche voyageuse (convertisseur/four → affinage → coulée) */
+let travelLadle;
+(function () {
+  travelLadle = new THREE.Group(); scene.add(travelLadle);
+  cyl(1.6, 1.3, 2.8, M.rustSteel, 0, 1.4, 0, travelLadle);
+  cyl(1.5, 1.5, 0.15, M.molten, 0, 2.75, 0, travelLadle);
+  box(0.25, 2, 0.25, M.dark, -1.7, 3, 0, travelLadle); box(0.25, 2, 0.25, M.dark, 1.7, 3, 0, travelLadle); box(3.6, 0.25, 0.25, M.dark, 0, 4, 0, travelLadle);
+})();
+
+/* ============ 8. COULÉE CONTINUE */
+let ccStrand = [], ccSlabs = [], ccTorch, ccCutLight;
+(function () {
+  const g = new THREE.Group(); g.position.set(24, 0, 2); scene.add(g);
+  // tour tournante + poche
+  cyl(1.2, 1.6, 9, M.dark, -3.5, 4.5, 0, g);
+  const arm = box(7, 0.6, 1.2, M.blue, -3.5, 9.2, 0, g);
+  const ladle = new THREE.Group(); ladle.position.set(-0.8, 9.6, 0); g.add(ladle);
+  cyl(1.7, 1.4, 3, M.rustSteel, 0, 1.5, 0, ladle);
+  cyl(1.6, 1.6, 0.15, M.molten, 0, 2.95, 0, ladle);
+  cyl(0.18, 0.18, 1.6, M.molten, -0.2, -0.4, 0, ladle, 8);
+  // répartiteur
+  box(4.4, 1.2, 1.8, M.rustSteel, 0, 8.2, 0, g);
+  box(4, 0.2, 1.5, M.molten, 0, 8.75, 0, g);
+  cyl(0.15, 0.15, 1, M.molten, 1, 7.3, 0, g, 8);
+  // lingotière en cuivre + eau
+  box(0.4, 2, 2.2, M.copper, 0.35, 5.9, 0, g); box(0.4, 2, 2.2, M.copper, 1.65, 5.9, 0, g);
+  box(0.9, 2, 1.8, M.molten, 1, 5.9, 0, g);
+  [[-0.4, 6.4], [2.4, 6.4], [-0.4, 5.5], [2.4, 5.5]].forEach(([x, y]) => { const w = cyl(0.12, 0.12, 0.9, M.water, x, y, 0.8, g, 6); w.rotation.z = Math.PI / 2; });
+  // veine courbe : segments du plus chaud au plus froid
+  const R = 5.4, cx = 1 + R, cy = 6.0;
+  const N = 18;
+  for (let i = 0; i <= N; i++) {
+    const a = Math.PI + (i / N) * (Math.PI / 2);
+    const x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+    const s = box(0.9, 0.62, 1.8, i < 6 ? M.molten : i < 13 ? M.hot : M.warm, x, Math.max(y, 0.5), 0, g);
+    s.rotation.z = a + Math.PI / 2;
+    ccStrand.push(s);
+    if (i % 3 === 0) {
+      const ox = Math.cos(a) * 0.75, oy = Math.sin(a) * 0.75;
+      [1, -1].forEach((sg) => { const r = cyl(0.28, 0.28, 2.2, M.steel, x + ox * sg, Math.max(y + oy * sg, 0.5), 0, g, 10); r.rotation.x = Math.PI / 2; });
+    }
+  }
+  // partie horizontale
+  box(10, 0.62, 1.8, M.warm, cx + 5, 0.6, 0, g);
+  for (let x = 0; x < 10; x += 1.6) cyl(0.28, 0.28, 2.2, M.steel, cx + x, 0.1, 0, g, 10).rotation.x = Math.PI / 2;
+  // chalumeau d'oxycoupage
+  ccTorch = new THREE.Group(); ccTorch.position.set(cx + 10.5, 0, 0); g.add(ccTorch);
+  box(0.4, 3, 0.4, M.dark, 0, 2.6, -1.4, ccTorch); box(0.4, 0.4, 1.6, M.dark, 0, 3.9, -0.6, ccTorch);
+  cyl(0.15, 0.15, 2.4, M.steel, 0, 2.6, 0, ccTorch, 8);
+  const fl = cyl(0.02, 0.18, 0.7, M.flame, 0, 1.1, 0, ccTorch, 8); fl.rotation.x = Math.PI;
+  ccCutLight = new THREE.PointLight(0x8fd3ff, 1, 8, 2); ccCutLight.position.set(0, 1.2, 0); ccTorch.add(ccCutLight);
+  // brames qui avancent
+  for (let i = 0; i < 3; i++) { const s = box(4, 0.62, 1.8, M.warm, 0, 0.5, 0, g); s.userData.t = i / 3; ccSlabs.push(s); }
+  g.userData.cx = cx;
+  ccSlabs.g = g;
+  anchor("cc", 26, 12, 2);
+})();
+
+/* ============ 9. LAMINOIR */
+let rollMeshes = [], strip, coil, slabMover;
+(function () {
+  const g = new THREE.Group(); g.position.set(50, 0, 2); scene.add(g);
+  // four de réchauffage
+  box(7, 4, 5, M.brick, 0, 2, 0, g);
+  box(0.2, 1.4, 2.2, M.hot, 3.55, 1.4, 0, g);
+  cyl(0.6, 0.8, 10, M.brick, -2, 9, 1.5, g, 10);
+  // cages : dégrossisseur + finisseur
+  const stands = [7, 13, 15.5, 18, 20.5, 23];
+  stands.forEach((x, i) => {
+    const big = i === 0;
+    const hgt = big ? 6 : 5;
+    box(0.6, hgt, 0.6, M.blue, x, hgt / 2, -1.6, g); box(0.6, hgt, 0.6, M.blue, x, hgt / 2, 1.6, g);
+    box(0.6, 0.6, 3.8, M.blue, x, hgt, 0, g);
+    const gap = 0.55 - i * 0.07;
+    [1, -1].forEach((s) => {
+      const r = cyl(big ? 0.9 : 0.7, big ? 0.9 : 0.7, 2.8, M.steel, x, 1 + s * ((big ? 0.9 : 0.7) + gap / 2), 0, g, 20);
+      r.rotation.x = Math.PI / 2; rollMeshes.push({ m: r, s });
+    });
+  });
+  // table à rouleaux (train + table de refroidissement)
+  for (let x = 4; x < 47; x += 1.1) { const r = cyl(0.18, 0.18, 2.4, M.dark, x, 0.45, 0, g, 20); r.rotation.x = Math.PI / 2; }
+  box(43, 0.3, 2.8, M.beam, 25.5, 0.15, 0, g);
+  // bande : plus mince après chaque cage
+  const seg = [[3.6, 7, 0.9], [7, 13, 0.6], [13, 15.5, 0.42], [15.5, 18, 0.3], [18, 20.5, 0.22], [20.5, 23, 0.16]];
+  seg.forEach(([x1, x2, t], i) => box(x2 - x1, t, 1.8 - i * 0.03, M.hot, (x1 + x2) / 2, 1, 0, g));
+  strip = mesh(new THREE.BoxGeometry(24.5, 0.1, 1.62), M.stripHot, 35.2, 0.98, 0, g);
+  // refroidissement laminaire : rampes et rideaux d'eau
+  const wt = makeTex(128, (x, s) => { x.fillStyle = "rgba(160,215,240,.25)"; x.fillRect(0, 0, s, s); for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(230,248,255,${rnd(.2, .7)})`; x.fillRect(rnd(0, s), 0, rnd(1, 3), s); } }, 1, 1, 0);
+  wt.repeat.set(3, 1);
+  const waterMat = new THREE.MeshBasicMaterial({ map: wt, transparent: true, opacity: 0.7, depthWrite: false, side: THREE.DoubleSide });
+  SINT.water = wt;
+  for (let i = 0; i < 7; i++) {
+    const x = 27 + i * 2.4;
+    const hd = cyl(0.22, 0.22, 2.6, M.blue, x, 3.1, 0, g, 24); hd.rotation.x = Math.PI / 2;
+    const cur = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.0), waterMat); cur.position.set(x, 2.05, 0); cur.rotation.y = Math.PI / 2; g.add(cur);
+    box(0.25, 3.2, 0.25, M.beam, x, 1.6, -1.6, g);
+  }
+  cyl(0.35, 0.35, 17, M.blue, 34.2, 3.7, -1.6, g, 24).rotation.z = Math.PI / 2;
+  // rouleaux pinceurs + bobineuse
+  [1, -1].forEach((sg) => { const r = cyl(0.35, 0.35, 2.2, M.steel, 47.6, 1 + sg * 0.42, 0, g, 40); r.rotation.x = Math.PI / 2; rollMeshes.push({ m: r, s: sg }); });
+  const spiral = makeTex(256, (x, s) => { x.fillStyle = "#2b2d30"; x.fillRect(0, 0, s, s); x.strokeStyle = "#6a6f74"; x.lineWidth = 1.4;
+    x.beginPath(); for (let a = 0; a < Math.PI * 2 * 22; a += 0.05) { const r = 34 + a * 0.62; x.lineTo(s / 2 + Math.cos(a) * r, s / 2 + Math.sin(a) * r); } x.stroke();
+    x.fillStyle = "#111"; x.beginPath(); x.arc(s / 2, s / 2, 32, 0, 7); x.fill(); }, 1, 1, 0);
+  const coilSide = new THREE.MeshStandardMaterial({ map: spiral, emissive: 0x5a1000, emissiveIntensity: 0.12, roughness: 0.6, metalness: 0.5 });
+  const coilRim = new THREE.MeshStandardMaterial({ color: 0x2e2f31, emissive: 0x4a1000, emissiveIntensity: 0.1, roughness: 0.5, metalness: 0.6 });
+  coil = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 1.62, 64), [coilRim, coilSide, coilSide]);
+  coil.position.set(50, 1.6, 0); coil.rotation.x = Math.PI / 2; coil.castShadow = true; g.add(coil);
+  const wrap = box(2.4, 0.1, 1.6, M.stripHot, 48.8, 1.25, 0, g); wrap.rotation.z = 0.35;
+  box(1.2, 3.4, 0.5, M.dark, 50, 1.7, -1.4, g);     // mandrin
+  // parc à bobines (refroidies) sur berceaux
+  const coldSide = new THREE.MeshStandardMaterial({ map: spiral, roughness: 0.5, metalness: 0.6 });
+  const coldRim = new THREE.MeshStandardMaterial({ color: 0x6d757b, roughness: 0.4, metalness: 0.7 });
+  [[54.5, 0], [58, 0], [61.5, 0], [56.2, 0, 1], [59.8, 0, 1]].forEach(([x, zz, up]) => {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 1.5, 64), [coldRim, coldSide, coldSide]);
+    c.position.set(x, up ? 3.6 : 1.45, zz); c.rotation.x = Math.PI / 2; c.castShadow = c.receiveShadow = true; g.add(c);
+    if (!up) box(2, 0.4, 1.8, M.beam, x, 0.2, zz, g);
+  });
+  // chariot porte-bobine
+  const car = new THREE.Group(); car.position.set(52.2, 0, 0); g.add(car); SINT.coilCar = car;
+  box(2.2, 0.6, 1.8, M.crane, 0, 0.4, 0, car);
+  anchor("lam", 78, 9, 2);
+})();
+
+/* ============ 10. PRODUITS FINIS + ATELIER + BOUCLE RECYCLAGE */
+let recycleDots = [], recycleCurve;
+(function () {
+  const g = new THREE.Group(); g.position.set(120, 0, 4); scene.add(g);
+  // atelier
+  box(14, 6, 10, M.dark, 4, 3, 0, g);
+  const roof = box(14.6, 0.4, 10.6, M.steel, 4, 6.2, 0, g);
+  box(5, 4, 0.2, M.hot, 4, 2, 5.05, g).material = new THREE.MeshStandardMaterial({ color: 0x2a3338, emissive: 0x1a4a5a, emissiveIntensity: 0.6 });
+  // tôles empilées
+  for (let i = 0; i < 6; i++) box(4, 0.15, 2, M.cold, -4, 0.3 + i * 0.18, 11, g);
+  // poutrelle IPE
+  const ipe = new THREE.Shape();
+  ipe.moveTo(-0.6, -0.8); ipe.lineTo(0.6, -0.8); ipe.lineTo(0.6, -0.68); ipe.lineTo(0.08, -0.68); ipe.lineTo(0.08, 0.68); ipe.lineTo(0.6, 0.68); ipe.lineTo(0.6, 0.8);
+  ipe.lineTo(-0.6, 0.8); ipe.lineTo(-0.6, 0.68); ipe.lineTo(-0.08, 0.68); ipe.lineTo(-0.08, -0.68); ipe.lineTo(-0.6, -0.68); ipe.lineTo(-0.6, -0.8);
+  [0, 1.4].forEach((dz) => { const b = mesh(new THREE.ExtrudeGeometry(ipe, { depth: 6, bevelEnabled: false }), M.cold, -7, 0.8, 13.5 + dz, g); b.rotation.y = Math.PI / 2; });
+  // tubes
+  for (let i = 0; i < 4; i++) { const t = mesh(new THREE.CylinderGeometry(0.35, 0.35, 6, 40, 1, true), M.cold, -4, 0.4 + (i > 2 ? 0.6 : 0), 17.5 + i * 0.75 - (i > 2 ? 1.8 : 0), g); t.rotation.z = Math.PI / 2; t.material = new THREE.MeshStandardMaterial({ color: 0x6a777f, metalness: 0.6, roughness: 0.5, side: THREE.DoubleSide }); }
+  // bobines
+  [[-11, 11], [-11, 14.5]].forEach(([x, z]) => { const c = cyl(1.2, 1.2, 1.5, M.cold, x, 1.2, z, g, 56); c.rotation.x = Math.PI / 2; });
+  // benne à ferraille
+  const skip = box(3, 1.4, 2, M.green, 12.5, 0.7, 7, g);
+  for (let i = 0; i < 6; i++) { const b = box(0.8, 0.12, 0.5, M.scrap, 12 + Math.random(), 1.5, 6.5 + Math.random(), g); b.rotation.y = Math.random() * 3; }
+  anchor("atelier", 124, 9, 4);
+  // boucle de recyclage vers le parc à ferraille
+  recycleCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(132.5, 1.6, 11), new THREE.Vector3(100, 1.2, 36), new THREE.Vector3(24, 1.2, 44),
+    new THREE.Vector3(-12, 1.2, 38), new THREE.Vector3(-23, 1.6, 29),
+  ]);
+  const pts = recycleCurve.getPoints(120);
+  const lg = new THREE.BufferGeometry().setFromPoints(pts);
+  const line = new THREE.Line(lg, new THREE.LineDashedMaterial({ color: 0x39c7a0, dashSize: 1.4, gapSize: 1 }));
+  line.computeLineDistances(); scene.add(line);
+  for (let i = 0; i < 8; i++) { const d = mesh(new THREE.SphereGeometry(0.45, 24, 16), M.green, 0, 0, 0); d.userData.t = i / 8; recycleDots.push(d); }
+  anchor("recy", 24, 3, 44);
+})();
+
+
+/* ============ BÂTIMENTS : halles en coupe (mur du fond bardé, charpente apparente) */
+function hall(x0, x1, z0, z1, h, cladMat) {
+  const g = new THREE.Group(); scene.add(g);
+  const w = x1 - x0, d = z1 - z0;
+  // poteaux en H
+  for (let x = x0; x <= x1 + 0.01; x += 6) [z0, z1].forEach((z) => { box(0.7, h, 0.7, M.beam, x, h / 2, z, g); });
+  // poutres de roulement du pont + sablières
+  [z0 + 0.6, z1 - 0.6].forEach((z) => box(w, 0.8, 0.5, M.beam, (x0 + x1) / 2, h * 0.78, z, g));
+  [z0, z1].forEach((z) => box(w, 0.5, 0.5, M.beam, (x0 + x1) / 2, h, z, g));
+  // fermes de toiture
+  for (let x = x0; x <= x1 + 0.01; x += 6) {
+    const a = Math.atan2(2.2, d / 2), L = Math.hypot(d / 2, 2.2);
+    [-1, 1].forEach((sg) => { const r = box(0.3, 0.4, L, M.beam, x, h + 1.1, (z0 + z1) / 2 - sg * d / 4, g); r.rotation.x = sg * a; });
+    box(0.25, 0.25, d, M.beam, x, h, (z0 + z1) / 2, g);
+  }
+  // pannes
+  for (let k = 1; k < 6; k++) box(w, 0.2, 0.2, M.beam, (x0 + x1) / 2, h + 2.2 * (1 - Math.abs(k - 3) / 3), z0 + k * d / 6, g);
+  // mur du fond bardé
+  const tex = cladMat.map.clone(); tex.needsUpdate = true; tex.repeat.set(w / 6, 1);
+  const mat = cladMat.clone(); mat.map = tex;
+  box(w, h, 0.25, mat, (x0 + x1) / 2, h / 2, z0 - 0.45, g);
+  // bande de toiture côté fond seulement (pour garder la vue)
+  const rt = cladMat.map.clone(); rt.needsUpdate = true; rt.repeat.set(w / 6, 1);
+  const rm = cladMat.clone(); rm.map = rt; rm.side = THREE.DoubleSide;
+  const roofBand = box(w, 0.15, d * 0.22, rm, (x0 + x1) / 2, h + 0.5, z0 + d * 0.11, g); roofBand.rotation.x = Math.atan2(2.2, d / 2);
+  return g;
+}
+const cladBlue = new THREE.MeshStandardMaterial({ map: TX.clad, roughness: 0.6, metalness: 0.4, side: THREE.DoubleSide });
+const cladLight = new THREE.MeshStandardMaterial({ map: TX.cladLight, roughness: 0.7, metalness: 0.2, side: THREE.DoubleSide });
+hall(-18, 36, -15, 27, 24, cladBlue);   // aciérie (convertisseur, four électrique, affinage, coulée continue)
+hall(46, 112, -7, 10, 13, cladLight);    // laminoir
+
+/* pont roulant de l'aciérie, qui transporte la poche */
+let crane = {};
+(function () {
+  const g = new THREE.Group(); scene.add(g); crane.g = g;
+  box(1.6, 1.6, 41, M.crane, 0, 20.2, 6, g); box(1.6, 1.6, 41, M.crane, 3, 20.2, 6, g);
+  box(5, 1.2, 1.4, M.crane, 1.5, 20.2, -13.6, g); box(5, 1.2, 1.4, M.crane, 1.5, 20.2, 25.6, g);
+  crane.trolley = new THREE.Group(); g.add(crane.trolley);
+  box(4.2, 1.6, 3, M.dark, 1.5, 21.6, 0, crane.trolley);
+  crane.cables = [-1.2, 1.2].map((dz) => { const c = cyl(0.06, 0.06, 1, M.cable, 1.5, 0, dz, crane.trolley, 4); c.castShadow = false; return c; });
+  crane.hook = box(3.8, 0.5, 0.6, M.dark, 1.5, 0, 0, crane.trolley);
+})();
+
+/* cokerie : tour à charbon + tour d'extinction plus réalistes */
+(function () {
+  const g = new THREE.Group(); g.position.set(-62, 0, 14); scene.add(g);
+  box(4, 16, 5, M.concrete, 10.5, 8, -0.2, g);            // tour à charbon
+  box(4.6, 1, 5.6, M.dark, 10.5, 16.5, -0.2, g);
+  box(4, 13, 4, M.concrete, -13, 6.5, 4, g);               // tour d'extinction
+  box(4.6, 1, 4.6, M.dark, -13, 13.2, 4, g);
+  // portes des fours (côté caméra)
+  for (let i = 0; i < 9; i++) box(1.3, 4.6, 0.3, M.rustSteel, -8 + i * 2 + 1, 2.9, 2.6, g);
+})();
+
+/* haut fourneau : pot à poussières + plancher de coulée couvert */
+(function () {
+  const g = new THREE.Group(); g.position.set(-28, 0, 0); scene.add(g);
+  cyl(2.4, 2.4, 6, M.rustSteel, 9, 14, -9, g); mesh(new THREE.ConeGeometry(2.4, 3, 56), M.rustSteel, 9, 9.5, -9, g).rotation.x = Math.PI;
+  const p = cyl(0.7, 0.7, 10, M.steel, 7.5, 22, -7.5, g, 10); p.rotation.x = -0.35; p.rotation.z = 0.35;
+  // abri du plancher de coulée (charpente + toit)
+  [[4, -4], [13, -4], [4, 5], [13, 5]].forEach(([x, z]) => box(0.5, 8, 0.5, M.beam, x, 4, z, g));
+  const roof = box(10, 0.25, 10, cladLight, 8.5, 8.2, 0.5, g); roof.material = cladLight.clone(); roof.material.opacity = 0.5; roof.material.transparent = true;
+})();
+
+/* ============ EFFETS : lueurs, fumées, étincelles */
+const glowTex = makeTex(128, (x, s) => { const g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  g.addColorStop(0, "rgba(255,230,170,1)"); g.addColorStop(.25, "rgba(255,150,40,.55)"); g.addColorStop(1, "rgba(255,90,0,0)"); x.fillStyle = g; x.fillRect(0, 0, s, s); });
+const glows = [];
+function glow(x, y, z, size, op) {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: op || 0.8 }));
+  sp.position.set(x, y, z); sp.scale.setScalar(size); scene.add(sp); glows.push({ sp, size, ph: Math.random() * 6 }); return sp;
+}
+glow(-28, 5, 2, 10, 0.55); glow(-51, 3.8, -22.4, 5, 0.6); glow(-29.6, 2.6, -24, 4, 0.6); glow(-15.5, 4.2, 0.5, 7, 0.7); glow(-14.8, 0.8, 0.5, 5, 0.9);
+glow(-8, 9.5, -4, 9, 0.6); glow(-8, 6.5, 22, 12, 0.75); glow(10, 5.5, 6, 6, 0.6);
+glow(25, 7.5, 2, 6, 0.55); glow(53.8, 1.4, 2, 4, 0.7); glow(60, 1.4, 2, 8, 0.45);
+const smokeTex = makeTex(128, (x, s) => { for (let i = 0; i < 14; i++) { const cx = s / 2 + rnd(-18, 18), cy = s / 2 + rnd(-18, 18), r = rnd(22, 46);
+    const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, "rgba(255,255,255,.22)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, s, s); } });
+const smokes = [];
+function emitter(x, y, z, opt) { smokes.push(Object.assign({ p: new THREE.Vector3(x, y, z), rate: 2, life: 6, size: 3, grow: 2.5, rise: 2.2, col: 0xdddddd, op: 0.6, wind: 0.8, burst: 0, acc: 0, parts: [] }, opt)); }
+emitter(-75, 13.8, 18, { rate: 0, burst: 14, period: 9, life: 7, size: 5, grow: 3.2, rise: 4.2, col: 0xf4f6f8, op: 0.75 }); // extinction du coke
+emitter(-51, 16.5, 14, { rate: 1.2, life: 8, size: 2, grow: 2.2, col: 0x9a9aa0, op: 0.5 });
+emitter(-22, 32.5, -33, { rate: 1.4, life: 8, size: 2.2, grow: 2.4, col: 0xb7b3ad, op: 0.45 });
+emitter(-30, 3.2, -24, { rate: 1.2, life: 4, size: 1.4, grow: 2, col: 0xb0a090, op: 0.4, rise: 1.6 });
+emitter(-28, 29, 0, { rate: 0.8, life: 6, size: 2, grow: 2, col: 0xcfcfcf, op: 0.35 });
+emitter(-8, 16.5, 20, { rate: 1.6, life: 6, size: 2.2, grow: 2.6, col: 0x9c8a78, op: 0.45 });
+emitter(-8, 12.5, -6, { rate: 1.2, life: 5, size: 2, grow: 2.2, col: 0xc9a98a, op: 0.4 });
+emitter(31, 2.5, 2, { rate: 2, life: 4, size: 1.6, grow: 2, col: 0xf0f4f6, op: 0.5, rise: 1.6 }); // vapeur d'arrosage
+emitter(57, 2.4, 2, { rate: 1.5, life: 3.5, size: 1.4, grow: 1.8, col: 0xf0f4f6, op: 0.45, rise: 1.4 });
+[78, 82, 86, 90].forEach((x) => emitter(x, 1.6, 2, { rate: 1.6, life: 3, size: 1.5, grow: 2, col: 0xf4f8fa, op: 0.5, rise: 2 }));
+emitter(48, 14.5, 3.5, { rate: 0.8, life: 7, size: 1.8, grow: 2, col: 0xa8a8ac, op: 0.4 });
+function spawnSmoke(e) {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: e.col, transparent: true, depthWrite: false, opacity: 0 }));
+  sp.position.copy(e.p).add(new THREE.Vector3(rnd(-.4, .4), 0, rnd(-.4, .4))); sp.scale.setScalar(e.size);
+  sp.material.rotation = Math.random() * 6; scene.add(sp); e.parts.push({ sp, age: 0, v: new THREE.Vector3(rnd(.2, .5) * e.wind, e.rise * rnd(.8, 1.2), rnd(-.2, .2)) });
+}
+function updateSmoke(dt, T) {
+  smokes.forEach((e) => {
+    if (e.burst) { const ph = T % e.period; if (ph < dt * 1.5 && e.parts.length < 40) for (let i = 0; i < e.burst; i++) spawnSmoke(e); }
+    else { e.acc += dt * e.rate; while (e.acc > 1) { e.acc--; if (e.parts.length < 40) spawnSmoke(e); } }
+    for (let i = e.parts.length - 1; i >= 0; i--) {
+      const q = e.parts[i]; q.age += dt; const k = q.age / e.life;
+      if (k >= 1) { scene.remove(q.sp); q.sp.material.dispose(); e.parts.splice(i, 1); continue; }
+      q.sp.position.addScaledVector(q.v, dt); q.v.y *= (1 - dt * 0.15);
+      q.sp.scale.setScalar(e.size + e.grow * e.size * k);
+      q.sp.material.opacity = e.op * Math.min(1, k * 5) * (1 - k);
+    }
+  });
+}
+const sparkSets = [];
+function sparks(x, y, z, n, spread, up) {
+  const geo = new THREE.BufferGeometry(); const pos = new Float32Array(n * 3); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({ color: 0xffc35a, size: 0.22, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false });
+  const pts = new THREE.Points(geo, mat); scene.add(pts);
+  const vel = []; const life = [];
+  for (let i = 0; i < n; i++) { vel.push(new THREE.Vector3()); life.push(Math.random()); }
+  sparkSets.push({ o: new THREE.Vector3(x, y, z), geo, pos, vel, life, spread, up, n, pts }); return pts;
+}
+sparks(-14.8, 0.6, 0.5, 70, 2.2, 3);   // trou de coulée du haut fourneau
+const convSparks = sparks(-3, 4, -6, 60, 2.5, 3.5);
+sparks(40.9, 0.9, 2, 50, 1.6, 2.2);    // oxycoupage de la brame
+function updateSparks(dt) {
+  sparkSets.forEach((S) => {
+    for (let i = 0; i < S.n; i++) {
+      S.life[i] -= dt * 1.3;
+      if (S.life[i] <= 0) { S.life[i] = 1; S.pos[i * 3] = S.o.x; S.pos[i * 3 + 1] = S.o.y; S.pos[i * 3 + 2] = S.o.z;
+        S.vel[i].set(rnd(-1, 1) * S.spread, rnd(.4, 1) * S.up, rnd(-1, 1) * S.spread); }
+      S.vel[i].y -= 9.8 * dt * 0.7;
+      S.pos[i * 3] += S.vel[i].x * dt; S.pos[i * 3 + 1] = Math.max(0.05, S.pos[i * 3 + 1] + S.vel[i].y * dt); S.pos[i * 3 + 2] += S.vel[i].z * dt;
+    }
+    S.geo.attributes.position.needsUpdate = true;
+  });
+}
+
+
+/* ------------------------------------------------------------------ LÉGENDES FLÉCHÉES DU COURS */
+/* kind : in = ce qui entre, out = ce qui sort, gas = gaz/air, part = partie de l'installation */
+const V = (x, y, z) => () => new THREE.Vector3(x, y, z);
+const ANN = {
+  minerai: [
+    ["in", "Minerai de fer", "oxyde de fer + gangue", V(-86, 3.2, -16)],
+    ["in", "Castine (calcaire)", "sert à former le laitier", V(-86, 2.2, -5)],
+    ["in", "Charbon", "part à la cokerie", V(-77, 2.6, -5)],
+    ["part", "Portique de reprise", "charge les tapis", V(-90, 6.8, -12)],
+  ],
+  coke: [
+    ["in", "Charbon", "monte par la tour à charbon", V(-51.5, 14, 16.5)],
+    ["part", "Fours à coke en batterie", "chauffés ≈ 1 000 °C sans air", V(-62, 4.5, 16.7)],
+    ["out", "Coke incandescent", "poussé hors du four", () => new THREE.Vector3(-62 + cokeCar.position.x, 2, 18.3)],
+    ["gas", "Tour d'extinction", "on arrose le coke : vapeur", V(-75, 12.5, 18)],
+  ],
+  agglo: [
+    ["in", "Minerai fin + castine + coke fin", "dosés dans les silos", V(-65.4, 9.4, -24)],
+    ["part", "Tambour mélangeur", "mélange et humidifie", V(-58.2, 4.5, -22.8)],
+    ["part", "Hotte d'allumage", "des brûleurs enflamment le dessus", V(-51, 5.6, -22.6)],
+    ["out", "Front de cuisson ≈ 1 300 °C", "il descend dans la couche en avançant", V(-42, 3.5, -22.45)],
+    ["gas", "Air aspiré par-dessous", "caissons + gaine vers la cheminée", V(-44, 1.3, -27.7)],
+    ["out", "Aggloméré refroidi", "part au haut fourneau par tapis", V(-20, 2.4, -20)],
+    ["gas", "Cheminée", "fumées filtrées", V(-22, 29, -33)],
+  ],
+  hf: [
+    ["in", "Minerai + coke", "chargés par le haut (gueulard)", V(-27, 26.6, 0)],
+    ["gas", "Gaz du haut fourneau", "récupéré comme combustible", V(-22, 29, -6.5)],
+    ["part", "Cowpers", "chauffent l'air à souffler", V(-41, 13, -2)],
+    ["gas", "Vent chaud ≈ 1 200 °C", "soufflé par les tuyères", V(-28, 9, 7.6)],
+    ["part", "Couches minerai / coke", "elles descendent lentement", V(-28, 18, 2.5)],
+    ["out", "Laitier", "flotte sur la fonte", V(-28, 6.4, 3.5)],
+    ["out", "Fonte liquide ≈ 1 500 °C", "≈ 4 % de carbone", V(-28, 3.6, 3.5)],
+    ["out", "Coulée de la fonte", "vers le wagon-poche", V(-15, 1.6, 0.5)],
+  ],
+  conv: [
+    ["gas", "Oxygène pur", "soufflé par la lance", V(-8, 11.5, -6)],
+    ["in", "Fonte + 1/4 de ferraille", "chargées par le bec", V(-6.7, 11, -5)],
+    ["out", "Laitier", "impuretés + chaux", V(-8, 6.1, -3.3)],
+    ["out", "Acier liquide ≈ 1 650 °C", "carbone < 0,1 %", V(-8, 4.4, -3.6)],
+    ["part", "Briques réfractaires", "protègent la cuve", V(-8, 7.5, -9.3)],
+    ["part", "Poche + pont roulant", "emportent l'acier", () => travelLadle.position.clone().add(new THREE.Vector3(0, 3, 0))],
+  ],
+  eaf: [
+    ["in", "Électricité", "courant très puissant", V(-8, 13.5, 20)],
+    ["part", "Électrodes en graphite", "", V(-9.4, 10, 20.8)],
+    ["out", "Arc électrique ≈ 3 500 °C", "fait fondre la ferraille", V(-6.6, 5.9, 20.8)],
+    ["in", "Ferraille", "chargée par la voûte", V(-9.5, 5.4, 22.4)],
+    ["out", "Acier liquide", "", V(-8, 3.4, 23.4)],
+    ["in", "Parc à ferraille", "triée à l'aimant", V(-24, 2.2, 25)],
+  ],
+  poche: [
+    ["in", "Ajouts : Mn, Cr, Ni…", "on règle la recette", V(6.5, 10, 3)],
+    ["part", "Électrodes", "gardent l'acier chaud", V(9.4, 8, 4.6)],
+    ["part", "Canne d'échantillon", "analyse en quelques minutes", V(11.9, 6.2, 5.3)],
+    ["out", "Laitier", "piège les impuretés", V(10, 4.9, 6.5)],
+    ["gas", "Argon", "bulles qui brassent l'acier", V(10.8, 3, 4)],
+    ["part", "Poche d'acier liquide", "", V(10, 2, 6.9)],
+  ],
+  cc: [
+    ["in", "Poche d'acier liquide", "posée sur la tour", V(23.2, 11.2, 3.6)],
+    ["part", "Répartiteur", "distribue l'acier", V(24, 8.5, 2.9)],
+    ["part", "Lingotière en cuivre", "refroidie à l'eau : peau solide", V(25, 6, 3.1)],
+    ["part", "Rouleaux + arrosage", "l'acier se solidifie à cœur", V(28.3, 2.6, 3.1)],
+    ["part", "Oxycoupage", "coupe à la longueur", V(40.9, 2.4, 2)],
+    ["out", "Brame", "demi-produit → tôles", V(44.5, 0.9, 2.9)],
+  ],
+  lam: [
+    ["in", "Brame réchauffée", "four ≈ 1 200 °C", V(53.6, 1.6, 2)],
+    ["part", "Cage dégrossisseuse", "premiers écrasements", V(57, 6.2, 2)],
+    ["part", "Cages finisseuses", "la bande s'amincit à chaque cage", V(68, 5.2, 2)],
+    ["gas", "Rideaux d'eau", "refroidissement de la bande", V(84.2, 2.6, 2)],
+    ["out", "Bande qui refroidit", "rouge → grise, avec calamine", V(93, 1.05, 2.8)],
+    ["part", "Bobineuse", "la bande est enroulée", V(100, 3.1, 2)],
+    ["out", "Bobines", "stockées avant expédition", V(108, 3, 2.75)],
+  ],
+  atelier: [
+    ["out", "Tôles", "produit plat", V(116, 1.4, 15)],
+    ["out", "Bobines", "produit plat enroulé", V(109, 2.5, 18.5)],
+    ["out", "Poutrelles IPE", "produit long", V(116, 1.7, 18.6)],
+    ["out", "Tubes", "", V(116, 1.1, 22.5)],
+    ["part", "Atelier de chaudronnerie", "nos pièces", V(124, 6.5, 9)],
+    ["in", "Benne à ferraille", "repart au four électrique", V(132.5, 1.6, 11)],
+  ],
+};
+let showLabels = true;
+const coBox = $("callouts"), leadG = $("leader-g");
+let coEls = [], coKey = null;
+function buildCallouts() {
+  const key = STEPS[cur].id;
+  if (key === coKey) return;
+  coKey = key; coBox.innerHTML = ""; leadG.innerHTML = ""; coEls = [];
+  (ANN[key] || []).forEach(([kind, t, sub, fn]) => {
+    const d = document.createElement("div"); d.className = "co " + kind;
+    d.innerHTML = t + (sub ? `<small>${sub}</small>` : "");
+    coBox.appendChild(d);
+    const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    ln.setAttribute("stroke", { in: "#7fb2ca", out: "#ff8a1f", gas: "#8fd3ff", part: "#e9eef0" }[kind]);
+    ln.setAttribute("marker-end", `url(#ah-${kind})`);
+    leadG.appendChild(ln);
+    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle"); dot.setAttribute("r", "2.6");
+    dot.setAttribute("fill", { in: "#7fb2ca", out: "#ff8a1f", gas: "#8fd3ff", part: "#e9eef0" }[kind]); leadG.appendChild(dot);
+    coEls.push({ d, ln, dot, fn, w: 0, h: 0 });
+  });
+  coEls.forEach((c) => { c.w = c.d.offsetWidth; c.h = c.d.offsetHeight; });
+}
+function layoutCallouts() {
+  const on = showLabels && !fly && coEls.length > 0;
+  coBox.style.opacity = on ? 1 : 0; $("leaders").style.opacity = on ? 1 : 0; $("legend").hidden = !(showLabels && coEls.length > 0);
+  if (!on) return;
+  const W = canvas.clientWidth, H = canvas.clientHeight, top = 56, bot = H - 44, gap = 8;
+  const pts = coEls.map((c) => { v3.copy(c.fn()).project(camera); return { c, x: (v3.x + 1) / 2 * W, y: (1 - v3.y) / 2 * H, ok: v3.z < 1 }; });
+  const cxm = pts.reduce((a, p) => a + p.x, 0) / pts.length;
+  const cols = { L: [], R: [] };
+  pts.forEach((p) => { (p.x < cxm ? cols.L : cols.R).push(p); });
+  // équilibre les colonnes
+  while (cols.L.length > cols.R.length + 2) { cols.L.sort((a, b) => b.x - a.x); cols.R.push(cols.L.shift()); }
+  while (cols.R.length > cols.L.length + 2) { cols.R.sort((a, b) => a.x - b.x); cols.L.push(cols.R.shift()); }
+  [["L", cols.L], ["R", cols.R]].forEach(([side, list]) => {
+    list.sort((a, b) => a.y - b.y);
+    let y = top;
+    list.forEach((p) => { p.ly = Math.max(y, Math.min(p.y - p.c.h / 2, bot - p.c.h)); y = p.ly + p.c.h + gap; });
+    for (let i = list.length - 1; i >= 0; i--) { const lim = i === list.length - 1 ? bot : list[i + 1].ly - gap; if (list[i].ly + list[i].c.h > lim) list[i].ly = lim - list[i].c.h; }
+    list.forEach((p) => {
+      const c = p.c; const lx = side === "L" ? 12 : W - 12 - c.w;
+      c.d.classList.toggle("r", side === "R");
+      c.d.style.left = lx + "px"; c.d.style.top = p.ly + "px"; c.d.style.display = p.ok ? "block" : "none";
+      const ax = side === "L" ? lx + c.w : lx, ay = p.ly + c.h / 2;
+      const dx = p.x - ax, dy = p.y - ay, L = Math.hypot(dx, dy) || 1;
+      c.ln.setAttribute("x1", ax); c.ln.setAttribute("y1", ay);
+      c.ln.setAttribute("x2", p.x - dx / L * 3); c.ln.setAttribute("y2", p.y - dy / L * 3);
+      c.dot.setAttribute("cx", ax); c.dot.setAttribute("cy", ay);
+      c.ln.style.display = c.dot.style.display = p.ok ? "" : "none";
+    });
+  });
+}
+$("lbl-btn").addEventListener("click", () => { showLabels = !showLabels; $("lbl-btn").setAttribute("aria-pressed", String(showLabels)); $("lbl-btn").textContent = "Légendes : " + (showLabels ? "oui" : "non"); });
+
+/* flèches de flux en 3D (visibles à l'étape concernée) */
+const flows = [];
+function flow(step, from, to, color) {
+  const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to);
+  const dir = b.clone().sub(a), len = dir.length(); dir.normalize();
+  const g = new THREE.Group(); scene.add(g); g.position.copy(a);
+  g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthTest: true });
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, len - 1.1, 24), mat); shaft.position.y = (len - 1.1) / 2; g.add(shaft);
+  const head = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.1, 32), mat); head.position.y = len - 0.55; g.add(head);
+  g.visible = false; flows.push({ g, step, mat });
+}
+flow("hf", [-27, 33, 0], [-27, 28, 0], 0x7fb2ca);
+flow("hf", [-22, 31, -6.5], [-22, 36, -6.5], 0x8fd3ff);
+flow("hf", [-36.5, 10.6, 6], [-33.5, 9.6, 6.6], 0x8fd3ff);
+flow("hf", [-19.5, 5.2, 2], [-15.5, 5.2, 2], 0xff8a1f);
+flow("conv", [-6.6, 17, -6], [-6.6, 12, -6], 0x8fd3ff);
+flow("eaf", [-14, 11, 23], [-10.5, 7.5, 21.5], 0x7fb2ca);
+flow("poche", [6.5, 8.3, 3], [8.6, 6.2, 3.6], 0x7fb2ca);
+flow("cc", [36, 2.4, 4.4], [43, 2.4, 4.4], 0xff8a1f);
+flow("lam", [56, 0.6, 5], [96, 0.6, 5], 0x7fb2ca);
+flow("agglo", [-44, 8, -24], [-44, 4.5, -24], 0x8fd3ff);
+flow("agglo", [-15, 4.5, -17.5], [-17.5, 9, -13.2], 0xff8a1f);
+function updateFlows(T) {
+  const key = STEPS[cur].id;
+  flows.forEach((f) => { f.g.visible = showLabels && f.step === key; f.mat.opacity = 0.65 + Math.sin(T * 4) * 0.3; });
+}
+
+/* ------------------------------------------------------------------ ÉTIQUETTES */
+const TAGDEF = [
+  ["minerai", 1, "Minerai", "fonte"], ["coke", 2, "Cokerie", "fonte"], ["agglo", 3, "Agglomération", "fonte"], ["hf", 4, "Haut fourneau", "fonte"],
+  ["conv", 5, "Convertisseur", "fonte"], ["ferraille", 6, "Ferraille", "elec"], ["eaf", 6, "Four électrique", "elec"], ["poche", 7, "Affinage", "both"],
+  ["cc", 8, "Coulée continue", "both"], ["lam", 9, "Laminage", "both"], ["atelier", 10, "Atelier", "both"], ["recy", 10, "Recyclage", "elec"],
+];
+tagEls = TAGDEF.map(([key, idx, label, kind]) => {
+  const d = document.createElement("div");
+  d.className = "tag" + (kind === "elec" ? " elec" : "");
+  d.innerHTML = `<b>${idx}</b>${label}`;
+  d.addEventListener("click", () => go(idx));
+  $("tags").appendChild(d);
+  return { d, key, idx };
+});
+function updateTags() {
+  const list = ROUTES[route];
+  tagEls.forEach((t) => {
+    t.d.classList.toggle("on", t.idx === cur);
+    t.d.classList.toggle("dim", !list.includes(t.idx));
+  });
+}
+const v3 = new THREE.Vector3();
+function placeTags() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  tagEls.forEach((t) => {
+    v3.copy(anchors[t.key]).project(camera);
+    const vis = !(showLabels && coEls.length > 0) && v3.z < 1 && v3.x > -1.1 && v3.x < 1.1 && v3.y > -1.1 && v3.y < 1.1;
+    t.d.style.display = vis ? "flex" : "none";
+    if (vis) { t.d.style.left = ((v3.x + 1) / 2 * w).toFixed(1) + "px"; t.d.style.top = ((1 - v3.y) / 2 * h).toFixed(1) + "px"; }
+  });
+}
+
+/* ------------------------------------------------------------------ CAMÉRA */
+let fly = null;
+function flyTo(cam) {
+  const [p, t] = cam;
+  const to = { p: new THREE.Vector3(...p), t: new THREE.Vector3(...t) };
+  if (reduce) { camera.position.copy(to.p); controls.target.copy(to.t); fly = null; return; }
+  fly = { fp: camera.position.clone(), ft: controls.target.clone(), to, t0: performance.now(), d: 1700 };
+}
+const ease = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+/* ------------------------------------------------------------------ BOUCLE */
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", resize);
+if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
+
+const clock = new THREE.Clock();
+const speed = reduce ? 0.35 : 1;
+function lerpPath(a, b, t) { return a.clone().lerp(b, t); }
+function tick() {
+  const dt = Math.min(clock.getDelta(), 0.05) * speed;
+  const T = clock.elapsedTime * speed;
+
+  // métal en fusion qui « respire »
+  LIQ_U.time.value = T;
+  M.hot.emissiveIntensity = 1.0 + Math.sin(T * 2.3 + 1) * 0.15;
+  if (cokeGlow) cokeCar.position.x = Math.sin(T * 0.35) * 7;
+
+  // convoyeurs
+  belts.forEach((bl) => bl.items.forEach((it, i) => {
+    const t = ((T * 0.08) + i / bl.items.length) % 1;
+    it.position.copy(lerpPath(bl.a, bl.b, t)); it.position.y += 0.4;
+  }));
+  // agglomération : chariots qui avancent, gâteau qui tombe, refroidisseur qui tourne
+  SINT.pallets.forEach((p) => { const t = (p.userData.t + T * 0.012) % 1; p.position.x = SINT.x0 + t * SINT.L; });
+  SINT.ret.forEach((p) => { const t = (p.userData.t + T * 0.012) % 1; p.position.x = SINT.x0 + SINT.L - t * SINT.L; });
+  SINT.chunks.forEach((c) => { const t = (c.userData.t + T * 0.35) % 1; c.position.set(SINT.x0 + SINT.L + 0.4 + t * 0.8, 3.9 - t * t * 3, SINT.z + c.userData.z); c.rotation.x = t * 3; });
+  SINT.cooler.rotation.y = -T * 0.08;
+  SINT.drum.rotation.x = T * 1.5;
+  SINT.ign.intensity = 1.3 + Math.random() * 0.5;
+
+  // coulée HF
+  hfStream.scale.y = 0.9 + Math.sin(T * 9) * 0.08;
+
+  // wagon-poche : HF → convertisseur (cycle 14 s)
+  const tc = (T % 14) / 14;
+  const A = new THREE.Vector3(-19, 0, 0.5), B = new THREE.Vector3(-8, 0, 0.5), C = new THREE.Vector3(-8, 0, -2.5);
+  if (tc < 0.25) torpedo.position.copy(A);
+  else if (tc < 0.55) { torpedo.position.copy(lerpPath(A, B, ease((tc - 0.25) / 0.3))); torpedo.rotation.y = 0; }
+  else if (tc < 0.85) torpedo.position.copy(B);
+  else torpedo.position.copy(lerpPath(B, A, ease((tc - 0.85) / 0.15)));
+
+  // convertisseur : soufflage puis basculement (cycle 12 s)
+  const cvc = (T % 12) / 12;
+  const blowing = cvc < 0.55;
+  oxyJet.visible = blowing; lance.position.y = blowing ? 14 : 17;
+  oxyJet.scale.set(1 + Math.sin(T * 20) * 0.1, 1, 1 + Math.cos(T * 18) * 0.1);
+  let tilt = 0;
+  if (cvc > 0.6 && cvc < 0.95) tilt = Math.sin((cvc - 0.6) / 0.35 * Math.PI) * 1.45;
+  conv.rotation.z = -tilt;
+  convPour.visible = tilt > 1.1;
+
+  // four électrique : arcs qui scintillent
+  eafArcs.forEach((a, i) => { const f = 0.6 + Math.random() * 0.6; a.scale.set(f, 0.8 + Math.random() * 0.4, f); });
+  eafLights.forEach((l) => { l.intensity = 0.9 + Math.random() * 0.8; });
+
+  // affinage : bulles d'argon + ajouts
+  bubbles.forEach((b) => { b.userData.t = (b.userData.t + dt * 0.45) % 1; b.position.y = 0.5 + b.userData.t * 3.5; b.scale.setScalar(0.6 + b.userData.t); });
+  alloyBits.forEach((b) => { const t = (b.userData.t + T * 0.25) % 1; b.position.set(-2.8 + t * 2.4, 9 - t * 4.6, -0.8 + t * 0.6); });
+
+  // pont roulant : il prend la poche au convertisseur et la pose sur la tour de coulée continue (cycle 24 s)
+  const KF = [[0, -1.8, 0.8, -6], [0.18, -1.8, 0.8, -6], [0.26, -1.8, 13, -6], [0.55, 17.2, 13, 2], [0.62, 17.2, 9.6, 2], [0.78, 17.2, 9.6, 2], [0.84, 17.2, 13, 2], [0.95, -1.8, 13, -6], [1, -1.8, 0.8, -6]];
+  const tl = (T % 24) / 24;
+  let k = 0; while (k < KF.length - 2 && tl > KF[k + 1][0]) k++;
+  const f = ease(Math.min(1, Math.max(0, (tl - KF[k][0]) / (KF[k + 1][0] - KF[k][0] || 1))));
+  const lp = new THREE.Vector3(KF[k][1] + (KF[k + 1][1] - KF[k][1]) * f, KF[k][2] + (KF[k + 1][2] - KF[k][2]) * f, KF[k][3] + (KF[k + 1][3] - KF[k][3]) * f);
+  travelLadle.position.copy(lp);
+  travelLadle.children[1].visible = !(tl > 0.62 && tl < 1);   // la poche se vide dans la coulée continue
+  crane.g.position.x = lp.x - 1.5;
+  crane.trolley.position.z = lp.z;
+  const top = lp.y + 4.1, len = 21.6 - top;
+  crane.cables.forEach((c) => { c.scale.y = len; c.position.y = top + len / 2; });
+  crane.hook.position.y = top;
+  convLadle.visible = false;
+  convSparks.visible = convPour.visible;
+  updateSmoke(dt, T); updateSparks(dt);
+  glows.forEach((g) => { g.sp.scale.setScalar(g.size * (1 + Math.sin(T * 2.5 + g.ph) * 0.06)); });
+
+  // coulée continue : brames qui avancent + chalumeau
+  const cx = ccSlabs.g.userData.cx;
+  ccSlabs.forEach((s) => {
+    const t = (s.userData.t + T * 0.05) % 1;
+    s.position.set(cx + 11 + t * 5, 0.5, 0);
+    s.visible = t > 0.02;
+  });
+  ccTorch.position.x = cx + 10.5 + (Math.sin(T * 0.8) * 0.3);
+  ccCutLight.intensity = 0.8 + Math.random() * 0.6;
+
+  // laminoir : cylindres qui tournent, bobine qui grossit
+  rollMeshes.forEach((r) => { r.m.rotation.y += dt * 4 * r.s; });
+  const cg = 0.75 + ((T * 0.05) % 1) * 0.3;
+  coil.scale.set(cg, 1, cg); coil.rotation.y -= dt * 2.2;
+  SINT.water.offset.y -= dt * 2.5;
+
+  // boucle recyclage
+  recycleDots.forEach((d) => { const t = (d.userData.t + T * 0.03) % 1; d.position.copy(recycleCurve.getPoint(t)); });
+
+  // vol de caméra
+  if (fly) {
+    const k = Math.min(1, (performance.now() - fly.t0) / fly.d), e = ease(k);
+    camera.position.lerpVectors(fly.fp, fly.to.p, e);
+    controls.target.lerpVectors(fly.ft, fly.to.t, e);
+    if (k >= 1) fly = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  placeTags();
+  buildCallouts(); layoutCallouts(); updateFlows(T);
+  requestAnimationFrame(tick);
+}
+
+resize();
+render();
+camera.position.set(...STEPS[0].cam[0]); controls.target.set(...STEPS[0].cam[1]);
+tick();
+})();
+</script>
+
+</body></html>

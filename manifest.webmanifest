@@ -1,0 +1,18 @@
+{
+  "name": "L’Apprenti Chaudro",
+  "short_name": "Apprenti Chaudro",
+  "description": "Cours, calculs et machines de l'atelier de chaudronnerie du CFAI Alsace, site de Mulhouse.",
+  "lang": "fr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#005677",
+  "theme_color": "#005677",
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-masque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
