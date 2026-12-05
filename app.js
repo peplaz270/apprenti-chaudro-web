@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V463';
+const APP_VER = 'V464';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -41796,6 +41796,133 @@ AUDIT_ETAPES.push(au => function () {
   return R0;
 });
 window.V463 = { v: V463N, BAR463, roulCh463, croqCh463, welds463, cost463 };
+
+/* ===== V464 — Générateur de pièces : caisson plié et support mécano-soudé (06/12/2026) =====
+   Pep : « Oui » à la proposition « ajouter les familles caisson plié et support mécano-soudé ».
+   (1) Caisson plié (Seconde à Licence), d'après la plancha, le support d'outillage du robot et la boîte anti-retour : bac ouvert
+       L × l × h, une seule tôle pliée (fond et quatre côtés), angles en quart-quart soudés. Flanc, ΔL, casse-coins et lignes de pli :
+       moteur de l'outil « Boîte » de l'Atelier pliage (bxGeo152, bxPts200) ; contrôles : flanc dans la tôle, pli dans la presse 40 t
+       (sinon 60 t), force par fPli118 ; temps de pliage : barème « Presse plieuse » du dossier ressources BTS CRCI (BAR464).
+   (2) Support mécano-soudé (Première à Licence), d'après le socle et la potence du brasero et l'articulation mécano-soudée :
+       console murale = platine de 6 mm à 4 trous (plasma), bras en tube carré EN 10219 (catalogue PROFILS.SHS), jambe de force du même
+       tube coupée d'onglet ; vérification simplifiée du bras (charge au bout, moment au droit de la jambe, σ = M / Wel ≤ fy / 1,5 :
+       repère d'exercice, à refaire avec l'outil Poutre).
+   Les deux familles passent par les mêmes rubriques (plan coté, nomenclature, 3D, développés, mise en tôle, gamme, temps, prix). */
+const V464N = 'V464';
+const BAR464 = { /* presse plieuse, temps manuels en minutes selon la masse (< 5, 5 à 20, 21 à 30, 31 à 40, 41 à 50 kg…) : dossier ressources BTS CRCI */
+  m: [5, 20, 30, 40, 50, 70, 90, 100, 120, 150], ali: [0.45, 0.68, 0.79, 0.94, 1.19, 1.48, 1.72, 1.89, 2.12, 2.32], but: [0.48, 0.65, 0.73, 0.87, 1.1, 1.19, 1.32, 1.47, 1.58, 1.71], pli: 0.2,
+  deg: [0.28, 0.33, 0.45, 0.56, 0.72, 0.86, 1.02, 1.16, 1.28, 1.37], eva: [0.34, 0.61, 0.76, 0.96, 1.16, 1.43, 1.65, 1.91, 2.09, 2.25], sto: [0.22, 0.38, 0.52, 0.68, 0.97, 1.36, 1.89, 2.52, 2.55, 3] };
+REFT175.push(['bar464', 'Barème de la presse plieuse du générateur de pièces (temps manuels selon la masse)', () => 'moins de 5 kg : alimenter 0,45 min, mettre en butée 0,48, plier 0,20, dégager 0,28 (ces trois par pli), évacuer 0,34, stocker 0,22 ; jusqu\'à 150 kg : 2,32 / 1,71 / 0,20 / 1,37 / 2,25 / 3', 'Dossier ressources d\'un sujet de BTS CRCI fourni par Pep le 23/11/2026 (page « Presse plieuse », presse non programmée)', 'verif', 'V464']);
+const pliMin464 = (kg, n) => { const B = BAR464, i0 = B.m.findIndex(x => kg < x), i = i0 < 0 ? B.m.length - 1 : i0; return B.ali[i] + n * (B.but[i] + B.pli + B.deg[i]) + B.eva[i] + B.sto[i]; };
+/* flanc du caisson : moteur de l'outil Boîte, sans retours (cotes extérieures) */
+function bx464(L, l, h, e) { const P = { L, l, h, e, j: 1, jt: 'qq', cc: 0, Rm: REF175.presse.s235.rm, fmt: '1000x2000' }; let base = bxGeo152; try { if (typeof G152_254 === 'function') base = G152_254; } catch (er) { }
+  const G = base(P, 'x'); let poly = G.poly; try { poly = bxPts200(G); } catch (er) { } return { G, poly }; }
+const SHS464 = { b: ['30x3', '40x3', '50x3', '60x3'], lp: ['40x3', '50x3', '60x3', '70x4', '80x4'] };
+const shs464 = n => PROFILS.SHS.find(p => p.name === 'SHS ' + n) || PROFILS.SHS.find(p => p.name.endsWith(n));
+FAM461.caisson = ['Caisson plié (bac)', ['s2', 's1', 'st', 'lp']];
+FAM461.support = ['Support mécano-soudé (console murale)', ['s1', 'st', 'lp']];
+TH461.fct.caisson = [['recueillir les égouttures sous une machine', 'liq'], ['servir de bac de rétention sous des bidons', 'liq'], ['recueillir les copeaux sous un poste de sciage', 'air']];
+TH461.fct.support = [['porter une gaine d\'aspiration le long d\'un mur', 'air'], ['soutenir un conduit de fumées en façade', 'fum'], ['porter une goulotte de transfert', 'vrac']];
+const IO464 = { s: 'r', D: 1 };
+GEN461.caisson = (R, n) => { const L = R.pk(lp461(n) ? [400, 500, 600, 700, 800] : [250, 300, 350, 400, 450, 500, 600]), l = R.pk([200, 250, 300, 350, 400, 450, 500].filter(v => v <= L && v >= L * 0.5)), h = R.pk([50, 60, 80, 100, 120, 150, 175, 200].filter(v => v <= l * 0.6)), e = R.pk(RG461.e[n]);
+  const B = bx464(L, l, h, e); return { ch: [{ k: 'caisson', nom: 'Caisson plié', L: h, e, X: L, Z: l, h, bx: B, in: IO464, out: IO464, proc: 'pli' }] }; };
+GEN461.support = (R, n) => { const prof = R.pk(SHS464[lp461(n) ? 'lp' : 'b']), p = shs464(prof), a = p.h, t = p.t, Lb = r5461(R.uni(300, lp461(n) ? 1100 : 750)), al = lp461(n) ? R.pk([30, 45, 45, 60]) : 45, xj = r5461(Lb * R.uni(0.6, 0.8)), yj = xj * Math.tan(al * Math.PI / 180), mg = 40, Hp = r5461(a + yj + a / Math.cos(al * Math.PI / 180) / 2 + 2 * mg), Wp = r5461(a + 2 * mg), kg = R.pk(lp461(n) ? [30, 50, 80, 120] : [20, 30, 50]);
+  const S = { prof, a, t, Lb, al, xj, yj, Hp, Wp, ep: RG461.eb, mg, kg, p };
+  return { ch: [{ k: 'sp_plat', nom: 'Platine murale', L: RG461.eb, e: RG461.eb, sp: S, in: IO464, out: IO464, proc: 'plasma' }, { k: 'sp_bras', nom: 'Bras', L: Lb, e: t, sp: S, in: IO464, out: IO464, proc: 'scie' }, { k: 'sp_jambe', nom: 'Jambe de force', L: xj / Math.cos(al * Math.PI / 180), e: t, sp: S, in: IO464, out: IO464, proc: 'scie' }] }; };
+const spec464 = G => G && (G.fam === 'caisson' || G.fam === 'support');
+/* longueur pointe à pointe de la jambe : arêtes du tube coupées par le plan de la platine (x = 0) et le dessous du bras (y = −a/2) */
+function jambe464(S) { const r = S.al * Math.PI / 180, u = [Math.cos(r), Math.sin(r)], nv = [-Math.sin(r), Math.cos(r)], P0 = [S.xj, -S.a / 2], L = [];
+  [-S.a / 2, S.a / 2].forEach(o => { const q = [P0[0] + nv[0] * o, P0[1] + nv[1] * o], t0 = -q[0] / u[0], t1 = (-S.a / 2 - q[1]) / u[1]; L.push(Math.abs(t1 - t0)); }); return { Lmax: Math.max(...L), Lmin: Math.min(...L), cA: 90 - S.al, cB: S.al }; }
+/* ---------- contrôles ---------- */
+{ const c0 = chk461; chk461 = function (m, n) { if (m.k === 'caisson') { const out = [], sh = RG461.tole[lp461(n) ? 'lp' : 'b'], { G } = m.bx, Lg = Math.max(G.Lf, G.lf), lg = Math.min(G.Lf, G.lf), F = fPli118(m.e, G.V, m.X), P40 = PRESSES135[1], P60 = PRESSES135[0];
+      m.npt = 1; m.pli = { L: m.X, V: G.V, F, P: m.X <= P40.L && F <= P40.F ? P40 : P60 };
+      out.push({ lib: `Caisson : flanc ${F2(G.Lf, 1)} × ${F2(G.lf, 1)} mm dans une tôle de ${F2(sh[0], 0)} × ${F2(sh[1], 0)}`, ok: G.okDim && Lg <= sh[0] - 20 && lg <= sh[1] - 20 });
+      out.push({ lib: `Caisson : plis de ${F2(m.X, 0)} mm en vé de ${G.V}, ${F2(F, 1)} kN (${m.pli.P.lib} : ${F2(m.pli.P.F, 0)} kN, ${F2(m.pli.P.L, 0)} mm)`, ok: m.X <= m.pli.P.L && F <= m.pli.P.F });
+      out.push({ lib: `Caisson : aile de ${F2(m.h, 0)} mm assez longue pour le vé (≥ 0,7 × V)`, ok: m.h >= 0.7 * G.V });
+      out.push({ lib: `Caisson : casse-coins Ø ${F2(G.cc, 1)} (mini ${F2(G.ccMin, 1)})`, ok: G.okCc }); return out; }
+    if (m.k === 'sp_bras') { const S = m.sp, M = S.kg * REF175.g * (S.Lb - S.xj) / 1000, sig = M * 1e3 / S.p.Wely, fy = NUANCES.S235.fy;
+      S.M = M; S.sig = sig; return [{ lib: `Bras ${S.p.name} : σ = M / Wel = ${F2(sig, 1)} MPa pour ${S.kg} kg au bout (≤ fy / 1,5 = ${F2(fy / 1.5, 0)} MPa, vérification simplifiée)`, ok: sig <= fy / 1.5 }, { lib: `Barres de ${F2(S.Lb, 0)} et ${F2(jambe464(S).Lmax, 0)} mm dans une barre de 6 m`, ok: S.Lb <= 6000 }]; }
+    if (m.k === 'sp_plat') { const S = m.sp; return [{ lib: `Platine ${F2(S.Wp, 0)} × ${F2(S.Hp, 0)} × ${S.ep} : découpe plasma, 4 trous Ø 11`, ok: S.Hp <= 1000 && S.Wp <= 1000 }]; }
+    if (m.k === 'sp_jambe') return [];
+    return c0.apply(this, arguments); }; }
+/* ---------- nomenclature et désignations ---------- */
+{ const n0 = nom461; nom461 = function (G) { if (!spec464(G)) return n0.apply(this, arguments); G.nom = G.ch.map((m, i) => { m.rep = i + 1; return { s: m.k, m, q: 1, rep: i + 1 }; }); }; }
+{ const d0 = desig461; desig461 = function (r, G) { const m = r.m, S = m.sp;
+    if (m.k === 'caisson') return [`Caisson plié ${fm461(m.X)} × ${fm461(m.Z)} × ${fm461(m.h)} (extérieur)`, `Tôle ép. ${fm461(m.e)}`, 'Découpe plasma, pliage (4 plis), soudage des angles'];
+    if (m.k === 'sp_plat') return [`Platine ${fm461(S.Wp)} × ${fm461(S.Hp)}`, `Tôle ép. ${S.ep}, 4 trous Ø 11`, 'Découpe plasma'];
+    if (m.k === 'sp_bras') return [`Bras ${S.p.name.replace('SHS ', 'tube carré ').replace('x', ' × ')}, L ${fm461(S.Lb)}`, 'Tube EN 10219 S235', 'Scie : coupe droite'];
+    if (m.k === 'sp_jambe') { const J = jambe464(S); return [`Jambe de force ${S.p.name.replace('SHS ', 'tube carré ').replace('x', ' × ')}, L ${fm461(Math.ceil(J.Lmax))} pointe à pointe`, 'Tube EN 10219 S235', `Scie : coupes d'onglet ${fm461(J.cA)}° et ${fm461(J.cB)}°`]; }
+    return d0.apply(this, arguments); }; }
+/* ---------- plan coté ---------- */
+function planC464(G) { const m = G.ch[0], L = m.X, l = m.Z, h = m.h, e = m.e, k = Math.min(420 / L, 300 / (h + l + 60), 1.2), S = p => [p[0] * k, -p[1] * k], gap = 50 / k, yT = -gap - l;
+  const C = { boxes: [], segs: [], pts: [] }, V = [[[0, 0], [L, 0], [L, h], [0, h], [0, 0]], [[0, yT], [L, yT], [L, yT + l], [0, yT + l], [0, yT]]], T = [[[e, yT + e], [L - e, yT + e], [L - e, yT + l - e], [e, yT + l - e], [e, yT + e]]], H = [[[e, e], [L - e, e]], [[e, e], [e, h]], [[L - e, e], [L - e, h]]];
+  V.forEach(pl => { const q = pl.map(S); for (let i = 1; i < q.length; i++) C.segs.push([q[i - 1], q[i]]); C.pts.push(...q); }); const pl = (arr, w, d) => arr.map(p => `<polyline points="${p.map(S).map(q => n323(q[0]) + ',' + n323(q[1])).join(' ')}" style="fill:none;stroke:var(--ink);stroke-width:${w}${d ? ';stroke-dasharray:' + d : ''}"/>`).join('');
+  let g = pl(H, 0.7, '5 3') + pl(T, 1.2) + pl(V, 1.8) + pl([[[L / 2, yT - 8], [L / 2, yT + l + 8]], [[-8, yT + l / 2], [L + 8, yT + l / 2]]], 0.6, '14 3 2 3');
+  g += dim323(S([0, h]), S([L, h]), [0, -1], fm461(L), C) + dim323(S([L, 0]), S([L, h]), [1, 0], fm461(h), C) + dim323(S([L, yT]), S([L, yT + l]), [1, 0], fm461(l), C);
+  g += txt323(S([0, h])[0], S([0, h])[1] - 34, 'Vue de face', 0, 'start') + txt323(S([0, yT + l])[0], S([0, yT + l])[1] - 8, 'Vue de dessus', 0, 'start'); C.pts.push([S([0, h])[0], S([0, h])[1] - 48]);
+  return svg323(g, C, 'Plan du caisson plié : vue de face et vue de dessus cotées', `Cotes extérieures en mm · tôle ép. ${fm461(e)} · angles en quart-quart soudés · tolérance générale ± 1`); }
+function planS464(G) { const S = G.ch[0].sp, a = S.a, ep = S.ep, r = S.al * Math.PI / 180, top = a / 2 + (S.Hp - S.yj - a) / 2 - 0, yb = -S.yj - a / 2 / Math.cos(r) * 0, k = Math.min(420 / (S.Lb + ep + 60), 360 / S.Hp, 1.4), Sx = p => [p[0] * k, -p[1] * k], C = { boxes: [], segs: [], pts: [] };
+  const yTop = S.mg + a / 2, yBot = yTop - S.Hp, plat = [[-ep, yBot], [0, yBot], [0, yTop], [-ep, yTop], [-ep, yBot]], bras = [[0, -a / 2], [S.Lb, -a / 2], [S.Lb, a / 2], [0, a / 2], [0, -a / 2]], u = [Math.cos(r), Math.sin(r)], nv = [-Math.sin(r), Math.cos(r)], P0 = [S.xj, -a / 2];
+  const edge = o => { const q = [P0[0] + nv[0] * o, P0[1] + nv[1] * o], t0 = -q[0] / u[0], t1 = (-a / 2 - q[1]) / u[1]; return [[q[0] + u[0] * t0, q[1] + u[1] * t0], [q[0] + u[0] * t1, q[1] + u[1] * t1]]; }, E1 = edge(-a / 2), E2 = edge(a / 2), jam = [E1[0], E1[1], E2[1], E2[0], E1[0]];
+  const V = [plat, bras, jam]; V.forEach(pl => { const q = pl.map(Sx); for (let i = 1; i < q.length; i++) C.segs.push([q[i - 1], q[i]]); C.pts.push(...q); });
+  const pl = (arr, w, d) => arr.map(p => `<polyline points="${p.map(Sx).map(q => n323(q[0]) + ',' + n323(q[1])).join(' ')}" style="fill:none;stroke:var(--ink);stroke-width:${w}${d ? ';stroke-dasharray:' + d : ''}"/>`).join('');
+  const t = S.t, Hd = [[[0, -a / 2 + t], [S.Lb, -a / 2 + t]], [[0, a / 2 - t], [S.Lb, a / 2 - t]]], ax = [[[-ep - 10, 0], [S.Lb + 10, 0]], [[P0[0] - u[0] * (S.xj / Math.cos(r) + 10), P0[1] - u[1] * (S.xj / Math.cos(r) + 10)], [P0[0] + u[0] * 10, P0[1] + u[1] * 10]]];
+  let g = pl(ax, 0.6, '14 3 2 3') + pl(Hd, 0.7, '5 3') + pl(V, 1.8);
+  g += dim323(Sx([0, a / 2]), Sx([S.Lb, a / 2]), [0, -1], fm461(S.Lb), C) + lin461(Sx([0, 0]), Sx([S.xj, 0]), Sx([0, 1]), Sx([0, 0]), a * k / 2 + 46, fm461(S.xj), C) + dim323(Sx([-ep, yBot]), Sx([-ep, yTop]), [-1, 0], fm461(S.Hp), C);
+  const c = Sx(P0), d1 = [-1, 0], d2 = [-u[0], u[1]]; g += ang323(c, d1, d2, S.al, 34, C);
+  const lab = `${S.p.name.replace('SHS ', '□ ').replace('x', ' × ')}`, q = Sx([S.Lb * 0.82, a / 2]); g += txt323(q[0], q[1] - 8, lab, 0); C.pts.push([q[0], q[1] - 22]);
+  const bub = (rep, tg, dx, dy) => { const b = [tg[0] + dx, tg[1] + dy]; C.pts.push([b[0] - 12, b[1] - 12], [b[0] + 12, b[1] + 12]); return `<line x1="${n323(b[0])}" y1="${n323(b[1])}" x2="${n323(tg[0])}" y2="${n323(tg[1])}" style="stroke:var(--ink);stroke-width:${DS323.tn}"/><circle cx="${n323(tg[0])}" cy="${n323(tg[1])}" r="1.8" style="fill:var(--ink)"/><circle cx="${n323(b[0])}" cy="${n323(b[1])}" r="11" style="fill:var(--paper);stroke:var(--ink);stroke-width:1"/>` + txt323(b[0], b[1] + 4.5, String(rep), 0); };
+  const jm = [(E2[0][0] + E2[1][0]) / 2, (E2[0][1] + E2[1][1]) / 2]; g += bub(1, Sx([-ep / 2, yBot + (yTop - yBot) * 0.35]), -46, 0) + bub(2, Sx([S.Lb * 0.9, -a / 2]), 0, 40) + bub(3, Sx(jm), 44, 26);
+  return svg323(g, C, 'Plan du support mécano-soudé : vue de face cotée', `Cotes en mm · bras et jambe en tube carré EN 10219 S235 · platine ép. ${ep} · tolérance générale ± 1`); }
+{ const p0 = plan461; plan461 = function (G) { if (!spec464(G)) return p0.apply(this, arguments); return G.fam === 'caisson' ? planC464(G) : planS464(G); }; }
+/* ---------- vue 3D ---------- */
+{ const s0 = sc461; sc461 = function (P) { const G = cur461(); if (!spec464(G)) return s0.apply(this, arguments); const root = new THREE.Group(); root.scale.set(0.001, 0.001, 0.001); const mt = stdMat({ color: P.steel2, side: THREE.DoubleSide }), bx = (w, h, d, x, y, z, rz) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mt); o.position.set(x, y, z); if (rz) o.rotation.z = rz; root.add(o); };
+    if (G.fam === 'caisson') { const m = G.ch[0], L = m.X, l = m.Z, h = m.h, e = m.e; bx(L, e, l, 0, e / 2, 0); bx(L, h, e, 0, h / 2, l / 2 - e / 2); bx(L, h, e, 0, h / 2, -l / 2 + e / 2); bx(e, h, l - 2 * e, L / 2 - e / 2, h / 2, 0); bx(e, h, l - 2 * e, -L / 2 + e / 2, h / 2, 0); }
+    else { const S = G.ch[0].sp, a = S.a, r = S.al * Math.PI / 180, yTop = S.mg + a / 2, J = jambe464(S); bx(S.ep, S.Hp, S.Wp, -S.ep / 2, yTop - S.Hp / 2, 0); bx(S.Lb, a, a, S.Lb / 2, 0, 0); const La = (J.Lmax + J.Lmin) / 2, c = [S.xj - Math.cos(r) * La / 2, -a / 2 - Math.sin(r) * La / 2]; bx(La, a, a, c[0], c[1], 0, r); }
+    const b3 = new THREE.Box3().setFromObject(root), ctr = b3.getCenter(new THREE.Vector3()); root.position.sub(ctr); return root; };
+  const T = TOOLS.find(t => t.id === 'genpiece'); if (T) T.v3 = sc461; }
+/* ---------- flancs, débit, soudures ---------- */
+{ const f0 = shapes462; shapes462 = function (G) { if (!spec464(G)) return f0.apply(this, arguments); const Q = G.th.q, S = [], add = (rep, n, e, o, h, kind) => { const s = norm462(cl462(o), (h || []).map(cl462)); const [W, H] = bb462(s.o); S.push({ rep, n, e, o: s.o, h: s.h, q: Q, kind, W, H, src: 'gen461' }); };
+    if (G.fam === 'caisson') { const m = G.ch[0]; add(m.rep, 'Caisson plié (flanc en croix, 4 plis)', m.e, m.bx.poly, [], 'pli'); }
+    else { const m = G.ch[0], S2 = m.sp, d = 25; add(m.rep, 'Platine murale', S2.ep, rect462(0, 0, S2.Wp, S2.Hp), [[d, d], [S2.Wp - d, d], [S2.Wp - d, S2.Hp - d], [d, S2.Hp - d]].map(c => circ462(c[0], c[1], 5.5, 24)), 'plasma'); }
+    return S; }; }
+{ const d0 = debit462; debit462 = function (G) { if (G.fam === 'support' && window.__nd464) return []; if (G.fam !== 'support') return G.fam === 'caisson' ? [] : d0.apply(this, arguments); const S = G.ch[0].sp, J = jambe464(S), pro = S.p.name.replace('SHS ', 'Tube carré ').replace('x', ' × '), Q = G.th.q;
+    return [{ rep: 2, pro, L: S.Lb, q: Q, c: 'coupe droite' }, { rep: 3, pro, L: Math.ceil(J.Lmax), q: Q, c: `onglets ${fm461(J.cA)}° (côté platine) et ${fm461(J.cB)}° (côté bras)` }]; }; }
+{ const w0 = welds463; welds463 = function (G) { if (!spec464(G)) return w0.apply(this, arguments); const W = [], add = (rep, lib, type, a, L, n) => W.push({ rep, lib, type, a, L, n: n || 1, ph: 50 });
+    if (G.fam === 'caisson') { const m = G.ch[0]; add(m.rep, 'Angles du caisson (4 cordons d\'angle extérieurs)', 'angle', aw463(m.e), m.h, 4); }
+    else { const S = G.ch[0].sp, a = S.a, r = S.al * Math.PI / 180; add(2, 'Bras sur la platine (tour du tube)', 'angle', aw463(S.t), 4 * a, 1); add(3, 'Jambe sur la platine', 'angle', aw463(S.t), 2 * a + 2 * a / Math.cos(r), 1); add(3, 'Jambe sous le bras', 'angle', aw463(S.t), 2 * a + 2 * a / Math.sin(r), 1); }
+    return W; }; }
+/* ---------- gamme : phase de pliage à la presse pour le caisson ---------- */
+{ const c0 = cost463; cost463 = function (G) { if (G && G.fam === 'support') { window.__nd464 = 1; let C; try { C = c0.apply(this, arguments); } finally { window.__nd464 = 0; } const D = debit462(G), S = G.ch[0].sp, P = REF175.deb262, Q = C.Q; /* barres du support : section du catalogue (PROFILS.SHS), barème de la scie de l'outil Débit */
+      const kgB = D.reduce((t, d) => t + S.p.A * (d.L + P.af) * d.q / Q * REF175.kgmm3, 0), tu = D.reduce((t, d) => t + ch463(P.mp[0] + (S.p.A <= 600 ? P.cp[0] : P.cp[1]) * (d.q + 1) + P.ev) / Q, 0);
+      C.ph.push({ n: 15, lib: 'Débit à la scie', mach: 'Scie à ruban (FMB Calipso ou Metallkraft)', ops: D.map(d => `${d.q} × ${d.pro} L ${fm461(d.L)} (${d.c})`).join(' ; ') + '.', tu, ts: 0, src: 'barème de tronçonnage (outil Débit et mise en barre)' }); C.ph.sort((a, b) => a.n - b.n);
+      C.kgB = kgB; C.cMat += kgB * C.mat.ek; if (/galva/.test(G.th.fin)) { C.cFin += kgB * C.T.galva; } C.tu = C.ph.reduce((t, p) => t + p.tu, 0); C.cMO = C.tu / 60 * C.T.thAtelier; C.cU = C.cMat + C.cMO + C.cCons + C.cFin; C.tl = C.ts + C.Q * C.tu; C.cL = C.cU * C.Q + C.ts / 60 * C.T.thAtelier; return C; }
+    const C = c0.apply(this, arguments); if (!G || G.fam !== 'caisson') return C; const m = G.ch[0], s = shapes462(G)[0], kg = kgS463(s, s.e, inox463(G) ? REF175.rho.inox / 1e9 : REF175.kgmm3), tu = pliMin464(kg, 4);
+    C.ph.push({ n: 22, lib: 'Pliage', mach: `${m.pli.P.lib} (${m.pli.P.mod}, commande ${m.pli.P.cn})`, ops: `Plier les 4 côtés au vé de ${m.bx.G.V} mm (2 plis de ${fm461(m.Z)}, puis 2 plis de ${fm461(m.X)}), contrôler l'équerrage.`, tu, ts: 0, src: 'barème « Presse plieuse » du dossier ressources (masse ' + F2(kg, 1) + ' kg, 4 plis)' }); C.ph.sort((a, b) => a.n - b.n);
+    C.tu = C.ph.reduce((t, p) => t + p.tu, 0); C.cMO = C.tu / 60 * C.T.thAtelier; C.cU = C.cMat + C.cMO + C.cCons + C.cFin; C.tl = C.ts + C.Q * C.tu; C.cL = C.cU * C.Q + C.ts / 60 * C.T.thAtelier; return C; }; }
+/* lien vers l'onglet Boîte de l'Atelier pliage pour le caisson */
+{ const h = tGen461; tGen461 = function () { const b = h.apply(this, arguments), G = cur461(); if (G && G.fam === 'support') return b.replace(/(Pièce : support mécano-soudé \(console murale\)), [^;]* mm de haut/, `$1, bras de ${fm461(G.ch[0].sp.Lb)} mm, charge de ${G.ch[0].sp.kg} kg au bout`); if (!G || G.fam !== 'caisson') return b; return b.replace('; 1 repères.', '; 1 repère.').replace(/(Caisson plié \(flanc en croix, 4 plis\)<br><small>[^<]*?)découpe plasma<\/small>/, '$1découpe plasma, puis pliage à la presse</small>').replace('<div class="blk"><h3><span class="tt">Contrôles avec les machines', `<p class="hint" style="margin:0 14px 10px"><button class="btn sm" type="button" data-act="gp464">Ouvrir ce caisson dans l'Atelier pliage (onglet Boîte)</button> : séquence, programme de la presse et fiche opérateur.</p><div class="blk"><h3><span class="tt">Contrôles avec les machines`); };
+  const T = TOOLS.find(t => t.id === 'genpiece'); if (T) T.html = tGen461; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-act="gp464"]'); if (!b) return; const G = cur461(); if (!G || G.fam !== 'caisson') return; const m = G.ch[0];
+  Object.assign(CV.st, { bxL: m.X, bxl: m.Z, bxh: m.h, bxe: m.e, bxjt: 'qq', ap_kind: 'boite', ap_tab: 'boite' }); ['bxrL', 'bxrl', 'bxsL', 'bxsl', 'bxcc'].forEach(k => delete CV.st[k]);
+  const x = document.createElement('button'); x.type = 'button'; x.hidden = true; x.dataset.act = 'tool'; x.dataset.id = 'atpli'; (document.getElementById('main') || document.body).appendChild(x); try { x.click(); } finally { x.remove(); } window.scrollTo(0, 0); });
+CHG94.unshift([V464N, '06/12/2026', 'Générateur de pièces : caisson plié et support mécano-soudé', [
+  ['Deux familles de plus : le caisson plié (bac ouvert d\'une seule tôle, flanc et plis calculés par l\'outil Boîte, temps de pliage au barème de la presse) et le support mécano-soudé (platine, bras et jambe de force en tube carré, coupes d\'onglet, vérification simplifiée du bras).', 'Outils › Préparation › Générateur de pièces : « Famille de pièce » = Caisson plié ou Support mécano-soudé.', null],
+  ['Pour le caisson, un bouton ouvre la même boîte dans l\'Atelier pliage (séquence, programme de la presse, fiche opérateur).', 'Même outil, famille Caisson plié : bouton « Ouvrir ce caisson dans l\'Atelier pliage ».', null]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (l, c, d = '') => R0.push({ grp: 'Version 464', lib: l, ok: !!c, det: c ? '' : d });
+  ok('Numéro de version V464 en tête des nouveautés', APP_VER === V464N && CHG94[0][0] === V464N, APP_VER + ' / ' + CHG94[0][0]);
+  try { const bad = []; for (const f of ['caisson', 'support']) for (const n of FAM461[f][1]) for (let s = 1; s <= 12; s++) { const G = genPiece461(n, f, 'v' + s); if (!G) { bad.push(f + n + s + ' aucune'); continue; } if (G.fam !== f) bad.push(f + n + s + ' famille'); if (G.ck.some(c => !c.ok)) bad.push(f + n + s + ' contrôle');
+      const h = plan461(G) + blk462(G) + blk463(G); if (/NaN|undefined/.test(h)) bad.push(f + n + s + ' NaN'); const C = cost463(G); if (!(C.cU > 0 && C.tu > 0) || Math.abs(C.cU - (C.cMat + C.cMO + C.cCons + C.cFin)) > 1e-6 || Math.abs(C.tl - (C.ts + C.Q * C.tu)) > 1e-6) bad.push(f + n + s + ' coût'); }
+    ok('84 caissons et supports tirés : contrôles passés, plan, développés, gamme et prix lisibles, prix = somme des postes', !bad.length, bad.slice(0, 5).join(' ; ')); } catch (e) { ok('Familles V464', false, String(e && e.stack || e)); }
+  try { const G = genPiece461('s1', 'caisson', 3), m = G.ch[0], P = { L: m.X, l: m.Z, h: m.h, e: m.e, j: 1, jt: 'qq', cc: 0, Rm: REF175.presse.s235.rm, fmt: '1000x2000' }, B = (typeof G152_254 === 'function' ? G152_254 : bxGeo152)(P, 'x'), s = shapes462(G)[0];
+    ok('Caisson : flanc donné par le moteur de l\'outil Boîte (mêmes Lf, lf ; surface du flanc à 0,1 % près)', Math.abs(B.Lf - m.bx.G.Lf) < 1e-9 && Math.abs(Math.abs(ar462(s.o)) - B.area) / B.area < 0.001, F2(Math.abs(ar462(s.o)), 0) + ' / ' + F2(B.area, 0)); } catch (e) { ok('Caisson V464', false, String(e)); }
+  try { ok('Barème de pliage : moins de 5 kg, 4 plis = 0,45 + 4 × (0,48 + 0,20 + 0,28) + 0,34 + 0,22 = 4,85 min', Math.abs(pliMin464(3, 4) - 4.85) < 1e-9, F2(pliMin464(3, 4), 3)); } catch (e) { ok('Pliage V464', false, String(e)); }
+  try { const S = { al: 45, a: 40, xj: 400 }, J = jambe464(S); ok('Jambe de force à 45° en tube de 40 : longueurs d\'arêtes xj / cos α ± a (onglets 45° et 45°)', Math.abs(J.Lmax - J.Lmin - 2 * 40) < 1e-6 && J.cA === 45 && J.cB === 45, F2(J.Lmax, 1) + ' / ' + F2(J.Lmin, 1)); } catch (e) { ok('Jambe V464', false, String(e)); }
+  try { const G = genPiece461('st', 'support', 2), S = G.ch[0].sp, M = S.kg * REF175.g * (S.Lb - S.xj) / 1000; ok('Support : moment au droit de la jambe = charge × porte-à-faux ; σ = M / Wel du catalogue', Math.abs(S.M - M) < 1e-9 && Math.abs(S.sig - M * 1e3 / S.p.Wely) < 1e-9 && debit462(G).length === 2 && shapes462(G)[0].h.length === 4, ''); } catch (e) { ok('Support V464', false, String(e)); }
+  return R0;
+});
+window.V464 = { v: V464N, BAR464, bx464, jambe464, pliMin464 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
