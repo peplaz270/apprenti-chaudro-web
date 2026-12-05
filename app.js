@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V464';
+const APP_VER = 'V465';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -41923,6 +41923,50 @@ AUDIT_ETAPES.push(au => function () {
   return R0;
 });
 window.V464 = { v: V464N, BAR464, bx464, jambe464, pliMin464 };
+
+/* ===== V465 — Générateur de pièces : coupe d'onglet du support en 3D (06/12/2026) =====
+   Pep : « Il faut la coupe d'onglet » (vue 3D du support mécano-soudé de la V464 : la jambe était un simple prisme).
+   (1) Vue 3D : bras et jambe dessinés en tubes carrés creux (côté a, épaisseur t du catalogue) ; chaque arête du tube est coupée par
+       les plans de coupe : bras entre la platine (x = 0) et son bout (x = Lb) ; jambe entre la platine (x = 0, onglet 90° − α) et le
+       dessous du bras (y = − a/2, onglet α). Mêmes plans que le plan coté et que la longueur pointe à pointe de la liste de débit.
+   (2) Plan coté : épaisseur de la jambe en traits cachés, comme celle du bras. */
+const V465N = 'V465';
+/* tube carré creux coupé par deux plans : axe = point P0 + s × u (dans le plan XY), plans {n, d} : n · p = d */
+function tube465(P0, u, a, t, pl0, pl1) { const nv = [-u[1], u[0]], hit = (q, pl) => (pl.d - (pl.n[0] * q[0] + pl.n[1] * q[1])) / (pl.n[0] * u[0] + pl.n[1] * u[1]);
+  const pt = (o, z, pl) => { const q = [P0[0] + nv[0] * o, P0[1] + nv[1] * o], s = hit(q, pl); return [q[0] + u[0] * s, q[1] + u[1] * s, z]; };
+  const ring = h => [[-h, -h], [h, -h], [h, h], [-h, h]], O = ring(a / 2), I = ring(a / 2 - t), pos = [], quad = (A, B, C, D) => pos.push(...A, ...B, ...C, ...A, ...C, ...D);
+  const side = (R, flip) => { for (let i = 0; i < 4; i++) { const c = R[i], d = R[(i + 1) % 4], A = pt(c[0], c[1], pl0), B = pt(d[0], d[1], pl0), C = pt(d[0], d[1], pl1), D = pt(c[0], c[1], pl1); flip ? quad(A, D, C, B) : quad(A, B, C, D); } };
+  side(O, false); side(I, true);
+  [pl0, pl1].forEach((pl, k) => { for (let i = 0; i < 4; i++) { const c = O[i], d = O[(i + 1) % 4], e = I[(i + 1) % 4], f = I[i]; const A = pt(c[0], c[1], pl), B = pt(d[0], d[1], pl), C = pt(e[0], e[1], pl), D = pt(f[0], f[1], pl); k ? quad(A, D, C, B) : quad(A, B, C, D); } });
+  return { pos, edges: O.map(c => [pt(c[0], c[1], pl0), pt(c[0], c[1], pl1)]) }; }
+function mesh465(T, P) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(T.pos, 3)); g.computeVertexNormals(); const grp = new THREE.Group(), m = new THREE.Mesh(g, stdMat({ color: P.steel2, side: THREE.DoubleSide })); grp.add(m);
+  grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 30), new THREE.LineBasicMaterial({ color: '#15171a', transparent: true, opacity: 0.35 }))); return grp; }
+function supTubes465(S) { const r = S.al * Math.PI / 180, u = [Math.cos(r), Math.sin(r)];
+  return { bras: tube465([0, 0], [1, 0], S.a, S.t, { n: [1, 0], d: 0 }, { n: [1, 0], d: S.Lb }), jambe: tube465([S.xj, -S.a / 2], u, S.a, S.t, { n: [1, 0], d: 0 }, { n: [0, 1], d: -S.a / 2 }) }; }
+{ const s0 = sc461; sc461 = function (P) { const G = cur461(); if (!G || G.fam !== 'support') return s0.apply(this, arguments);
+    const S = G.ch[0].sp, root = new THREE.Group(); root.scale.set(0.001, 0.001, 0.001); const yTop = S.mg + S.a / 2, T = supTubes465(S);
+    const pl = new THREE.Mesh(new THREE.BoxGeometry(S.ep, S.Hp, S.Wp), stdMat({ color: P.steel2 })); pl.position.set(-S.ep / 2, yTop - S.Hp / 2, 0); root.add(pl, mesh465(T.bras, P), mesh465(T.jambe, P));
+    const b3 = new THREE.Box3().setFromObject(root), ctr = b3.getCenter(new THREE.Vector3()); root.position.sub(ctr); return root; };
+  const TT = TOOLS.find(t => t.id === 'genpiece'); if (TT) TT.v3 = sc461; }
+/* plan : traits cachés de l'épaisseur de la jambe */
+{ const p0 = planS464; planS464 = function (G) { const h = p0.apply(this, arguments), S = G.ch[0].sp, a = S.a, t = S.t, r = S.al * Math.PI / 180, u = [Math.cos(r), Math.sin(r)], nv = [-u[1], u[0]], P0 = [S.xj, -a / 2], ep = S.ep, yTop = S.mg + a / 2;
+    const k = Math.min(420 / (S.Lb + ep + 60), 360 / S.Hp, 1.4), Sx = p => [p[0] * k, -p[1] * k], edge = o => { const q = [P0[0] + nv[0] * o, P0[1] + nv[1] * o], t0 = -q[0] / u[0], t1 = (-a / 2 - q[1]) / u[1]; return [[q[0] + u[0] * t0, q[1] + u[1] * t0], [q[0] + u[0] * t1, q[1] + u[1] * t1]]; };
+    const hid = [edge(-(a / 2 - t)), edge(a / 2 - t)].map(E => `<polyline points="${E.map(Sx).map(q => n323(q[0]) + ',' + n323(q[1])).join(' ')}" style="fill:none;stroke:var(--ink);stroke-width:0.7;stroke-dasharray:5 3"/>`).join('');
+    return h.replace(/(<svg[^>]*>)/, '$1' + hid); }; }
+CHG94.unshift([V465N, '06/12/2026', 'Générateur de pièces : coupe d\'onglet du support en 3D', [
+  ['Support mécano-soudé : dans la vue 3D, le bras et la jambe de force sont des tubes carrés creux ; la jambe est coupée d\'onglet contre la platine et sous le bras, comme sur le plan et la liste de débit. Sur le plan, l\'épaisseur de la jambe est en traits cachés.', 'Outils › Préparation › Générateur de pièces, famille « Support mécano-soudé » : tourner la vue 3D autour de la jambe.', null]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (l, c, d = '') => R0.push({ grp: 'Version 465', lib: l, ok: !!c, det: c ? '' : d });
+  ok('Numéro de version V465 en tête des nouveautés', APP_VER === V465N && CHG94[0][0] === V465N, APP_VER + ' / ' + CHG94[0][0]);
+  try { const bad = []; for (const n of FAM461.support[1]) for (let s = 1; s <= 10; s++) { const G = genPiece461(n, 'support', 'o' + s); if (!G) continue; const S = G.ch[0].sp, T = supTubes465(S), J = jambe464(S), L = T.jambe.edges.map(([A, B]) => Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]));
+      if (T.jambe.edges.some(([A]) => Math.abs(A[0]) > 1e-6) || T.jambe.edges.some(([, B]) => Math.abs(B[1] + S.a / 2) > 1e-6)) bad.push(n + s + ' plans');
+      if (Math.abs(Math.max(...L) - J.Lmax) > 1e-6 || Math.abs(Math.min(...L) - J.Lmin) > 1e-6) bad.push(n + s + ' longueurs ' + Math.max(...L).toFixed(1) + '/' + J.Lmax.toFixed(1));
+      if (T.bras.edges.some(([A, B]) => Math.abs(A[0]) > 1e-6 || Math.abs(B[0] - S.Lb) > 1e-6)) bad.push(n + s + ' bras'); }
+    ok('Vue 3D du support : jambe coupée d\'onglet sur la platine (x = 0) et sous le bras (y = − a/2), arêtes = longueurs pointe à pointe de la liste de débit ; bras de la platine à son bout', !bad.length, bad.slice(0, 4).join(' ; ')); } catch (e) { ok('Onglet V465', false, String(e && e.stack || e)); }
+  try { const G = genPiece461('st', 'support', 2), h = plan461(G); ok('Plan du support : épaisseur de la jambe en traits cachés (4 lignes en tirets : bras et jambe)', (h.match(/stroke-dasharray:5 3/g) || []).length >= 4 && !/NaN/.test(h), ''); } catch (e) { ok('Plan V465', false, String(e)); }
+  return R0;
+});
+window.V465 = { v: V465N, tube465, supTubes465 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
