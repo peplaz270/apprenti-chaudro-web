@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V495';
+const APP_VER = 'V496';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -45107,7 +45107,7 @@ AUDIT_ETAPES.push(au => function () {
    et chaque sous-ensemble qui quitte l'établi pour sa place.
    Planificateur (route495) : trajet d'origine, puis selon l'éclaté, par le haut, de côté (± x, ± z), par le bas ; le premier sans
    traversée est gardé. Les trajets trouvés sont rangés dans PATH495 (même forme que PATH494) et lus par la visionneuse. */
-const PATH495 = {"cdc":{"se":{"Ceinture":{"path":[[2266,-46,1133],[0,-46,0]]},"Foyer (tronc de cône)":{"path":[[-983.3,-60,1966.6],[0,-60,0]]},"Main courante":{"path":[[1164.4,71.8,-1271.2],[0,71.8,0]]}},"part":{"Fonds main courante (2)":[[0,0,-39.1]],"Goussets support potence (2)":[[0,0,0]],"Virole intérieur corps":[[0,66,0]],"Plaque intermédiaire":[[0,190,0]],"Supports main courante (3)":[[0,-219,0]]}},"ce":{"se":{"Module 1 – Coude cylindrique":{"path":[[-420,-25,1051.5],[0,-25,0]]}},"part":{"Virole de trémie":[[0,-25.4,0]],"Bride Ø 141-210, 4 trous (trémie)":[[0,-28,0]],"CC- Élément 2":[[165,0,0]],"CC- Élément 3":[[83,0,0]],"Support de raccordement bas":[[65,0,0]],"Bride Ø 141-210, 4 trous (coude)":[[0,31,0]],"Demi-prismes de piquage (2)":[[0,45,0]],"Pied support cuve-réducteur":[[-62,0,0]],"Visserie (vis M8 et M10, écrous)":[[0,0,0]]}},"so":{"se":{"Bac":{"path":[[466,-28,233],[0,-28,0]]}},"part":{"Tôle perforée (gauche)":[[0,148.5,0]],"Tôle perforée (droite)":[[0,148.5,0]]}},"tc":{"se":{"Module 2 – Corps":{"path":[[-620,420,1594.7],[0,420,0]]}},"part":{"Virole de trémie":[[25,0,0]],"Bride 221-290 (module 1)":[[28,0,0]],"Brides 221-290 du corps (2)":[[0,0,0]],"Brides du module 3":[[267,0,0]],"Brides 151-200 du coude (2)":[[0,0,0]]}},"sp":{"se":{},"part":{"Cendrier - fond":[[0,147,0]],"Tube potence 60,3 long 88":[[125,0,0]],"Tube potence 33,7 long 88":[[125,0,0]],"Tube potence 21,2 long 88":[[125,0,0]]}}};
+const PATH495 = {"cdc":{"se":{"Ceinture":{"path":[[1064.3,-46,532.1],[0,-46,0]]},"Foyer (tronc de cône)":{"path":[[-526,-60,1052],[0,-60,0]]},"Main courante":{"path":[[1097.5,71.8,-1198.1],[0,71.8,0]]}},"part":{"Fonds main courante (2)":[[0,0,-39.1]],"Goussets support potence (2)":[[0,0,0]],"Virole intérieur corps":[[0,66,0]],"Plaque intermédiaire":[[0,190,0]],"Supports main courante (3)":[[0,-219,0]]}},"ce":{"se":{"Module 1 – Coude cylindrique":{"path":[[-253.4,-25,634.5],[0,-25,0]]}},"part":{"Virole de trémie":[[0,-25.4,0]],"Bride Ø 141-210, 4 trous (trémie)":[[0,-28,0]],"CC- Élément 2":[[165,0,0]],"CC- Élément 3":[[83,0,0]],"Support de raccordement bas":[[65,0,0]],"Bride Ø 141-210, 4 trous (coude)":[[0,31,0]],"Demi-prismes de piquage (2)":[[0,45,0]],"Pied support cuve-réducteur":[[-62,0,0]],"Visserie (vis M8 et M10, écrous)":[[0,0,0]]}},"so":{"se":{"Bac":{"path":[[362.5,-28,181.3],[0,-28,0]]}},"part":{"Tôle perforée (gauche)":[[0,148.5,0]],"Tôle perforée (droite)":[[0,148.5,0]]}},"tc":{"se":{"Module 2 – Corps":{"path":[[-276.8,420,711.9],[0,420,0]]}},"part":{"Virole de trémie":[[25,0,0]],"Bride 221-290 (module 1)":[[28,0,0]],"Brides 221-290 du corps (2)":[[0,0,0]],"Brides du module 3":[[267,0,0]],"Brides 151-200 du coude (2)":[[0,0,0]]}},"sp":{"se":{},"part":{"Cendrier - fond":[[0,147,0]],"Tube potence 60,3 long 88":[[125,0,0]],"Tube potence 33,7 long 88":[[125,0,0]],"Tube potence 21,2 long 88":[[125,0,0]]}}};
 const LIM495 = { v: 3, ins: 0.4 };   // ins : recul des points dans la matière (0,4 mm ; 1 mm pour les maquettes STEP, facettes à 0,5 mm près)                                              // zone de contact finale (mm) où une traversée ne compte pas
 
 /* ----- géométrie : facettes et points de chaque repère, en position finale ----- */
@@ -45155,7 +45155,7 @@ function route495(mov, sta, S, ex, free) {
   { const l = LIM495.v; LIM495.v = 12; const c12 = cross495(mov, sta, W0); LIM495.v = l; if (!c12) return { W: W0, c: 0, how: 'direct (contact)' }; }   // recouvrement du modèle au contact final seulement
   if (free) S = null;                                                  // repère qui apparaît : il part directement de son point d'approche
   const mb = box495(mov), sb = box495(sta), m = 25, top = sb.max.y + m - mb.min.y, bot = sb.min.y - m - mb.max.y, cand = [];
-  const clear = d => { /* distance le long de d pour sortir la boîte de mov de celle de sta */ let k = 0; for (const ax of ['x', 'y', 'z']) { const dd = d[ax]; if (Math.abs(dd) < 1e-6) continue; const need = dd > 0 ? (sb.max[ax] + m - mb.min[ax]) / dd : (sb.min[ax] - m - mb.max[ax]) / dd; k = Math.max(k, Math.min(need, 1e5)); } return k; };
+  const clear = d => { /* distance le long de d pour sortir la boîte de mov de celle de sta : séparée sur un axe suffit */ let k = Infinity; for (const ax of ['x', 'y', 'z']) { const dd = d[ax]; if (Math.abs(dd) < 0.1) continue; k = Math.min(k, Math.max(0, dd > 0 ? (sb.max[ax] + m - mb.min[ax]) / dd : (sb.min[ax] - m - mb.max[ax]) / dd)); } return isFinite(k) ? Math.min(k, 3000) : 0; };
   const along = d => { d = d.clone().normalize(); const k = clear(d); return [d.x * k, d.y * k, d.z * k]; };
   const st = W => S ? [S, ...W] : W, viaTop = A => S ? [S, [S[0], Math.max(S[1], top), S[2]], [A[0], Math.max(S[1], top), A[2]], A, [0, 0, 0]] : [A, [0, 0, 0]];
   if (ex && ex.length() > 1) { const A = along(ex); cand.push(['éclaté', st([A, [0, 0, 0]])], ['éclaté par le haut', viaTop(A)]); }
@@ -45211,7 +45211,8 @@ Object.keys(PATH495).forEach(id => { if (!PATH494[id]) PATH494[id] = { se: {}, p
   if (V.b495 && V.b495.P === P) return V.b495.off; const off = b0(V, P), X = PATH494[V.id] || { se: {} };
   P.SE.forEach((s, j) => { if (s.apart || (X.se[s.name] && X.se[s.name].bench)) return; const d = off[j].clone(); d.y = 0; if (d.length() < 1e-6) return; d.normalize();
     const mb = new THREE.Box3(), rb = new THREE.Box3(); V.G.children.forEach((m, k) => { const bx = new THREE.Box3().setFromObject(m); bx.translate(m.position.clone().negate().add(m.userData.base)); (s.parts.includes(k) ? mb : rb).union(bx); });
-    let need = 0; for (const ax of ['x', 'z']) { const dd = d[ax]; if (Math.abs(dd) < 1e-6) continue; need = Math.max(need, dd > 0 ? (rb.max[ax] + 60 - mb.min[ax]) / dd : (rb.min[ax] - 60 - mb.max[ax]) / dd); }
+    let need = Infinity; for (const ax of ['x', 'z']) { const dd = d[ax]; if (Math.abs(dd) < 0.1) continue; need = Math.min(need, Math.max(0, dd > 0 ? (rb.max[ax] + 60 - mb.min[ax]) / dd : (rb.min[ax] - 60 - mb.max[ax]) / dd)); }   // séparé sur un axe suffit ; composante < 0,1 ignorée (sinon distance démesurée)
+    if (!isFinite(need)) need = 0;
     const cur = off[j].x * d.x + off[j].z * d.z; if (need > cur) { off[j].x = d.x * need; off[j].z = d.z * need; } });
   V.b495 = { P, off }; return off; }; }
 /* sous-ensembles : repères pointés (1.1, 1.2…), groupes des STEP, ou SE nommés (SE100…) ; un même repère sans point = quantité, pas un sous-ensemble */
@@ -45248,6 +45249,33 @@ AUDIT_ETAPES.push(au => function () {
   } catch (e) { ok('Version 495 : exception', false, String(e)); }
   return R0;
 });
+/* ===== V496 : établis des sous-ensembles à leur vraie place (Pep, 06/12/2026) =====
+   Pep (capture du coude d'éjection, étape 18 / 28 vide) : « il manque les différentes étapes ».
+   Cause : en V495, la distance qui écarte un établi de la pièce était divisée par une composante presque nulle de sa direction
+   (établis jusqu'à 42 m) : la caméra recadrait sur tout et les pièces devenaient invisibles. Correction dans scripts/v495.js
+   (bench493 et route495 : une séparation sur un seul axe suffit, composantes < 0,1 ignorées) ; trajets recalculés. */
+CHG94.unshift(['V496', '06/12/2026', 'Montage pas à pas : les sous-ensembles se font de nouveau à côté de la pièce', [
+  ['Les établis des sous-ensembles étaient envoyés très loin (jusqu\'à 42 m) depuis la V495 : la vue paraissait vide à certaines étapes. Ils sont maintenant à moins de 1,2 m de la pièce, et les trajets restent sans traversée.', 'Coude d\'éjection › Montage pas à pas : suivre les 28 étapes.', ['parcours']]]]);
+
+/* liste des sous-ensembles : écrite avant le chargement du STEP (noms « Sous-ensemble 2 ») ; refaite une fois la maquette chargée */
+{ const u0 = ui478; ui478 = function (id) { const h = u0.apply(this, arguments), D = P3D478[id];
+  if (h && D && D.step && typeof STP482 !== 'undefined' && !STP482[id]) load482(id).then(d => { if (!d) return; plan493.reset && plan493.reset(); const box = document.querySelector(`.p3d478[data-p478="${id}"]`), ul = box && box.querySelector('ul.se493'); if (!ul) return;
+    const t = document.createElement('div'); t.innerHTML = u0.call(this, id); const nu = t.querySelector('ul.se493'); if (nu) ul.innerHTML = nu.innerHTML; });
+  return h; }; }
+
+window.V496 = { ok: true };
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 496', lib, ok: !!c, det: det || '' });
+  try {
+    const bad = []; Object.keys(P3D478).forEach(id => { const D = P3D478[id]; if (D.step && !STP482[id]) return; const P = plan493(id); if (!P || !P.SE.length) return; const G = build478(id); if (!G) return;
+      bench493({ G, id }, P).forEach((o, j) => { const d = Math.hypot(o.x, o.z); if (!(d <= 2000)) bad.push(id + ' : ' + P.SE[j].name + ' à ' + Math.round(d) + ' mm'); }); });
+    if (STP482.ce) ok('Coude d\'éjection : la liste des sous-ensembles porte les noms des modules (une fois la maquette chargée)', /Module 4 – Cuve/.test(ui478('ce')) && !/Sous-ensemble 2 :/.test(ui478('ce')), '');
+    ok('Établis des sous-ensembles à moins de 2 m de la pièce (la caméra garde la pièce en vue)', !bad.length, bad.join(', ') || 'toutes les pièces');
+  } catch (e) { ok('Version 496 : exception', false, String(e)); }
+  return R0;
+});
+
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
