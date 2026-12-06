@@ -59,3 +59,74 @@
   function relay(a) { try { document.querySelectorAll('iframe').forEach(function (f) { try { f.contentWindow.postMessage({ t: 'a11', a: a }, '*'); } catch (e) { } }); } catch (e) { } }
   addEventListener('message', function (e) { var d = e.data; if (!d || d.t !== 'a11?') return; try { e.source.postMessage({ t: 'a11', a: A }, '*'); } catch (x) { } });
 })();
+/* V469 — Pages machines sur téléphone (Pep : « Sur un vrai téléphone, les machines ne sont quasiment pas visibles ni exploitables »).
+   Seulement les pages machines (en-tête avec cartouche, visionneuse #stage avec sa barre .views), quand l'écran fait 760 px de large
+   ou moins, ou 520 px de haut ou moins : titre sur une ligne, caractéristiques et nomenclature repliées (un bouton chacune),
+   boutons en une seule ligne qui défile, posée en bas de la vue (la 3D garde toute la surface : chaque page cale son rendu
+   sur #stage), boutons plus grands au doigt. Classe html.m469 ; html.ct469 = caractéristiques ouvertes ; html.nm469 = nomenclature ouverte. */
+(function () {
+  'use strict';
+  var H = document.documentElement, Q = '(max-width:760px),(max-height:520px)';
+  var css = '@media ' + Q + '{' + [
+    'html.m469 header{display:flex;align-items:center;gap:8px;padding-block:6px;position:relative}',
+    'html.m469 header>div:first-child{flex:1;min-width:0}',
+    'html.m469 h1{font-size:15px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    'html.m469 header .sub{display:none}',
+    'html.m469 header .cartouche{display:none}',
+    'html.m469.ct469 header .cartouche{display:grid;position:absolute;left:8px;right:8px;top:100%;z-index:30;background:var(--panel);box-shadow:0 6px 18px rgba(0,0,0,.25);justify-self:auto}',
+    'html.m469 #ct469{flex:none;min-height:38px;padding:4px 10px;font-size:13px}',
+    'html.m469 #stage{min-height:0}',
+    'html.m469 #stage .views{top:auto;bottom:0;left:0;right:0;max-width:none;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));gap:6px;background:color-mix(in srgb,var(--panel) 94%,transparent);border-top:1px solid var(--line);-webkit-overflow-scrolling:touch;scrollbar-width:thin;z-index:5}',
+    'html.m469 #stage .views>*{flex:none}',
+    'html.m469 #stage .views button{min-height:40px;font-size:14px;padding:6px 12px}',
+    'html.m469 #stage .views .sep{align-self:stretch}',
+    'html.m469 #step{bottom:62px!important;max-width:calc(100% - 16px)!important;left:8px!important;font-size:12.5px}',
+    'html.m469 .pan{top:8px;max-height:calc(100% - 80px);overflow:auto}',
+    'html.m469 main{flex-direction:column}',
+    'html.m469 main>aside{width:auto!important;border-left:0!important;border-top:1px solid var(--line);max-height:none;flex:none;padding-top:0;padding-bottom:0;gap:8px}',
+    'html.m469 main>aside>[data-m469h]{cursor:pointer;padding:10px 0;user-select:none}',
+    'html.m469 main>aside>[data-m469h]>h2,html.m469 main>aside>h2[data-m469h]{margin:0}html.m469 main>aside>[data-m469h]::before{content:"\\25B8  ";font:600 13px var(--f-head);color:var(--muted)}',
+    'html.m469.nm469 main>aside>[data-m469h]::before{content:"\\25BE  "}',
+    'html.m469 main>aside>div[data-m469h]{display:flex!important;align-items:center;gap:6px}',
+    'html.m469:not(.nm469) main>aside>:not([data-m469h]){display:none!important}',
+    'html.m469.nm469 main>aside{max-height:45vh;overflow:auto;padding-bottom:12px}',
+    /* rouleuses : la page empilait la vue (420 px) et le panneau d'animation ; la 3D reprend toute la zone, le panneau se pose au-dessus des boutons */
+    'html.m469 #stage{display:block!important}html.m469 #stage>canvas{height:100%!important;width:100%!important}',
+    'html.m469 #stage>.anim{position:absolute!important;left:8px!important;right:8px!important;top:auto!important;bottom:60px!important;width:auto!important;max-width:none!important;max-height:40%;overflow:auto;z-index:4;background:color-mix(in srgb,var(--panel) 94%,transparent)}'
+  ].join('') + '}';
+  var st = document.createElement('style'); st.id = 'm469css'; st.textContent = css; (document.head || H).appendChild(st);
+  function relay() { setTimeout(function () { try { dispatchEvent(new Event('resize')); } catch (e) { } }, 30); }
+  /* portrait : angle de vue vertical élargi pour garder la largeur de champ d'un écran carré (les vues des pages sont réglées pour un écran large) */
+  function cam() {
+    var T = window.THREE; if (!T || !T.PerspectiveCamera || T.PerspectiveCamera.prototype._m469) return;
+    var P = T.PerspectiveCamera.prototype, u = P.updateProjectionMatrix; P._m469 = 1;
+    P.updateProjectionMatrix = function () {
+      var f = this.fov, a = this.aspect;
+      if (H.classList.contains('m469') && a > 0 && a < 1 && matchMedia(Q).matches) this.fov = Math.min(100, 2 * Math.atan(Math.tan(f * Math.PI / 360) / Math.max(a, 0.4)) * 180 / Math.PI);
+      try { return u.apply(this, arguments); } finally { this.fov = f; }
+    };
+  }  function init() {
+    var hd = document.querySelector('body>header'), ct = hd && hd.querySelector('.cartouche'), stg = document.querySelector('main>#stage'), as = document.querySelector('main>aside');
+    if (!hd || !ct || !stg || !stg.querySelector('.views')) return; /* pas une page machine (atelier.html…) */
+    H.classList.add('m469'); cam();
+    if (!document.getElementById('ct469')) {
+      var b = document.createElement('button'); b.id = 'ct469'; b.type = 'button'; b.textContent = 'ⓘ Fiche'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Caractéristiques de la machine');
+      b.addEventListener('click', function () { var on = H.classList.toggle('ct469'); b.setAttribute('aria-expanded', String(on)); });
+      hd.appendChild(b);
+      var mq = matchMedia(Q), show = function () { b.hidden = !mq.matches; if (!mq.matches) H.classList.remove('ct469', 'nm469'); relay(); };
+      if (mq.addEventListener) mq.addEventListener('change', show); else if (mq.addListener) mq.addListener(show); show();
+    }
+    var T = as && as.firstElementChild, h2 = T && (T.matches('h2') ? T : T.querySelector('h2'));
+    if (T && h2 && !T.hasAttribute('data-m469h')) {
+      T.setAttribute('data-m469h', ''); h2.dataset.m469 = '1'; T.setAttribute('role', 'button'); T.tabIndex = 0;
+      var n = function () { var c = as.querySelectorAll('ol>li').length; return c ? ' (' + c + ')' : ''; }, base = h2.textContent.trim();
+      var lab = function () { if (!h2.children.length) h2.textContent = base + n(); T.setAttribute('aria-expanded', String(H.classList.contains('nm469'))); };
+      var tog = function () { H.classList.toggle('nm469'); lab(); relay(); };
+      T.addEventListener('click', function (e) { if (matchMedia(Q).matches && !(e.target.closest && e.target.closest('button,select,input,a') && e.target !== T)) tog(); });
+      T.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && matchMedia(Q).matches) { e.preventDefault(); tog(); } });
+      setTimeout(lab, 800);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  window.M469 = { q: Q };
+})();

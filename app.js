@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V468';
+const APP_VER = 'V469';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -42347,6 +42347,54 @@ AUDIT_ETAPES.push(au => function () {
   return R0;
 });
 window.V468 = { v: V468N, SQ468, plan468, url468, fix468 };
+
+/* ===== V469 : pages machines lisibles et utilisables sur téléphone (06/12/2026) =====
+   Pep : « Sur un vrai téléphone, les machines ne sont quasiment pas visibles ni exploitables » ; choix : « 3D plein écran ».
+   (1) confort.js (chargé par les 13 pages machines) : mise en page téléphone (écran de 760 px de large ou moins, ou 520 px de haut
+       ou moins) : titre sur une ligne, caractéristiques derrière un bouton « ⓘ Fiche », nomenclature repliée sous la vue, boutons en une
+       seule ligne qui défile en bas de la vue (gros boutons au doigt), 3D sur toute la surface restante ; en portrait, angle de vue
+       élargi (même largeur de champ qu'un écran carré). Rouleuses : la 3D n'est plus écrasée (rendu calé sur toute la zone, vue de 420 px).
+   (2) Cours Pliage (licence), figure 4 : bouton « Plein écran » (plein écran de l'appli, FS140 : la vue passe en paysage sur téléphone). */
+const V469N = 'V469';
+function fs469(h) {
+  const d = dom467(h), b = d.querySelector('.p3d468');
+  if (b) { b.classList.add('fbox'); const go = b.querySelector('[data-a468="p3d"]'); if (go && !b.querySelector('[data-a469="fs"]')) go.insertAdjacentHTML('afterend', ' <button type="button" class="btn sm" data-a469="fs">⛶ Plein écran</button>'); }
+  return d.innerHTML;
+}
+{ const f = B467.pliage; B467.pliage = h => fs469(f(h)); }
+const fsb469 = box => { if (box && box.querySelector('iframe') && !box.querySelector('[data-a469="fs"]')) box.insertAdjacentHTML('beforeend', '<button type="button" class="btn sm fs469" data-a469="fs">⛶ Plein écran</button>'); };
+window.addEventListener('click', ev => {
+  const t = ev.target && ev.target.closest ? ev.target : null; if (!t) return;
+  const ld = t.closest('[data-a468="p3d"]'); if (ld) { const box = ld.closest('.p3d468'); setTimeout(() => fsb469(box), 0); return; }
+  const b = t.closest('[data-a469="fs"]'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
+  const box = b.closest('.p3d468'); if (!box) return;
+  if (!box.querySelector('iframe')) { const u = box.dataset.src468; if (!u) return; box.innerHTML = `<iframe class="if468" src="${u}" title="Presse plieuse 60 t en 3D : pliage de la pièce du jour" allowfullscreen></iframe>`; fsb469(box); }
+  if (typeof fsOn140 === 'function') fsOn140(box);
+}, true);
+(() => { const st = document.createElement('style'); st.id = 'st469'; st.textContent = '.p3d468.fbox:has(iframe){display:block;padding:0}.p3d468 .fs469{margin:.4em .6em .6em}'; document.head.appendChild(st); })();
+
+CHG94.unshift([V469N, '06/12/2026', 'Pages machines lisibles sur téléphone', [
+  ['Sur téléphone, les 13 pages machines laissent la place à la 3D : titre sur une ligne, caractéristiques derrière « ⓘ Fiche », nomenclature repliée sous la vue, boutons sur une ligne qui défile en bas, plus grands au doigt ; en portrait, vue élargie. Les rouleuses ne sont plus écrasées. Dans le cours Pliage (licence), la presse 3D s\'ouvre en plein écran.', 'Outils › Machines de l\'atelier en 3D, sur un vrai téléphone (portrait et paysage) : presse, scies, robot, rouleuses, plasma ; Cours › Pliage (licence), figure 4 : bouton « Plein écran ».', ['cours', 'pliage']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (l, c, x = '') => R0.push({ grp: 'Version 469', lib: l, ok: !!c, det: c ? '' : x });
+  ok('Numéro de version V469 en tête des nouveautés', APP_VER === V469N && CHG94[0][0] === V469N, APP_VER + ' / ' + CHG94[0][0]);
+  try {
+    const x = new XMLHttpRequest(); x.open('GET', 'confort.js', false); x.send(); const t = x.status === 200 ? x.responseText : '';
+    const need = ['html.m469 header .cartouche{display:none}', '#stage .views{top:auto;bottom:0', "main>aside>:not([data-m469h]){display:none!important}", 'P.updateProjectionMatrix = function', "html.m469 #stage>canvas{height:100%!important", "(max-width:760px),(max-height:520px)"];
+    const miss = need.filter(s => !t.includes(s));
+    ok('Pages machines sur téléphone (confort.js) : caractéristiques repliées, boutons sur une ligne en bas de la vue, nomenclature repliée, vue élargie en portrait, rouleuses non écrasées', !t || !miss.length, miss.join(' ; '));
+  } catch (e) { ok('confort.js V469', false, String(e)); }
+  const parc = S.parc;
+  try {
+    if (S.parc !== 'lp') V11.parcApply('lp', true);
+    const d = dom467(COURS.find(c => c.id === 'pliage').html()), b = d.querySelector('section[data-r467="4"] .p3d468');
+    ok('Cours Pliage (licence), figure 4 : presse 3D dans un cadre plein écran (.fbox) avec son bouton « Plein écran »', b && b.classList.contains('fbox') && b.querySelector('[data-a469="fs"]') && b.querySelector('[data-a468="p3d"]') && typeof fsOn140 === 'function');
+  } catch (e) { ok('Figure 4 V469', false, String(e)); }
+  finally { if (S.parc !== parc) V11.parcApply(parc, true); }
+  return R0;
+});
+window.V469 = { v: V469N, fs469 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
