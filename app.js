@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V483';
+const APP_VER = 'V484';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -43819,6 +43819,153 @@ AUDIT_ETAPES.push(au => function () {
     for (let i = 0; i < p.length; i += 3) { const r = Math.hypot(p[i], p[i + 2]); if (Math.abs(r - 110) > 0.01) continue; const u = 110 * Math.atan2(p[i + 2], p[i]), d = Math.hypot(u, p[i + 1] - 110); dmin = Math.min(dmin, d); if (d < 30.4) inside++; }
     ok('Décompresseur : le trou Ø 61 du corps a un bord rond (aucun point dans le trou, bord à R 30,5)', inside === 0 && Math.abs(dmin - 30.5) < 0.05, `bord ${dmin.toFixed(2)}, points dedans ${inside}`);
   } catch (e) { ok('Version 483 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V484 : pièces de Première en 3D d'après les plans, lot 1 (Pep, 06/12/2026) =====
+   Pep : « Passe aux pièces de Première », puis « Dessine d'après plans » (aucun STEP : paquets TopSolid ou plans seuls).
+   Évacuation transformée (S-TCI-ET-Ensemble, 07/09/2022), Réducteur sur bride (WS-2025, 28/09/2023), Raccordement de transfert
+   (11/09/2022), Support d'outillage du robot (Support outils, 28/11/2023) ; plans rendus dans _outils/out/v484 (privé).
+   Formes ajoutées à geo478 : crf (carré-rond facetté comme une pièce croquée : triangles plans et cônes, demi-pièce possible),
+   tb (virole ou tronc de cône à bouts coupés par des plans, avec sa rainure de roulage de 0,2 mm), sht (tôle à contour, trous,
+   lumières oblongues, découpes) ; multi transmet maintenant les arêtes de chaque forme ; cylHole peut tracer sa rainure (seam). */
+Object.assign(geo478, {
+  crf(g) {
+    const f0 = g.f0 || 0, f1 = g.f1 === undefined ? 360 : g.f1, P = [], I = [], E = [], st = 5;
+    const C = [[g.ax, g.az], [-g.ax, g.az], [-g.ax, -g.az], [g.ax, -g.az]], M = { 0: [g.ax, 0], 90: [0, g.az], 180: [-g.ax, 0], 270: [0, -g.az], 360: [g.ax, 0] };
+    const T = a => { const r = a * Math.PI / 180; return [g.R * Math.cos(r), g.h, g.R * Math.sin(r)]; }, B = ([x, z]) => [x, 0, z];
+    const tri = (a, b, c) => { const k = P.length / 3; P.push(...a, ...b, ...c); I.push(k, k + 1, k + 2); }, ln = (a, b) => E.push(...a, ...b);
+    for (let q = 0; q < 4; q++) { const lo = Math.max(q * 90, f0), hi = Math.min(q * 90 + 90, f1); if (hi <= lo) continue; const c = B(C[q]);
+      for (let a = lo; a < hi - 1e-9; a += st) { const b = Math.min(hi, a + st); tri(c, T(a), T(b)); ln(T(a), T(b)); } ln(c, T(lo)); ln(c, T(hi)); }
+    [0, 90, 180, 270, 360].forEach(b => { if (b < f0 || b > f1 || (b === 360 && f0 === 0)) return; const qp = (b / 90 + 3) % 4, qn = (b / 90) % 4, t = T(b % 360);
+      const full = f0 === 0 && f1 === 360, l = b > f0 || full ? B(C[qp]) : B(M[b]), r = b < f1 || full ? B(C[qn]) : B(M[b]); tri(l, r, t); ln(l, r); if (!full && (b === f0 || b === f1)) ln(B(M[b]), t); });
+    const G = bg478(P, I); G.userData.edges483 = E; return G;
+  },
+  tb(g) {
+    const N = 120, sa = (g.sa === undefined ? 90 : g.sa) * Math.PI / 180, gap = g.gap === undefined ? 0.2 : g.gap, e = g.ro - g.ri, rt = g.rt === undefined ? g.ro : g.rt;
+    const ka = Math.tan((g.a0 || 0) * Math.PI / 180), kb = Math.tan((g.a1 || 0) * Math.PI / 180), d = gap / 2 / g.ro, P = [], I = [], E = [];
+    const ring = (r, top) => { const b = P.length / 3; for (let i = 0; i <= N; i++) { const t = sa + d + (2 * Math.PI - 2 * d) * i / N, x = r * Math.cos(t); P.push(x, top ? g.L + kb * x : ka * x, r * Math.sin(t)); } return b; };
+    const ob = ring(g.ro, 0), ot = ring(rt, 1), ib = ring(g.ro - e, 0), it = ring(rt - e, 1);
+    const q = (a, b, c, dd) => I.push(a, b, c, a, c, dd), V = k => P.slice(k * 3, k * 3 + 3);
+    for (let i = 0; i < N; i++) { q(ob + i, ob + i + 1, ot + i + 1, ot + i); q(ib + i, it + i, it + i + 1, ib + i + 1); q(ob + i, ib + i, ib + i + 1, ob + i + 1); q(ot + i, ot + i + 1, it + i + 1, it + i); }
+    q(ob, ot, it, ib); q(ob + N, ib + N, it + N, ot + N);
+    [ob, ot, ib, it].forEach(s => { for (let i = 0; i < N; i++) E.push(...V(s + i), ...V(s + i + 1)); });
+    [0, N].forEach(i => { E.push(...V(ob + i), ...V(ot + i), ...V(ib + i), ...V(it + i), ...V(ob + i), ...V(ib + i), ...V(ot + i), ...V(it + i)); });
+    const G = bg478(P, I); G.userData.edges483 = E; return G;
+  },
+  sht(g) {
+    const s = new THREE.Shape(); g.pts.forEach(([x, z], i) => i ? s.lineTo(x, -z) : s.moveTo(x, -z));
+    (g.holes || []).forEach(([x, z, r]) => { const h = new THREE.Path(); h.absarc(x, -z, r, 0, Math.PI * 2, true); s.holes.push(h); });
+    (g.slots || []).forEach(([x, z, l, r, ax]) => { const h = new THREE.Path(), dx = ax === 'z' ? 0 : l / 2, dz = ax === 'z' ? l / 2 : 0;
+      if (ax === 'z') { h.absarc(x, -z + dz, r, 0, Math.PI, false); h.absarc(x, -z - dz, r, Math.PI, 2 * Math.PI, false); } else { h.absarc(x + dx, -z, r, -Math.PI / 2, Math.PI / 2, false); h.absarc(x - dx, -z, r, Math.PI / 2, 3 * Math.PI / 2, false); }
+      h.closePath(); s.holes.push(h); });
+    (g.rects || []).forEach(([x0, z0, x1, z1]) => { const h = new THREE.Path(); h.moveTo(x0, -z0); h.lineTo(x0, -z1); h.lineTo(x1, -z1); h.lineTo(x1, -z0); h.lineTo(x0, -z0); s.holes.push(h); });
+    const e = new THREE.ExtrudeGeometry(s, { depth: g.ep, bevelEnabled: false, curveSegments: 24 }); e.rotateX(-Math.PI / 2); return e;
+  },
+  multi(g) {
+    const P = [], E = [];
+    g.items.forEach(it => {
+      let q = geo478[it.g.t](it.g); const ed = new THREE.BufferGeometry();
+      ed.setAttribute('position', q.userData.edges483 ? new THREE.Float32BufferAttribute(q.userData.edges483, 3) : new THREE.EdgesGeometry(q, 30).attributes.position);
+      if (q.index) q = q.toNonIndexed();
+      [q, ed].forEach(x => { if (it.rx) x.rotateX(it.rx * Math.PI / 180); if (it.rz) x.rotateZ(it.rz * Math.PI / 180); if (it.ry) x.rotateY(it.ry * Math.PI / 180); if (it.at) x.translate(it.at[0], it.at[1], it.at[2]); });
+      const a = q.attributes.position.array, b = ed.attributes.position.array; for (let i = 0; i < a.length; i++) P.push(a[i]); for (let i = 0; i < b.length; i++) E.push(b[i]);
+    });
+    const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); m.computeVertexNormals(); m.userData.edges483 = E; return m;
+  }
+});
+{ const c0 = geo478.cylHole; geo478.cylHole = function (g) { const G = c0(g); if (g.seam === undefined || !G.userData.edges483) return G; const L = G.userData.edges483;
+    [g.ro, g.ri].forEach(r => [-0.1, 0.1].forEach(o => { const t = g.seam * Math.PI / 180 + o / g.ro; L.push(r * Math.cos(t), 0, r * Math.sin(t), r * Math.cos(t), g.h, r * Math.sin(t)); })); return G; }; }
+const M484 = (items, o) => Object.assign({ g: { t: 'multi', items }, at: [0, 0, 0] }, o);
+const R484 = (rep, nom, q, ep, role, items, ex) => M484(items, { rep, nom, q, ep, role, ex });
+/* ----- Évacuation transformée : cadre 250, transformation 200 → Ø 150 (h 184), coude Ø 150 R 200 en 2 éléments, bride Ø 185 ----- */
+(() => { const L = 200 * Math.tan(Math.PI / 8), s = Math.SQRT1_2, ym = 190 + L;
+  const skirt = [[0, 13, 99.25, 200, 1.5], [0, 13, -99.25, 200, 1.5], [99.25, 13, 0, 1.5, 197], [-99.25, 13, 0, 1.5, 197]].map(([x, y, z, w, d]) => ({ g: { t: 'box', w, h: 14, d }, at: [x, y, z] }));
+  const hc = []; [-85, 0, 85].forEach(v => { hc.push([v, 112.5], [v, -112.5], [112.5, v], [-112.5, v]); });
+  P3D478.et = { note: 'Dessiné par Claude aux cotes des plans « S-TCI-ET-Ensemble » (4 feuilles A3, 07/09/2022) ; aucun fichier STEP. Transformation croquée en facettes (triangles et cônes), coude en 2 éléments coupés à 22,5° (R 200, hauteur 272,84 au plan de coupe), rainures de roulage de 0,2 mm. Ordre proposé : la transformation, le coude, puis le cadre carré et la bride en dernier pour rattraper les cotes.',
+    parts: [
+      R484('3', 'Transformation', 1, '1,5 mm', 'Passe du carré de 200 (avec une jupe droite de 14) au rond Ø 150 sur 184 de haut ; croquée au vé, c\'est la pièce de base.', [...skirt, { g: { t: 'crf', ax: 100, az: 100, R: 75, h: 170 }, at: [0, 20, 0] }], [0, 0, 0]),
+      R484('2', 'Coude cylindrique (élément 1)', 1, '1,5 mm', 'Premier élément du coude Ø 150, droit en bas, coupé à 22,5° en haut (82,8 sur l\'axe) ; sa rainure est soudée en bout à bout.', [{ g: { t: 'tb', ro: 75, ri: 73.5, L, a0: 0, a1: 22.5, sa: 90 }, at: [0, 190, 0] }], [0, 90, 0]),
+      R484('2', 'Coude cylindrique (élément 2)', 1, '1,5 mm', 'Second élément, coupé à 22,5° des deux côtés du plan de coupe : il oriente la sortie à 45°.', [{ g: { t: 'tb', ro: 75, ri: 73.5, L, a0: -22.5, a1: 0, sa: 90 }, rz: 45, at: [0, ym, 0] }], [-90, 170, 0]),
+      R484('4', 'Cadre carré', 1, '6 mm', 'Cadre de 250 × 250, ouvert à 197, percé de 12 trous Ø 8 : il fixe l\'évacuation ; posé en dernier sous la jupe, son dessous est la référence A.', [{ g: { t: 'plate', w: 250, d: 250, rc: 10, ep: 6, open: [197, 197], holes: hc, hr: 4 } }], [0, -120, 0]),
+      R484('1', 'Bride circulaire', 1, '6 mm', 'Bride Ø 185 / Ø 151 à 4 trous Ø 6 sur Ø 170, en bout du coude (le tube s\'arrête 3 mm avant la face) ; posée en dernier.', [{ g: { t: 'disc', R: 92.5, r: 75.5, ep: 6, hn: 4, hd: 170, hr: 3, ha: Math.PI / 4 }, rz: 45, at: [-(L - 3) * s, ym + (L - 3) * s, 0] }], [-170, 250, 0])
+    ] };
+})();
+/* ----- Réducteur sur bride : 3 modules soudés ----- */
+(() => { const h8 = [[-92.5, -92.5], [0, -92.5], [92.5, -92.5], [-92.5, 0], [92.5, 0], [-92.5, 92.5], [0, 92.5], [92.5, 92.5]];
+  P3D478.rb = { note: 'Dessiné par Claude aux cotes des plans « Réducteur sur bride WS-2025 » (5 feuilles A3, 28/09/2023) ; aucun fichier STEP. Module 1 : bride de raccordement et demi-trémies (carré 146 intérieur → Ø 220, 150 de haut) ; module 2 : virole Ø 220 × 130 et piquage DN50 (axe à 60, face de bride à 170 de l\'axe) ; module 3 : réducteur Ø 220 → Ø 140 sur 150 et virole d\'éjection coupée à 60° (275 sur l\'axe). Ordre : de la trémie vers la sortie, les brides en dernier.',
+    parts: [
+      R484('1.2', 'Demi-trémie de transfert (1)', 2, '2 mm', 'Moitié du carré-rond qui passe du carré de la bride au rond Ø 220 ; croquée au vé, base du montage.', [{ g: { t: 'crf', ax: 75, az: 75, R: 110, h: 144, f0: 0, f1: 180 }, at: [0, 6, 0] }], [0, 0, 120]),
+      R484('1.2', 'Demi-trémie de transfert (2)', 2, '2 mm', 'Seconde moitié, soudée bord à bord à la première (soudure 141).', [{ g: { t: 'crf', ax: 75, az: 75, R: 110, h: 144, f0: 180, f1: 360 }, at: [0, 6, 0] }], [0, 0, -120]),
+      R484('2.3', 'Virole de transfert', 1, '2 mm', 'Virole Ø 220 × 130 posée sur la trémie, percée Ø 61 pour le piquage ; sa rainure est soudée en 141.', [{ g: { t: 'cylHole', ro: 110, ri: 108, h: 130, hy: 60, hr: 30.65, ha: 0, seam: 90 }, at: [0, 150, 0] }], [0, 110, 0]),
+      R484('2.2', 'Piquage DN50', 1, '2 mm', 'Tube Ø 61 pénétrant, découpé en selle sur l\'intérieur de la virole.', [{ g: { t: 'saddle', ro: 30.5, ri: 28.5, Rc: 108, x1: 164 }, at: [0, 210, 0] }], [120, 110, 0]),
+      R484('3.1', 'Réducteur', 1, '2 mm', 'Tronc de cône Ø 220 → Ø 140 sur 150, posé sur la virole de transfert.', [{ g: { t: 'tb', ro: 110, ri: 108, rt: 70, L: 150, sa: 90 }, at: [0, 280, 0] }], [0, 210, 0]),
+      R484('3.2', 'Virole d\'éjection', 1, '2 mm', 'Virole Ø 140 coupée à 60° (275 sur l\'axe), en sortie du réducteur.', [{ g: { t: 'tb', ro: 70, ri: 68, L: 275, a0: 0, a1: -30, sa: 90 }, at: [0, 430, 0] }], [0, 300, 0]),
+      R484('1.1', 'Bride de raccordement', 1, '6 mm', 'Bride 220 × 220 ouverte à 146, 8 trous M12 sur 185 : posée en dernier sous la trémie, son dessous est la référence A.', [{ g: { t: 'plate', w: 220, d: 220, rc: 12, ep: 6, open: [146, 146], holes: h8, hr: 6 } }], [0, -110, 0]),
+      R484('2.1', 'Bride DN50', 1, '6 mm', 'Bride Ø 120 à 4 trous Ø 12 sur Ø 90, face à 170 de l\'axe et perpendiculaire à B ; posée en dernier.', [{ g: { t: 'disc', R: 60, r: 30.5, ep: 6, hn: 4, hd: 90, hr: 6, ha: Math.PI / 4 }, rz: -90, at: [164, 210, 0] }], [220, 110, 0])
+    ] };
+})();
+/* ----- Raccordement de transfert ----- */
+(() => { const W = (x, z, w, d, h, y) => ({ g: { t: 'box', w, h, d }, at: [x, y, z] });
+  P3D478.rt = { note: 'Dessiné par Claude aux cotes des plans « Raccordement de transfert » (5 feuilles A3, 11/09/2022) ; aucun fichier STEP. Prisme 180 × 150 × 60 en 2 pièces, transformation vers Ø 125 (haut à 185), virole Ø 125 en selle sous la virole d\'arrivée Ø 160 × 250 (axe à 335), bouchon à 4 trous, bride en cornières 20 × 20 (220 × 190). Diamètres Ø 160 et Ø 125 relevés à l\'échelle du plan. Ordre : du prisme vers la virole d\'arrivée, la bride en dernier.',
+    parts: [
+      R484('6', 'Prisme de transfert (1)', 2, '2 mm', 'Moitié du prisme 180 × 150 × 60, pliée en L ; base du montage.', [W(0, 74, 180, 2, 60, 30), W(89, 0, 2, 146, 60, 30)], [60, 0, 60]),
+      R484('6', 'Prisme de transfert (2)', 2, '2 mm', 'Seconde moitié en L : les deux moitiés forment le prisme rectangulaire.', [W(0, -74, 180, 2, 60, 30), W(-89, 0, 2, 146, 60, 30)], [-60, 0, -60]),
+      R484('2', 'Transformation', 1, '2 mm', 'Carré-rond du rectangle 180 × 150 au rond Ø 125, de 60 à 185 ; plié et croqué au vé de 16.', [{ g: { t: 'crf', ax: 90, az: 75, R: 62.5, h: 125 }, at: [0, 60, 0] }], [0, 90, 0]),
+      R484('4', 'Virole de raccordement', 1, '2 mm', 'Virole Ø 125 découpée en selle, soudée sous la virole d\'arrivée.', [{ g: { t: 'saddle', ro: 62.5, ri: 60.5, Rc: 78, x1: 150 }, rz: -90, at: [0, 335, 0] }], [0, 160, 0]),
+      R484('3', 'Virole d\'arrivée', 1, '2 mm', 'Virole horizontale Ø 160 × 250 (axe à 335), percée dessous pour la virole de raccordement ; sa rainure est soudée en 135.', [{ g: { t: 'cylHole', ro: 80, ri: 78, h: 250, hy: 125, hr: 62.75, ha: 0, seam: 180 }, rz: -90, at: [-125, 335, 0] }], [0, 240, 0]),
+      R484('5', 'Bouchon', 1, '2 mm', 'Disque Ø 160 à 4 trous qui ferme le bout de la virole d\'arrivée.', [{ g: { t: 'disc', R: 80, ep: 2, hn: 4, hd: 101.8, hr: 4, ha: Math.PI / 4 }, rz: -90, at: [-127, 335, 0] }], [-120, 240, 0]),
+      R484('1', 'Bride de transfert (cornières 20 × 20)', 1, '2 mm', 'Cadre de 4 cornières 20 × 20 autour du prisme (220 × 190) ; posé en dernier, son dessous est la référence A.', [W(0, 76, 184, 2, 20, 10), W(0, -76, 184, 2, 20, 10), W(91, 0, 2, 150, 20, 10), W(-91, 0, 2, 150, 20, 10), W(0, 86, 220, 18, 2, 1), W(0, -86, 220, 18, 2, 1), W(100, 0, 20, 154, 2, 1), W(-100, 0, 20, 154, 2, 1)], [0, -100, 0])
+    ] };
+})();
+/* ----- Support d'outillage du robot (Support outils) ; base posée à 83,5 pour que le tube du bac touche le sol ----- */
+(() => { const Y = 83.5, B = (x, y, z, w, h, d) => ({ g: { t: 'box', w, h, d }, at: [x, y, z] });
+  const wall = x => ({ g: { t: 'poly', pts: [[100, 0], [100, 66], [98, 66], [98, 80], [77, 80], [77, 125], [-100, 35], [-100, 0]], ep: 1.5 }, ry: 90, at: [x, Y, 0] });
+  const perf = x0 => { const sg = x0 < 0 ? 1 : -1, xi = x0 + sg * 85, H = []; [-75, -25, 25, 75].forEach(z => [20, 65].forEach(o => H.push([x0 + sg * o, z, 8.25])));
+    return [{ g: { t: 'sht', pts: [[x0, -100], [xi, -100], [xi, 100], [x0, 100]].map(([x, z]) => [x, z]), holes: H, ep: 1.5 }, at: [0, Y + 33.5, 0] }, B(xi - sg * 0.75, Y + 1.5 + 16.75, 0, 1.5, 33.5, 200)]; };
+  P3D478.so = { note: 'Dessiné par Claude aux cotes des plans « Support outils » (5 feuilles A3, 28/11/2023, cotes extérieures, vé de 12) ; aucun fichier STEP. Pliages représentés à angle vif ; échancrure arrière des flancs et position de l\'attache relevées à l\'échelle. Ordre proposé : le support plié, les tôles perforées, l\'attache, puis le bac de nettoyage et ses pièces.',
+    parts: [
+      R484('2', 'Support', 1, '1,5 mm', 'Tôle pliée en U : fond 400 × 200 découpé à 180 × 120 pour le bac, flancs de 125 à l\'arrière et 35 à l\'avant ; pièce de base.', [{ g: { t: 'plate', w: 400, d: 200, ep: 1.5, open: [180, 120] }, at: [0, Y, 0] }, wall(-199.25), wall(199.25)], [0, 0, 0]),
+      R484('4', 'Tôle perforée (gauche)', 2, '1,5 mm', 'Cornière 85 × 33,5 de 200 percée de 8 trous Ø 16,5 : elle range les outils (buses, tubes contact).', perf(-198.5), [-150, 80, 0]),
+      R484('4', 'Tôle perforée (droite)', 2, '1,5 mm', 'Seconde tôle perforée, symétrique, sur le flanc droit.', perf(198.5), [150, 80, 0]),
+      R484('3', 'Attache support', 1, '1,5 mm', 'Profil en Z de 397 qui accroche le support au robot ; ses 3 lumières oblongues R 7,5 permettent le réglage.', [{ g: { t: 'sht', pts: [[-198.5, -101.5], [198.5, -101.5], [198.5, -26.5], [-198.5, -26.5]], slots: [[-140, -64, 60, 7.5], [0, -64, 60, 7.5], [140, -64, 60, 7.5]], ep: 1.5 }, at: [0, Y + 125, 0] },
+        B(0, Y + 125 - 7.5, -26.5 - 0.75, 397, 15, 1.5), B(0, Y + 92.5, -101.5 - 0.75, 397, 65, 1.5), B(0, Y + 60, -101.5 + 12.5, 397, 1.5, 25), B(0, Y + 52.5, -76.5 + 0.75, 397, 15, 1.5)], [0, 110, -90]),
+      R484('1.1', 'Bac', 1, '1,5 mm', 'Bac embouti par pliage 178 × 118 × 35 à bords tombés de 15 : il se pose dans la découpe du fond et recueille les projections du nettoyage ; trou Ø 35 pour la vidange.', [
+        { g: { t: 'sht', pts: [[-89, -59], [89, -59], [89, 59], [-89, 59]], holes: [[49, -19, 17.5]], ep: 1.5 }, at: [0, Y + 1.5 - 35, 0] }, B(0, Y + 1.5 - 17.5, 58.25, 178, 35, 1.5), B(0, Y + 1.5 - 17.5, -58.25, 178, 35, 1.5), B(88.25, Y + 1.5 - 17.5, 0, 1.5, 35, 115), B(-88.25, Y + 1.5 - 17.5, 0, 1.5, 35, 115),
+        B(0, Y + 2.25, 66.25, 178, 1.5, 13.5), B(0, Y + 2.25, -66.25, 178, 1.5, 13.5), B(95.75, Y + 2.25, 0, 13.5, 1.5, 118), B(-95.75, Y + 2.25, 0, 13.5, 1.5, 118)], [0, 60, 120]),
+      R484('1.3', 'Coins de bac (4)', 4, '1,5 mm', 'Quatre petits coins 15,5 × 15,5 (R 5) qui ferment les angles des bords tombés du bac.', [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([a, b]) => B(a * 95.75, Y + 2.25, b * 66.25, 13.5, 1.5, 13.5)), [0, 80, 120]),
+      R484('1.2', 'Tube de bac', 1, '2,3 mm', 'Tube Ø 33,4 × 50 soudé sous le trou du bac : il évacue les résidus.', [{ g: { t: 'tb', ro: 16.7, ri: 14.4, L: 50, gap: 0 }, at: [49, 0, -19] }], [0, -60, 120])
+    ] };
+})();
+/* recadrage automatique à l'ouverture de la 3D (pièces hautes coupées par la vue de départ) */
+{ const m0 = mount478; mount478 = function (box) { const r = m0.apply(this, arguments), id = box.getAttribute('data-p478'), go = () => { if (W478.v && W478.v.box === box) W478.v.fitT = performance.now() + 1500; };
+    if (P3D478[id] && P3D478[id].step && typeof load482 === 'function') load482(id).then(() => setTimeout(go, 60)); else go(); return r; }; }
+/* guide : la bulle des matières passait au « tu » sur écran étroit (texte réécrit par mark81, V81) */
+function mark81fix484() { const c = GUIDE_ETAPES.find(e => e.id === 't-c-mat'); if (c && c.texte) c.texte = c.texte.replace('fais' + '-la glisser', 'faites-la glisser'); }
+{ const k0 = mark81; mark81 = function () { const r = k0.apply(this, arguments); mark81fix484(); return r; }; }
+mark81fix484();
+window.V484 = { v: 'V484' };
+
+CHG94.unshift(['V484', '06/12/2026', 'Pièces de Première en 3D (lot 1), d\'après les plans', [
+  ['Évacuation transformée, Réducteur sur bride, Raccordement de transfert et Support d\'outillage du robot ont leur 3D, avec éclaté et montage pas à pas, dessinés aux cotes des plans (pas de STEP) : carrés-ronds croqués en facettes, viroles avec leur rainure, brides percées, lumières et perçages des tôles.', 'Pièces d\'alternance › Première : afficher la 3D de chaque pièce, éclaté, montage pas à pas.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 484', lib, ok: !!c, det: det || '' });
+  try {
+    const bb = id => new THREE.Box3().setFromObject(build478(id)), f = v => v.toFixed(1);
+    const ids = ['et', 'rb', 'rt', 'so'], G = ids.map(id => build478(id));
+    ok('Pièces de Première (lot 1) : 4 pièces en 3D, chaque repère a sa forme (sans point faux), son utilité, sa quantité, son épaisseur', G.every((g, k) => g && g.children.length === P3D478[ids[k]].parts.length && g.children.every(m => m.geometry.attributes.position.count > 8 && !m.geometry.attributes.position.array.some(isNaN))) && ids.every(id => P3D478[id].parts.every(p => p.role.length > 30 && p.q && p.ep)));
+    const e = bb('et'), r = bb('rb'), t = bb('rt'), s = bb('so');
+    const L8 = 200 * Math.tan(Math.PI / 8);
+    ok('Évacuation transformée : cadre 250 au sol, centre de la face de la bride à 333,54 comme sur le plan (bord haut de la bride à 333,54 + 92,5 × cos 45°)', Math.abs(e.min.y) < 0.5 && Math.abs(e.max.x - 125) < 0.5 && Math.abs(190 + L8 + (L8 + 3) * Math.SQRT1_2 - 333.54) < 0.02 && Math.abs(e.max.y - 333.54 - 92.5 * Math.SQRT1_2) < 0.6, `${f(e.min.y)}…${f(e.max.y)}`);
+    const cm = GUIDE_ETAPES.find(x => x.id === 't-c-mat'), t0 = cm && cm.texte; if (cm) { cm.texte = 'La barre est plus large que l\'écran : fais' + '-la glisser'; mark81fix484(); }
+    ok('Guide, bulle des matières sur écran étroit : « faites-la glisser » (au vous)', cm && /faites-la glisser/.test(cm.texte) && !/\bfais-la/.test(cm.texte), cm && cm.texte); if (cm) cm.texte = t0;
+    ok('Réducteur sur bride : bride 220 au sol, haut de la virole d\'éjection à 745 (430 + 275 + 40,4), face de la bride DN50 à 170', Math.abs(r.min.y) < 0.5 && Math.abs(r.max.y - 745.4) < 0.6 && Math.abs(r.max.x - 170) < 0.5, `${f(r.max.y)} ; x ${f(r.max.x)}`);
+    ok('Raccordement de transfert : bride 220 × 190 au sol, virole d\'arrivée Ø 160 d\'axe à 335 (haut 415)', Math.abs(t.min.y) < 0.5 && Math.abs(t.max.y - 415) < 0.5 && Math.abs(t.max.z - 95) < 0.6, `${f(t.max.y)} ; z ${f(t.max.z)}`);
+    ok('Support d\'outillage : 400 de large, tube du bac au sol, flancs de 125 sur le fond', Math.abs(s.max.x - s.min.x - 400) < 0.6 && Math.abs(s.min.y) < 0.5 && s.max.y > 83.5 + 125 - 0.5, `${f(s.max.x - s.min.x)} ; ${f(s.max.y)}`);
+    const tb = geo478.tb({ ro: 75, ri: 73.5, L: 100 }), p = tb.attributes.position.array; let gmin = 1e9; for (let i = 0; i < p.length; i += 3) { const a = Math.atan2(p[i + 2], p[i]); gmin = Math.min(gmin, Math.abs(Math.atan2(Math.sin(a - Math.PI / 2), Math.cos(a - Math.PI / 2)))); }
+    ok('Viroles dessinées : rainure de roulage de 0,2 mm laissée ouverte', Math.abs(gmin * 75 * 2 - 0.2) < 0.01, `rainure ${(gmin * 150).toFixed(3)} mm`);
+  } catch (x) { ok('Version 484 : exception', false, String(x)); }
   return R0;
 });
 
