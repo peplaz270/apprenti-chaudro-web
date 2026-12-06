@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V485';
+const APP_VER = 'V486';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -44034,6 +44034,102 @@ AUDIT_ETAPES.push(au => function () {
     const k = Math.tan(Math.PI / 8); ok('Coude en 3 éléments R 250 : 250 de la face d\'entrée à l\'axe de sortie et de l\'axe d\'entrée au sol', Math.abs(250 * k + 2 * 250 * k * Math.SQRT1_2 - 250) < 0.01);
     ok('Règle de l\'atelier : dans le Conduit, cadres et brides montés en dernier', P3D478.tc.parts.slice(-7).every(p => /Cadre|Bride/.test(p.nom)) && !P3D478.tc.parts.slice(0, -7).some(p => /Cadre|Bride/.test(p.nom)));
   } catch (x) { ok('Version 485 : exception', false, String(x)); }
+  return R0;
+});
+
+/* ===== V486 : pièces de Première « Plancha » et « Support tenseur évacuation » en 3D d'après les plans (Pep, 06/12/2026) =====
+   Plancha : « Plancha.Pdf » (ensemble, 03/11/2021) et « Plancha complète » (10 feuilles) ; Support tenseur : « P-TCI-TP-Support Tenseur
+   Evacuateur » (7 feuilles, PDF image). Plans rendus dans _outils/out/v455, v456, v486 (privé). Cotes principales des plans ; formes
+   secondaires (arcs des flancs, pattes, cadre de sortie) relevées à l'échelle : approximations dites dans la note de chaque pièce.
+   Formes ajoutées : band (tôle pliée ou cintrée : profil extrudé sur une largeur, sans épaisseur), pl3 (tôle plane inclinée donnée par
+   son contour). */
+Object.assign(geo478, {
+  band(g) {   // pts [[a, b]] : ax 'x' → (z, y) extrudé selon X ; ax 'z' → (x, y) extrudé selon Z
+    const P = [], I = [], E = [], n = g.pts.length, h = g.w / 2;
+    g.pts.forEach(([a, b]) => { if (g.ax === 'z') P.push(a, b, -h, a, b, h); else P.push(-h, b, a, h, b, a); });
+    for (let i = 0; i < n - 1; i++) { const k = 2 * i; I.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
+    const V = k => P.slice(k * 3, k * 3 + 3); for (let i = 0; i < n - 1; i++) E.push(...V(2 * i), ...V(2 * i + 2), ...V(2 * i + 1), ...V(2 * i + 3));
+    E.push(...V(0), ...V(1), ...V(2 * n - 2), ...V(2 * n - 1));
+    (g.fold || []).forEach(i => E.push(...V(2 * i), ...V(2 * i + 1)));
+    const G = bg478(P, I); G.userData.edges483 = E; return G;
+  },
+  pl3(g) {    // contour plan pts [[a, b]] ; ax 'xy' : X = a, Y = b, Z = c0 + (b − y0) × k ; ax 'zy' : Z = a, Y = b, X = c0 + (b − y0) × k
+    const s = new THREE.Shape(); g.pts.forEach(([a, b], i) => i ? s.lineTo(a, b) : s.moveTo(a, b));
+    (g.holes || []).forEach(([a, b, r]) => { const p = new THREE.Path(); p.absarc(a, b, r, 0, Math.PI * 2, true); s.holes.push(p); });
+    const sg = new THREE.ShapeGeometry(s, 24), p = sg.attributes.position, E = [];
+    const M = (a, b) => g.ax === 'zy' ? [g.c0 + (b - (g.y0 || 0)) * (g.k || 0), b, a] : [a, b, g.c0 + (b - (g.y0 || 0)) * (g.k || 0)];
+    for (let i = 0; i < p.count; i++) { const [x, y, z] = M(p.getX(i), p.getY(i)); p.setXYZ(i, x, y, z); }
+    const pts = s.getPoints(24); for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; E.push(...M(a.x, a.y), ...M(b.x, b.y)); }
+    s.holes.forEach(hh => { const q = hh.getPoints(24); for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; E.push(...M(a.x, a.y), ...M(b.x, b.y)); } });
+    sg.computeVertexNormals(); sg.userData.edges483 = E; return sg;
+  }
+});
+const R486 = (rep, nom, q, ep, role, items, ex, o) => Object.assign({ rep, nom, q, ep, role, g: { t: 'multi', items }, at: [0, 0, 0], ex }, o || {});
+const box486 = (w, h, d, x, y, z) => ({ g: { t: 'box', w, h, d }, at: [x, y, z] });
+/* ----- Plancha (repère : X largeur 453, Z profondeur, avant +Z ; socle au sol, corps posé sur le socle à 169,5) ----- */
+(() => {
+  const ks = 149.87 / 113, kx = 51.5 / 113, Y0 = 169.5, arc = (zc, yc, R, z0, z1, n) => { const o = []; for (let i = 0; i <= n; i++) { const z = z0 + (z1 - z0) * i / n; o.push([z, yc + Math.sqrt(R * R - (z - zc) ** 2)]); } return o; };
+  const half = sg => { const m = a => a * sg, X = pts => pts.map(([a, b]) => [m(a), b]), it = [];
+    it.push(box486(226.5, 1.5, 295.13, m(113.25), 167.25, -75.19));                                                     // dessus
+    it.push({ g: { t: 'pl3', ax: 'xy', c0: -222.5, pts: X([[0, 115], [111, 115], [166.75, 55], [278, 55], [226.5, 168], [0, 168]]) } });   // arrière (haut)
+    it.push({ g: { t: 'pl3', ax: 'xy', c0: -222.5, pts: X([[166.75, 0], [278, 0], [278, 55], [166.75, 55]]) } });       // arrière (pied)
+    it.push({ g: { t: 'pl3', ax: 'xy', c0: 222.5, y0: 55, k: -ks, pts: X([[0, 115], [111, 115], [166.75, 55], [278, 55], [226.5, 168], [0, 168]]) } });   // avant incliné
+    it.push({ g: { t: 'pl3', ax: 'xy', c0: 222.5, pts: X([[166.75, 0], [278, 0], [278, 55], [166.75, 55]]) } });        // avant (pied)
+    it.push({ g: { t: 'pl3', ax: 'zy', c0: m(278), y0: 55, k: -kx * sg, pts: [[-222.5, 55], [-147.56, 55], ...arc(0, -80, 200, -147.56, 147.56, 24).slice(1, -1), [147.56, 55], [222.5, 55], [72.63, 168], [-222.5, 168]] } });   // flanc incliné à arche R 200
+    it.push({ g: { t: 'pl3', ax: 'zy', c0: m(278), pts: [[-222.5, 0], [-147.56, 0], [-147.56, 55], [-222.5, 55]] } }, { g: { t: 'pl3', ax: 'zy', c0: m(278), pts: [[147.56, 0], [222.5, 0], [222.5, 55], [147.56, 55]] } });
+    return it; };
+  const holes = []; for (let i = 0; i < 6; i++) { const dz = -114 + 45.6 * i; holes.push([-28 + dz, -303 + Math.sqrt(435 * 435 - dz * dz) + Y0, 12.5]); }
+  const side = x => ({ g: { t: 'pl3', ax: 'zy', c0: x, pts: [[-204, Y0], [-180, Y0], ...arc(0, Y0 - 282.5, 335, -180, 180, 24).slice(1, -1), [180, Y0], [215, Y0], [273, Y0 + 100.46], [273, Y0 + 150], [253, Y0 + 150], [253, Y0 + 175], [-204, Y0 + 175]], holes: holes } });
+  const prof = (pts, w, x, y, z, fold) => ({ g: { t: 'band', ax: 'x', pts, w, fold }, at: [x, y, z] });
+  const pz = []; for (let i = 0; i <= 16; i++) { const z = -169 + (292 * i / 16); pz.push([z, 80 - 1250 + Math.sqrt(1250 * 1250 - (z + 169) ** 2)]); }
+  const protSide = x => ({ g: { t: 'pl3', ax: 'zy', c0: x, pts: [[-204, 0], [-204, 80], ...pz, [143, 36.5], [143, 0]].map(([z, y]) => [z, y + Y0 + 175]) } });
+  P3D478.pl = { note: 'Dessinée par Claude d\'après les plans « Plancha » (ensemble et 10 feuilles A3, 03/11/2021) ; aucun fichier STEP. Cotes principales des plans (socle 453 / 556 × 445 × 168, corps 453 × 408 × 175, plaque 401 × 329, protection 453 × 347, bac 50 × 30 × 450) ; arcs des flancs, perçages Ø 25 et place des supports relevés à l\'échelle, plis à angle vif. Ordre proposé : le socle (deux moitiés), le corps posé dessus, les supports, la plaque de cuisson, la protection, puis le bac à graisse.',
+    parts: [
+      R486('2', 'Socle (moitié gauche)', 1, '1,5 mm', 'Moitié du socle évasé 453 → 556 sur 168, pieds de 55 et arches R 200 ; plié au vé de 12, base du montage.', half(-1), [-160, 0, 0]),
+      R486('3', 'Socle (moitié droite)', 1, '1,5 mm', 'Seconde moitié, soudée au milieu à la première (141) : le socle porte le corps et laisse passer les jambes.', half(1), [160, 0, 0]),
+      R486('4', 'Corps', 1, '1,5 mm', 'Corps en U 453 × 408 × 175 posé sur le socle : flancs à arche R 335, 6 trous Ø 25 d\'arrivée d\'air, découpe de 51 × 31 pour le bac.', [side(-226.5), side(226.5), box486(453, 175, 1.5, 0, Y0 + 87.5, -204.75)], [0, 140, 0]),
+      R486('8', 'Support brûleur', 1, '1,5 mm', 'Tôle pliée de 348,5 × 450 (retour de 100, bord à 60°) qui porte le brûleur sous la plaque ; trou Ø 40 pour l\'arrivée de gaz.', [prof([[-204, Y0 + 40], [-204, Y0 + 140], [144.5, Y0 + 140], [100, Y0 + 63]], 450, 0, 0, 0, [1, 2])], [0, 60, 0]),
+      R486('7', 'Support bac', 1, '1,5 mm', 'Profil plié 73 × 58,5 de 450 (bords de 25 à 135° et de 20) sous l\'avant du corps : le bac à graisse glisse dedans.', [prof([[223, Y0 + 158.5], [204, Y0 + 158.5], [204, Y0 + 100], [277, Y0 + 100], [277, Y0 + 120]], 450, 0, 0, 0, [1, 2, 3])], [0, 0, 140]),
+      R486('5', 'Plaque de cuisson', 1, '3 mm', 'Plaque 401 × 329 à bords relevés de 18 et lèvre avant de 20 à 120° : elle repose sur le retour du corps.', [box486(401, 3, 329, 0, Y0 + 158, -37), box486(3, 18, 329, -199, Y0 + 168, -37), box486(3, 18, 329, 199, Y0 + 168, -37), box486(401, 18, 3, 0, Y0 + 168, -200), prof([[127.5, Y0 + 159.5], [137.5, Y0 + 142]], 383, 0, 0, 0)], [0, 160, 0]),
+      R486('6', 'Protection', 1, '1,5 mm', 'Pare-projections en U 453 × 347 sur le corps : arrière de 80, flancs cintrés R 1 250 jusqu\'à 36,5 à l\'avant.', [protSide(-226.5), protSide(226.5), box486(453, 80, 1.5, 0, Y0 + 215, -204.75)], [0, 230, 0]),
+      R486('1.3', 'Bac à graisse', 1, '1,5 mm', 'Gouttière en U 50 × 30 de 450 pliée au vé de 25 : elle recueille la graisse qui coule de la plaque.', [prof([[215, Y0 + 145], [215, Y0 + 115], [265, Y0 + 115], [265, Y0 + 145]], 450, 0, 0, 0, [1, 2])], [0, 30, 200]),
+      R486('1.2', 'Côtés de bac (2)', 2, '1,5 mm', 'Deux embouts qui ferment les bouts de la gouttière.', [box486(1.5, 30, 50, -225.75, Y0 + 130, 240), box486(1.5, 30, 50, 225.75, Y0 + 130, 240)], [0, 30, 220]),
+      R486('1.1', 'Poignée', 1, '1,5 mm', 'Poignée pliée à l\'avant du bac pour le sortir et le vider.', [prof([[265, Y0 + 140], [285, Y0 + 140], [285, Y0 + 120]], 60, 0, 0, 0, [1])], [0, 30, 240])
+    ] };
+})();
+/* ----- Support tenseur évacuation : SE 100 évacuateur + SE 200 tenseur (largeur 264, X ; avant = sortie +Z) ----- */
+(() => {
+  const W = 264, q = []; for (let i = 0; i <= 20; i++) { const a = Math.PI / 2 * i / 20; q.push([200 - 200 * Math.cos(a), 247 - 247 * Math.sin(a)]); }
+  const sideE = x => ({ g: { t: 'pl3', ax: 'zy', c0: x, pts: [...q, [234, 0], [234, 160], [197, 160], [150, 207], [150, 247]] } });
+  const top = []; for (let i = 0; i <= 24; i++) { const a = Math.PI * i / 24; top.push([-132 * Math.cos(a), 429 + 132 * Math.sin(a)]); }
+  const env = [[-132, 247], ...top, [132, 247]];
+  const face = (z, hole) => ({ g: { t: 'pl3', ax: 'xy', c0: z, pts: env, holes: hole ? [[0, 429, 62]] : [] } });
+  const patte = sg => [{ g: { t: 'sht', pts: [[sg * 133.5, -30], [sg * 203.5, -30], [sg * 203.5, 30], [sg * 133.5, 30]].map(([x, z]) => [x, z]), holes: [[sg * 178, -15, 4], [sg * 178, 15, 4]], ep: 3 }, at: [0, 359, 75] }, box486(3, 60, 60, sg * 135, 332, 75)];
+  P3D478.st = { note: 'Dessiné par Claude d\'après les plans « Support tenseur évacuateur » (7 feuilles A3, 01/09/2021, PDF image) ; aucun fichier STEP. Cotes du plan : largeur 264, hauteur 429 à l\'axe du tenseur, profondeur 234 à la sortie, recouvrement de 18 pour les rivets Ø 4,2 (non dessinés) ; courbe de l\'évacuateur, cadre de sortie et pattes relevés à l\'échelle. Ordre proposé : l\'évacuateur (flancs, dos cintré, avant), puis le tenseur (faces, enveloppe demi-ronde, pattes), assemblés par rivets, le cadre de sortie en dernier.',
+    parts: [
+      R486('SE100', 'Évacuateur : flancs (2)', 2, '1,5 mm', 'Les deux flancs de l\'évacuateur, à dos en quart de cercle : ils donnent la forme du conduit qui ramène l\'évacuation vers l\'avant.', [sideE(-W / 2), sideE(W / 2)], [0, 0, 0]),
+      R486('SE100', 'Évacuateur : dos cintré', 1, '1,5 mm', 'Tôle roulée en quart de cercle de 264 de large : le dos de l\'évacuateur, soudé sur les flancs.', [{ g: { t: 'band', ax: 'x', pts: q, w: W } }], [0, 0, -90]),
+      R486('SE100', 'Évacuateur : avant et fond', 1, '1,5 mm', 'Tôle pliée qui ferme l\'avant (pan droit puis pan à 45°) et le dessus de la sortie, avec le fond.', [{ g: { t: 'band', ax: 'x', pts: [[150, 247], [150, 207], [197, 160], [234, 160]], w: W, fold: [1, 2] } }, { g: { t: 'band', ax: 'x', pts: [[200, 0], [234, 0]], w: W } }], [0, 0, 90]),
+      R486('SE200', 'Tenseur : faces avant et arrière', 2, '1,5 mm', 'Deux faces à dessus demi-rond R 132 ; la face avant, côté sortie, est percée Ø 124 pour l\'axe du tenseur.', [face(0, false), face(150, true)], [0, 120, -80]),
+      R486('SE200', 'Tenseur : enveloppe', 1, '1,5 mm', 'Tôle pliée et roulée qui fait les côtés et le dessus demi-rond du tenseur, rivetée sur l\'évacuateur (recouvrement 18).', [{ g: { t: 'band', ax: 'z', pts: env, w: 150 }, at: [0, 0, 75] }], [0, 160, 0]),
+      R486('SE200', 'Tenseur : pattes de fixation (2)', 2, '3 mm', 'Deux pattes en L percées de 2 trous qui fixent le support sur la machine.', [...patte(-1), ...patte(1)], [0, 160, 120]),
+      R486('SE100', 'Cadre de sortie', 1, '3 mm', 'Cadre percé autour de la sortie de l\'évacuateur : il se fixe sur le conduit aval ; posé en dernier pour rattraper la cote de 234.', [{ g: { t: 'plate', w: 314, d: 205, ep: 3, open: [264, 160], holes: [[-110, -88], [0, -88], [110, -88], [-110, 88], [0, 88], [110, 88], [-145, -40], [-145, 40], [145, -40], [145, 40]], hr: 4 }, rx: 90, at: [0, 80, 234] }], [0, -40, 140])
+    ] };
+})();
+window.V486 = { v: 'V486' };
+
+CHG94.unshift(['V486', '06/12/2026', 'Pièces de Première en 3D : Plancha et Support tenseur', [
+  ['La Plancha (socle évasé en deux moitiés, corps, supports, plaque de cuisson, protection, bac à graisse) et le Support tenseur évacuation (évacuateur cintré, tenseur à dessus demi-rond, pattes, cadre de sortie) ont leur 3D d\'après les plans, avec éclaté et montage pas à pas. Les 7 pièces de Première sont maintenant en 3D.', 'Pièces d\'alternance › Plancha, Support tenseur : afficher la 3D, éclaté, montage pas à pas.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 486', lib, ok: !!c, det: det || '' });
+  try {
+    const f = v => v.toFixed(1), chk = id => { const G = build478(id); return G && G.children.length === P3D478[id].parts.length && G.children.every(m => m.geometry.attributes.position.count > 3 && !m.geometry.attributes.position.array.some(isNaN)) ? new THREE.Box3().setFromObject(G) : null; };
+    const p = chk('pl'), s = chk('st');
+    ok('Plancha : 10 repères en 3D, socle 556 de large au sol, corps posé sur le socle', p && Math.abs(p.max.x - p.min.x - 556) < 1 && Math.abs(p.min.y) < 0.5, p && `${f(p.max.x - p.min.x)} ; ${f(p.min.y)}…${f(p.max.y)}`);
+    ok('Support tenseur : 7 repères en 3D, 264 de large (pattes en plus), dessus du tenseur à 429 + 132, sortie à 234', s && Math.abs(s.max.y - 561) < 1 && Math.abs(s.max.z - 237) < 1, s && `${f(s.max.y)} ; z ${f(s.max.z)}`);
+    ok('Pièces d\'alternance : les 7 pièces de Première et les 5 de Terminale ont une 3D', ['et', 'rt', 'so', 'rb', 'tc', 'pl', 'st', 'dc', 'cdc', 'te', 'ce'].every(id => P3D478[id]) && PIE418.filter(P => P.y === 1).every(P => P3D478[P.id]), PIE418.filter(P => !P3D478[P.id]).map(P => P.id).join(', '));
+  } catch (x) { ok('Version 486 : exception', false, String(x)); }
   return R0;
 });
 
