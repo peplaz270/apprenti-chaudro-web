@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V493';
+const APP_VER = 'V494';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -45013,6 +45013,87 @@ AUDIT_ETAPES.push(au => function () {
     ok('Toutes les pièces : chaque repère monté une fois, les brides hors des sous-ensembles et après leur assemblage', !bad.length, bad.join(', '));
     const nSE = id => plan493(id).SE.length; ok('Sous-ensembles trouvés : coude d\'éjection 4 modules, conduit 4 modules, corps de chauffe 4, décompresseur 1 (trémie)', nSE('ce') === 4 && nSE('tc') === 4 && nSE('cdc') === 4 && nSE('dc') === 1, ['ce', 'tc', 'cdc', 'dc'].map(nSE).join(','));
   } catch (e) { ok('Version 493 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V494 : Socle et potence : bras redessinés, poses sans traverser la pièce, le pied puis la potence (Pep, 06/12/2026) =====
+   Pep (capture du bras) : « mauvaise representation et faire en sorte que quand tu assembles les éléments ils ne passent pas à
+   l'intérieur de la pièce pour se positionner. L'ordre n'est pas bon. d'abord le pied et ensuite la potence, pas mélanger les deux ».
+   - Bras de potence : les deux bords R 680 sont maintenant tangents à la pointe R 20 autour de l'axe (plus de marche sous la pointe) :
+     centres calculés pour que le bord extérieur passe par le coin de la base (0 ; 0) et soit à 660 de l'axe, le bord intérieur passe
+     par (125 ; 0) et soit à 700 de l'axe (cotes de la feuille du bras).
+   - Montage : les sous-ensembles montés à part (potence) se font après tout l'assemblage de la pièce (le pied d'abord).
+   - Trajets de pose : les étagères entrent par le dessous du pied (ouvert ; c'est le rôle des encoches 28,5 × 6 face aux retours),
+     l'étagère porte-cendrier avant l'étagère basse ; le cendrier entre par l'avant au-dessus de son support puis descend dedans.
+     Chemins = points de passage relatifs à la place finale (PATH494) ; contrôle : aucun sommet ne traverse les tôles du pied. */
+function circ494(P, R, Q, D) { /* centre X tel que |X - P| = R et |X - Q| = D, du côté x > P.x */
+  const dx = Q[0] - P[0], dy = Q[1] - P[1], d = Math.hypot(dx, dy), a = (R * R - D * D + d * d) / (2 * d), h = Math.sqrt(Math.max(0, R * R - a * a)), ux = dx / d, uy = dy / d, m = [P[0] + a * ux, P[1] + a * uy];
+  const c1 = [m[0] + h * uy, m[1] - h * ux], c2 = [m[0] - h * uy, m[1] + h * ux]; return c1[0] > c2[0] ? c1 : c2;
+}
+const BR494 = (() => { const C = [565.64, 648.56], A = circ494([0, 0], 680, C, 660), B = circ494([125, 0], 680, C, 700); return { C, A, B }; })();
+geo478.bras492 = function () {
+  const { A, B, C } = BR494, R = 680, s = new THREE.Shape(), ang = (o, p) => Math.atan2(p[1] - o[1], p[0] - o[0]), N = 56;
+  const a0 = ang(A, [0, 0]), aT = ang(A, C), b0 = ang(B, [125, 0]), bT = ang(B, C);
+  for (let i = 0; i <= N; i++) { const t = a0 + (aT - a0) * i / N, p = [A[0] + R * Math.cos(t), A[1] + R * Math.sin(t)]; i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1]); }
+  /* pointe : de la direction A→C (tangente au bord extérieur) à la direction C→B (tangente au bord intérieur), par le dessus */
+  const t0 = ang(A, C); let t1 = ang(C, B); while (t1 > t0) t1 -= 2 * Math.PI;
+  for (let i = 1; i < 20; i++) { const t = t0 + (t1 - t0) * i / 20; s.lineTo(C[0] + 20 * Math.cos(t), C[1] + 20 * Math.sin(t)); }
+  for (let i = 0; i <= N; i++) { const t = bT + (b0 - bT) * i / N; s.lineTo(B[0] + R * Math.cos(t), B[1] + R * Math.sin(t)); }
+  SP492.hole.forEach(([u, v, r]) => { const h = new THREE.Path(); h.absarc(u, v, r, 0, Math.PI * 2, true); s.holes.push(h); });
+  const e = new THREE.ExtrudeGeometry(s, { depth: 6, bevelEnabled: false, curveSegments: 32 }); e.rotateY(-Math.PI / 2); return e;
+};
+/* ordre du pied : corps, étagère porte-cendrier (+ virole support), étagère basse, cendrier ; la potence ensuite */
+(() => { const D = P3D478.sp, by = n => D.parts.find(p => p.nom === n), order = ['Corps - Socle', 'Étagère porte-cendrier', 'Virole support cendrier', 'Étagère inférieure', 'Cendrier - virole', 'Cendrier - fond'];
+  if (order.every(by)) { const rest = D.parts.filter(p => !order.includes(p.nom)); D.parts = order.map(by).concat(rest); }
+  by('Étagère inférieure').role = 'Tablette basse à rebords de 30 : elle entre par le dessous du pied (encoches face aux retours), après l\'étagère porte-cendrier, puis se soude entre les flancs.';
+  by('Étagère porte-cendrier').role = 'Tablette haute (dessus à 355), avec sa virole support déjà soudée : elle entre par le dessous du pied, ses encoches de 28,5 × 6 passent les retours des flancs.';
+})();
+/* plan : les sous-ensembles « à part » après l'assemblage de la pièce */
+{ const pl0 = plan493; plan493 = function (id) { const P = pl0(id); if (!P || !P.SE.some(s => s.apart)) return P;
+  const isA = s => (s.t === 'p' && s.se >= 0 && P.SE[s.se].apart); P.steps = P.steps.filter(s => !isA(s)).concat(P.steps.filter(isA)); return P; }; }
+/* chemins de pose (mm, relatifs à la place finale) et établis imposés */
+const PATH494 = {
+  sp: {
+    se: { 'Étagère porte-cendrier': { bench: [-650, 0, 0], path: [[-650, -700, 0], [0, -700, 0]] }, 'Cendrier': { bench: [0, 40, 700], path: [[0, 40, 0]] } },
+    part: { 'Étagère inférieure': [[-650, -300, 0], [0, -300, 0]] }
+  }
+};
+function walk494(W, t) { const L = [0]; for (let i = 1; i < W.length; i++) L.push(L[i - 1] + W[i].distanceTo(W[i - 1])); const T = L[L.length - 1] * Math.min(1, Math.max(0, t)); let i = 1; while (i < W.length - 1 && L[i] < T) i++; const u = (T - L[i - 1]) / ((L[i] - L[i - 1]) || 1); return W[i - 1].clone().lerp(W[i], u); }
+{ const b0 = bench493; bench493 = function (V, P) { const off = b0(V, P), X = PATH494[V.id]; if (X) P.SE.forEach((s, j) => { const c = X.se[s.name]; if (c && c.bench) off[j] = new THREE.Vector3(...c.bench); }); return off; }; }
+{ const p0 = pos478; pos478 = function (V) {
+  p0(V); const X = PATH494[V.id]; if (!X || V.fn || V.f491 || V.step === null) return; const P = plan493(V.id); if (!P || !P.SE.length) return;
+  const S = state493(V, P), off = bench493(V, P), D = P3D478[V.id];
+  V.G.children.forEach((m, k) => { const o = S[k], j = P.seOf[k], base = m.userData.base;
+    if (j >= 0) { const c = X.se[P.SE[j].name]; if (!c) return; const W = [off[j].clone(), ...c.path.map(v => new THREE.Vector3(...v)), new THREE.Vector3()]; let p;
+      if (o.bench) p = W[0].clone(); else if (o.mv !== undefined && o.mv < 1) p = walk494(W, o.mv); else p = new THREE.Vector3(); if (o.f) p.addScaledVector(m.userData.ex, o.f * 0.6); m.position.copy(base).add(p); }
+    else { const c = X.part[D.parts[k].nom]; if (!c || !o.f) return; const W = [...c.map(v => new THREE.Vector3(...v)), new THREE.Vector3()]; m.position.copy(base).add(walk494(W, 1 - o.f)); }
+  });
+}; }
+window.V494 = { BR494, PATH494 };
+
+CHG94.unshift(['V494', '06/12/2026', 'Socle et potence : bras redessinés, poses sans traverser le pied, le pied puis la potence', [
+  ['Bras de potence : bords R 680 tangents à la pointe R 20 de l\'axe (plus de marche sous la pointe).', 'Socle et potence › La pièce en 3D : regarder la pointe des bras.', ['parcours']],
+  ['Montage pas à pas : le pied d\'abord (corps, étagère porte-cendrier avec sa virole, étagère basse, cendrier), la potence ensuite ; les étagères entrent par le dessous du pied, le cendrier par l\'avant au-dessus de son support : aucune pièce ne traverse les tôles.', 'Socle et potence › Montage pas à pas : suivre les étapes jusqu\'au bout.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au().filter(x => !(x.grp === 'Version 493' && /^Socle : sous-ensembles/.test(x.lib))), ok = (lib, c, det) => R0.push({ grp: 'Version 494', lib, ok: !!c, det: det || '' });
+  try {
+    const { A, B, C } = BR494, d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+    ok('Bras : bord extérieur par (0 ; 0) à 660 de l\'axe, bord intérieur par (125 ; 0) à 700 de l\'axe (arcs R 680 tangents à la pointe R 20)', Math.abs(d(A, [0, 0]) - 680) < 1e-6 && Math.abs(d(A, C) - 660) < 1e-6 && Math.abs(d(B, [125, 0]) - 680) < 1e-6 && Math.abs(d(B, C) - 700) < 1e-6, JSON.stringify([A.map(v => +v.toFixed(2)), B.map(v => +v.toFixed(2))]));
+    const D = P3D478.sp, P = plan493('sp'), nm = s => s.t === 's' ? 'SE:' + P.SE[s.se].name : D.parts[s.k].nom, seq = P.steps.map(nm);
+    const lastSocle = Math.max(...P.steps.map((s, i) => (s.t === 's' || P.seOf[s.k] < 0 || !P.SE[P.seOf[s.k]].apart) ? i : -1)), firstPot = P.steps.findIndex(s => s.t === 'p' && P.seOf[s.k] >= 0 && P.SE[P.seOf[s.k]].apart);
+    const iE = seq.indexOf('SE:Étagère porte-cendrier'), iB = seq.indexOf('Étagère inférieure'), iC = seq.indexOf('SE:Cendrier'), iV = seq.indexOf('Virole support cendrier');
+    ok('Ordre : tout le pied (étagère porte-cendrier avec sa virole, puis étagère basse, puis cendrier), ensuite la potence', firstPot > lastSocle && iV < iE && iE < iB && iB < iC, seq.join(' ; '));
+    /* trajets : aucun sommet des étagères ni du cendrier dans les tôles du pied (flancs, retours, dessus) ni dans l'étagère porte-cendrier pour le cendrier */
+    const G = build478('sp'), solids = [[-225, -223, 0, 548, -200, 200], [223, 225, 0, 548, -200, 200], [-225, -195, 0, 548, -200, -198], [-225, -195, 0, 548, 198, 200], [195, 225, 0, 548, -200, -198], [195, 225, 0, 548, 198, 200], [-225, 225, 548, 550, -200, 200]];
+    const inside = (p, b, t) => p.x > b[0] + t && p.x < b[1] - t && p.y > b[2] + t && p.y < b[3] - t && p.z > b[4] + t && p.z < b[5] - t;
+    const test = (k, W, extra) => { const g = G.children[k].geometry.attributes.position, base = new THREE.Vector3(...D.parts[k].at), n = 60; let bad = 0; for (let s = 0; s <= n; s++) { const o = walk494(W, s / n); for (let i = 0; i < g.count; i += 3) { const p = new THREE.Vector3(g.getX(i), g.getY(i), g.getZ(i)).add(base).add(o); if (solids.concat(extra || []).some(b => inside(p, b, 0.2))) bad++; } } return bad; };
+    const X = PATH494.sp, k = n => D.parts.findIndex(p => p.nom === n), Wse = n => [new THREE.Vector3(...X.se[n].bench), ...X.se[n].path.map(v => new THREE.Vector3(...v)), new THREE.Vector3()];
+    const b1 = test(k('Étagère porte-cendrier'), Wse('Étagère porte-cendrier')) + test(k('Virole support cendrier'), Wse('Étagère porte-cendrier'));
+    const b2 = test(k('Étagère inférieure'), [...X.part['Étagère inférieure'].map(v => new THREE.Vector3(...v)), new THREE.Vector3()]);
+    const b3 = test(k('Cendrier - virole'), Wse('Cendrier'), [[-222.5, 222.5, 353, 355, -200, 200]]), lift = X.se['Cendrier'].path[0][1], clear = SP492.sh[1] + 2 + lift > SP492.sh[1] + 30;
+    ok('Trajets de pose : étagères par le dessous, cendrier par l\'avant au-dessus de son support (fond à ' + (SP492.sh[1] + 2 + lift) + ' > haut du support 385), aucun sommet dans les tôles du pied', b1 === 0 && b2 === 0 && b3 === 0 && clear, `${b1} / ${b2} / ${b3}`);
+  } catch (e) { ok('Version 494 : exception', false, String(e)); }
   return R0;
 });
 
