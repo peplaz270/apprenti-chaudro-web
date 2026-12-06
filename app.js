@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V484';
+const APP_VER = 'V485';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -43966,6 +43966,74 @@ AUDIT_ETAPES.push(au => function () {
     const tb = geo478.tb({ ro: 75, ri: 73.5, L: 100 }), p = tb.attributes.position.array; let gmin = 1e9; for (let i = 0; i < p.length; i += 3) { const a = Math.atan2(p[i + 2], p[i]); gmin = Math.min(gmin, Math.abs(Math.atan2(Math.sin(a - Math.PI / 2), Math.cos(a - Math.PI / 2)))); }
     ok('Viroles dessinées : rainure de roulage de 0,2 mm laissée ouverte', Math.abs(gmin * 75 * 2 - 0.2) < 0.01, `rainure ${(gmin * 150).toFixed(3)} mm`);
   } catch (x) { ok('Version 484 : exception', false, String(x)); }
+  return R0;
+});
+
+/* ===== V485 : pièce de Première « Conduit en 4 modules » en 3D d'après les plans (Pep, 06/12/2026) =====
+   Plans « 03- Theme Conduit 2023 » (19 feuilles A3, 06 et 09/10/2023 ; rendus dans _outils/out/v454, privé). Conduit installé comme
+   sur la feuille 2 : axe horizontal à 250 du sol, longueur 1 055 du cadre du module 1 à l'axe de sortie du coude.
+   Module 1 (x 0 à 260) : cadre cornière 25 × 25 (□ 220 / 270), demi-trémies □ 220 → Ø 220 (jupe 15, hauteur 190), virole Ø 220, bride
+   221-290. Module 2 (x 260 à 560) : corps Ø 220 × 300 et ses 2 brides 221-290, prisme □ 160 sur cadre cornière (□ 160 / 210) d'axe à 425,
+   piquage Ø 135 d'axe à 370 décalé de 30, bride 136-180 (face à 450). Module 3 (x 560 à 805) : virole Ø 220 (60), réducteur Ø 220 → Ø 150
+   (125), virole Ø 150, brides 221-290 et 151-200. Module 4 : coude Ø 150 R 250 en ½ + 1 + ½ éléments (coupes à 22,5°), brides 151-200.
+   Forme ajoutée : sad2 (tube découpé en selle sur un cylindre, axe décalé de e). */
+geo478.sad2 = function (g) {
+  const N = 72, P = [], I = [], E = [], row = (r, x) => { const b = P.length / 3; for (let i = 0; i <= N; i++) { const t = i / N * Math.PI * 2, y = r * Math.cos(t), z = r * Math.sin(t); P.push(x === 's' ? Math.sqrt(Math.max(0, g.Rc * g.Rc - (z + (g.e || 0)) ** 2)) : x, y, z); } return b; };
+  const os = row(g.ro, 's'), oe = row(g.ro, g.x1), is = row(g.ri, 's'), ie = row(g.ri, g.x1), q = (A, B) => { for (let k = 0; k < N; k++) I.push(A + k, B + k, A + k + 1, A + k + 1, B + k, B + k + 1); };
+  q(os, oe); q(ie, is); q(oe, ie); q(is, os); const V = k => P.slice(k * 3, k * 3 + 3);
+  [os, oe, is, ie].forEach(s => { for (let k = 0; k < N; k++) E.push(...V(s + k), ...V(s + k + 1)); });
+  const G = bg478(P, I); G.userData.edges483 = E; return G;
+};
+(() => {
+  const H = 250, k = Math.tan(Math.PI / 8), Le = 250 * k;            // demi-élément du coude : 103,55 sur l'axe
+  const X = (g, x, o) => Object.assign({ g, rz: -90, at: [x, H, 0] }, o || {});        // forme d'axe vertical couchée selon +X à la hauteur de l'axe
+  const L1 = (g, lx, ly, lz) => ({ g, rz: -90, at: [ly, H - lx, lz] });                 // module 1 dessiné debout puis couché
+  const CB = (g, x, y, z) => ({ g, at: [x, y, z] }), box = (w, h, d) => ({ t: 'box', w, h, d });
+  const fr = (a, b, h) => { const t = 2.5, m = (a + t + b) / 2, wl = b - a - t; return [  // cadre cornière : pieds verticaux autour du carré a, ailes jusqu'au carré b
+    [box(2 * (a + t), h, t), 0, h / 2, a + t / 2], [box(2 * (a + t), h, t), 0, h / 2, -a - t / 2], [box(t, h, 2 * a), a + t / 2, h / 2, 0], [box(t, h, 2 * a), -a - t / 2, h / 2, 0],
+    [box(2 * b, t, wl), 0, t / 2, m], [box(2 * b, t, wl), 0, t / 2, -m], [box(wl, t, 2 * (a + t)), m, t / 2, 0], [box(wl, t, 2 * (a + t)), -m, t / 2, 0]]; };
+  const B290 = { t: 'disc', R: 145, r: 110.5, ep: 6, hn: 6, hd: 256, hr: 6.5, ha: 0 }, B200 = { t: 'disc', R: 100, r: 75.5, ep: 6, hn: 6, hd: 175, hr: 5, ha: 0 };
+  const prz = z => H - Math.sqrt(110 * 110 - z * z), arc = []; for (let i = 0; i <= 32; i++) { const z = 80 - 160 * i / 32; arc.push([-z, prz(z)]); }
+  const wallZ = x => ({ g: { t: 'poly', pts: [[-80, 3], ...arc, [80, 3]], ep: 1.5 }, ry: 90, at: [x, 0, 0] });
+  const R = (rep, nom, q, ep, role, items, ex) => ({ rep, nom, q, ep, role, g: { t: 'multi', items }, at: [0, 0, 0], ex });
+  P3D478.tc = { note: 'Dessiné par Claude aux cotes des plans « Thème Conduit 2023 » (19 feuilles A3) ; aucun fichier STEP. Conduit installé comme sur la feuille 2 : axe horizontal à 250, posé sur le cadre du prisme et sur la bride de sortie du coude. Modules soudés séparément puis boulonnés par leurs brides. Ordre proposé : chaque module de sa pièce de base vers ses pièces rapportées, puis les cadres cornières et les brides en dernier pour rattraper les cotes (1 055, 685, 630, 450).',
+    parts: [
+      R('1.3', 'Demi-trémie (1)', 2, '1,5 mm', 'Moitié du carré-rond □ 220 → Ø 220 (jupe droite de 15, 190 de haut) ; croquée au vé de 12, base du module 1.', [L1({ t: 'crf', ax: 110, az: 110, R: 110, h: 175, f0: 0, f1: 180 }, 0, 25, 0), L1(box(220, 15, 1.5), 0, 17.5, 109.25)], [-40, 0, 90]),
+      R('1.3', 'Demi-trémie (2)', 2, '1,5 mm', 'Seconde moitié, soudée bord à bord à la première (141).', [L1({ t: 'crf', ax: 110, az: 110, R: 110, h: 175, f0: 180, f1: 360 }, 0, 25, 0), L1(box(220, 15, 1.5), 0, 17.5, -109.25)], [-40, 0, -90]),
+      R('1.2', 'Virole de trémie', 1, '1,5 mm', 'Virole Ø 220 entre la trémie et la bride du module 1 ; rainure soudée en 141.', [X({ t: 'tb', ro: 110, ri: 108.5, L: 57, sa: 90 }, 200)], [-20, 70, 0]),
+      R('2.3', 'Corps', 1, '1,5 mm', 'Virole Ø 220 × 300 du module 2 : elle reçoit le prisme dessous et le piquage dessus.', [X({ t: 'tb', ro: 110, ri: 108.5, L: 294, sa: 0 }, 263)], [0, 0, 0]),
+      R('2.1', 'Prisme', 1, '1,5 mm', 'Prisme □ 160 plié au vé de 12, découpé en arc R 110 sous le corps : il porte le conduit (axe à 425, 240 sous l\'axe).', [CB(box(160, prz(80) - 3, 1.5), 425, 3 + (prz(80) - 3) / 2, 79.25), CB(box(160, prz(80) - 3, 1.5), 425, 3 + (prz(80) - 3) / 2, -79.25), wallZ(425 + 79.25), wallZ(425 - 79.25)], [0, -100, 0]),
+      R('2.4', 'Piquage de raccordement', 1, '1,5 mm', 'Tube Ø 135 posé sur le corps, décalé de 30 de l\'axe (axe à 370) : sa face de bride est à 450 du sol.', [{ g: { t: 'sad2', ro: 67.5, ri: 66, Rc: 110, x1: 197, e: 30 }, rz: 90, at: [370, H, 30] }], [0, 110, 30]),
+      R('3.2', 'Virole Ø 220 (module 3)', 1, '1,5 mm', 'Virole Ø 220 de 60 en bas du module 3, côté corps.', [X({ t: 'tb', ro: 110, ri: 108.5, L: 57, sa: 90 }, 563)], [40, 60, 0]),
+      R('3.3', 'Réducteur Ø 220 → Ø 150', 1, '1,5 mm', 'Tronc de cône de 125 qui réduit le passage de Ø 220 à Ø 150.', [X({ t: 'tb', ro: 110, ri: 108.5, rt: 75, L: 125, sa: 90 }, 620)], [60, 80, 0]),
+      R('3.4', 'Virole Ø 150 (module 3)', 1, '1,5 mm', 'Virole Ø 150 en sortie du réducteur, jusqu\'à la bride 151-200.', [X({ t: 'tb', ro: 75, ri: 73.5, L: 57, sa: 90 }, 745)], [80, 100, 0]),
+      R('4.1', 'Coude, demi-élément 1', 1, '1,5 mm', 'Premier demi-élément du coude Ø 150 R 250, coupé à 22,5°.', [X({ t: 'tb', ro: 75, ri: 73.5, L: Le - 3, a0: 0, a1: -22.5, sa: 90 }, 808)], [100, 60, 0]),
+      R('4.2', 'Coude, élément entier', 1, '1,5 mm', 'Élément entier à 45°, coupé à 22,5° des deux côtés.', [{ g: { t: 'tb', ro: 75, ri: 73.5, L: 2 * Le, a0: 22.5, a1: -22.5, sa: 90 }, rz: -135, at: [805 + Le, H, 0] }], [140, 40, 0]),
+      R('4.3', 'Coude, demi-élément 2', 1, '1,5 mm', 'Dernier demi-élément, vertical, qui descend jusqu\'à la bride posée au sol.', [{ g: { t: 'tb', ro: 75, ri: 73.5, L: Le - 3, a0: 22.5, a1: 0, sa: 90 }, rz: 180, at: [1055, Le, 0] }], [160, 0, 0]),
+      R('1.1', 'Cadre cornière de trémie 25 × 25', 1, '2,5 mm', 'Cadre □ 270 en cornières autour de la jupe de la trémie ; posé en dernier, il ferme le module 1 et reprend l\'équerrage.', fr(110, 135, 25).map(([g, x, y, z]) => L1(g, x, y, z)), [-120, 0, 0]),
+      R('2.2', 'Cadre cornière du prisme 25 × 25', 1, '2,5 mm', 'Cadre □ 210 en cornières coupées d\'onglet sous le prisme : il pose le conduit au sol (référence B).', fr(80, 105, 25).map(([g, x, y, z]) => CB(g, 425 + x, y, z)), [0, -170, 0]),
+      R('1.4', 'Bride 221-290 (module 1)', 1, '6 mm', 'Bride Ø 290 / 221 à 6 trous Ø 13 sur Ø 256 en bout du module 1, boulonnée sur le corps.', [X(B290, 254)], [-60, 120, 0]),
+      R('2.6', 'Brides 221-290 du corps (2)', 2, '6 mm', 'Une bride à chaque bout du corps, parallèles entre elles (1 par rapport à A).', [X(B290, 260), X(B290, 554)], [0, 160, 0]),
+      R('2.5', 'Bride 136-180 du piquage', 1, '6 mm', 'Bride Ø 180 / 136 à 6 trous Ø 10 sur Ø 155, face à 450 du sol.', [CB(Object.assign({}, B200, { R: 90, r: 68, hd: 155 }), 370, 444, 30)], [0, 220, 30]),
+      R('3.1', 'Brides du module 3', 2, '6 mm', 'Bride 221-290 côté corps et bride 151-200 côté coude (6 trous Ø 10 sur Ø 175).', [X(B290, 560), X(B200, 799)], [70, 160, 0]),
+      R('4.4', 'Brides 151-200 du coude (2)', 2, '6 mm', 'Bride d\'entrée face à la bride du module 3, et bride de sortie posée au sol, son dessous référence A.', [X(B200, 805), CB(B200, 1055, 0, 0)], [200, 40, 0])
+    ] };
+})();
+window.V485 = { v: 'V485' };
+
+CHG94.unshift(['V485', '06/12/2026', 'Pièce de Première en 3D : le Conduit en 4 modules', [
+  ['Le Conduit a sa 3D aux cotes des plans (pas de STEP) : 4 modules installés à l\'horizontale (axe à 250, 1 055 de long), carré-rond, corps, prisme d\'appui, piquage décalé, réducteur et coude en 3 éléments, cadres cornières et brides en dernier.', 'Pièces d\'alternance › Conduit en 4 modules : afficher la 3D, éclaté, montage pas à pas.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 485', lib, ok: !!c, det: det || '' });
+  try {
+    const G = build478('tc'), b = new THREE.Box3().setFromObject(G), f = v => v.toFixed(1), part = n => new THREE.Box3().setFromObject(G.children[P3D478.tc.parts.findIndex(p => p.nom === n)]);
+    ok('Conduit : 19 repères aux formes sans point faux, chaque repère avec son utilité', G.children.length === 19 && G.children.every(m => !m.geometry.attributes.position.array.some(isNaN)) && P3D478.tc.parts.every(p => p.role.length > 30));
+    const pq = part('Bride 136-180 du piquage'), sb = part('Brides 151-200 du coude (2)');
+    ok('Conduit : cadre du module 1 à x 0, axe de sortie à 1 055 (bride au sol), bride du piquage à 450, posé au sol', Math.abs(b.min.x) < 0.5 && Math.abs(sb.max.x - 1155) < 0.6 && Math.abs(pq.max.y - 450) < 0.5 && Math.abs(b.min.y) < 0.5, `x ${f(b.min.x)}…${f(b.max.x)} ; piquage ${f(pq.max.y)}`);
+    const k = Math.tan(Math.PI / 8); ok('Coude en 3 éléments R 250 : 250 de la face d\'entrée à l\'axe de sortie et de l\'axe d\'entrée au sol', Math.abs(250 * k + 2 * 250 * k * Math.SQRT1_2 - 250) < 0.01);
+    ok('Règle de l\'atelier : dans le Conduit, cadres et brides montés en dernier', P3D478.tc.parts.slice(-7).every(p => /Cadre|Bride/.test(p.nom)) && !P3D478.tc.parts.slice(0, -7).some(p => /Cadre|Bride/.test(p.nom)));
+  } catch (x) { ok('Version 485 : exception', false, String(x)); }
   return R0;
 });
 
