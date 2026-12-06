@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V469';
+const APP_VER = 'V470';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -42395,6 +42395,28 @@ AUDIT_ETAPES.push(au => function () {
   return R0;
 });
 window.V469 = { v: V469N, fs469 };
+
+/* ===== V470 : simulations des pages machines utilisables sur téléphone (06/12/2026) =====
+   Pep (capture iPhone, plasma en plein écran paysage) : « Simulation pas visible ni exploitable à cause du gros encadré ».
+   confort.js (bloc V469 complété) : texte à sa vraie taille (Safari ne le grossit plus en paysage) ; encadré « Simulation de découpe »
+   réduit à l'étape en cours (3 lignes, 2 en paysage), un toucher l'ouvre en entier ; manette compacte, sur deux colonnes en paysage ;
+   encadré et manette posés au-dessus de la barre de boutons ; en paysage : en-tête, barre et nomenclature resserrés ;
+   rouleuses : « Coupe en direct » fermée au départ sur téléphone (paysage compris), 300 px de large au plus. */
+const V470N = 'V470';
+CHG94.unshift([V470N, '06/12/2026', 'Simulations des machines utilisables sur téléphone', [
+  ['Sur téléphone, l\'encadré « Simulation de découpe » du plasma ne montre que l\'étape en cours (un toucher pour tout lire), la manette est compacte (sur deux colonnes en paysage) et tous deux restent dans les coins, au-dessus des boutons ; le texte garde sa taille en paysage ; en-tête, boutons et nomenclature plus serrés en paysage ; la « Coupe en direct » des rouleuses démarre fermée.', 'Outils › Machines de l\'atelier en 3D › Plasma, « Simulation de découpe », sur un vrai téléphone en portrait et en plein écran paysage ; rouleuses en paysage.', null]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (l, c, x = '') => R0.push({ grp: 'Version 470', lib: l, ok: !!c, det: c ? '' : x });
+  ok('Numéro de version V470 en tête des nouveautés', APP_VER === V470N && CHG94[0][0] === V470N, APP_VER + ' / ' + CHG94[0][0]);
+  try {
+    const x = new XMLHttpRequest(); x.open('GET', 'confort.js', false); x.send(); const t = x.status === 200 ? x.responseText : '';
+    const need = ['-webkit-text-size-adjust:100%', "html.m469 #hud:not(.hx469) #hud-txt{display:none}", '-webkit-line-clamp:3', 'grid-template-areas:"cr vi" "cr ab" "cr go"', "@media (max-height:520px){", "getElementById('t-cw')", "closest('#hud')"];
+    const miss = need.filter(s => !t.includes(s));
+    ok('Simulations sur téléphone (confort.js) : texte non grossi, encadré de simulation réduit à l\'étape (toucher pour tout lire), manette compacte sur deux colonnes en paysage, coupe en direct des rouleuses fermée au départ', !t || !miss.length, miss.join(' ; '));
+  } catch (e) { ok('confort.js V470', false, String(e)); }
+  return R0;
+});
+window.V470 = { v: V470N };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);

@@ -67,7 +67,8 @@
 (function () {
   'use strict';
   var H = document.documentElement, Q = '(max-width:760px),(max-height:520px)';
-  var css = '@media ' + Q + '{' + [
+  var css = 'html.m469{-webkit-text-size-adjust:100%;text-size-adjust:100%}' /* V470 : Safari ne grossit plus le texte en paysage */
+    + '@media ' + Q + '{' + [
     'html.m469 header{display:flex;align-items:center;gap:8px;padding-block:6px;position:relative}',
     'html.m469 header>div:first-child{flex:1;min-width:0}',
     'html.m469 h1{font-size:15px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
@@ -90,11 +91,31 @@
     'html.m469 main>aside>div[data-m469h]{display:flex!important;align-items:center;gap:6px}',
     'html.m469:not(.nm469) main>aside>:not([data-m469h]){display:none!important}',
     'html.m469.nm469 main>aside{max-height:45vh;overflow:auto;padding-bottom:12px}',
+    /* V470 : panneaux de simulation posés sur la vue (plasma : #hud, manette #pad345) : compacts, au-dessus de la barre de boutons ;
+       l'encadré ne montre que l'étape en cours (3 lignes), un toucher l'ouvre en entier (classe hx469) */
+    'html.m469 #hud{bottom:62px;width:min(360px,calc(100% - 16px));max-height:calc(100% - 76px);overflow:auto;padding:6px 28px 6px 9px;font-size:11.5px;left:8px;cursor:pointer}',
+    'html.m469 .pad345 #hud{width:min(360px,calc(100% - 200px))}',
+    'html.m469 #hud>b{font-size:11px}html.m469 #hud>b::after{content:"  \\25B8 toucher pour tout lire";font:400 10.5px var(--f-body);text-transform:none;letter-spacing:0}html.m469 #hud.hx469>b::after{content:"  \\25BE"}',
+    'html.m469 #hud:not(.hx469) #hud-ph{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}',
+    'html.m469 #hud:not(.hx469) #hud-txt{display:none}html.m469 #hud .bar{margin:5px 0 3px}html.m469 #hud-xy{font-size:11px}',
+    'html.m469 #pad345{right:6px;bottom:62px;width:auto;padding:5px 7px 7px}html.m469 #pad345 .cross{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,30px);margin:3px 0}html.m469 #pad345 .ab{margin-top:5px}html.m469 #pad345 .ab button{width:46px;height:32px}html.m469 #pad345 .go{margin-top:5px;padding:4px 8px}',
     /* rouleuses : la page empilait la vue (420 px) et le panneau d'animation ; la 3D reprend toute la zone, le panneau se pose au-dessus des boutons */
     'html.m469 #stage{display:block!important}html.m469 #stage>canvas{height:100%!important;width:100%!important}',
     'html.m469 #stage>.anim{position:absolute!important;left:8px!important;right:8px!important;top:auto!important;bottom:60px!important;width:auto!important;max-width:none!important;max-height:40%;overflow:auto;z-index:4;background:color-mix(in srgb,var(--panel) 94%,transparent)}'
   ].join('') + '}';
-  var st = document.createElement('style'); st.id = 'm469css'; st.textContent = css; (document.head || H).appendChild(st);
+  /* portrait étroit avec la manette : la page range l'encadré en haut et cache la barre (règle d'origine du plasma, gardée) */
+  css += '@media (max-width:620px){html.m469 .pad345 #hud{bottom:auto;width:calc(100% - 12px)}html.m469 .pad345 #pad345{bottom:6px}}';
+  /* V470 : paysage sur téléphone (390 px de haut environ) : en-tête, barre et nomenclature resserrés, manette sur deux colonnes */
+  css += '@media (max-height:520px){' + [
+    'html.m469 header{padding-block:2px}html.m469 h1{font-size:13px!important}html.m469 #ct469{min-height:30px;padding:2px 8px;font-size:12px}',
+    'html.m469 #stage .views{padding:4px 6px}html.m469 #stage .views button{min-height:34px;padding:4px 10px;font-size:13px}',
+    'html.m469 main>aside>[data-m469h]{padding:5px 0}',
+    'html.m469 #hud,html.m469 #pad345{bottom:50px}html.m469 #step{bottom:50px!important}html.m469 #stage>.anim{bottom:50px!important}',
+    'html.m469 #hud{max-height:calc(100% - 60px)}html.m469 #hud:not(.hx469) #hud-ph{-webkit-line-clamp:2}html.m469 .pad345 #hud{width:min(330px,calc(100% - 270px))}',
+    'html.m469 #pad345{display:grid;grid-template-columns:auto auto;grid-template-areas:"cr vi" "cr ab" "cr go";gap:4px 8px;align-items:center}',
+    'html.m469 #cw394{top:6px!important;bottom:auto!important;width:min(300px,40%)!important;max-height:calc(100% - 60px);overflow:auto}',
+    'html.m469 #pad345>b{display:none}html.m469 #pad345 .cross{grid-area:cr;margin:0}html.m469 #pad345 .vit{grid-area:vi}html.m469 #pad345 .ab{grid-area:ab;margin:0}html.m469 #pad345 .go{grid-area:go;margin:0}'
+  ].join('') + '}';  var st = document.createElement('style'); st.id = 'm469css'; st.textContent = css; (document.head || H).appendChild(st);
   function relay() { setTimeout(function () { try { dispatchEvent(new Event('resize')); } catch (e) { } }, 30); }
   /* portrait : angle de vue vertical élargi pour garder la largeur de champ d'un écran carré (les vues des pages sont réglées pour un écran large) */
   function cam() {
@@ -109,6 +130,8 @@
     var hd = document.querySelector('body>header'), ct = hd && hd.querySelector('.cartouche'), stg = document.querySelector('main>#stage'), as = document.querySelector('main>aside');
     if (!hd || !ct || !stg || !stg.querySelector('.views')) return; /* pas une page machine (atelier.html…) */
     H.classList.add('m469'); cam();
+    /* rouleuses : la « Coupe en direct » démarre fermée sur téléphone, en paysage aussi (la page ne la ferme que sous 760 px de large) */
+    var cwOff = function () { var c = document.getElementById('t-cw'); if (c && c.getAttribute('aria-pressed') === 'true' && matchMedia(Q).matches) c.click(); }; cwOff(); setTimeout(cwOff, 600);
     if (!document.getElementById('ct469')) {
       var b = document.createElement('button'); b.id = 'ct469'; b.type = 'button'; b.textContent = 'ⓘ Fiche'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Caractéristiques de la machine');
       b.addEventListener('click', function () { var on = H.classList.toggle('ct469'); b.setAttribute('aria-expanded', String(on)); });
@@ -127,6 +150,8 @@
       setTimeout(lab, 800);
     }
   }
+  /* V470 : un toucher sur l'encadré de simulation (hors bouton) l'ouvre ou le replie */
+  addEventListener('click', function (e) { var h = e.target && e.target.closest && e.target.closest('#hud'); if (!h || !H.classList.contains('m469') || !matchMedia(Q).matches || e.target.closest('button,a,input,select')) return; h.classList.toggle('hx469'); }, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.M469 = { q: Q };
 })();
