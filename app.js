@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V477';
+const APP_VER = 'V478';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -43332,6 +43332,170 @@ AUDIT_ETAPES.push(au => function () {
   return R0;
 });
 window.V477 = { v: V477N, LOT477 };
+/* ===== V478 : visuel 3D des pièces d'alternance : éclaté et montage pas à pas (Pep, 06/12/2026) =====
+   Pep : « Ajoute un visuel 3d pour chaque pièce avec une petite phrase sur son utilité. Le visuel 3D nous permettra de réaliser
+   un éclaté et chaque pièce doit se monter après une autre en suivant une logique » ; choix : moteur + Décompresseur comme modèle,
+   puis les autres pièces par lots ; ordre de montage proposé d'après les plans.
+   P3D478[id] = { note, parts: [ { rep, nom, q, ep, role, g: { t: type, …cotes en mm }, at: [x, y, z], ex: [dx, dy, dz] } ] } :
+   les repères sont rangés DANS L'ORDRE DE MONTAGE ; « ex » = déplacement à l'éclaté complet. Repère : y vers le haut, mm.
+   Formes (géo478) : plate (tôle découpée, trous), shell (virole ou tronc de cône par révolution), cylHole (virole percée),
+   cut (virole coupée par un plan), cr (demi carré-rond), saddle (tube découpé en selle sur un cylindre). */
+const P3D478 = {
+  dc: {
+    note: 'Aux cotes des plans « Plan décompresseur » (7 feuilles A3). Ordre de montage proposé par Claude : de la bride, surface de référence A, vers le haut ; le piquage se pose dans le corps avant le réducteur. La pièce pliée en U de la feuille 7 (gabarit, sans repère) n\'est pas dessinée.',
+    parts: [
+      { rep: '2', nom: 'Bride carrée', q: 1, ep: '6 mm', role: 'Fixe le décompresseur sur l\'installation par ses 8 trous Ø 10 ; son dessous est la surface de référence A des tolérances.',
+        g: { t: 'plate', w: 280, d: 280, rc: 25, ep: 6, open: [197, 197], holes: [[-120, -120], [0, -120], [120, -120], [-120, 0], [120, 0], [-120, 120], [0, 120], [120, 120]], hr: 5 }, at: [0, 0, 0], ex: [0, -90, 0] },
+      { rep: '1.1', nom: 'Demi-trémie (1)', q: 2, ep: '1,5 mm', role: 'Passe de l\'ouverture carrée de la bride (200) au rond du corps (Ø 220) ; première moitié, pointée sur la bride.',
+        g: { t: 'cr', a: 100, R: 110, h: 174, f0: -90, f1: 90 }, at: [0, 6, 0], ex: [150, 40, 0] },
+      { rep: '1.1', nom: 'Demi-trémie (2)', q: 2, ep: '1,5 mm', role: 'Seconde moitié de la trémie : ses deux génératrices se soudent bord à bord à la première.',
+        g: { t: 'cr', a: 100, R: 110, h: 174, f0: 90, f1: 270 }, at: [0, 6, 0], ex: [-150, 40, 0] },
+      { rep: '3', nom: 'Corps', q: 1, ep: '1,5 mm', role: 'Virole centrale Ø 220 sur laquelle se raccorde le piquage ; posée sur la trémie, ses deux faces sont parallèles à A (0,5).',
+        g: { t: 'cylHole', ro: 110, ri: 108.5, h: 180, hy: 110, hr: 30.5, ha: 0 }, at: [0, 180, 0], ex: [0, 150, 0] },
+      { rep: '5', nom: 'Tube DN50', q: 1, ep: '2 mm', role: 'Piquage pénétrant pour raccorder une conduite DN50 sur le côté du corps ; son bout est découpé en selle R 108,5.',
+        g: { t: 'saddle', ro: 30.15, ri: 28.15, Rc: 108.5, x1: 151.5 }, at: [0, 290, 0], ex: [220, 150, 0] },
+      { rep: '4', nom: 'Réducteur 220-160', q: 1, ep: '1,5 mm', role: 'Tronc de cône qui réduit le diamètre de 220 à 160 entre le corps et la virole de sortie.',
+        g: { t: 'shell', r1: 110, r2: 80, ep: 1.5, h: 110 }, at: [0, 360, 0], ex: [0, 260, 0] },
+      { rep: '6', nom: 'Virole coupée', q: 1, ep: '1,5 mm', role: 'Sortie Ø 160 du décompresseur, coupée à 65° ; elle se monte en dernier, perpendiculaire à A (0,5).',
+        g: { t: 'cut', ro: 80, ri: 78.5, h: 150, a: 25 }, at: [0, 470, 0], ex: [0, 370, 0] }
+    ]
+  }
+};
+/* ----- formes ----- */
+function bg478(P, I) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g; }
+function strip478(P, I, A, B) { /* deux rangées de même longueur (indices de départ A et B, n points) → quadrilatères */ return (n) => { for (let k = 0; k < n - 1; k++) I.push(A + k, B + k, A + k + 1, A + k + 1, B + k, B + k + 1); }; }
+const geo478 = {
+  plate(g) {
+    const s = new THREE.Shape(), w = g.w / 2, d = g.d / 2, r = g.rc || 0;
+    s.moveTo(-w + r, -d); s.lineTo(w - r, -d); s.quadraticCurveTo(w, -d, w, -d + r); s.lineTo(w, d - r); s.quadraticCurveTo(w, d, w - r, d); s.lineTo(-w + r, d); s.quadraticCurveTo(-w, d, -w, d - r); s.lineTo(-w, -d + r); s.quadraticCurveTo(-w, -d, -w + r, -d);
+    if (g.open) { const o = new THREE.Path(), a = g.open[0] / 2, b = g.open[1] / 2; o.moveTo(-a, -b); o.lineTo(-a, b); o.lineTo(a, b); o.lineTo(a, -b); o.lineTo(-a, -b); s.holes.push(o); }
+    (g.holes || []).forEach(([x, y]) => { const h = new THREE.Path(); h.absarc(x, y, g.hr || 5, 0, Math.PI * 2, true); s.holes.push(h); });
+    const e = new THREE.ExtrudeGeometry(s, { depth: g.ep, bevelEnabled: false, curveSegments: 24 }); e.rotateX(-Math.PI / 2); return e;
+  },
+  shell(g) { const p = [[g.r1 - g.ep, 0], [g.r1, 0], [g.r2, g.h], [g.r2 - g.ep, g.h], [g.r1 - g.ep, 0]].map(([x, y]) => new THREE.Vector2(x, y)); return new THREE.LatheGeometry(p, 96); },
+  cylHole(g) {
+    const N = 192, M = 72, P = [], I = [], wall = (r, flip) => { const b = P.length / 3; for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const t = i / N * Math.PI * 2; P.push(r * Math.cos(t), j / M * g.h, r * Math.sin(t)); }
+      for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const t = (i + 0.5) / N * Math.PI * 2, y = (j + 0.5) / M * g.h; let dt = Math.atan2(Math.sin(t - g.ha), Math.cos(t - g.ha)); if ((g.ro * dt) ** 2 + (y - g.hy) ** 2 < g.hr ** 2) continue;
+        const a = b + j * (N + 1) + i, c = a + N + 1; if (flip) I.push(a, a + 1, c, a + 1, c + 1, c); else I.push(a, c, a + 1, a + 1, c, c + 1); } };
+    wall(g.ro, false); wall(g.ri, true); return bg478(P, I);
+  },
+  cut(g) {
+    const N = 160, P = [], I = [], ta = Math.tan(g.a * Math.PI / 180), top = x => g.h - (x + g.ro) * ta;
+    const ring = (r, y) => { const b = P.length / 3; for (let i = 0; i <= N; i++) { const t = i / N * Math.PI * 2, x = r * Math.cos(t); P.push(x, y === 'top' ? top(x) : y, r * Math.sin(t)); } return b; };
+    const ob = ring(g.ro, 0), ot = ring(g.ro, 'top'), ib = ring(g.ri, 0), it = ring(g.ri, 'top'), q = (A, B) => { for (let k = 0; k < N; k++) I.push(A + k, B + k, A + k + 1, A + k + 1, B + k, B + k + 1); };
+    q(ob, ot); q(it, ib); q(ot, it); q(ib, ob); return bg478(P, I);
+  },
+  cr(g) {
+    const N = 40, P = [], I = [], f0 = g.f0 * Math.PI / 180, f1 = g.f1 * Math.PI / 180;
+    for (let k = 0; k <= N; k++) { const f = f0 + (f1 - f0) * k / N, c = Math.cos(f), s = Math.sin(f), t = g.a / Math.max(Math.abs(c), Math.abs(s)); P.push(t * c, 0, t * s, g.R * c, g.h, g.R * s); }
+    for (let k = 0; k < N; k++) { const a = 2 * k; I.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } return bg478(P, I);
+  },
+  saddle(g) {
+    const N = 64, P = [], I = [], row = (r, x) => { const b = P.length / 3; for (let i = 0; i <= N; i++) { const t = i / N * Math.PI * 2, y = r * Math.cos(t), z = r * Math.sin(t); P.push(x === 's' ? Math.sqrt(Math.max(0, g.Rc * g.Rc - z * z)) : x, y, z); } return b; };
+    const os = row(g.ro, 's'), oe = row(g.ro, g.x1), is = row(g.ri, 's'), ie = row(g.ri, g.x1), q = (A, B) => { for (let k = 0; k < N; k++) I.push(A + k, B + k, A + k + 1, A + k + 1, B + k, B + k + 1); };
+    q(os, oe); q(ie, is); q(oe, ie); q(is, os); return bg478(P, I);
+  }
+};
+function build478(id) {
+  const D = P3D478[id]; if (!D || typeof THREE === 'undefined') return null;
+  const G = new THREE.Group(), cols = [0x5b7f95, 0x7a9bb0, 0x6b8ea3, 0x4f7186, 0x8aa9bc, 0x5f8499, 0x7295aa];
+  D.parts.forEach((p, k) => { const geo = geo478[p.g.t](p.g), m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: cols[k % cols.length], metalness: 0.35, roughness: 0.55, side: THREE.DoubleSide }));
+    m.userData.k = k; m.userData.base = new THREE.Vector3(...p.at); m.userData.ex = new THREE.Vector3(...p.ex); m.userData.c0 = cols[k % cols.length]; m.position.copy(m.userData.base);
+    geo.computeBoundingBox(); m.userData.bb = geo.boundingBox.clone();
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, p.g.t === 'cr' ? 50 : 30), new THREE.LineBasicMaterial({ color: 0x1d2b33, transparent: true, opacity: 0.55 })); m.add(e); G.add(m); });
+  return G;
+}
+/* ----- visionneuse ----- */
+const W478 = { v: null };
+function pos478(V) { V.G.children.forEach((m, k) => { const s = V.ex, show = V.step === null || k < V.step; m.visible = show; let f = s; if (V.step !== null && k === V.step - 1 && V.anim < 1) f = Math.max(s, 1 - V.anim); m.position.copy(m.userData.base).addScaledVector(m.userData.ex, f);
+  const hi = (V.step !== null && k === V.step - 1) || V.sel === k; m.material.color.setHex(hi ? 0xe8a33d : m.userData.c0); m.material.emissive.setHex(hi ? 0x3a2400 : 0); }); }
+function info478(id, k, V) {
+  const D = P3D478[id], p = D.parts[k]; if (!p) return '';
+  const st = V && V.step !== null ? `<b>Étape ${V.step} / ${D.parts.length}</b> · ` : '';
+  return `${st}Repère <b>${esc(p.rep)}</b> : <b>${esc(p.nom)}</b> (quantité ${p.q}, ${esc(p.ep)}). ${esc(p.role)}`;
+}
+function ui478(id) {
+  const D = P3D478[id]; if (!D) return '';
+  return `<div class="blk p3d478" data-p478="${esc(id)}"><h3><span class="tt">La pièce en 3D : éclaté et montage</span></h3>
+  <div class="v478"><div class="cv478"><button type="button" class="btn pri" data-a478="on">Afficher la pièce en 3D</button></div>
+  <div class="ct478"><label class="ex478">Éclaté <input type="range" min="0" max="1" step="0.01" value="0" data-a478="ex" aria-label="Éclaté"></label>
+  <span class="st478"><button type="button" class="btn sm" data-a478="prev" aria-label="Étape précédente">◀</button><button type="button" class="btn sm pri" data-a478="mont">Montage pas à pas</button><button type="button" class="btn sm" data-a478="next" aria-label="Étape suivante">▶</button><button type="button" class="btn sm" data-a478="all">Tout</button></span></div>
+  <p class="in478" role="status">Touchez une pièce ou un repère de la liste pour savoir à quoi il sert.</p>
+  <ol class="ls478">${D.parts.map((p, k) => `<li><button type="button" class="lnk" data-a478="pk" data-k="${k}"><b>${esc(p.rep)}</b> · ${esc(p.nom)}</button> <small>${esc(p.role)}</small></li>`).join('')}</ol>
+  <p class="hint">${esc(D.note)}</p></div></div>`;
+}
+function mount478(box) {
+  const id = box.getAttribute('data-p478'), cv = box.querySelector('.cv478'); if (!cv || typeof THREE === 'undefined') return;
+  if (W478.v) { try { W478.v.stop = true; W478.v.R.dispose(); W478.v.R.forceContextLoss(); } catch (e) { } W478.v = null; }
+  const G = build478(id); if (!G) return;
+  cv.innerHTML = ''; const R = new THREE.WebGLRenderer({ antialias: true, alpha: true }); R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); cv.appendChild(R.domElement);
+  const S3 = new THREE.Scene(), C = new THREE.PerspectiveCamera(35, 1, 5, 20000); S3.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.85)); const L = new THREE.DirectionalLight(0xffffff, 0.75); L.position.set(600, 900, 700); S3.add(L); S3.add(G);
+  const bb = new THREE.Box3().setFromObject(G), ce = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3()).length();
+  C.position.set(ce.x + sz * 0.9, ce.y + sz * 0.45, ce.z + sz * 1.05); const O = new THREE.OrbitControls(C, R.domElement); O.target.copy(ce); O.update();
+  const V = { id, R, S3, C, O, G, ex: 0, step: null, anim: 1, sel: -1, box, stop: false, fitT: 0 }; W478.v = V; box.dataset.on = '1';
+  const size = () => { const w = cv.clientWidth || 600, h = Math.max(260, Math.min(460, Math.round(w * 0.7))); R.setSize(w, h, false); R.domElement.style.width = '100%'; R.domElement.style.height = h + 'px'; C.aspect = w / h; C.updateProjectionMatrix(); };
+  size(); try { new ResizeObserver(size).observe(cv); } catch (e) { }
+  let t0 = 0, down = null;
+  R.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  R.domElement.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; const r = R.domElement.getBoundingClientRect(), m = new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), rc = new THREE.Raycaster(); rc.setFromCamera(m, C);
+    const h = rc.intersectObjects(G.children.filter(x => x.visible), false)[0]; if (h) pick478(V, h.object.userData.k); });
+  const loop = ts => { if (V.stop || !document.body.contains(R.domElement)) { try { R.dispose(); } catch (e) { } if (W478.v === V) W478.v = null; return; } if (V.anim < 1) { V.anim = Math.min(1, V.anim + (ts - (t0 || ts)) / 700); } t0 = ts; pos478(V); if (ts < V.fitT) fit478(V); O.update(); R.render(S3, C); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+function fit478(V) { /* recadre doucement sur les repères visibles (assemblés ou écartés) */
+  const B = new THREE.Box3(); V.G.children.forEach(m => { if (!m.visible) return; const b = m.userData.bb.clone(); b.min.add(m.position); b.max.add(m.position); B.union(b); }); if (B.isEmpty()) return;
+  const c = B.getCenter(new THREE.Vector3()), r = B.getSize(new THREE.Vector3()).length() / 2, d = r / Math.sin(V.C.fov * Math.PI / 360) * 1.05, dir = V.C.position.clone().sub(V.O.target).normalize();
+  V.O.target.lerp(c, 0.12); V.C.position.lerp(V.O.target.clone().addScaledVector(dir, d), 0.12);
+}function pick478(V, k) { V.sel = k; const p = V.box.querySelector('.in478'); if (p) p.innerHTML = info478(V.id, k, V.step !== null && k === V.step - 1 ? V : null); }
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-a478]'); if (!b) return; const box = b.closest('.p3d478'); if (!box) return; const a = b.getAttribute('data-a478'), id = box.getAttribute('data-p478'), n = P3D478[id].parts.length;
+  if (a === 'on') return mount478(box);
+  const V = W478.v && W478.v.box === box ? W478.v : null; if (!V) { mount478(box); return; }
+  const say = () => { const p = box.querySelector('.in478'); if (p) p.innerHTML = V.step ? info478(id, V.step - 1, V) : 'Montage : appuyez sur ▶ pour poser la première pièce.'; };
+  V.fitT = performance.now() + 1200;
+  if (a === 'mont') { V.step = 1; V.anim = 0; V.sel = -1; return say(); }
+  if (a === 'next') { V.step = V.step === null ? 1 : Math.min(n, V.step + 1); V.anim = 0; V.sel = -1; return say(); }
+  if (a === 'prev') { V.step = V.step === null ? n : Math.max(1, V.step - 1); V.anim = 1; V.sel = -1; return say(); }
+  if (a === 'all') { V.step = null; V.sel = -1; const p = box.querySelector('.in478'); if (p) p.textContent = 'Pièce complète. Faites glisser « Éclaté » pour écarter les repères.'; return; }
+  if (a === 'pk') return pick478(V, +b.dataset.k);
+});
+document.addEventListener('input', e => { const r = e.target.closest && e.target.closest('[data-a478="ex"]'); if (!r) return; const box = r.closest('.p3d478'); if (W478.v && W478.v.box === box) { W478.v.ex = +r.value; W478.v.fitT = performance.now() + 900; } else { mount478(box); if (W478.v) W478.v.ex = +r.value; } });
+/* la page de la pièce reçoit le cadre 3D sous « Votre mission » */
+{ const v0 = view418; view418 = function () { const h = v0.apply(this, arguments), P = pie418(S.p418) || PIE418[0]; if (!P || !P3D478[P.id]) return h; const d = inert474(h), t = [...d.querySelectorAll('.blk h3')].find(x => /Votre mission/.test(x.textContent));
+  const blk = t ? t.closest('.blk') : null, n = inert474(ui478(P.id)).firstElementChild; if (blk) blk.after(n); else d.insertBefore(n, d.firstChild); return d.innerHTML; }; }
+(() => { const st = document.createElement('style'); st.id = 'st478'; st.textContent = `
+.p3d478 .v478{padding:10px 14px 12px}
+.p3d478 .cv478{min-height:120px;display:flex;align-items:center;justify-content:center;background:linear-gradient(#eef3f6,#dfe7ec);border-radius:8px;overflow:hidden;touch-action:none}
+.p3d478 .cv478 canvas{display:block}
+.p3d478 .ct478{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
+.p3d478 .ex478{display:flex;align-items:center;gap:6px}.p3d478 .ex478 input{width:160px}
+.p3d478 .st478{display:flex;gap:4px;flex-wrap:wrap}
+.p3d478 .in478{margin:6px 0;min-height:2.6em}
+.p3d478 .ls478{margin:6px 0 4px;padding-left:22px}.p3d478 .ls478 li{margin:3px 0}.p3d478 .ls478 small{opacity:.8}
+`; document.head.appendChild(st); })();
+window.V478 = { P3D478, build478 };
+
+CHG94.unshift(['V478', '06/12/2026', 'Pièces d\'alternance : la pièce en 3D, éclaté et montage pas à pas', [
+  ['Page d\'une pièce d\'alternance : nouveau cadre « La pièce en 3D » sous « Votre mission ». Le curseur « Éclaté » écarte les repères ; « Montage pas à pas » les pose un par un dans l\'ordre de montage, le repère en cours en couleur avec une phrase sur son utilité ; toucher une pièce ou un repère de la liste dit à quoi il sert.', 'Ma formation › Pièces d\'alternance › Terminale › Décompresseur : afficher la 3D, faire glisser « Éclaté », puis « Montage pas à pas » et ▶ jusqu\'au bout.', ['parcours']],
+  ['Modèle : le Décompresseur (bride, deux demi-trémies, corps percé, tube DN50 en selle, réducteur, virole coupée à 65°), aux cotes des plans. Les autres pièces suivent par lots.', 'Vérifier l\'ordre de montage et les phrases d\'utilité.', null]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 478', lib, ok: !!c, det: det || '' });
+  try {
+    const D = P3D478.dc, reps = D.parts.map(p => p.rep).join(',');
+    ok('Décompresseur : 7 repères dans l\'ordre de montage, de la bride (référence A) à la virole coupée', reps === '2,1.1,1.1,3,5,4,6' && D.parts.every(p => p.nom && p.role && p.role.length > 30 && p.ep), reps);
+    const G = build478('dc'), bb = new THREE.Box3().setFromObject(G), sz = bb.getSize(new THREE.Vector3());
+    ok('Décompresseur 3D : hauteur 620, bride 280 × 280, piquage jusqu\'à 151,5 de l\'axe (cotes des plans)', G.children.length === 7 && Math.abs(bb.max.y - 620) < 1 && Math.abs(bb.min.y) < 0.5 && Math.abs(sz.z - 280) < 1 && Math.abs(bb.max.x - 151.5) < 0.5, `${bb.min.y.toFixed(1)}…${bb.max.y.toFixed(1)} ; z ${sz.z.toFixed(1)} ; x max ${bb.max.x.toFixed(1)}`);
+    const tr = new THREE.Box3().setFromObject(G.children[1]), co = new THREE.Box3().setFromObject(G.children[3]), re = new THREE.Box3().setFromObject(G.children[5]);
+    ok('Décompresseur 3D : trémie de 6 à 180, corps de 180 à 360, réducteur de 360 à 470', Math.abs(tr.min.y - 6) < 0.5 && Math.abs(tr.max.y - 180) < 0.5 && Math.abs(co.min.y - 180) < 0.5 && Math.abs(co.max.y - 360) < 0.5 && Math.abs(re.min.y - 360) < 0.5 && Math.abs(re.max.y - 470) < 0.5);
+    ok('Éclaté : chaque repère s\'écarte vers le haut ou sur le côté, la bride vers le bas', D.parts.slice(1).every(p => p.ex[1] >= 0 || Math.abs(p.ex[0]) > 0) && D.parts[0].ex[1] < 0);
+    const e0 = S.p418; S.p418 = 'dc'; const h = view418(); S.p418 = 'sp'; const h2 = view418(); S.p418 = e0;
+    ok('Page de la pièce : cadre 3D sous « Votre mission » pour le Décompresseur, rien pour une pièce encore sans modèle', /class="blk p3d478" data-p478="dc"/.test(h) && h.indexOf('p3d478') > h.indexOf('Votre mission') && !/p3d478/.test(h2));
+    ok('Info d\'un repère : nom, quantité, épaisseur et utilité', /Repère <b>5<\/b> : <b>Tube DN50<\/b> \(quantité 1, 2 mm\)/.test(info478('dc', 4)));
+  } catch (e) { ok('Version 478 : exception', false, String(e)); }
+  return R0;
+});
+
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
