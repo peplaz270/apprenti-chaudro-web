@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V482';
+const APP_VER = 'V483';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -43774,6 +43774,51 @@ AUDIT_ETAPES.push(au => function () {
     ok('Coude d\'éjection (STEP) : 26 pièces soudées et 36 éléments de visserie, bride carrée en haut, platine du support au sol', ce && ce.parts.length === 62 && ce.parts.filter(x => /ISO 40/.test(x[0])).length === 36 && bc[1] > 590 && pr[0] < 0.5, ce && JSON.stringify([bc, pr]));
     const G = build478('te'); ok('Té (STEP) : la visionneuse construit 6 pièces aux formes du fichier', G && G.children.length === 6 && G.children.every(m => m.geometry.attributes.position.count > 100));
   } catch (e) { ok('Version 482 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V483 : trou du corps du Décompresseur lissé (Pep, 06/12/2026) =====
+   Pep : « Fait au mieux et j'ajouterais les step plus tard », puis « Ce n'est pas la bonne potence, la nouvelle a 4 trous ».
+   Socle et potence : pas de 3D. Tous les STEP de potence du dossier Brasero (22/08/2025) sont l'ancienne potence à 5 tubes ;
+   la potence 2025 (4 trous) et le socle 2025 n'existent que dans le paquet TopSolid BZ-2025, illisible sans TopSolid : à faire avec leurs STEP.
+   Décompresseur : la virole percée (cylHole) dessinait le trou par cases entières (bord en escalier) ; maillage refait :
+   une couronne autour du trou (bord rond), quatre zones régulières autour ; arêtes = bords et trou seulement. */
+geo478.cylHole = function (g) {
+  const P = [], I = [], s = Math.min(g.hr * 1.7, g.hy, g.h - g.hy), du = Math.PI * 2 * g.ro / 192, K = 72, R = 6;
+  const wall = (r, flip) => {
+    const map = (u, v) => { const t = g.ha + u / g.ro; return [r * Math.cos(t), v, r * Math.sin(t)]; };
+    const quad = (a, b, c, d) => { if (flip) I.push(a, c, b, a, d, c); else I.push(a, b, c, a, c, d); };
+    const grid = (u0, u1, v0, v1) => { if (u1 - u0 < 1e-6 || v1 - v0 < 1e-6) return; const nu = Math.max(1, Math.round((u1 - u0) / du)), nv = Math.max(1, Math.round((v1 - v0) / du)), b = P.length / 3;
+      for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) P.push(...map(u0 + (u1 - u0) * i / nu, v0 + (v1 - v0) * j / nv));
+      for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = b + j * (nu + 1) + i; quad(a, a + 1, a + nu + 2, a + nu + 1); } };
+    const U = Math.PI * g.ro; grid(-U, -s, 0, g.h); grid(s, U, 0, g.h); grid(-s, s, 0, g.hy - s); grid(-s, s, g.hy + s, g.h);
+    const b = P.length / 3;
+    for (let k = 0; k < K; k++) { const a = k / K * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a), m = s / Math.max(Math.abs(c), Math.abs(sn));
+      for (let j = 0; j <= R; j++) { const q = g.hr + (m - g.hr) * j / R; P.push(...map(q * c, g.hy + q * sn)); } }
+    for (let k = 0; k < K; k++) { const k2 = (k + 1) % K; for (let j = 0; j < R; j++) { const a = b + k * (R + 1) + j, c2 = b + k2 * (R + 1) + j; quad(a, a + 1, c2 + 1, c2); } }
+  };
+  wall(g.ro, false); wall(g.ri, true); const G = bg478(P, I), L = [];
+  [g.ro, g.ri].forEach(r => { const pt = (u, v) => { const t = g.ha + u / g.ro; return [r * Math.cos(t), v, r * Math.sin(t)]; };
+    for (let k = 0; k < 96; k++) { const a = k / 96 * Math.PI * 2, b = (k + 1) / 96 * Math.PI * 2; [0, g.h].forEach(v => L.push(...pt(a * g.ro, v), ...pt(b * g.ro, v)));
+      L.push(...pt(g.hr * Math.cos(a), g.hy + g.hr * Math.sin(a)), ...pt(g.hr * Math.cos(b), g.hy + g.hr * Math.sin(b))); } });
+  G.userData.edges483 = L; return G;
+};
+/* arêtes de la virole percée : bords et trou seulement (les jonctions du maillage ne sont pas des arêtes) */
+{ const b0 = build478; build478 = function (id) { const G = b0(id); if (!G) return G;
+    G.children.forEach(m => { const L = m.geometry.userData.edges483; if (!L) return; m.children.slice().forEach(c => { if (c.isLineSegments) m.remove(c); });
+      const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.Float32BufferAttribute(L, 3)); m.add(new THREE.LineSegments(e, new THREE.LineBasicMaterial({ color: 0x1d2b33, transparent: true, opacity: 0.55 }))); });
+    return G; }; }
+window.V483 = { v: 'V483' };
+
+CHG94.unshift(['V483', '06/12/2026', 'Décompresseur en 3D : trou du corps lissé', [
+  ['Décompresseur : le trou du corps pour le piquage DN50 a maintenant un bord rond (il était dessiné en escalier), sans traits parasites.', 'Pièces d\'alternance › Décompresseur › 3D : regarder le trou du corps.', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 483', lib, ok: !!c, det: det || '' });
+  try {
+    const g = geo478.cylHole({ ro: 110, ri: 108.5, h: 180, hy: 110, hr: 30.5, ha: 0 }), p = g.attributes.position.array; let dmin = 1e9, dmax = 0, inside = 0;
+    for (let i = 0; i < p.length; i += 3) { const r = Math.hypot(p[i], p[i + 2]); if (Math.abs(r - 110) > 0.01) continue; const u = 110 * Math.atan2(p[i + 2], p[i]), d = Math.hypot(u, p[i + 1] - 110); dmin = Math.min(dmin, d); if (d < 30.4) inside++; }
+    ok('Décompresseur : le trou Ø 61 du corps a un bord rond (aucun point dans le trou, bord à R 30,5)', inside === 0 && Math.abs(dmin - 30.5) < 0.05, `bord ${dmin.toFixed(2)}, points dedans ${inside}`);
+  } catch (e) { ok('Version 483 : exception', false, String(e)); }
   return R0;
 });
 
