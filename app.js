@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V496';
+const APP_VER = 'V497';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -45273,6 +45273,42 @@ AUDIT_ETAPES.push(au => function () {
     if (STP482.ce) ok('Coude d\'éjection : la liste des sous-ensembles porte les noms des modules (une fois la maquette chargée)', /Module 4 – Cuve/.test(ui478('ce')) && !/Sous-ensemble 2 :/.test(ui478('ce')), '');
     ok('Établis des sous-ensembles à moins de 2 m de la pièce (la caméra garde la pièce en vue)', !bad.length, bad.join(', ') || 'toutes les pièces');
   } catch (e) { ok('Version 496 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V497 : coude d'éjection, module 1 : la bride avant le pied (Pep, 06/12/2026) =====
+   Pep : « Coude cylindrique : mettre platine et rail de support, mettre bride circulaire avant montage du pied sinon accès
+   soudure impossible ». Le rail de support (1.5) monte jusque sous la bride 1.6 en tête du coude : une fois le pied (rail +
+   platine 1.7) en place, la soudure de la bride n'est plus accessible. Ordre du module 1 : éléments 1.2, 1.1, 1.3, bride 1.6,
+   rail 1.5, platine 1.7, support de raccordement bas 1.4. Exception à la règle « brides en dernier » (AVANT497). */
+const ORD497 = { ce: { 'Module 1 – Coude cylindrique': ['CC- Élément 1', 'CC- Élément 2', 'CC- Élément 3', 'Bride Ø 141-210, 4 trous (coude)', 'Raille de support', 'Platine raille', 'Support de raccordement bas'] } };
+const AVANT497 = { ce: ['Bride Ø 141-210, 4 trous (coude)'] };   // brides soudées avant d'autres repères du module (accès de soudure)
+{ const p0 = plan493; plan493 = function (id) {
+  const P = p0.apply(this, arguments), O = ORD497[id]; if (!P || !O) return P; const D = P3D478[id];
+  P.SE.forEach((E, j) => { const L = O[E.name]; if (!L) return; const idx = P.steps.map((s, i) => s.t === 'p' && s.se === j ? i : -1).filter(i => i >= 0), sub = idx.map(i => P.steps[i]);
+    const rk = s => { const r = L.indexOf(D.parts[s.k].nom); return r < 0 ? 1e3 + s.k : r; }; sub.sort((a, b) => rk(a) - rk(b)); idx.forEach((i, n) => { P.steps[i] = sub[n]; }); });
+  return P; }; plan493.reset = p0.reset; }
+{ const D = P3D478.ce, b = D && D.parts.find(p => p.nom === 'Bride Ø 141-210, 4 trous (coude)'), r = D && D.parts.find(p => p.nom === 'Raille de support'), pt = D && D.parts.find(p => p.nom === 'Platine raille');
+  if (b && !/avant le pied/.test(b.role)) b.role += ' Soudée avant le pied : une fois le rail de support en place, sa soudure n\'est plus accessible.';
+  if (r && !/sous la bride/.test(r.role)) r.role += ' Posé après la bride 1.6 : il monte jusque sous la bride.';
+  if (pt && !/avec le rail/.test(pt.role)) pt.role += ' Forme le pied avec le rail.'; }
+
+CHG94.unshift(['V497', '06/12/2026', 'Coude d\'éjection : la bride du coude avant le pied', [
+  ['Module 1 (coude cylindrique) : les trois éléments du coude, puis la bride circulaire 1.6, puis le pied (rail de support 1.5 et platine 1.7), puis le support de raccordement bas. Le rail monte jusque sous la bride : posé avant, il empêcherait de souder la bride.', 'Coude d\'éjection › Montage pas à pas : étapes 6 à 12.', ['parcours']]]]);
+window.V497 = { ORD497, AVANT497 };
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au().filter(x => !(x.grp === 'Version 495' && /^Toutes les pièces : chaque repère/.test(x.lib))), ok = (lib, c, det) => R0.push({ grp: 'Version 497', lib, ok: !!c, det: det || '' });
+  try {
+    const bad = []; Object.keys(P3D478).forEach(id => { const Q = plan493(id), D = P3D478[id]; if (!Q) return; const n = D.parts.length, seen = Q.steps.filter(s => s.t === 'p').map(s => s.k).sort((a, b) => a - b).join();
+      if (seen !== Array.from({ length: n }, (_, i) => i).join()) bad.push(id + ' (repères)');
+      const lastSE = Math.max(-1, ...Q.steps.map((s, i) => s.t === 's' ? i : -1)), av = AVANT497[id] || [];
+      Q.steps.forEach((s, i) => { if (s.t !== 'p' || !isBr493(D.parts[s.k]) || av.includes(D.parts[s.k].nom)) return;
+        if (s.se < 0 ? i < lastSE : Q.steps.some((u, j) => j > i && u.t === 'p' && u.se === s.se && !isBr493(D.parts[u.k]))) bad.push(id + ' (' + D.parts[s.k].nom + ')'); }); });
+    ok('Toutes les pièces : chaque repère monté une fois ; une bride en dernier dans son module (sauf accès de soudure : bride du coude d\'éjection avant le pied)', !bad.length, bad.join(', '));
+    if (STP482.ce) { const D = P3D478.ce, Q = plan493('ce'), seq = Q.steps.filter(s => s.t === 'p' && Q.SE[s.se] && Q.SE[s.se].name === 'Module 1 – Coude cylindrique').map(s => D.parts[s.k].nom), w = n => seq.indexOf(n);
+      ok('Coude d\'éjection, module 1 : éléments du coude, bride 1.6, rail 1.5 et platine 1.7, support de raccordement bas', w('CC- Élément 3') < w('Bride Ø 141-210, 4 trous (coude)') && w('Bride Ø 141-210, 4 trous (coude)') < w('Raille de support') && w('Raille de support') < w('Platine raille') && w('Platine raille') < w('Support de raccordement bas') && seq.length === 7, seq.join(' ; ')); }
+  } catch (e) { ok('Version 497 : exception', false, String(e)); }
   return R0;
 });
 
