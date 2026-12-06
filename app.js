@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V471';
+const APP_VER = 'V472';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -42505,6 +42505,93 @@ AUDIT_ETAPES.push(au => function () {
   return R0;
 });
 window.V471 = { v: V471N, GAB471, gab471, G471 };
+
+/* ===== V472 : figures anciennes des cours remplacées par les visuels actuels (06/12/2026) =====
+   Pep : « Remplacement des figures » (règle V468 : une figure de cours reprend le visuel actuel de l'outil ou de la maquette 3D).
+   FIG472 = { cours : { index : remplacement } } ; index = rang de l'élément dans le HTML d'origine du cours, comme les fiches GAB471.
+   Remplacements : m = page 3D d'une machine de l'atelier (chargée au clic, plein écran : mêmes boutons que la presse du cours Pliage,
+   écouteurs V468 / V469) ; p = photo de l'atelier (img/m) ; t = dessin d'un outil de l'appli, calculé avec un état de saisie à part
+   (CV.st remplacé le temps de l'appel, comme with468), avec un bouton qui ouvre l'outil ; a = torche MAG animée (outil Composants de
+   torche, réglé sur MIG / MAG). Non remplacés : schémas sans outil ni maquette équivalents ; imbrication 3 000 × 1 500 de bt_cout
+   (l'outil n'accepte que 2 000 × 1 000 et 2 500 × 1 250 : le dessin ne collerait plus aux chiffres du cours). */
+const V472N = 'V472';
+const M472 = { rouleuse: 'machines/rouleuse/machine.html', rouleusemk: 'machines/rouleusemk/machine.html', cintreuse: 'machines/cintreuse/machine.html', presse: 'machines/presse/machine.html', cisaille: 'machines/cisaille/machine.html', robot: 'machines/robot/machine.html', postes: 'postes.html' };
+const FIG472 = {
+  b1_roulage: { 7: { m: 'rouleuse', cap: 'La rouleuse Durma RB 1003 de l\'atelier en 3D : croquage des bouts, passes, contrôle de la virole', d: 'Rouleuse manuelle à trois rouleaux de l\'atelier, aux cotes de sa plaque : bouton « Coupe en direct » pour voir la tôle entre les rouleaux.' } },
+  b2_former: { 19: { m: 'rouleuse', cap: 'La rouleuse Durma RB 1003 de l\'atelier en 3D : deux rouleaux pincent, le troisième courbe', d: 'Rouleuse manuelle à trois rouleaux de l\'atelier : lancez le roulage de la virole Ø 300 et suivez la tôle.' } },
+  formage: {
+    10: { m: 'rouleuse', cap: 'La rouleuse Durma RB 1003 de l\'atelier en 3D : la tôle reste tangente aux trois rouleaux', d: 'Rouleuse manuelle à trois rouleaux de l\'atelier : croquage des bouts puis passes entières, coupe en direct de la tôle.' },
+    20: { m: 'rouleusemk', cap: 'Mise en forme d\'un demi-cône sur la rouleuse Metallkraft de l\'atelier, en 3D', d: 'Rouleuse motorisée Metallkraft RBM 1050-30 E : dans l\'animation, choisissez « Demi-cône » ; la petite base est freinée, les génératrices restent parallèles aux rouleaux.' },
+    23: { m: 'cintreuse', cap: 'La cintreuse à galets Comac 304 de l\'atelier en 3D', d: 'Cintreuse de l\'atelier : galets, pupitre et cintrage d\'un tube ou d\'un profilé.' } },
+  b1_cnpresse: { 7: { m: 'presse', cap: 'La presse plieuse Jean Perrot 60 t de l\'atelier en 3D : Y pour le tablier, X et R pour la butée arrière', d: 'Presse 60 t (commande ESA S530) : bouton « Butée » pour régler X et R, « ▶ Pliage » pour voir le coulisseau descendre (axe Y).' } },
+  b2_cn: { 18: { m: 'presse', cap: 'La presse plieuse Jean Perrot 60 t de l\'atelier en 3D : Y pour le tablier, X et R pour la butée arrière', d: 'Presse 60 t (commande ESA S530) : bouton « Butée » pour régler X et R, « ▶ Pliage » pour voir le coulisseau (axe Y).' } },
+  b2_debit: { 18: { m: 'cisaille', cap: 'La cisaille guillotine Boutillon de l\'atelier en 3D : la butée arrière règle la largeur de la bande', d: 'Cisaille de l\'atelier, aux cotes de sa plaque : animation « Débit en 5 étapes » (butée arrière, tôle, presse-tôles, lame).' } },
+  bt_auto: { 7: { m: 'robot', cap: 'La cellule robotisée Yaskawa AR1440 de l\'atelier en 3D : moins de geste, plus de préparation', d: 'Robot, positionneur et bridage de l\'atelier : le cycle de soudage en six pas P1 à P6, le bridage, la pièce.' } },
+  b1_procedes: { 5: { m: 'postes', cap: 'Les postes MIG-MAG Lincoln Powertec i320C de l\'atelier en 3D : générateur, dévidoir, bouteille, torche', d: 'Les quatre postes MIG-MAG de la zone de soudage, à la place de la photo d\'un poste TIG.' } },
+  b2_souder: { 22: { m: 'postes', cap: 'Les postes MIG-MAG Lincoln Powertec i320C de l\'atelier en 3D : générateur, dévidoir, bouteille, torche', d: 'Les postes MIG-MAG de la zone de soudage de l\'atelier.' } },
+  procsoud: { 5: { p: 'img/m/postes-2.jpg', cap: 'Une cabine de soudage de l\'atelier : table, bras d\'aspiration, poste' } },
+  electrodes: { 8: { p: 'img/m/postes-8.jpg', cap: 'L\'armoire des consommables de soudage de l\'atelier : électrodes, fils et baguettes rangés au sec' } },
+  b2_usinage: {
+    5: { p: 'img/m/scie-1.jpg', cap: 'La scie à ruban FMB Calipso de l\'atelier et ses tables à rouleaux' },
+    17: { t: 'percage', st: {}, cap: 'Perçage : le foret tourne (mouvement de coupe) et descend (mouvement d\'avance), dessin de l\'outil « Perçage et taraudage »', o: 'Perçage et taraudage' } },
+  bt_devel: { 6: { t: 'formes', st: { fk: 'cone', p_cone_D: 300, p_cone_d: 150, p_cone_H: 200 }, si: 2, cap: 'Tronc de cône D 300 / d 150 / h 200 de la pièce du jour : mise en plan de l\'outil « Formes et développés » (vues cotées et développé)', o: 'Formes et développés' } },
+  b1_tuyiso: { 13: { t: 'iso', st: {}, cap: 'Une ligne en isométrique, dessinée par l\'outil « Créer une ligne » (ligne d\'exemple de l\'outil) : cotes d\'axe à axe', o: 'Créer une ligne' } },
+  b2_cordon: { 9: { a: 1, cap: 'La torche MAG et ses composants, du démonté au monté (outil « Composants de torche », réglé sur MIG / MAG)' } }
+};
+function st472(st, fn) { const s0 = CV.st; CV.st = Object.assign({}, s0, st); try { return fn(); } finally { CV.st = s0; } }
+ANIMS.tm472 = { get T() { return ANIMS.torche.T; }, def: 1, map: p => (ANIMS.torche.map || (x => x))(p), draw: v => st472({ tt: 'MIG' }, () => ANIMS.torche.draw(v)) };
+function new472(R) {
+  if (R.m) return `<div class="cvbox" data-cap="${esc(R.cap)}"><div class="p3d468 fbox" data-src468="${M472[R.m]}"><p>${esc(R.d)}</p><button type="button" class="btn sm pri" data-a468="p3d">Afficher en 3D</button> <button type="button" class="btn sm" data-a469="fs">⛶ Plein écran</button></div></div>`;
+  if (R.p) return `<figure class="bfig phreal f472"><img src="${R.p}" alt="${esc(R.cap)}" loading="lazy"><figcaption>${esc(R.cap)}</figcaption></figure>`;
+  if (R.a) return `<div class="cvbox" data-cap="${esc(R.cap)}"><svg class="cvsvg" data-anim="tm472" viewBox="0 0 640 250" role="img" aria-label="Composants de la torche MAG"></svg><div class="cvctl">${slider('ph_tm472', 'Du démonté (0) au monté (1)', 0, 1, 0.05, cvGet('ph_tm472', 1), '')}</div><div class="anbtn">${anBtn('tm472')}</div></div>`;
+  if (R.t) { const T = TOOLS.find(x => x.id === R.t); let sv = ''; try { const h = st472(R.st || {}, () => typeof T.html === 'function' ? T.html() : T.html), d = dom467(h), s = d.querySelectorAll('svg')[R.si || 0]; sv = s ? s.outerHTML : ''; } catch (e) { sv = ''; }
+    return `<div class="cvbox" data-cap="${esc(R.cap)}">${sv || '<p class="hint">Dessin indisponible.</p>'}<p><button type="button" class="btn sm" data-act="tool" data-id="${R.t}">Ouvrir l'outil « ${esc(R.o)} »</button></p></div>`; }
+  return '';
+}
+function fig472(id, h) {
+  const F = FIG472[id]; if (!F) return h;
+  const d = dom467(h), K = [...d.children].filter(x => !(x.tagName === 'DETAILS' && x.classList.contains('sl47')));
+  Object.keys(F).forEach(i => { const el = K[+i]; if (!el) { G472.miss.push(id + ' ' + i); return; } const n = dom467(new472(F[i])).firstElementChild; if (n) { el.replaceWith(n); G472.done[id] = (G472.done[id] || 0) + 1; } });
+  return d.innerHTML;
+}
+const G472 = { done: {}, miss: [] };
+{ const g0 = gab471; gab471 = function (id, h, S) { return g0(id, fig472(id, h), S); }; }
+/* bouton « Plein écran » remis après le chargement de la 3D (le chargement remplace le contenu du cadre ; défaut présent depuis la V469) */
+try { new MutationObserver(() => { document.querySelectorAll('.p3d468 > iframe.if468').forEach(f => fsb469(f.parentElement)); }).observe(document.getElementById('main') || document.body, { childList: true, subtree: true }); } catch (e) { }
+(() => { const st = document.createElement('style'); st.id = 'st472'; st.textContent = '.f472 img{width:100%;height:auto;border-radius:6px;display:block}'; document.head.appendChild(st); })();
+
+CHG94.unshift([V472N, '06/12/2026', 'Cours : figures anciennes remplacées par les visuels actuels', [
+  ['Seize figures anciennes des cours remplacées : machines de l\'atelier en 3D (rouleuses, cintreuse, presse, cisaille, robot, postes MIG-MAG), photos de l\'atelier à la place de photos libres de droits ou d\'un poste TIG, dessins actuels des outils (perçage, tronc de cône, isométrique) et torche MAG animée.', 'Cours › Formage, Roulage (1re), Plier, rouler, cintrer (2nde), Programmer la presse (1re), Commande numérique (2nde), Machines de débit (2nde), Automatisation (Tle), Régler 111, 141 et MAG (1re), Découvrir le soudage (2nde), Procédés de soudage, Électrodes, Scier, percer (2nde), Développés (Tle), Isométrique (1re), Cordon (2nde).', null]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (l, c, x = '') => R0.push({ grp: 'Version 472', lib: l, ok: !!c, det: c ? '' : x });
+  ok('Numéro de version V472 en tête des nouveautés', APP_VER === V472N && CHG94[0][0] === V472N, APP_VER + ' / ' + CHG94[0][0]);
+  const parc = S.parc, bad = [];
+  try {
+    Object.keys(FIG472).forEach(id => {
+      const p = /^b[12t]_/.test(id) ? 'bac' : 'lp'; if (S.parc !== p) V11.parcApply(p, true);
+      const c = COURS.find(x => x.id === id); if (!c || !GAB471[id]) { bad.push(id + ' : cours ou fiche absent'); return; }
+      G472.done[id] = 0; const d = dom467(c.html()), F = FIG472[id], n = Object.keys(F).length;
+      if (G472.done[id] !== n) bad.push(id + ' : ' + G472.done[id] + ' figure(s) remplacée(s) sur ' + n);
+      Object.values(F).forEach(R => {
+        if (R.m && !d.querySelector(`.p3d468.fbox[data-src468="${M472[R.m]}"] [data-a468="p3d"]`)) bad.push(id + ' : machine ' + R.m + ' absente');
+        if (R.p && !d.querySelector(`img[src="${R.p}"]`)) bad.push(id + ' : photo ' + R.p + ' absente');
+        if (R.t && !d.querySelector(`[data-cap="${R.cap.replace(/"/g, '\\"')}"] svg`)) bad.push(id + ' : dessin de l\'outil ' + R.t + ' absent');
+        if (R.a && !d.querySelector('svg[data-anim="tm472"]')) bad.push(id + ' : torche MAG absente');
+      });
+    });
+    { const box = dom467('<div class="p3d468 fbox"><iframe class="if468" src="about:blank"></iframe></div>').firstElementChild; fsb469(box); if (!box.querySelector('[data-a469="fs"]')) bad.push('bouton Plein écran non remis après chargement'); }
+    const sv = ANIMS.tm472.draw(0.5); if (!sv || sv.length < 300) bad.push('torche MAG : dessin vide');
+    ok('Figures anciennes remplacées (' + Object.values(FIG472).reduce((s, F) => s + Object.keys(F).length, 0) + ') : machines 3D chargées au clic et en plein écran, photos de l\'atelier, dessins actuels des outils, torche MAG animée', !bad.length && !G472.miss.length, bad.concat(G472.miss).join(' ; '));
+  } catch (e) { ok('Figures V472', false, String(e && e.stack || e)); }
+  finally { if (S.parc !== parc) V11.parcApply(parc, true); }
+  try {
+    const miss = Object.values(M472).concat(...Object.values(FIG472).map(F => Object.values(F).filter(R => R.p).map(R => R.p))).filter(u => { const x = new XMLHttpRequest(); x.open('HEAD', u, false); try { x.send(); return x.status !== 200; } catch (e) { return true; } });
+    ok('Pages 3D et photos des figures remplacées : présentes', !miss.length, miss.join(' ; '));
+  } catch (e) { ok('Fichiers V472', false, String(e)); }
+  return R0;
+});
+window.V472 = { v: V472N, FIG472, G472 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
