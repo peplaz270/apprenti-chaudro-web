@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V474';
+const APP_VER = 'V475';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -42918,6 +42918,258 @@ AUDIT_ETAPES.push(au => function () {
     } finally { D474.d = keep; D474.noSave = 0; }
     ok('Entrée : bouton dans Ma classe en mode Formateur, écran plein', typeof open474 === 'function' && /data-a474/.test(ui474.toString()));
   } catch (e) { ok('Version 474 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V475 : Atelier de cours, étape 2 : vos textes et « Essayez », minutage, enregistrement et mise en ligne (Pep, 06/12/2026) =====
+   Morceaux à vous : { k: 'own', o: { t titre, x texte, min (rubrique 4), ey : { type num|qcm, q, val, unit, tol | opts, ok } }, h }.
+   Étapes reprises : leurs minutes se changent dans le brouillon (h4.et467 > em).
+   Mise en ligne : cours { id u475_…, t, f lp|bac, mode new|repl, base (cours remplacé), per (P1..P5) ou y (0..2), m matière,
+   q questions d'évaluation (copies), r rubriques, maj, on }. Base partagée : document « config/c475 » = { ids } et un document
+   « config/c475_<id> » par cours (lu par tous, écrit par le formateur) ; sans base : localStorage « ac475 » (cet appareil).
+   apply475 : nouveau module → COURS, PEDA, période (licence) ou année (Bac pro) ; nouvelle version → html du cours remplacé
+   (l'évaluation d'origine reste). L'audit tourne sans ces cours (unapply puis apply autour d'auditApp). */
+meas474 = function (el) { /* exactement la règle de page467 */
+  const c = el.cloneNode(true); c.querySelectorAll('details').forEach(x => x.remove());
+  const F = c.cloneNode(true), T = c.cloneNode(true); T.querySelectorAll('svg, .cvctl, .anbtn, .eyf467, .leg3').forEach(x => x.remove());
+  const n = T.textContent.split(/\s+/).filter(Boolean).length;
+  const self = F.matches && F.matches('.cvbox, figure') ? 1 : 0;
+  const fg = F.querySelectorAll('.cvbox, figure').length + self + [...F.querySelectorAll('table')].filter(t => !t.closest('.cvbox')).length;
+  const ey = F.querySelectorAll('.ey467').length + (F.matches && F.matches('.ey467') ? 1 : 0);
+  return { n, fg, ey, min: n / 60 + 3 * fg + 2 * ey };
+};
+const P475 = { list: [], applied: [], db: false, msg: '' };
+K474.own = 'Votre texte';
+const YL475 = ['2nde', '1re', 'Tle'];
+const para475 = s => String(s || '').split(/\n\s*\n/).map(b => { const L = b.split('\n').map(x => x.trim()).filter(Boolean); if (!L.length) return ''; if (L.every(x => /^[-•]\s/.test(x))) return '<ul>' + L.map(x => '<li>' + esc(x.replace(/^[-•]\s*/, '')) + '</li>').join('') + '</ul>'; return '<p>' + esc(L.join(' ')) + '</p>'; }).join('');
+function own475(r, o) {
+  let h = r === 4 && +o.min > 0 ? et467(1, esc(o.t || 'Étape'), +o.min, para475(o.x)) : (o.t ? `<h4>${esc(o.t)}</h4>` : '') + para475(o.x);
+  const e = o.ey; if (e && e.q) {
+    if (e.type === 'qcm' && Array.isArray(e.opts) && e.opts.length >= 2) h += eyq471(esc(e.q), e.opts.map(esc), Math.max(0, Math.min(e.opts.length - 1, +e.ok || 0)));
+    else if (e.type === 'num' && isFinite(+e.val)) h += ey467(esc(e.q), +e.val, esc(e.unit || ''), +e.tol > 0 ? +e.tol : Math.max(0.01, Math.abs(+e.val) * 0.02));
+  }
+  return h;
+}
+function min475(it, m) { /* change les minutes d'une étape reprise */
+  const d = inert474(it.h), h = d.querySelector('h4.et467 em'); if (!h) return false; h.textContent = Math.max(1, Math.round(+m || 0)) + ' min'; it.h = d.innerHTML; return true;
+}
+page474 = function (d, pub) {
+  d = d || draft474(); const E = est474(d); let h = '';
+  for (let r = 1; r <= 5; r++) { const L = d.r[r]; if (!L.length) continue; h += `<section class="r467" data-r467="${r}"><h3 class="h467"><span>${r}</span>${R474[r]}</h3>${L.map(it => it.h).join('')}${r === 1 ? `<p class="tm467">Séance : théorie ≈ ${E.th} min, atelier ≈ ${E.at} min.</p>` : ''}</section>`; }
+  const D = inert474(h); let k = 0, s = 0;
+  D.querySelectorAll('section.r467[data-r467="2"] h4').forEach(x => { if (x.closest('details') || x.classList.contains('et467')) return; x.textContent = (++k) + '. ' + x.textContent.replace(/^\s*\d+\.\s*/, ''); });
+  D.querySelectorAll('section.r467[data-r467="4"] h4.et467').forEach(x => { if (x.closest('details')) return; const sp = x.querySelector('span'); if (sp) sp.textContent = 'Étape ' + (++s); });
+  h = D.innerHTML;
+  if (!pub) h += `<section class="r467" data-r467="6"><h3 class="h467"><span>6</span>Évaluation du module</h3><p class="hint">À la mise en ligne, les questions choisies dans « Mettre en ligne » forment l'évaluation du module (pour une nouvelle version d'un cours, son évaluation d'origine reste).</p></section>`;
+  return h;
+};
+const dur475 = c => { const e = est474(c), m = Math.max(30, e.th + e.at); return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); };
+const src475 = d => [...new Set([d.base].concat([1, 2, 3, 4, 5].flatMap(r => d.r[r].map(it => String(it.u || '').split('|')[0]))).filter(c => c && c !== 'vis' && c !== 'own' && PEDA[c]))];
+function qc475(d) { return src475(d).flatMap(c => (PEDA[c].q || []).map((q, i) => ({ k: c + ':' + i, c, q }))); }
+function qsel475(d) { const L = qc475(d); if (!Array.isArray(d.qs)) d.qs = L.slice(0, 10).map(x => x.k); return d.qs.filter(k => L.some(x => x.k === k)); }
+function mats475(f) { const s = new Set(); COURS.forEach(c => { if (isBac474(c.id) === (f === 'bac') && PEDA[c.id] && PEDA[c.id].m) s.add(PEDA[c.id].m); }); return [...s]; }
+const mlab475 = k => { const M = (typeof MATIERES !== 'undefined' ? MATIERES : []).find(m => m[0] === k); return M ? M[1] : k; };
+/* ----- appliquer les cours en ligne ----- */
+function unapply475() {
+  const pb = PARC.find(p => p.id === 'bac');
+  P475.applied.forEach(a => {
+    if (a.mode === 'repl') { const C = COURS.find(x => x.id === a.base); if (C && C._h475) { C.html = C._h475; delete C._h475; } return; }
+    const i = COURS.findIndex(x => x.id === a.id); if (i >= 0) COURS.splice(i, 1); delete PEDA[a.id];
+    PERIODES.forEach(p => { if (p[3]) { const k = p[3].indexOf(a.id); if (k >= 0) p[3].splice(k, 1); } });
+    if (pb && pb.ans) pb.ans.forEach(x => { x[2] = x[2].split(' ').filter(s => s.split(':')[0] !== a.id).join(' '); });
+  });
+  ORDER.splice(0, ORDER.length, ...PERIODES.filter(p => p[3]).flatMap(p => p[3]));
+  P475.applied = [];
+}
+function apply475(list) {
+  unapply475(); const pb = PARC.find(p => p.id === 'bac');
+  (list || P475.list).filter(c => c && c.on && c.r).forEach(c => {
+    if (c.mode === 'repl') { const C = COURS.find(x => x.id === c.base); if (!C || C._h475) return; C._h475 = C.html; C.html = () => page474(c, true); P475.applied.push({ id: c.id, mode: 'repl', base: c.base }); return; }
+    if (COURS.some(x => x.id === c.id)) return;
+    const titre = (c.f === 'bac' ? YL475[+c.y || 0] + ' · ' : '') + c.t;
+    COURS.push({ id: c.id, titre, duree: dur475(c), html: () => page474(c, true), _u475: 1 });
+    PEDA[c.id] = { m: c.m || (c.f === 'bac' ? 'tec' : 'prod'), bloc: '', pre: [], obj: [], q: (c.q || []).map(q => JSON.parse(JSON.stringify(q))), ue: '' };
+    if (c.f === 'bac') { if (pb && pb.ans && pb.ans[+c.y || 0]) pb.ans[+c.y || 0][2] += ' ' + c.id + ':D:1'; }
+    else { const p = PERIODES.find(x => x[0] === c.per && x[3]) || PERIODES.find(x => x[3]); p[3].push(c.id); }
+    P475.applied.push({ id: c.id, mode: 'new' });
+  });
+  ORDER.splice(0, ORDER.length, ...PERIODES.filter(p => p[3]).flatMap(p => p[3]));
+}
+const canDb475 = () => store.mode === 'db' && store.db && (store.dbAdmin || store.canEdit);
+const local475 = () => { try { return JSON.parse(localStorage.getItem('ac475') || '[]') || []; } catch (e) { return []; } };
+async function load475() {
+  let L = local475();
+  if (store.mode === 'db' && store.db) {
+    try { const ix = await store.db.doc('config/c475').get(), ids = ix && ix.exists && ix.data() ? (ix.data().ids || []) : []; const B = [];
+      for (const id of ids) { try { const s = await store.db.doc('config/c475_' + id).get(); if (s && s.exists && s.data()) B.push(s.data()); } catch (e) { } }
+      P475.db = true; L = B.concat(L.filter(c => !B.some(b => b.id === c.id))); } catch (e) { }
+  }
+  P475.list = L; apply475();
+  if (S.view === 'cours') try { renderMain(); } catch (e) { }
+}
+async function save475(c) {
+  if (canDb475()) {
+    await store.db.doc('config/c475_' + c.id).set(JSON.parse(JSON.stringify(c)));
+    const ids = P475.list.filter(x => x.on && x.id !== c.id).map(x => x.id).concat(c.on ? [c.id] : []);
+    await store.db.doc('config/c475').set({ ids, maj: new Date().toISOString() }); P475.db = true; return 'base';
+  }
+  const L = local475().filter(x => x.id !== c.id); if (c.on) L.push(c); localStorage.setItem('ac475', JSON.stringify(L)); return 'local';
+}
+async function publish475(d) {
+  d = d || draft474(); if (!String(d.t || '').trim()) throw new Error('Donnez un titre au cours.');
+  if (![1, 2, 3, 4, 5].some(r => d.r[r].length)) throw new Error('Le cours est vide.');
+  const mode = d.mode || (d.base ? 'repl' : 'new'), L = qc475(d), sel = qsel475(d);
+  if (mode === 'repl' && !COURS.some(x => x.id === (d.rb || d.base))) throw new Error('Choisissez le cours à remplacer.');
+  if (mode === 'new' && !sel.length) throw new Error('Choisissez au moins une question d\'évaluation.');
+  const c = { id: d.id || 'u475_' + Date.now().toString(36), t: String(d.t).trim(), f: d.f, mode, base: mode === 'repl' ? (d.rb || d.base) : '', per: d.per || 'P1', y: +d.y || 0, m: d.m || mats475(d.f)[0], q: mode === 'new' ? sel.map(k => L.find(x => x.k === k).q) : [], r: JSON.parse(JSON.stringify(d.r)), maj: new Date().toISOString(), on: true };
+  if (c.mode === 'repl') P475.list.filter(x => x.on && x.mode === 'repl' && x.base === c.base && x.id !== c.id).forEach(x => { x.on = false; });
+  const where = await save475(c); d.id = c.id; save474();
+  P475.list = P475.list.filter(x => x.id !== c.id).concat([c]); apply475(); I474.ok = false; return { c, where };
+}
+async function retire475(id) { const c = P475.list.find(x => x.id === id); if (!c) return; c.on = false; await save475(c); P475.list = P475.list.filter(x => x.id !== id); apply475(); I474.ok = false; }
+/* ----- écran : morceaux à vous, minutes, mise en ligne ----- */
+const W475 = { ed: '', ok: {} };
+const ui474v474 = ui474;
+ui474 = function () { /* étend l'écran de la V474 (boutons data-a474) */
+  const d = draft474(); d.mode = d.mode || (d.base ? 'repl' : 'new'); d.rb = d.rb || d.base || '';
+  if (d.y === undefined && d.base) { const M = V11.BACM.find(x => x.id === d.base); if (M) d.y = +M.y || 0; }
+  if (!d.per && d.base) { const p = PERIODES.find(x => x[3] && x[3].includes(d.base)); if (p) d.per = p[0]; }
+  const D = inert474(ui474v474());
+  /* rubriques : boutons + minutes + édition */
+  D.querySelectorAll('.rb474').forEach((rb, ri) => {
+    const r = ri + 1;
+    rb.querySelectorAll('.it474').forEach((row, i) => {
+      const it = d.r[r][i]; if (!it) return; const bx = row.querySelector('.itb474');
+      if (it.k === 'own') { const b = IDOC474.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.setAttribute('data-a475', 'ed'); b.dataset.r = r; b.dataset.i = i; b.setAttribute('aria-label', 'Modifier'); b.textContent = '✎'; bx.insertBefore(b, bx.firstChild); }
+      const m = inert474(it.h).querySelector('h4.et467 em');
+      if (m && it.k !== 'own') { const w = IDOC474.createElement('label'); w.className = 'mn475'; w.innerHTML = `<input type="number" min="1" max="240" step="1" data-a475="min" data-r="${r}" data-i="${i}" value="${parseInt(m.textContent, 10) || 10}" aria-label="Minutes de l'étape"> min`; row.insertBefore(w, bx); }
+      if (W475.ed === r + ':' + i) { const f = IDOC474.createElement('div'); f.innerHTML = form475(r, it.o || {}, i); row.after(f.firstElementChild); }
+    });
+    const add = IDOC474.createElement('div'); add.className = 'ad475';
+    add.innerHTML = `<button type="button" class="btn sm" data-a475="new" data-r="${r}">+ Votre ${r === 4 ? 'étape' : r === 2 ? 'notion' : 'texte'}</button>`;
+    rb.appendChild(add);
+    if (W475.ed === r + ':new') { const f = IDOC474.createElement('div'); f.innerHTML = form475(r, { min: r === 4 ? 15 : '' }, -1); rb.appendChild(f.firstElementChild); }
+  });
+  /* mise en ligne */
+  const pub = IDOC474.createElement('div'); pub.className = 'pb475'; pub.innerHTML = pub475(d);
+  const cd = D.querySelector('.cd474'); if (cd) cd.appendChild(pub);
+  return D.innerHTML;
+};
+function form475(r, o, i) {
+  const e = o.ey || {}, ty = e.q ? e.type : '';
+  return `<div class="fm475" data-r="${r}" data-i="${i}" data-ty="${ty || ''}"><label>Titre${r === 2 ? ' de la notion' : r === 4 ? ' de l\'étape (verbe d\'action)' : ' (facultatif)'} <input type="text" data-f475="t" value="${esc(o.t || '')}"></label>
+  ${r === 4 ? `<label>Minutes <input type="number" min="1" max="240" data-f475="min" value="${esc(o.min || 15)}"></label>` : ''}
+  <label>Texte <textarea rows="5" data-f475="x" placeholder="Une ligne vide = nouveau paragraphe ; « - » en début de ligne = liste.${r === 4 ? ' Finir par le contrôle de fin d\'étape.' : ''}">${esc(o.x || '')}</textarea></label>
+  <label>« Essayez » <select data-f475="ty"><option value=""${!ty ? ' selected' : ''}>Aucun</option><option value="num"${ty === 'num' ? ' selected' : ''}>Chiffré (réponse vérifiée)</option><option value="qcm"${ty === 'qcm' ? ' selected' : ''}>À choix</option></select></label>
+  <div class="ey475"><label>Question <input type="text" data-f475="q" value="${esc(e.q || '')}"></label>
+  <div class="eyn475"><label>Réponse <input type="text" inputmode="decimal" data-f475="val" value="${esc(e.val != null ? e.val : '')}"></label><label>Unité <input type="text" data-f475="unit" value="${esc(e.unit || '')}"></label><label>Tolérance <input type="text" inputmode="decimal" data-f475="tol" value="${esc(e.tol || '')}" placeholder="2 % par défaut"></label></div>
+  <label>Propositions à choix (une par ligne, « * » devant la bonne) <textarea rows="3" data-f475="opts">${esc((e.opts || []).map((x, k) => (k === +e.ok ? '* ' : '') + x).join('\n'))}</textarea></label></div>
+  <p class="er475" role="status"></p><div class="ft474"><button type="button" class="btn pri sm" data-a475="ok">Valider</button><button type="button" class="btn sm" data-a475="no">Annuler</button></div></div>`;
+}
+function read475(f) {
+  const v = k => { const x = f.querySelector(`[data-f475="${k}"]`); return x ? x.value : ''; }, r = +f.dataset.r;
+  const o = { t: v('t').trim(), x: v('x'), min: r === 4 ? Math.max(1, +v('min') || 15) : '' }, ty = v('ty');
+  if (!o.t && !o.x.trim()) return { err: 'Écrivez au moins un titre ou un texte.' };
+  if (r === 4 && !o.t) return { err: 'Donnez un titre à l\'étape (verbe d\'action).' };
+  if (ty === 'num') { const val = parseFloat(String(v('val')).replace(/\s/g, '').replace(',', '.')), tol = parseFloat(String(v('tol')).replace(',', '.')); if (!v('q').trim() || !isFinite(val)) return { err: '« Essayez » chiffré : question et réponse en nombre.' }; o.ey = { type: 'num', q: v('q').trim(), val, unit: v('unit').trim(), tol: isFinite(tol) && tol > 0 ? tol : '' }; }
+  if (ty === 'qcm') { const L = v('opts').split('\n').map(x => x.trim()).filter(Boolean), ok = L.findIndex(x => x[0] === '*'); if (!v('q').trim() || L.length < 2 || ok < 0) return { err: '« Essayez » à choix : une question, deux propositions au moins, « * » devant la bonne.' }; o.ey = { type: 'qcm', q: v('q').trim(), opts: L.map(x => x.replace(/^\*\s*/, '')), ok }; }
+  return { o };
+}
+function pub475(d) {
+  const opt = (v, l, cur) => `<option value="${esc(v)}"${String(cur) === String(v) ? ' selected' : ''}>${esc(l)}</option>`;
+  const cs = [...new Set(COURS.filter(c => !c._u475).map(c => c.id))].map(id => COURS.find(c => c.id === id)).filter(c => isBac474(c.id) === (d.f === 'bac')).sort((a, b) => String(a.titre).localeCompare(String(b.titre), 'fr'));
+  const L = qc475(d), sel = new Set(qsel475(d)), ms = mats475(d.f); if (!d.m || !ms.includes(d.m)) d.m = (d.base && PEDA[d.base] && PEDA[d.base].m) || ms[0];
+  const mine = P475.list.filter(c => c.on);
+  return `<h3>Mettre en ligne</h3>
+  <div class="tp475"><label>Ce cours devient <select data-a475="mode">${opt('new', 'un nouveau module', d.mode)}${opt('repl', 'la nouvelle version d\'un cours', d.mode)}</select></label>
+  ${d.mode === 'repl' ? `<label>Cours remplacé <select data-a475="rb">${opt('', 'Choisir…', d.rb)}${cs.map(c => opt(c.id, c.titre, d.rb)).join('')}</select></label>` :
+    `${d.f === 'bac' ? `<label>Année <select data-a475="y">${YL475.map((y, k) => opt(k, y, +d.y || 0)).join('')}</select></label>` : `<label>Période <select data-a475="per">${PERIODES.filter(p => p[3]).map(p => opt(p[0], p[0] + ' · ' + p[2], d.per || 'P1')).join('')}</select></label>`}
+    <label>Matière <select data-a475="m">${ms.map(k => opt(k, mlab475(k), d.m)).join('')}</select></label>`}</div>
+  ${d.mode === 'repl' ? '<p class="hint">L\'ancien contenu reste dans l\'appli : « Retirer » le rétablit. L\'évaluation du cours d\'origine reste la même.</p>' :
+    `<details class="qs475"${sel.size ? '' : ' open'}><summary>Évaluation : ${sel.size} question${sel.size > 1 ? 's' : ''} choisie${sel.size > 1 ? 's' : ''} parmi ${L.length}, tirées des cours sources</summary>${L.length ? L.map(x => `<label class="qk475"><input type="checkbox" data-a475="q" value="${esc(x.k)}"${sel.has(x.k) ? ' checked' : ''}> ${esc(x.q[0])} <small>(${esc((COURS.find(c => c.id === x.c) || {}).titre || x.c)})</small></label>`).join('') : '<p class="hint">Ajoutez des morceaux d\'un cours pour proposer ses questions.</p>'}</details>`}
+  <div class="ft474"><button type="button" class="btn pri" data-a475="pub">${d.id && P475.list.some(c => c.id === d.id && c.on) ? 'Mettre à jour en ligne' : 'Mettre en ligne'}</button></div>
+  <p class="ms475" role="status">${esc(P475.msg || '')}</p>
+  <p class="hint">${canDb475() ? 'Enregistré dans la base partagée : vos apprentis le voient dans leur parcours.' : 'Pas de base partagée ici : le cours est mis en ligne sur cet appareil seulement (ouvrez l\'appli avec votre compte Claude pour le partager).'}</p>
+  ${mine.length ? `<h4>Mes cours en ligne (${mine.length})</h4>${mine.map(c => `<div class="it474"><span class="kb474">${c.mode === 'repl' ? 'Nouvelle version' : 'Nouveau module'}</span><span class="itt474">${esc(c.t)}<small>${c.mode === 'repl' ? 'remplace ' + esc((COURS.find(x => x.id === c.base) || {}).titre || c.base) : (c.f === 'bac' ? 'Bac pro, ' + YL475[+c.y || 0] : 'Licence, ' + c.per)} · ${esc(String(c.maj || '').slice(0, 10).split('-').reverse().join('/'))}</small></span><span class="itb474"><button type="button" class="btn sm" data-a475="load" data-id="${esc(c.id)}">Modifier</button><button type="button" class="btn sm" data-a475="ret" data-id="${esc(c.id)}">${W475.ok['ret' + c.id] ? 'Confirmer' : 'Retirer'}</button></span></div>`).join('')}` : ''}`;
+}
+(() => {
+  const draw = () => render474();
+  document.addEventListener('click', async e => {
+    const el = e.target.closest && e.target.closest('#ac474 [data-a475]'); if (!el || el.tagName === 'SELECT' || el.tagName === 'INPUT') return;
+    const a = el.getAttribute('data-a475'), d = draft474();
+    if (a === 'new') { W475.ed = el.dataset.r + ':new'; return draw(); }
+    if (a === 'ed') { W475.ed = el.dataset.r + ':' + el.dataset.i; return draw(); }
+    if (a === 'no') { W475.ed = ''; return draw(); }
+    if (a === 'ok') { const f = el.closest('.fm475'), R = read475(f); if (R.err) { f.querySelector('.er475').textContent = R.err; return; }
+      const r = +f.dataset.r, i = +f.dataset.i, it = { u: 'own|' + Date.now().toString(36), t: R.o.t || (R.o.x.trim().slice(0, 60) + '…'), c: 'Texte du formateur', k: 'own', o: R.o, h: own475(r, R.o) };
+      if (i >= 0 && d.r[r][i]) { it.u = d.r[r][i].u; d.r[r][i] = it; } else d.r[r].push(it); W475.ed = ''; save474(); return draw(); }
+    if (a === 'pub') { try { const R = await publish475(d); P475.msg = `« ${R.c.t} » est en ligne (${R.where === 'base' ? 'base partagée' : 'cet appareil'}), ${R.c.mode === 'repl' ? 'à la place du cours d\'origine' : 'comme nouveau module'}.`; } catch (x) { P475.msg = String(x.message || x); } return draw(); }
+    if (a === 'load') { const c = P475.list.find(x => x.id === el.dataset.id); if (!c) return; D474.d = { t: c.t, f: c.f, base: c.mode === 'repl' ? c.base : '', id: c.id, mode: c.mode, rb: c.base, per: c.per, y: c.y, m: c.m, qs: undefined, r: JSON.parse(JSON.stringify(c.r)) }; save474(); P475.msg = 'Cours chargé : modifiez-le puis « Mettre à jour en ligne ».'; return draw(); }
+    if (a === 'ret') { const k = 'ret' + el.dataset.id; if (!W475.ok[k]) { W475.ok[k] = 1; setTimeout(() => { W475.ok[k] = 0; draw(); }, 4000); return draw(); } W475.ok[k] = 0; try { await retire475(el.dataset.id); P475.msg = 'Cours retiré.'; } catch (x) { P475.msg = String(x.message || x); } return draw(); }
+  });
+  document.addEventListener('change', e => {
+    const ty = e.target.closest && e.target.closest('#ac474 [data-f475="ty"]'); if (ty) { const f = ty.closest('.fm475'); if (f) f.dataset.ty = ty.value; return; }
+    const el = e.target.closest && e.target.closest('#ac474 [data-a475]'); if (!el) return; const a = el.getAttribute('data-a475'), d = draft474();
+    if (a === 'min') { const it = d.r[+el.dataset.r][+el.dataset.i]; if (it && min475(it, el.value)) { save474(); draw(); } return; }
+    if (a === 'q') { const s = new Set(qsel475(d)); if (el.checked) s.add(el.value); else s.delete(el.value); d.qs = [...s]; save474(); return draw(); }
+    if (['mode', 'rb', 'per', 'y', 'm'].includes(a)) { d[a] = a === 'y' ? +el.value : el.value; save474(); return draw(); }
+  });
+  /* l'audit tourne sans les cours mis en ligne par le formateur */
+  { const a0 = auditApp; auditApp = function () { unapply475(); try { return a0.apply(this, arguments); } finally { apply475(); } }; }
+  const st = document.createElement('style'); st.id = 'st475'; st.textContent = `
+#ac474 .mn475{flex-direction:row;align-items:center;gap:4px;white-space:nowrap}#ac474 .mn475 input{width:64px}
+#ac474 .ad475{margin-top:4px}
+#ac474 .fm475{border:1px dashed var(--blue);border-radius:8px;padding:8px;margin:6px 0;display:grid;gap:6px}
+#ac474 .fm475 textarea{font:inherit;padding:6px 8px;border:1px solid var(--line, #bbb);border-radius:6px;background:var(--paper);color:var(--ink);width:100%;box-sizing:border-box}
+#ac474 .fm475 input{width:100%;box-sizing:border-box}
+#ac474 .eyn475{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#ac474 .fm475[data-ty=""] .ey475{display:none}#ac474 .fm475[data-ty="num"] .ey475 > label:last-child{display:none}#ac474 .fm475[data-ty="qcm"] .eyn475{display:none}
+#ac474 .er475{color:var(--alert330, #b00);margin:0;font-weight:600}
+#ac474 .pb475{border:2px solid var(--blue);border-radius:8px;padding:8px 10px;margin-top:10px}
+#ac474 .pb475 h3{margin:0 0 6px}
+#ac474 .tp475{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+#ac474 .tp475 select{width:100%}
+#ac474 .qs475{margin:8px 0}#ac474 .qs475 summary{cursor:pointer;font-weight:600}
+#ac474 .qk475{flex-direction:row;align-items:flex-start;gap:6px;padding:3px 0}#ac474 .qk475 small{opacity:.7}
+#ac474 .ms475{font-weight:600;margin:6px 0}
+@media (max-width:520px){#ac474 .eyn475{grid-template-columns:1fr}}
+`; document.head.appendChild(st);
+  /* démarrage : cours de cet appareil tout de suite, base partagée dès qu'elle répond, mise à jour en direct pour les apprentis */
+  try { P475.list = local475(); apply475(); } catch (e) { }
+  let n = 0; const t = setInterval(() => { n++; if (store.mode === 'db' && store.db) { clearInterval(t); load475(); try { store.db.doc('config/c475').onSnapshot(() => { load475(); }, () => { }); } catch (e) { } } else if (n > 60) clearInterval(t); }, 500);
+})();
+window.V475 = { publish475, apply475, unapply475, P475 };
+
+CHG94.unshift(['V475', '06/12/2026', 'Atelier de cours : vos textes, minutage et mise en ligne', [
+  ['Dans l\'Atelier de cours : « + Votre notion », « + Votre étape », « + Votre texte » dans chaque rubrique, avec un « Essayez » chiffré (réponse vérifiée) ou à choix ; ✎ pour modifier ; les minutes des étapes reprises se changent dans la liste ; notions et étapes renumérotées toutes seules.', 'Ajouter une notion avec un « Essayez » chiffré, puis ouvrir l\'aperçu et vérifier la réponse.', ['classe']],
+  ['« Mettre en ligne » : nouveau module (période de licence ou année de Bac pro, matière, questions d\'évaluation choisies dans les cours sources) ou nouvelle version d\'un cours (l\'ancien revient avec « Retirer »). Avec votre compte, le cours va dans la base partagée et apparaît dans le parcours de vos apprentis.', 'Mettre en ligne un nouveau module en P2, l\'ouvrir dans Cours, puis le retirer.', ['classe']],
+  ['« Mes cours en ligne » : modifier puis « Mettre à jour en ligne », ou retirer (deux clics).', null, null]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 475', lib, ok: !!c, det: det || '' });
+  try {
+    ok('Audit lancé sans cours du formateur', !COURS.some(c => c._u475) && !P475.applied.length);
+    const C = COURS.find(c => c.id === 'b1_roulage'), d0 = from474('b1_roulage'), e0 = est474(d0);
+    ok('Théorie estimée = mesure du cours (règle de page467)', G467.last.b1_roulage && e0.th === G467.last.b1_roulage.th, `${e0.th} / ${(G467.last.b1_roulage || {}).th}`);
+    const on = own475(2, { t: 'Rayon de roulage', x: 'Ligne un\n\n- point A\n- point B', ey: { type: 'num', q: 'Ø 300 : rayon ?', val: 150, unit: 'mm' } }), dn = inert474(on);
+    ok('Votre notion : titre, paragraphe, liste, « Essayez » chiffré vérifiable', dn.querySelector('h4') && dn.querySelector('p') && dn.querySelectorAll('li').length === 2 && dn.querySelector('.ey467[data-ey467="150"]'));
+    const oq = inert474(own475(4, { t: 'Rouler', x: 'Faire', min: 20, ey: { type: 'qcm', q: 'Quel rouleau ?', opts: ['A', 'B'], ok: 1 } }));
+    ok('Votre étape : titre minuté et « Essayez » à choix', oq.querySelector('h4.et467 em').textContent === '20 min' && oq.querySelector('.ey467[data-q471="1"]'));
+    const d = from474('b1_roulage'), it = d.r[4].find(x => /class="et467"/.test(x.h)); min475(it, 33); d.r[2].push({ u: 'own|t', t: 'x', c: '', k: 'own', o: {}, h: on });
+    const pg = inert474(page474(d, true)), nums = [...pg.querySelectorAll('section.r467[data-r467="2"] h4')].filter(x => !x.closest('details')).map(x => parseInt(x.textContent, 10)), st = [...pg.querySelectorAll('section.r467[data-r467="4"] h4.et467 span')].map(x => x.textContent);
+    ok('Minutes changées, notions et étapes renumérotées, pas de rubrique 6 en ligne', est474(d).at === 75 - 15 + 33 && nums.every((n, k) => n === k + 1) && st.every((s, k) => s === 'Étape ' + (k + 1)) && !pg.querySelector('section.r467[data-r467="6"]'), `${est474(d).at} min ; ${nums.join(',')} ; ${st.join(',')}`);
+    /* mise en ligne simulée, sans rien enregistrer */
+    const T = [{ id: 'u475_audit', t: 'Cours d\'essai', f: 'lp', mode: 'new', per: 'P2', m: 'prod', q: PEDA.b1_roulage.q.slice(0, 3), r: d.r, on: true }, { id: 'u475_rep', t: 'Version', f: 'bac', mode: 'repl', base: 'b1_roulage', r: d.r, on: true }];
+    const h0 = C.html; apply475(T);
+    const inL = PERIODES.find(p => p[0] === 'P2')[3].includes('u475_audit') && ORDER.includes('u475_audit') && COURS.some(c => c.id === 'u475_audit') && PEDA.u475_audit.q.length === 3, rep = C.html !== h0 && /Étape 1/.test(C.html());
+    unapply475();
+    ok('Nouveau module rangé dans sa période avec ses questions ; nouvelle version à la place du cours', inL && rep);
+    ok('Retrait : tout revient comme avant', C.html === h0 && !COURS.some(c => c.id === 'u475_audit') && !PEDA.u475_audit && !ORDER.includes('u475_audit'));
+    const T2 = [{ id: 'u475_bac', t: 'Essai Bac', f: 'bac', mode: 'new', y: 1, m: 'tec', q: [], r: d.r, on: true }]; apply475(T2);
+    const pb = PARC.find(p => p.id === 'bac'), inB = pb.ans[1][2].split(' ').some(s => s.startsWith('u475_bac:')) && /^1re · /.test(COURS.find(c => c.id === 'u475_bac').titre);
+    unapply475(); ok('Bac pro : nouveau module dans l\'année choisie, retiré proprement', inB && !pb.ans[1][2].includes('u475_bac'));
+    ok('Questions proposées : celles des cours sources', qc475(d).length === PEDA.b1_roulage.q.length && qsel475(Object.assign({}, d, { qs: undefined })).length === Math.min(10, PEDA.b1_roulage.q.length));
+  } catch (e) { ok('Version 475 : exception', false, String(e)); }
   return R0;
 });
 
