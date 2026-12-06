@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V489';
+const APP_VER = 'V490';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -44323,6 +44323,208 @@ AUDIT_ETAPES.push(au => function () {
     const s1 = Math.PI * 28.15 ** 2, s2 = Math.PI * 108.5 ** 2, s3 = Math.PI * 78.5 ** 2, f1 = (v) => v.toFixed(1).replace('.', ',');
     ok('Figure : rapports de sections justes (corps ' + f1(s2 / s1) + ', sortie ' + f1(s3 / s1) + ') et vitesses à 20 m/s dans la légende', t2.indexOf(f1(s2 / s1) + ' fois plus grande') > 0 && t2.indexOf(f1(20 * s1 / s2) + ' m/s dans le corps') > 0 && t2.indexOf(f1(20 * s1 / s3) + ' m/s') > 0);
   } catch (e) { ok('Version 489 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V490 : le fonctionnement dans la vue 3D de la pièce, avec les moteurs de l'appli (Pep, 06/12/2026) =====
+   Pep (sur la V489) : « C'est pas mal mais l'air est chargé avec quoi comme grain ? la tuyauterie n'est pas bien faite.
+   Réutilise les outils qu'on a crée pour faire les visuels » ; choix : copeaux et sciure de bois ; ligne rigide DN50 ;
+   moteurs de calcul + visionneuse 3D (animer dans la vue 3D au lieu d'une figure à part).
+   - Trémie de la 3D = moteur de l'outil « Trémie » (make216 : 2 demi-trémies, 16 plis chacune, cotes extérieures, e 1,5).
+   - Ligne d'arrivée = tube DN50 de « Créer une ligne » (DN[50] Ø 60,3, coudes grand rayon R = 1,5 × NPS × 25,4), soudée
+     au piquage (soudure chantier) ; raccord à l'installation par une paire de brides PN 16 de l'outil « Brides » (FL[16][50]).
+   - Bouton « Fonctionnement » de la vue 3D : écorché au quart (plans de coupe), bac de récupération et support schématiques,
+     copeaux et sciure animés, filets d'air ; vitesse dans la ligne réglable, vitesses dans le corps et à la sortie calculées par
+     les sections (débit conservé). Seuil de chute : une particule tombe si sa vitesse de chute dépasse la vitesse de l'air qui
+     monte dans le corps. Vitesses de chute : repères à vérifier (copeaux ≈ 3 m/s, sciure fine ≈ 1 m/s).
+   - Le bloc à part de la V489 (anat/dc.html) n'est plus affiché : le fonctionnement est dans la 3D. */
+
+/* ----- trémie par le moteur de l'outil Trémie ----- */
+const TRE490 = { hs: 'rond', A: 220, bs: 'carre', a: 200, H: 174, ep: 1.5, ct: 'ext', npd: 16, rn: 0.2 };
+let MK490 = null; const mk490 = () => MK490 || (MK490 = make216(TRE490));
+geo478.tr216 = function (g) {
+  const M = mk490(), h = g.h === 2 ? M.h216.h2 : M.h216.h1, L = h.L, P = [], I = [];
+  for (let i = 0; i + 1 < L.length; i++) { const [Ti, Bi] = L[i], [Tn, Bn] = L[i + 1], b = P.length / 3; P.push(...Ti, ...Bi, ...Bn, ...Tn); I.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+  return bg478(P, I);
+};
+(() => { const D = P3D478.dc; D.parts.forEach(p => { if (p.g.t === 'cr') p.g = { t: 'tr216', h: p.nom === 'Demi-trémie (2)' ? 2 : 1 }; }); })();
+{ const b0 = build478; build478 = function (id) { const G = b0.apply(this, arguments); if (G && id === 'dc') G.children.forEach(m => { if (P3D478.dc.parts[m.userData.k].g.t === 'tr216') { m.remove(m.children[0]); m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 4), new THREE.LineBasicMaterial({ color: 0x1d2b33, transparent: true, opacity: 0.55 }))); } }); return G; }; }
+
+/* ----- données du fonctionnement (repère de la 3D : y vers le haut, x = axe du piquage, mm) ----- */
+const FN490 = {
+  dc: {
+    titre: 'Chambre de détente',
+    ri: { p: DN[50] / 2 - 2, c: 108.5, s: 78.5 },                     // rayons intérieurs : tube DN50 Ø 60,3 × 2, corps, virole
+    vt: { cop: 3, sci: 1 },                                         // vitesses de chute (m/s), repères à vérifier
+    yp: 290, xp: 151.5, bac: { a: 340, h: 300, fl: 400 }
+  }
+};
+const R490 = 1.5 * NPS[50] * 25.4;                                   // coude grand rayon DN50 (outil « Créer une ligne »)
+const BR490 = FL[16][50];                                            // [D, K, n, M] bride DN50 PN16 (outil « Brides »)
+/* tracé de la ligne : du raccord (brides) au piquage ; points (x, y) dans le plan z = 0 */
+function line490(F) {
+  const x0 = F.xp, y0 = F.yp, R = R490, xv = x0 + 170 + R, yb = -220, xe = 640, out = [];
+  const arc = (cx, cy, a0, a1, n) => { for (let i = 1; i <= n; i++) { const t = (a0 + (a1 - a0) * i / n) * Math.PI / 180; out.push([cx + R * Math.cos(t), cy + R * Math.sin(t)]); } };
+  out.push([xe, yb], [xv + R, yb]); arc(xv + R, yb + R, 270, 180, 12); out.push([xv, y0 - R]); arc(xv - R, y0 - R, 0, 90, 12); out.push([x0, y0]);
+  return out;                                                       // sens de l'écoulement : de xe vers le piquage
+}
+const len490 = P => { const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); return L; };
+function at490(P, L, s) { let i = 1; while (i < L.length - 1 && L[i] < s) i++; const t = Math.min(1, Math.max(0, (s - L[i - 1]) / (L[i] - L[i - 1] || 1))), a = P[i - 1], b = P[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, nx: -(b[1] - a[1]) / l, ny: (b[0] - a[0]) / l }; }
+/* rayon intérieur libre à la hauteur y (corps, trémie, réducteur, virole) et vitesse de l'air qui monte */
+function rIn490(y) { if (y >= 470) return 78.5; if (y >= 360) return 108.5 - 30 * (y - 360) / 110; if (y >= 180) return 108.5; if (y >= 6) return 96 + 12.5 * (y - 6) / 174; return null; }
+function vUp490(F, v1, y) { const Sp = Math.PI * F.ri.p ** 2; if (y < 180) return 0; const r = y > 640 ? F.ri.s * (1 + (y - 640) / 120) : rIn490(Math.min(y, 640)); return v1 * Sp / (Math.PI * r * r); }
+
+/* ----- décor et ligne en 3D ----- */
+function deco490(F, planes) {
+  const G = new THREE.Group(), mat = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, metalness: 0.3, roughness: 0.6, side: THREE.DoubleSide, clippingPlanes: planes, clipIntersection: true }, o || {}));
+  const steel = mat(0x8c9aa3), dark = mat(0x5d6b73), wood = mat(0xc49a6c, { roughness: 0.9, metalness: 0 });
+  const add = (geo, m, x, y, z, rx, rz) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); if (rx) o.rotation.x = rx; if (rz) o.rotation.z = rz; G.add(o); return o; };
+  const B = F.bac, h = B.a / 2;
+  /* bac : 4 parois, fond, collerette percée (ouverture 197) */
+  add(new THREE.BoxGeometry(B.a, 2, B.a), steel, 0, -B.h + 1, 0);
+  for (const [w, d, x, z] of [[B.a, 2, 0, -h], [B.a, 2, 0, h], [2, B.a, -h, 0], [2, B.a, h, 0]]) add(new THREE.BoxGeometry(w, B.h - 4, d), steel, x, -B.h / 2 - 2, z);
+  const fl = new THREE.Shape(); fl.moveTo(-B.fl / 2, -B.fl / 2); fl.lineTo(B.fl / 2, -B.fl / 2); fl.lineTo(B.fl / 2, B.fl / 2); fl.lineTo(-B.fl / 2, B.fl / 2); fl.lineTo(-B.fl / 2, -B.fl / 2);
+  const op = new THREE.Path(); op.moveTo(-98.5, -98.5); op.lineTo(-98.5, 98.5); op.lineTo(98.5, 98.5); op.lineTo(98.5, -98.5); op.lineTo(-98.5, -98.5); fl.holes.push(op);
+  const flg = new THREE.ExtrudeGeometry(fl, { depth: 4, bevelEnabled: false }); flg.rotateX(-Math.PI / 2); add(flg, dark, 0, -4, 0);
+  /* tas de copeaux dans le bac */
+  add(new THREE.ConeGeometry(h - 4, 110, 48, 1, false), wood, 0, -B.h + 2 + 55, 0);
+  /* socle */
+  add(new THREE.BoxGeometry(980, 14, 520), mat(0xb9c2c8), 140, -B.h - 7, 0);
+  /* ligne DN50 : tube Ø 60,3 × 2 le long du tracé */
+  const P = line490(F), pts = P.map(([x, y]) => new THREE.Vector3(x, y, 0)), path = new THREE.CurvePath(); for (let i = 1; i < pts.length; i++) path.add(new THREE.LineCurve3(pts[i - 1], pts[i]));
+  add(new THREE.TubeGeometry(path, 260, DN[50] / 2, 32, false), steel, 0, 0, 0);
+  /* soudure chantier au piquage, brides PN16 au raccord (plates, 20 mm), 4 boulons ; tube amont court */
+  add(new THREE.TorusGeometry(DN[50] / 2 + 1.2, 2.2, 8, 48), dark, F.xp + 1, F.yp, 0, 0, 0).rotation.y = Math.PI / 2;
+  const [D, K, n] = BR490, xe = P[0][0], yb = P[0][1];
+  for (const dx of [0, 22]) add(new THREE.CylinderGeometry(D / 2, D / 2, 20, 48), dark, xe + 10 + dx, yb, 0, 0, Math.PI / 2);
+  for (let i = 0; i < n; i++) { const t = (i + 0.5) / n * Math.PI * 2; add(new THREE.CylinderGeometry(8, 8, 70, 12), steel, xe + 21, yb + K / 2 * Math.cos(t), K / 2 * Math.sin(t), 0, Math.PI / 2); }
+  add(new THREE.CylinderGeometry(DN[50] / 2, DN[50] / 2, 60, 32), steel, xe + 72, yb, 0, 0, Math.PI / 2);
+  /* support de ligne sur le socle */
+  add(new THREE.BoxGeometry(14, yb - DN[50] / 2 - (-B.h), 14), dark, 560, (yb - DN[50] / 2 - B.h) / 2, 0);
+  add(new THREE.BoxGeometry(90, 8, 90), dark, 560, -B.h + 4, 0);
+  add(new THREE.TorusGeometry(DN[50] / 2 + 3, 3, 8, 32, Math.PI), dark, 560, yb, 0, 0, Math.PI).rotation.y = Math.PI / 2;
+  return G;
+}
+
+/* ----- animation : copeaux, sciure, filets d'air ----- */
+function fnOn490(V) {
+  const F = FN490[V.id]; if (!F || V.fn) return;
+  const planes = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0), new THREE.Plane(new THREE.Vector3(0, 0, -1), 0)];
+  V.R.localClippingEnabled = true; V.ex = 0; V.step = null; V.sel = -1;
+  V.G.traverse(o => { if (o.material) { o.material.clippingPlanes = planes; o.material.clipIntersection = true; o.material.needsUpdate = true; } });
+  const deco = deco490(F, planes); V.S3.add(deco);
+  const P = line490(F), L = len490(P), TOT = L[L.length - 1];
+  const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.beginPath(); x.arc(16, 16, 14, 0, Math.PI * 2); x.fillStyle = '#fff'; x.fill(); return new THREE.CanvasTexture(c); })();
+  const mkPts = (n, size, color, op) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(-1e5), 3)); const m = new THREE.PointsMaterial({ size, color, map: dot, alphaTest: 0.4, transparent: true, opacity: op, sizeAttenuation: true, depthWrite: false }); const o = new THREE.Points(g, m); o.frustumCulled = false; V.S3.add(o); return o; };
+  const cop = mkPts(36, 46, 0x8a5a2b, 1), sci = mkPts(70, 20, 0xd9b37c, 0.95), air = mkPts(54, 15, 0x4f8fc9, 0.75);
+  let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const part = (k, i, n) => ({ k, t: -i * (k === 'cop' ? 0.2 : 0.11), mode: 'wait', s: 0, o: [0, 0], p: [0, 0, 0], v: [0, 0, 0] });
+  const parts = Array.from({ length: 36 }, (_, i) => part('cop', i)).concat(Array.from({ length: 70 }, (_, i) => part('sci', i)));
+  const tr = Array.from({ length: 54 }, (_, i) => ({ s: i / 54, lane: i % 3 }));
+  const lanes = [[-14, -10], [-22, 8], [-7, 16]];
+  V.fn = { F, deco, cop, sci, air, parts, tr, P, L, TOT, v1: 20, last: 0, rnd, lanes, out: { cop: 0, sci: 0 } };
+  fnUi490(V);
+}
+function fnOff490(V) {
+  const f = V.fn; if (!f) return; [f.deco, f.cop, f.sci, f.air].forEach(o => V.S3.remove(o));
+  V.G.traverse(o => { if (o.material) { o.material.clippingPlanes = null; o.material.needsUpdate = true; } }); V.fn = null; fnUi490(V);
+}
+const SC490 = 25, G490 = 420;                                        // 1 m/s → 25 mm/s à l'écran ; pesanteur d'affichage
+function fnStep490(V, dt) {
+  const f = V.fn, F = f.F, v1 = f.v1, set = (o, i, p) => { const a = o.geometry.attributes.position; a.setXYZ(i, p[0], p[1], p[2]); };
+  let ci = 0, si = 0;
+  f.parts.forEach(q => {
+    const tau = F.vt[q.k] * SC490 / G490;
+    if (q.mode === 'wait') { q.t += dt; if (q.t >= 0) { q.mode = 'go'; q.s = 0; const r = 4 + f.rnd() * 20, a = f.rnd() * Math.PI; q.o = [Math.cos(a) * r, -Math.sin(a) * r - 2]; } }
+    if (q.mode === 'go') { q.s += v1 * SC490 * dt; if (q.s >= f.TOT) { q.mode = 'free'; q.p = [F.ri.c - 8, F.yp + q.o[0], q.o[1]]; q.v = [-v1 * SC490, 0, 0]; } else { const e = at490(f.P, f.L, q.s); q.p = [e.x + e.nx * q.o[0], e.y + e.ny * q.o[0], q.o[1]]; } }
+    if (q.mode === 'free') {
+      for (let k = 0; k < 4; k++) {
+        const h = dt / 4, up = vUp490(F, v1, q.p[1]) * SC490;
+        q.v[0] += -q.v[0] / tau * h; q.v[2] += -q.v[2] / tau * h; q.v[1] += ((up - q.v[1]) / tau - G490) * h;
+        q.p[0] += q.v[0] * h; q.p[1] += q.v[1] * h; q.p[2] += q.v[2] * h;
+        const ri = rIn490(q.p[1]);
+        if (ri !== null && q.p[1] < 660) { const r = Math.hypot(q.p[0], q.p[2]); if (r > ri - 2) { const ux = q.p[0] / r, uz = q.p[2] / r, vr = q.v[0] * ux + q.v[2] * uz; q.p[0] = ux * (ri - 2); q.p[2] = uz * (ri - 2); if (vr > 0) { q.v[0] -= 1.5 * vr * ux; q.v[2] -= 1.5 * vr * uz; } } }
+        else if (q.p[1] < 6) { const m = q.p[1] >= -4 ? 96 : F.bac.a / 2 - 6; for (const j of [0, 2]) if (Math.abs(q.p[j]) > m) { q.p[j] = Math.sign(q.p[j]) * m; q.v[j] *= -0.2; } }
+        const r = Math.hypot(q.p[0], q.p[2]), hz = -F.bac.h + 2 + 110 * (1 - Math.min(1, r / (F.bac.a / 2 - 4)));
+        if (q.p[1] < 0 && q.p[1] <= hz) { q.p[1] = hz; q.mode = 'rest'; q.t = 0; f.out[q.k] = 0; break; }
+        if (q.p[1] > 760) { q.mode = 'wait'; q.t = -f.rnd() * 0.6; f.out[q.k] = 1; break; }
+      }
+    }
+    if (q.mode === 'rest') { q.t += dt; if (q.t > 0.9) { q.mode = 'wait'; q.t = -f.rnd() * 0.6; } }
+    const show = q.mode === 'go' || q.mode === 'free' || q.mode === 'rest';
+    if (q.k === 'cop') set(f.cop, ci++, show ? q.p : [0, -1e5, 0]); else set(f.sci, si++, show ? q.p : [0, -1e5, 0]);
+  });
+  /* filets d'air : le long de la ligne, puis vers le haut du corps et la sortie */
+  f.tr.forEach((t, i) => {
+    const [oa, ob] = f.lanes[t.lane], sLine = f.TOT, extra = 560, total = sLine + extra;
+    const s0 = t.s * total; let p;
+    if (s0 < sLine) { const e = at490(f.P, f.L, s0); p = [e.x + e.nx * oa, e.y + e.ny * oa, ob - 14]; }
+    else { const u = (s0 - sLine) / extra, x = F.ri.c * (1 - u) * (1 - u) - 30 * u, y = F.yp + 20 * u + 470 * u * u; p = [x, y, (ob - 14) * (1 - u) - 25 * u]; }
+    const y = p[1], sp = s0 < sLine ? v1 : Math.max(0.5, vUp490(F, v1, Math.max(200, y)));
+    t.s = (t.s + sp * SC490 * dt / total) % 1; set(f.air, i, p);
+  });
+  f.cop.geometry.attributes.position.needsUpdate = true; f.sci.geometry.attributes.position.needsUpdate = true; f.air.geometry.attributes.position.needsUpdate = true;
+}
+function fnTxt490(F, v1) {
+  const Sp = Math.PI * F.ri.p ** 2, w = v1 * Sp / (Math.PI * F.ri.c ** 2), v3 = v1 * Sp / (Math.PI * F.ri.s ** 2), q = v1 * Sp * 3600 / 1e6, f1 = x => F2(x, 1);
+  const fate = k => F.vt[k] > w ? 'tombe dans le bac' : 'emportée par l\'air vers la sortie';
+  return { w, v3, q, html: `Air : <b>${F2(v1, 0)} m/s</b> dans la ligne DN50 (${F2(q, 0)} m³/h) → <b>${f1(w)} m/s</b> dans le corps → <b>${f1(v3)} m/s</b> à la sortie. Copeaux : ${fate('cop').replace('emportée', 'emportés').replace('tombe', 'tombent')} ; sciure fine : ${fate('sci')}.` };
+}
+function fnUi490(V) {
+  const box = V.box, F = FN490[V.id]; let u = box.querySelector('.fn490'); if (!F) return;
+  const btn = box.querySelector('[data-a490="fn"]'); if (btn) btn.textContent = V.fn ? 'Arrêter le fonctionnement' : 'Fonctionnement (écorché)';
+  if (!V.fn) { if (u) u.hidden = true; return; }
+  if (!u) { u = document.createElement('div'); u.className = 'fn490'; box.querySelector('.ct478').after(u); }
+  u.hidden = false;
+  const Sp = Math.PI * F.ri.p ** 2;
+  u.innerHTML = `<label class="sl490">Vitesse de l'air dans la ligne <input type="range" min="5" max="30" step="1" value="${V.fn.v1}" data-a490="v" aria-label="Vitesse de l'air dans la ligne, m/s"> <output>${V.fn.v1} m/s</output></label>
+  <p class="tx490" role="status">${fnTxt490(F, V.fn.v1).html}</p>
+  <p class="hint">${esc(F.titre)} : la section du corps (Ø intérieur 217) est ${F2(F.ri.c ** 2 / F.ri.p ** 2, 1)} fois celle du tube DN50 (Ø intérieur ${F2(2 * F.ri.p, 1)}), celle de la sortie (Ø 157) ${F2(F.ri.s ** 2 / F.ri.p ** 2, 1)} fois : le débit se conserve (Q = v × S), donc l'air ralentit d'autant. Une particule tombe si sa vitesse de chute dépasse la vitesse de l'air qui monte dans le corps : copeaux ≈ ${F.vt.cop} m/s, sciure fine ≈ ${F.vt.sci} m/s (repères, à vérifier). La sciure emportée part vers un filtre. Écorché au quart, animation ralentie ; bac, ligne et support : trémie, coudes et brides tirés des outils Trémie, Créer une ligne et Brides (DN50 PN 16 : Ø ${BR490[0]}, ${BR490[2]} × ${BR490[3]}).</p>`;
+}
+/* boucle : pos478 appelle l'animation quand le fonctionnement est actif */
+{ const p0 = pos478; pos478 = function (V) { p0(V); if (V.fn) { V.G.children.forEach(m => { m.visible = true; m.position.copy(m.userData.base); m.material.color.setHex(m.userData.c0); m.material.emissive.setHex(0); }); const now = performance.now(), dt = V.fn.last ? Math.min(0.05, (now - V.fn.last) / 1000) : 1 / 60; V.fn.last = now; fnStep490(V, dt); } }; }
+/* bouton dans la vue 3D des pièces qui ont un fonctionnement */
+{ const u0 = ui478; ui478 = function (id) { const h = u0.apply(this, arguments); if (!FN490[id] || !h) return h; return h.replace('<button type="button" class="btn sm" data-a478="all">Tout</button>', '<button type="button" class="btn sm" data-a478="all">Tout</button></span><span class="st478"><button type="button" class="btn sm pri" data-a490="fn">Fonctionnement (écorché)</button>'); }; }
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-a490="fn"]'); if (!b) return; const box = b.closest('.p3d478'); if (!box) return;
+  if (!W478.v || W478.v.box !== box) mount478(box); const V = W478.v; if (!V) return;
+  if (V.fn) fnOff490(V); else { fnOn490(V); V.fitT = performance.now() + 1500; }
+});
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a478]'); if (!b) return; const V = W478.v; if (V && V.fn && V.box === b.closest('.p3d478') && b.getAttribute('data-a478') !== 'pk') fnOff490(V); }, true);
+document.addEventListener('input', e => {
+  const r = e.target.closest && e.target.closest('[data-a490="v"]'); if (!r) return; const V = W478.v; if (!V || !V.fn) return;
+  V.fn.v1 = +r.value; const u = r.closest('.fn490'); u.querySelector('output').textContent = r.value + ' m/s'; u.querySelector('.tx490').innerHTML = fnTxt490(V.fn.F, V.fn.v1).html;
+});
+/* fit478 : en fonctionnement, cadrer aussi le décor */
+{ const f0 = fit478; fit478 = function (V) { if (!V.fn) return f0(V); const B = new THREE.Box3().setFromObject(V.fn.deco).union(new THREE.Box3().setFromObject(V.G)), c = B.getCenter(new THREE.Vector3()), r = B.getSize(new THREE.Vector3()).length() / 2, d = r / Math.sin(V.C.fov * Math.PI / 360) * 0.95, dir = V.C.position.clone().sub(V.O.target).normalize(); V.O.target.lerp(c, 0.12); V.C.position.lerp(V.O.target.clone().addScaledVector(dir, d), 0.12); }; }
+/* V489 : le bloc à part n'est plus affiché (fonctionnement dans la 3D) */
+delete ANAT489.dc;
+(() => { const st = document.createElement('style'); st.id = 'st490'; st.textContent = `
+.p3d478 .fn490{margin:6px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.p3d478 .sl490{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.p3d478 .sl490 input{width:180px;max-width:100%}
+.p3d478 .tx490{margin:6px 0}
+`; document.head.appendChild(st); })();
+window.V490 = { FN490, TRE490, line490, fnTxt490, vUp490 };
+
+CHG94.unshift(['V490', '06/12/2026', 'Décompresseur : le fonctionnement dans la vue 3D (copeaux, sciure, ligne DN50)', [
+  ['Vue 3D du Décompresseur : bouton « Fonctionnement (écorché) ». La pièce est coupée au quart ; une ligne rigide DN50 (coudes grand rayon, brides PN 16) amène l\'air chargé de copeaux et de sciure ; dans le corps l\'air ralentit, les copeaux tombent dans le bac, la sciure fine est emportée vers la sortie dès que l\'air monte plus vite qu\'elle ne tombe. Le curseur règle la vitesse dans la ligne ; les vitesses dans le corps et à la sortie sont calculées.', 'Ma formation › Pièces d\'alternance › Terminale › Décompresseur › La pièce en 3D : « Fonctionnement (écorché) », faire varier le curseur (sciure emportée au-dessus d\'environ 15 m/s).', ['parcours']],
+  ['La trémie de la 3D vient maintenant du moteur de l\'outil Trémie (2 demi-trémies à 16 plis) ; le bloc à part « Comment fonctionne » de la V489 est retiré.', 'Vérifier les plis de la trémie et les vitesses de chute (copeaux ≈ 3 m/s, sciure ≈ 1 m/s, à vérifier).', null]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au().filter(x => !(x.grp === 'Version 489' && /^Page du Décompresseur : bloc/.test(x.lib))), ok = (lib, c, det) => R0.push({ grp: 'Version 490', lib, ok: !!c, det: det || '' });
+  try {
+    const M = mk490(), L = M.h216.h1.L;
+    ok('Trémie de la 3D = moteur de l\'outil Trémie : 2 demi-trémies, 16 plis chacune, hauteur 174', M.chk && M.h216.nB === 16 && Math.abs(Math.max(...L.map(l => l[0][1])) - 174) < 0.01 && P3D478.dc.parts.filter(p => p.g.t === 'tr216').length === 2, `${M.h216.nB} plis`);
+    const G = build478('dc'), tr = new THREE.Box3().setFromObject(G.children[0]);
+    ok('3D : la trémie va de 6 à 180 (sur la bride), le reste des cotes inchangé', Math.abs(tr.min.y - 6) < 0.5 && Math.abs(tr.max.y - 180) < 0.5 && G.children.length === 7);
+    const F = FN490.dc, t = fnTxt490(F, 20);
+    ok('Vitesses : 20 m/s dans la ligne → 1,3 m/s dans le corps, 2,6 m/s à la sortie (sections 14,9 et 7,8)', Math.abs(t.w - 20 * (28.15 / 108.5) ** 2) < 1e-9 && F2(t.w, 1) === '1,3' && F2(t.v3, 1) === '2,6' && F.ri.p === 28.15);
+    ok('Seuil : la sciure fine est emportée au-dessus d\'environ 15 m/s, les copeaux tombent jusqu\'à 30 m/s', /sciure fine : tombe/.test(fnTxt490(F, 14).html) && /sciure fine : emportée/.test(fnTxt490(F, 16).html) && /Copeaux : tombent/.test(fnTxt490(F, 30).html));
+    const P = line490(F), rr = R490;
+    ok('Ligne DN50 : coudes grand rayon R 76,2 (outil Créer une ligne), arrivée au bout du piquage (151,5 ; 290), brides PN 16 Ø 165', Math.abs(rr - 76.2) < 0.01 && Math.abs(P[P.length - 1][0] - 151.5) < 1e-9 && P[P.length - 1][1] === 290 && BR490[0] === 165);
+    const e0 = S.p418; S.p418 = 'dc'; const h = view418(); S.p418 = e0;
+    ok('Page du Décompresseur : bouton « Fonctionnement (écorché) » dans la vue 3D, plus de bloc à part', /data-a490="fn"/.test(h) && !/class="blk an489"/.test(h));
+  } catch (e) { ok('Version 490 : exception', false, String(e)); }
   return R0;
 });
 
