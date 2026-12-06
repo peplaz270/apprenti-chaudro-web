@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V479';
+const APP_VER = 'V480';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -43531,6 +43531,41 @@ AUDIT_ETAPES.push(au => function () {
     ok('Apprenti : une pièce non choisie garde « Terminez d\'abord votre pièce en cours » et n\'affiche pas les tâches', /Terminez d'abord votre pièce/.test(h2) && !/class="t418/.test(h2) && !/Aperçu formateur/.test(h2));
   } catch (e) { ok('Version 479 : exception', false, String(e)); }
   finally { S.el417 = e0; S.p418 = p0; cur418 = c0; }
+  return R0;
+});
+
+/* ===== V480 : montage 3D, les brides en dernier (Pep, 06/12/2026) =====
+   Pep : « Les brides se mettent à la fin pour rattraper certaines côtes si besoin ».
+   Règle pour toutes les pièces : dans P3D478, une bride est le DERNIER repère de l'ordre de montage.
+   Décompresseur : trémie (deux demi-trémies), corps, piquage DN50, réducteur, virole coupée, puis la bride, pointée en dernier pour
+   rattraper la hauteur 180 et les tolérances par rapport à A. Phrases d'utilité ajustées. */
+(() => {
+  const D = P3D478.dc, by = n => D.parts.find(p => p.nom === n), order = ['Demi-trémie (1)', 'Demi-trémie (2)', 'Corps', 'Tube DN50', 'Réducteur 220-160', 'Virole coupée', 'Bride carrée'];
+  if (order.every(by)) D.parts = order.map(by);
+  const set = (n, r) => { const p = by(n); if (p) p.role = r; };
+  set('Demi-trémie (1)', 'Passe du carré de 200 en bas au rond Ø 220 du corps ; première moitié de la trémie, sur laquelle on monte le reste.');
+  set('Demi-trémie (2)', 'Seconde moitié de la trémie : ses deux génératrices se soudent bord à bord à la première, avant de poser le corps.');
+  set('Corps', 'Virole centrale Ø 220 posée sur la trémie ; elle reçoit le piquage DN50 ; ses deux faces seront parallèles à A (0,5).');
+  set('Virole coupée', 'Sortie Ø 160 du décompresseur, coupée à 65°, posée sur le réducteur ; elle doit être perpendiculaire à A (0,5).');
+  set('Bride carrée', 'Se monte en dernier : pointée sous la trémie, elle permet de rattraper les cotes (hauteur 180 et totale 620) et l\'équerrage ; ses 8 trous Ø 10 fixent le décompresseur, son dessous est la référence A.');
+  D.note = 'Aux cotes des plans « Plan décompresseur » (7 feuilles A3). Ordre de montage : la trémie, le corps et son piquage, le réducteur, la virole coupée, puis la bride en dernier pour rattraper les cotes (règle de l\'atelier). La pièce pliée en U de la feuille 7 (gabarit, sans repère) n\'est pas dessinée.';
+})();
+window.V480 = { v: 'V480' };
+
+CHG94.unshift(['V480', '06/12/2026', 'Montage 3D : la bride en dernier', [
+  ['Décompresseur en 3D : la bride carrée se monte maintenant en dernier, pour rattraper les cotes (hauteur 180, 620) et l\'équerrage ; la trémie ouvre le montage. Règle reprise pour toutes les pièces à venir.', 'Pièces d\'alternance › Décompresseur › Montage pas à pas : la bride arrive à l\'étape 7.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au().filter(x => !(x.grp === 'Version 478' && /^(Décompresseur : 7 repères dans l'ordre|Décompresseur 3D : trémie de 6|Éclaté : chaque repère|Info d'un repère)/.test(x.lib))), ok = (lib, c, det) => R0.push({ grp: 'Version 480', lib, ok: !!c, det: det || '' });
+  try {
+    const D = P3D478.dc, reps = D.parts.map(p => p.rep).join(',');
+    ok('Décompresseur : 7 repères, de la trémie à la bride, la bride en dernier (rattrapage des cotes)', reps === '1.1,1.1,3,5,4,6,2' && D.parts.every(p => p.nom && p.role && p.role.length > 30 && p.ep), reps);
+    ok('Règle de l\'atelier : dans chaque pièce en 3D, une bride est le dernier repère monté', Object.values(P3D478).every(P => { const k = P.parts.findIndex(p => /bride/i.test(p.nom)); return k < 0 || P.parts.slice(k).every(p => /bride/i.test(p.nom)); }));
+    const G = build478('dc'), b = i => new THREE.Box3().setFromObject(G.children[i]), tr = b(0), co = b(2), re = b(4), br = b(6);
+    ok('Décompresseur 3D : trémie de 6 à 180, corps de 180 à 360, réducteur de 360 à 470, bride de 0 à 6', Math.abs(tr.min.y - 6) < 0.5 && Math.abs(tr.max.y - 180) < 0.5 && Math.abs(co.min.y - 180) < 0.5 && Math.abs(co.max.y - 360) < 0.5 && Math.abs(re.min.y - 360) < 0.5 && Math.abs(re.max.y - 470) < 0.5 && Math.abs(br.min.y) < 0.5 && Math.abs(br.max.y - 6) < 0.5);
+    ok('Éclaté : la bride descend, les autres repères montent ou s\'écartent sur le côté', D.parts.every(p => /bride/i.test(p.nom) ? p.ex[1] < 0 : (p.ex[1] >= 0 || Math.abs(p.ex[0]) > 0)));
+    ok('Info d\'un repère : nom, quantité, épaisseur et utilité', /Repère <b>5<\/b> : <b>Tube DN50<\/b> \(quantité 1, 2 mm\)/.test(info478('dc', 3)));
+  } catch (e) { ok('Version 480 : exception', false, String(e)); }
   return R0;
 });
 
