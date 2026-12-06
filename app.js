@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V490';
+const APP_VER = 'V491';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -44525,6 +44525,229 @@ AUDIT_ETAPES.push(au => function () {
     const e0 = S.p418; S.p418 = 'dc'; const h = view418(); S.p418 = e0;
     ok('Page du Décompresseur : bouton « Fonctionnement (écorché) » dans la vue 3D, plus de bloc à part', /data-a490="fn"/.test(h) && !/class="blk an489"/.test(h));
   } catch (e) { ok('Version 490 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V491 : fonctionnement dans la vue 3D, lot Terminale : té, corps de chauffe, coude d'éjection (Pep, 06/12/2026) =====
+   Pep : « Oui, lot Terminale » ; réponses : Intersection murale = aspiration, 2 arrivées (conduit Ø 180 et piquage Ø 130) ;
+   Coude d'éjection = copeaux vers un silo (entrée par la trémie, coude, réducteur, dépôt dans la cuve) ; Corps de chauffe =
+   feu, chaleur, plaque (air par le dessous, cendres vers le cendrier) ; Socle et potence : d'après « Boulot dino v2 » (lot à part).
+   Même principe que la V490 (Décompresseur) : la maquette 3D est celle des STEP de TopSolid (V482) ; bouton « Fonctionnement »,
+   plans de coupe placés sur l'axe de chaque pièce, particules animées ; tout chiffre affiché vient des sections (débit conservé)
+   ou des cotes du STEP. FN491[id] = { planes, view, slider, deco, init, step, text, hint }. */
+const SC491 = 12;                                                    // 1 m/s → 12 mm/s à l'écran (animation ralentie)
+const PL491 = (nx, ny, nz, c) => new THREE.Plane(new THREE.Vector3(nx, ny, nz), c);
+function rnd491(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function mat491(S, color, o) { return new THREE.MeshStandardMaterial(Object.assign({ color, metalness: 0.3, roughness: 0.6, side: THREE.DoubleSide, clippingPlanes: S.planes, clipIntersection: true }, o || {})); }
+function pts491(S, n, size, color, op, add) {
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(-1e5), 3));
+  if (add) g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(1), 3));
+  const m = new THREE.PointsMaterial({ size, color: add ? 0xffffff : color, vertexColors: !!add, map: S.dot, alphaTest: add ? 0.05 : 0.4, transparent: true, opacity: op, sizeAttenuation: true, depthWrite: false, blending: THREE.NormalBlending });
+  const o = new THREE.Points(g, m); o.frustumCulled = false; S.V.S3.add(o); S.objs.push(o);
+  const a = g.attributes.position;
+  return { o, set: (i, p) => a.setXYZ(i, p[0], p[1], p[2]), hide: i => a.setXYZ(i, 0, -1e5, 0), col: (i, c) => g.attributes.color.setXYZ(i, c[0], c[1], c[2]), up: () => { a.needsUpdate = true; if (add) g.attributes.color.needsUpdate = true; } };
+}
+const dot491 = () => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), gr = x.createRadialGradient(16, 16, 2, 16, 16, 15); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.beginPath(); x.arc(16, 16, 15, 0, Math.PI * 2); x.fill(); return new THREE.CanvasTexture(c); };
+const pol491 = (P, L, s) => at490(P, L, Math.min(L[L.length - 1], Math.max(0, s)));
+const fr491 = (v, n) => F2(v, n === undefined ? 1 : n);
+const area491 = r => Math.PI * r * r;
+const m3h491 = (v, S) => v * S * 3600 / 1e6;
+
+const FN491 = {
+  /* ----- Intersection murale : té 90°, conduit Ø 180 vertical, piquage Ø 130 horizontal (selon -z) ----- */
+  te: {
+    titre: 'Aspiration : deux arrivées qui se rejoignent',
+    X0: 11, Z0: 38, RA: 88.5, RB: 63.5, YB: 170,
+    planes() { return [PL491(-1, 0, 0, this.X0), PL491(0, 0, 1, -this.Z0)]; },      // quart x > 11 et z < 38 retiré
+    view: [1, 0.6, -1.1],
+    slider: { min: 5, max: 25, step: 1, val: 15, lab: 'Vitesse de l\'air dans chaque arrivée', unit: 'm/s' },
+    deco(S) {
+      const F = this, G = new THREE.Group(), st = mat491(S, 0x9aa7af), br = mat491(S, 0x7d8a92);
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(700, 640, 20), new THREE.MeshStandardMaterial({ color: 0xd9d4ca, roughness: 0.95 })); wall.position.set(F.X0, 150, 173); G.add(wall);
+      const tube = (r, len, x, y, z, rx) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 48, 1, true), st); m.position.set(x, y, z); if (rx) m.rotation.x = rx; G.add(m); };
+      const ring = (R, r, x, y, z, rx) => { const s = new THREE.Shape(); s.absarc(0, 0, R, 0, Math.PI * 2, false); const h = new THREE.Path(); h.absarc(0, 0, r, 0, Math.PI * 2, true); s.holes.push(h); const g = new THREE.ExtrudeGeometry(s, { depth: 6, bevelEnabled: false, curveSegments: 48 }); const m = new THREE.Mesh(g, br); m.position.set(x, y, z); m.rotation.x = rx; G.add(m); };
+      ring(117.5, 90.5, F.X0, 0, F.Z0, Math.PI / 2); tube(90, 154, F.X0, -83, F.Z0);                 // contre-bride et conduit amont (bas)
+      ring(117.5, 90.5, F.X0, 306, F.Z0, Math.PI / 2); tube(90, 154, F.X0, 383, F.Z0);              // contre-bride et conduit vers le ventilateur (haut)
+      ring(90, 65.5, F.X0, F.YB, -168, 0); tube(65, 150, F.X0, F.YB, -243, Math.PI / 2);           // contre-bride et conduit amont du piquage
+      return G;
+    },
+    init(S) {
+      const F = this; S.a = pts491(S, 70, 36, 0x3f7fc0, 0.9); S.b = pts491(S, 50, 36, 0xe08a2c, 0.9);
+      S.A = Array.from({ length: 70 }, (_, i) => ({ s: i / 70 * 620, o: S.rnd(), t: S.rnd() * Math.PI * 2 }));
+      S.B = Array.from({ length: 50 }, (_, i) => ({ s: i / 50 * 760, o: S.rnd(), t: S.rnd() * Math.PI * 2 }));
+      const zi = F.Z0 - 70; S.PB = [[-330, F.YB], [zi, F.YB], ...Array.from({ length: 12 }, (_, k) => { const a = (-90 + 90 * (k + 1) / 12) * Math.PI / 180; return [zi + 70 * Math.cos(a), F.YB + 70 + 70 * Math.sin(a)]; }), [F.Z0, 470]];
+      S.LB = len490(S.PB);
+    },
+    step(S, dt) {
+      const F = this, v = S.val, k = 1 + (F.RB / F.RA) ** 2, v3 = v * k;
+      S.A.forEach((q, i) => { const y = -160 + q.s, r = Math.sqrt(q.o) * 72; q.s += (y < F.YB ? v : v3) * SC491 * dt; if (q.s > 620) q.s -= 620; S.a.set(i, [F.X0 + r * Math.cos(q.t), -160 + q.s, F.Z0 + r * Math.sin(q.t)]); });
+      S.B.forEach((q, i) => { const e = pol491(S.PB, S.LB, q.s), r = Math.sqrt(q.o) * 50, z = e.x; q.s += (z < F.Z0 - F.RA ? v : v3) * SC491 * dt; if (q.s > S.LB[S.LB.length - 1]) q.s = 0; S.b.set(i, [F.X0 + r * Math.cos(q.t), e.y + e.ny * r * Math.sin(q.t) * 0.8, z + e.nx * r * Math.sin(q.t) * 0.8]); });
+      S.a.up(); S.b.up();
+    },
+    text(v) {
+      const F = this, SA = area491(F.RA), SB = area491(F.RB), v3 = v * (SA + SB) / SA, qa = m3h491(v, SA), qb = m3h491(v, SB);
+      return `Air aspiré : <b>${fr491(v, 0)} m/s</b> dans le conduit Ø 180 (<span class="c491a">● ${fr491(qa, 0)} m³/h</span>) et dans le piquage Ø 130 (<span class="c491b">● ${fr491(qb, 0)} m³/h</span>) → <b>${fr491(v3)} m/s</b> après le té (${fr491(qa + qb, 0)} m³/h). Les deux débits s'additionnent dans la même section : la vitesse monte de ${fr491((v3 / v - 1) * 100, 0)} %.`;
+    },
+    hint() { return `Intersection murale : le piquage Ø 130 (Ø intérieur 127) a une section ${fr491((this.RB / this.RA) ** 2 * 100, 0)} % de celle du conduit Ø 180 (Ø intérieur 177). Débit conservé : Q = v × S, donc Q sortie = Q conduit + Q piquage. Sens supposé : sortie par le haut vers le ventilateur ; conduits amont et aval, contre-brides et mur dessinés pour l'explication ; écorché au quart, animation ralentie.`; }
+  },
+  /* ----- Corps de chauffe du brasero-plancha : feu, gaz chauds, plaque de cuisson ----- */
+  cdc: {
+    titre: 'Feu de bois, gaz chauds et plaque de cuisson',
+    X0: 0, Z0: 21,
+    planes() { return [PL491(-1, 0, 0, this.X0), PL491(0, 0, -1, this.Z0)]; },
+    view: null,
+    slider: { min: 1, max: 3, step: 1, val: 2, lab: 'Allure du feu', unit: '', names: ['', 'douce', 'moyenne', 'forte'] },
+    deco(S) {
+      const F = this, G = new THREE.Group(), wood = mat491(S, 0x6b4426, { roughness: 0.95, metalness: 0 });
+      [[0, 0], [60, 1], [120, 0.5]].forEach(([a, dy]) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(30, 34, 300, 16), wood); m.rotation.z = Math.PI / 2; m.rotation.y = a * Math.PI / 180; m.position.set(F.X0, 98 + dy * 40, F.Z0); G.add(m); });
+      /* chaleur sur la plaque : anneau coloré posé sur le dessus (Ø 448 à Ø 950) */
+      const g = new THREE.RingGeometry(224, 475, 120, 12); g.rotateX(-Math.PI / 2); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.88, side: THREE.DoubleSide, clippingPlanes: S.planes, clipIntersection: true, depthWrite: false }));
+      m.position.set(F.X0, 200.8, F.Z0); G.add(m); S.heat = g;
+      return G;
+    },
+    heat(S) {
+      const g = S.heat, p = g.attributes.position, c = g.attributes.color, a = [0, 0.55, 0.8, 1][S.val];
+      for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getX(i), p.getZ(i)); let w = r <= 400 ? 0.35 + 0.65 * Math.max(0, (400 - r) / 176) : 0.3 * Math.exp(-(r - 400) / 28); w *= a;
+        c.setXYZ(i, 0.74 + (0.96 - 0.74) * w, 0.76 + (0.36 - 0.76) * w, 0.78 + (0.08 - 0.78) * w); }
+      c.needsUpdate = true;
+    },
+    init(S) {
+      S.fl = pts491(S, 260, 62, 0xffffff, 0.9, true); S.sm = pts491(S, 70, 95, 0x8a8f94, 0.3); S.ai = pts491(S, 46, 34, 0x3f7fc0, 0.9);
+      S.F1 = Array.from({ length: 260 }, () => ({ life: -S.rnd() * 1.5 })); S.SM = Array.from({ length: 70 }, (_, i) => ({ y: 230 + i / 70 * 420, x: (S.rnd() - 0.5) * 300, z: (S.rnd() - 0.5) * 300 }));
+      S.AI = Array.from({ length: 46 }, (_, i) => ({ s: i / 46, t: S.rnd() * Math.PI * 2, r: 20 + S.rnd() * 80 }));
+      this.heat(S);
+    },
+    step(S, dt) {
+      const F = this, a = [0, 0.7, 1, 1.35][S.val], H = 1.4 * a;
+      S.F1.forEach((q, i) => {
+        q.life += dt;
+        if (q.life < 0) { S.fl.hide(i); return; }
+        if (q.y === undefined || q.life > H) { const r = Math.sqrt(S.rnd()) * 150, t = S.rnd() * Math.PI * 2; q.x = F.X0 + r * Math.cos(t); q.z = F.Z0 + r * Math.sin(t); q.y = 80 + S.rnd() * 40; q.vy = (110 + S.rnd() * 80) * a; q.life = 0; }
+        q.y += q.vy * dt; q.x += Math.sin(q.life * 9 + i) * 14 * dt; q.x += (F.X0 - q.x) * 0.6 * dt; q.z += (F.Z0 - q.z) * 0.6 * dt;
+        const u = Math.min(1, q.life / H); S.fl.set(i, [q.x, q.y, q.z]); if (u > 0.92) { S.fl.hide(i); return; } S.fl.col(i, [1 - 0.25 * u, 0.82 - 0.62 * u, 0.25 - 0.2 * u]);
+      });
+      S.SM.forEach((q, i) => { q.y += 70 * a * dt; q.x *= 1 + 0.15 * dt; q.z *= 1 + 0.15 * dt; if (q.y > 700) { q.y = 230; q.x = (S.rnd() - 0.5) * 260; q.z = (S.rnd() - 0.5) * 260; } S.sm.set(i, [F.X0 + q.x, q.y, F.Z0 + q.z]); });
+      S.AI.forEach((q, i) => {
+        q.s += 0.35 * a * dt; if (q.s > 1) q.s -= 1; let y, r = q.r;
+        if (q.s < 0.6) { y = -160 + q.s / 0.6 * 215; } else { const u = (q.s - 0.6) / 0.4; y = 55 + u * 70; r = q.r * (1 - u) + 120 * u; }
+        S.ai.set(i, [F.X0 + r * Math.cos(q.t), y, F.Z0 + r * Math.sin(q.t)]);
+      });
+      S.fl.up(); S.sm.up(); S.ai.up();
+    },
+    onVal(S) { this.heat(S); },
+    text(v) {
+      return `Allure du feu : <b>${this.slider.names[v]}</b>. Le bois brûle au-dessus de la plaque intermédiaire (Ø 400, à 65 mm du bas). L'air de combustion <span class="c491a">●</span> arrive par le dessous, à travers les ouvertures du disque de raccordement (Ø 250) et de la plaque intermédiaire ; les cendres descendent par le même chemin vers le cendrier du socle. Les gaz chauds montent dans le foyer conique (Ø 250 en bas, Ø 800 en haut) et sortent au centre par la virole Ø 448.`;
+    },
+    hint() { return 'Plaque de cuisson Ø 950 : chauffée par-dessous de Ø 448 (virole) à Ø 800 (haut du foyer) ; de Ø 800 au bord, elle n\'est chauffée que par conduction dans la tôle : zone moins chaude, pour garder au chaud. Couleurs qualitatives, sans température mesurée ; bûches dessinées pour l\'explication ; écorché au quart, animation ralentie.'; }
+  },
+  /* ----- Coude d'éjection : copeaux par la trémie, coude, réducteur, dépôt dans la cuve ----- */
+  ce: {
+    titre: 'Copeaux vers la cuve : la vitesse tombe dans le réducteur',
+    rC: 68.5, rV: 98,                                               // rayons intérieurs : coude Ø 140 × 1,5 ; cuve Ø 200 × 2
+    planes() { return [PL491(0, 0, -1, -2)]; },                      // demi-coupe : on retire la moitié z > -2
+    view: null,
+    slider: { min: 5, max: 30, step: 1, val: 18, lab: 'Vitesse de l\'air dans le coude Ø 140', unit: 'm/s' },
+    deco(S) { const G = new THREE.Group(); const fl = new THREE.Mesh(new THREE.BoxGeometry(1100, 10, 420), new THREE.MeshStandardMaterial({ color: 0xbcc4c9, roughness: 0.9 })); fl.position.set(0, -5, 0); G.add(fl); return G; },
+    init(S) {
+      const arc = Array.from({ length: 14 }, (_, k) => { const a = (180 + 90 * (k + 1) / 14) * Math.PI / 180; return [-167 + 150 * Math.cos(a), 300 + 150 * Math.sin(a)]; });
+      S.P = [[-317, 700], [-317, 300], ...arc, [455, 150]]; S.L = len490(S.P); S.T = S.L[S.L.length - 1];
+      S.sIn = S.L.findIndex((l, i) => S.P[i][0] >= 166); S.sIn = S.L[Math.max(1, S.sIn)] - (S.P[Math.max(1, S.sIn)][0] - 166);
+      S.cp = pts491(S, 46, 58, 0x8a5a2b, 1); S.ai = pts491(S, 60, 30, 0x3f7fc0, 0.85);
+      S.C = Array.from({ length: 46 }, (_, i) => ({ mode: 'go', s: -i * 22, o: [(S.rnd() - 0.5) * 80, -2 - S.rnd() * 50], p: [0, 0, 0], v: [0, 0], t: 0 }));
+      S.A = Array.from({ length: 60 }, (_, i) => ({ s: i / 60, o: [(S.rnd() - 0.5) * 90, -2 - S.rnd() * 55] }));
+    },
+    rLoc(x, y) { if (x < -300 && y > 445) return 68.5 + (163.6 - 68.5) * Math.min(1, (y - 445) / 150); if (x < -42) return this.rC; if (x < 83) return this.rC + (98.5 - this.rC) * (x + 42) / 125; return this.rV; },
+    step(S, dt) {
+      const F = this, v = S.val, uC = v * (F.rC / F.rV) ** 2;
+      S.C.forEach((q, i) => {
+        if (q.mode === 'go') {
+          const e = pol491(S.P, S.L, q.s), r = F.rLoc(e.x, e.y), u = v * (F.rC / r) ** 2;
+          q.s += Math.max(u, 6) * SC491 * 2 * dt;
+          if (q.s < 0) { S.cp.hide(i); return; }
+          if (e.x >= 166 && e.y < 200) { q.mode = 'free'; q.p = [e.x, e.y + q.o[0] * 0.5, q.o[1]]; q.v = [uC * SC491 * 2, 0]; }
+          else S.cp.set(i, [e.x + e.nx * q.o[0] * 0.8, e.y + e.ny * q.o[0] * 0.8, q.o[1]]);
+        }
+        if (q.mode === 'free') {
+          const ua = Math.max(0, uC * (1 - (q.p[0] - 166) / 290)) * SC491 * 2, tau = 3 * SC491 * 2 / G490;
+          q.v[0] += (ua - q.v[0]) / tau * dt; q.v[1] += (-q.v[1] / tau - G490) * dt; q.p[0] += q.v[0] * dt; q.p[1] += q.v[1] * dt;
+          if (q.p[0] > 452) { q.p[0] = 452; q.v[0] = 0; }
+          const bot = 150 - Math.sqrt(Math.max(0, F.rV ** 2 - (q.p[2] + 2) ** 2)) + 4;
+          if (q.p[1] <= bot) { q.p[1] = bot; q.mode = 'rest'; q.t = 0; }
+          S.cp.set(i, q.p);
+        }
+        if (q.mode === 'rest') { q.t += dt; S.cp.set(i, q.p); if (q.t > 1.6) { q.mode = 'go'; q.s = -S.rnd() * 200; } }
+      });
+      S.A.forEach((q, i) => {
+        const sLine = S.sIn, extra = 420, tot = sLine + extra; let p, sp;
+        const s0 = q.s * tot;
+        if (s0 < sLine) { const e = pol491(S.P, S.L, s0); p = [e.x + e.nx * q.o[0], e.y + e.ny * q.o[0], q.o[1]]; sp = v * (F.rC / F.rLoc(e.x, e.y)) ** 2; }
+        else { const u = (s0 - sLine) / extra, x = 166 + (343 - 166) * Math.min(1, u * 1.6), y = 150 + q.o[0] * 0.4 * (1 - u) + Math.max(0, u - 0.3) * 470; p = [x + q.o[0] * 0.3 * u, y, q.o[1] * (1 - u * 0.5)]; sp = u < 0.4 ? uC : v * area491(F.rC) / (140 * 120); }
+        q.s = (q.s + Math.max(0.6, sp) * SC491 * 2 * dt / tot) % 1; S.ai.set(i, p);
+      });
+      S.cp.up(); S.ai.up();
+    },
+    text(v) {
+      const F = this, uC = v * (F.rC / F.rV) ** 2, q = m3h491(v, area491(F.rC));
+      return `Air : <b>${fr491(v, 0)} m/s</b> dans le coude Ø 140 (${fr491(q, 0)} m³/h) → <b>${fr491(uC)} m/s</b> dans la cuve Ø 200, après le réducteur. Les copeaux <span class="c491c">●</span> entrent par la trémie, descendent le coude, ralentissent dans le réducteur et se déposent au fond de la cuve ; l'air <span class="c491a">●</span> ressort par le piquage carré du dessus.`;
+    },
+    hint() { return `Coude d'éjection : la cuve (Ø intérieur 196) a une section ${fr491((this.rV / this.rC) ** 2)} fois celle du coude (Ø intérieur 137) : le débit se conserve (Q = v × S), donc l'air y va ${fr491((this.rV / this.rC) ** 2)} fois moins vite et laisse tomber les copeaux. Sortie de l'air par le piquage carré : sens supposé, à confirmer ; rôle des deux piquages DN50 (vidange, raccordement) à confirmer. Demi-coupe, animation ralentie.`; }
+  }
+};
+/* ----- marche / arrêt ----- */
+function fnOn491(V) {
+  const F = FN491[V.id]; if (!F || V.f491) return;
+  const planes = F.planes(), S = { V, F, planes, objs: [], val: F.slider.val, rnd: rnd491(11), dot: dot491() };
+  V.R.localClippingEnabled = true; V.ex = 0; V.step = null; V.sel = -1;
+  V.G.traverse(o => { if (o.material) { o.material.clippingPlanes = planes; o.material.clipIntersection = true; o.material.needsUpdate = true; } });
+  if (F.deco) { S.deco = F.deco(S); V.S3.add(S.deco); S.objs.push(S.deco); }
+  F.init(S); S.last = 0;
+  if (F.view) { const B = new THREE.Box3().setFromObject(V.G), c = B.getCenter(new THREE.Vector3()), d = V.C.position.distanceTo(V.O.target); V.O.target.copy(c); V.C.position.copy(c).addScaledVector(new THREE.Vector3(...F.view).normalize(), d); V.O.update(); }
+  V.f491 = S; ui491(V); V.fitT = performance.now() + 1500;
+}
+function fnOff491(V) { const S = V.f491; if (!S) return; S.objs.forEach(o => V.S3.remove(o)); V.G.traverse(o => { if (o.material) { o.material.clippingPlanes = null; o.material.needsUpdate = true; } }); V.f491 = null; ui491(V); }
+function ui491(V) {
+  const box = V.box, F = FN491[V.id]; if (!F) return; let u = box.querySelector('.fn491');
+  const btn = box.querySelector('[data-a491="fn"]'); if (btn) btn.textContent = V.f491 ? 'Arrêter le fonctionnement' : 'Fonctionnement (écorché)';
+  if (!V.f491) { if (u) u.hidden = true; return; }
+  if (!u) { u = document.createElement('div'); u.className = 'fn491 fn490'; box.querySelector('.ct478').after(u); }
+  u.hidden = false; const s = F.slider, v = V.f491.val, lab = x => s.names ? s.names[x] : x + ' ' + s.unit;
+  u.innerHTML = `<p class="tt491"><b>${esc(F.titre)}</b></p><label class="sl490">${esc(s.lab)} <input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${v}" data-a491="v" aria-label="${esc(s.lab)}"> <output>${esc(lab(v))}</output></label>
+  <p class="tx490" role="status">${F.text(v)}</p><p class="hint">${esc(F.hint())}</p>`;
+}
+{ const p0 = pos478; pos478 = function (V) { p0(V); const S = V.f491; if (!S) return; V.G.children.forEach(m => { m.visible = true; m.position.copy(m.userData.base); m.material.color.setHex(m.userData.c0); m.material.emissive.setHex(0); }); const now = performance.now(), dt = S.last ? Math.min(0.05, (now - S.last) / 1000) : 1 / 60; S.last = now; S.F.step(S, dt); }; }
+{ const f0 = fit478; fit478 = function (V) { if (!V.f491) return f0(V); const B = new THREE.Box3().setFromObject(V.G); if (V.f491.deco) B.union(new THREE.Box3().setFromObject(V.f491.deco)); const c = B.getCenter(new THREE.Vector3()), r = B.getSize(new THREE.Vector3()).length() / 2, d = r / Math.sin(V.C.fov * Math.PI / 360) * 0.9, dir = V.C.position.clone().sub(V.O.target).normalize(); V.O.target.lerp(c, 0.12); V.C.position.lerp(V.O.target.clone().addScaledVector(dir, d), 0.12); }; }
+{ const u0 = ui478; ui478 = function (id) { const h = u0.apply(this, arguments); if (!FN491[id] || !h) return h; return h.replace('<button type="button" class="btn sm" data-a478="all">Tout</button>', '<button type="button" class="btn sm" data-a478="all">Tout</button></span><span class="st478"><button type="button" class="btn sm pri" data-a491="fn">Fonctionnement (écorché)</button>'); }; }
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-a491="fn"]'); if (!b) return; const box = b.closest('.p3d478'); if (!box) return;
+  const go = () => { const V = W478.v; if (!V || V.box !== box) return false; if (V.f491) fnOff491(V); else fnOn491(V); return true; };
+  if (W478.v && W478.v.box === box) return void go();
+  mount478(box); let n = 0; const t = setInterval(() => { if (go() || ++n > 60) clearInterval(t); }, 200);
+});
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a478]'); if (!b) return; const V = W478.v; if (V && V.f491 && V.box === b.closest('.p3d478') && b.getAttribute('data-a478') !== 'pk') fnOff491(V); }, true);
+document.addEventListener('input', e => {
+  const r = e.target.closest && e.target.closest('[data-a491="v"]'); if (!r) return; const V = W478.v; if (!V || !V.f491) return; const S = V.f491, F = S.F;
+  S.val = +r.value; if (F.onVal) F.onVal(S); const u = r.closest('.fn491'); u.querySelector('output').textContent = F.slider.names ? F.slider.names[S.val] : S.val + ' ' + F.slider.unit; u.querySelector('.tx490').innerHTML = F.text(S.val);
+});
+(() => { const st = document.createElement('style'); st.id = 'st491'; st.textContent = `.p3d478 .tt491{margin:0 0 4px}.c491a{color:#3f7fc0}.c491b{color:#c8741c}.c491c{color:#8a5a2b}`; document.head.appendChild(st); })();
+window.V491 = { FN491 };
+
+CHG94.unshift(['V491', '06/12/2026', 'Pièces de Terminale : le fonctionnement dans la vue 3D (té, corps de chauffe, coude d\'éjection)', [
+  ['Intersection murale : « Fonctionnement (écorché) » montre l\'air aspiré qui arrive par le conduit Ø 180 et par le piquage Ø 130, puis repart ensemble vers le ventilateur ; les débits s\'additionnent, la vitesse monte d\'environ 51 % après le té.', 'Pièces d\'alternance › Terminale › Intersection murale › La pièce en 3D : « Fonctionnement (écorché) », faire varier la vitesse.', ['parcours']],
+  ['Corps de chauffe : le feu de bois au-dessus de la plaque intermédiaire, l\'air qui arrive par le dessous, les gaz chauds qui sortent au centre, et la plaque de cuisson plus chaude entre Ø 448 et Ø 800 qu\'au bord ; curseur « Allure du feu ».', 'Corps de chauffe › La pièce en 3D : « Fonctionnement (écorché) », passer de douce à forte.', ['parcours']],
+  ['Coude d\'éjection : les copeaux entrent par la trémie, descendent le coude, ralentissent dans le réducteur (section 2 fois plus grande) et se déposent dans la cuve ; l\'air ressort par le piquage carré (sens supposé).', 'Coude d\'éjection › La pièce en 3D : « Fonctionnement (écorché) » ; dire si l\'air sort bien par le piquage carré et à quoi servent les piquages DN50.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 491', lib, ok: !!c, det: det || '' });
+  try {
+    const T = FN491.te, kT = 1 + (63.5 / 88.5) ** 2;
+    ok('Té : sortie = somme des deux arrivées, vitesse × 1,51 après le té (sections Ø 177 et Ø 127)', Math.abs(kT - 1.5148) < 1e-3 && T.text(15).includes(F2(15 * kT, 1) + ' m/s</b> après le té'));
+    ok('Té : plans de coupe sur l\'axe du conduit (x 11, z 38, cotes du STEP)', T.planes().length === 2 && T.planes()[0].constant === 11 && T.planes()[1].constant === -38);
+    const C = FN491.cdc; ok('Corps de chauffe : cotes du texte = STEP (plaque intermédiaire Ø 400 à 65, disque Ø 250, foyer Ø 800, virole Ø 448, plaque Ø 950)', ['Ø 400', '65 mm', 'Ø 250', 'Ø 800', 'Ø 448'].every(x => C.text(2).includes(x)) && C.hint().includes('Ø 950'));
+    const E = FN491.ce, kE = (98 / 68.5) ** 2; ok('Coude d\'éjection : vitesse dans la cuve = vitesse du coude ÷ ' + F2(kE, 2) + ' (sections Ø 137 et Ø 196)', E.text(18).includes(F2(18 / kE, 1) + ' m/s</b> dans la cuve') && E.hint().includes(F2(kE, 1) + ' fois'));
+    const e0 = S.p418; S.p418 = 'te'; const h = view418(); S.p418 = 'sp'; const h2 = view418(); S.p418 = e0;
+    ok('Pages : bouton « Fonctionnement » dans la vue 3D du té ; rien sur le Socle et potence (sans 3D)', /data-a491="fn"/.test(h) && !/data-a491/.test(h2));
+  } catch (e) { ok('Version 491 : exception', false, String(e)); }
   return R0;
 });
 
