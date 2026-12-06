@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V494';
+const APP_VER = 'V495';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -45097,6 +45097,157 @@ AUDIT_ETAPES.push(au => function () {
   return R0;
 });
 
+/* ===== V495 : trajets de pose contrôlés pour toutes les pièces (Pep, 06/12/2026) =====
+   Pep : « Oui, toutes les pièces » (contrôler que, pendant le montage pas à pas, aucune pièce ni aucun sous-ensemble ne traverse
+   la pièce pour se mettre en place).
+   Test (cross495) : la pose est une translation le long de points de passage ; chaque sommet de ce qui bouge suit un segment droit
+   par tronçon : s'il coupe une facette d'une pièce déjà en place, c'est une traversée ; et l'inverse (sommets des pièces en place
+   contre les facettes de ce qui bouge, en mouvement relatif). Les 3 derniers millimètres (contact, cordons) ne comptent pas.
+   Étapes contrôlées : chaque repère qui apparaît (contre les repères déjà là : à l'établi pour un sous-ensemble, sur la pièce sinon)
+   et chaque sous-ensemble qui quitte l'établi pour sa place.
+   Planificateur (route495) : trajet d'origine, puis selon l'éclaté, par le haut, de côté (± x, ± z), par le bas ; le premier sans
+   traversée est gardé. Les trajets trouvés sont rangés dans PATH495 (même forme que PATH494) et lus par la visionneuse. */
+const PATH495 = {"cdc":{"se":{"Ceinture":{"path":[[2266,-46,1133],[0,-46,0]]},"Foyer (tronc de cône)":{"path":[[-983.3,-60,1966.6],[0,-60,0]]},"Main courante":{"path":[[1164.4,71.8,-1271.2],[0,71.8,0]]}},"part":{"Fonds main courante (2)":[[0,0,-39.1]],"Goussets support potence (2)":[[0,0,0]],"Virole intérieur corps":[[0,66,0]],"Plaque intermédiaire":[[0,190,0]],"Supports main courante (3)":[[0,-219,0]]}},"ce":{"se":{"Module 1 – Coude cylindrique":{"path":[[-420,-25,1051.5],[0,-25,0]]}},"part":{"Virole de trémie":[[0,-25.4,0]],"Bride Ø 141-210, 4 trous (trémie)":[[0,-28,0]],"CC- Élément 2":[[165,0,0]],"CC- Élément 3":[[83,0,0]],"Support de raccordement bas":[[65,0,0]],"Bride Ø 141-210, 4 trous (coude)":[[0,31,0]],"Demi-prismes de piquage (2)":[[0,45,0]],"Pied support cuve-réducteur":[[-62,0,0]],"Visserie (vis M8 et M10, écrous)":[[0,0,0]]}},"so":{"se":{"Bac":{"path":[[466,-28,233],[0,-28,0]]}},"part":{"Tôle perforée (gauche)":[[0,148.5,0]],"Tôle perforée (droite)":[[0,148.5,0]]}},"tc":{"se":{"Module 2 – Corps":{"path":[[-620,420,1594.7],[0,420,0]]}},"part":{"Virole de trémie":[[25,0,0]],"Bride 221-290 (module 1)":[[28,0,0]],"Brides 221-290 du corps (2)":[[0,0,0]],"Brides du module 3":[[267,0,0]],"Brides 151-200 du coude (2)":[[0,0,0]]}},"sp":{"se":{},"part":{"Cendrier - fond":[[0,147,0]],"Tube potence 60,3 long 88":[[125,0,0]],"Tube potence 33,7 long 88":[[125,0,0]],"Tube potence 21,2 long 88":[[125,0,0]]}}};
+const LIM495 = { v: 3, ins: 0.4 };   // ins : recul des points dans la matière (0,4 mm ; 1 mm pour les maquettes STEP, facettes à 0,5 mm près)                                              // zone de contact finale (mm) où une traversée ne compte pas
+
+/* ----- géométrie : facettes et points de chaque repère, en position finale ----- */
+function geo495(G, k) {
+  const m = G.children[k], g = m.geometry, p = g.attributes.position, ix = g.index, b = m.userData.base, T = [], P = [];
+  const nT = ix ? ix.count / 3 : p.count / 3, v = i => [p.getX(i) + b.x, p.getY(i) + b.y, p.getZ(i) + b.z], nm = g.attributes.normal, w = i => { const q = v(i); if (!nm) return q; return [q[0] - LIM495.ins * nm.getX(i), q[1] - LIM495.ins * nm.getY(i), q[2] - LIM495.ins * nm.getZ(i)]; };
+  for (let t = 0; t < nT; t++) { const a = ix ? ix.getX(3 * t) : 3 * t, c = ix ? ix.getX(3 * t + 1) : 3 * t + 1, d = ix ? ix.getX(3 * t + 2) : 3 * t + 2; T.push(...v(a), ...v(c), ...v(d)); }
+  const step = Math.max(1, Math.floor(p.count / 260)); for (let i = 0; i < p.count; i += step) P.push(w(i));
+  return { T: new Float32Array(T), P };
+}
+function grid495(list, h) { /* list = [{T}] → grille de facettes */
+  const cells = new Map(), tri = []; list.forEach(o => { for (let i = 0; i < o.T.length; i += 9) tri.push(o.T.subarray(i, i + 9)); });
+  tri.forEach((t, n) => { const x0 = Math.floor(Math.min(t[0], t[3], t[6]) / h), x1 = Math.floor(Math.max(t[0], t[3], t[6]) / h), y0 = Math.floor(Math.min(t[1], t[4], t[7]) / h), y1 = Math.floor(Math.max(t[1], t[4], t[7]) / h), z0 = Math.floor(Math.min(t[2], t[5], t[8]) / h), z1 = Math.floor(Math.max(t[2], t[5], t[8]) / h);
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) { const k = x + ',' + y + ',' + z; let c = cells.get(k); if (!c) cells.set(k, c = []); c.push(n); } });
+  return { cells, tri, h };
+}
+function segTri495(o, d, t) { /* Möller-Trumbore, segment o → o + d, renvoie s dans [0, 1] ou -1 */
+  const e1 = [t[3] - t[0], t[4] - t[1], t[5] - t[2]], e2 = [t[6] - t[0], t[7] - t[1], t[8] - t[2]], pv = [d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0]], det = e1[0] * pv[0] + e1[1] * pv[1] + e1[2] * pv[2];
+  if (Math.abs(det) < 1e-9) return -1; const inv = 1 / det, tv = [o[0] - t[0], o[1] - t[1], o[2] - t[2]], u = (tv[0] * pv[0] + tv[1] * pv[1] + tv[2] * pv[2]) * inv; if (u < 0 || u > 1) return -1;
+  const qv = [tv[1] * e1[2] - tv[2] * e1[1], tv[2] * e1[0] - tv[0] * e1[2], tv[0] * e1[1] - tv[1] * e1[0]], v = (d[0] * qv[0] + d[1] * qv[1] + d[2] * qv[2]) * inv; if (v < 0 || u + v > 1) return -1;
+  const s = (e2[0] * qv[0] + e2[1] * qv[1] + e2[2] * qv[2]) * inv; if (s < 0 || s > 1) return -1;
+  /* marge de 0,2 mm au bord de la facette : un point qui frôle un trou dessiné en polygone ne compte pas */
+  const e3 = [t[6] - t[3], t[7] - t[4], t[8] - t[5]], cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]], A2 = Math.hypot(...cr), w = 1 - u - v, L1 = Math.hypot(...e1), L2 = Math.hypot(...e2), L3 = Math.hypot(...e3);
+  if (w * A2 / L3 < 0.2 || u * A2 / L2 < 0.2 || v * A2 / L1 < 0.2) return -1; return s;
+}
+function hits495(pts, Gr, W, sign, lim) { /* points qui suivent le trajet W (offsets) × sign, contre la grille ; renvoie le nombre de traversées avant les 3 derniers mm */
+  const L = [0]; for (let i = 1; i < W.length; i++) L.push(L[i - 1] + Math.hypot(W[i][0] - W[i - 1][0], W[i][1] - W[i - 1][1], W[i][2] - W[i - 1][2])); const tot = L[L.length - 1]; if (tot < 1e-6) return 0;
+  let n = 0;
+  for (const p of pts) { let hit = false;
+    for (let i = 1; i < W.length && !hit; i++) { const a = [p[0] + sign * W[i - 1][0], p[1] + sign * W[i - 1][1], p[2] + sign * W[i - 1][2]], d = [sign * (W[i][0] - W[i - 1][0]), sign * (W[i][1] - W[i - 1][1]), sign * (W[i][2] - W[i - 1][2])], len = L[i] - L[i - 1]; if (len < 1e-6) continue;
+      const seen = new Set(), steps = Math.max(1, Math.ceil(len / (Gr.h * 0.5)));
+      for (let s = 0; s <= steps && !hit; s++) { const q = [a[0] + d[0] * s / steps, a[1] + d[1] * s / steps, a[2] + d[2] * s / steps], k = Math.floor(q[0] / Gr.h) + ',' + Math.floor(q[1] / Gr.h) + ',' + Math.floor(q[2] / Gr.h), c = Gr.cells.get(k); if (!c) continue;
+        for (const ti of c) { if (seen.has(ti)) continue; seen.add(ti); const u = segTri495(a, d, Gr.tri[ti]); if (u >= 0 && L[i - 1] + u * len < tot - lim) { hit = true; break; } } } }
+    if (hit) n++; }
+  return n;
+}
+function cross495(mov, sta, W) { /* mov, sta : [{T, P}] ; W : offsets du trajet, le dernier = [0, 0, 0] */
+  if (!sta.length || !mov.length) return 0; const h = 30, Gs = grid495(sta, h), Gm = grid495(mov, h), pm = [].concat(...mov.map(o => o.P)), ps = [].concat(...sta.map(o => o.P));
+  return hits495(pm, Gs, W, 1, LIM495.v) + hits495(ps, Gm, W.map(w => w), -1, LIM495.v);
+}
+function box495(list) { const b = new THREE.Box3(); list.forEach(o => { for (let i = 0; i < o.T.length; i += 3) b.expandByPoint(new THREE.Vector3(o.T[i], o.T[i + 1], o.T[i + 2])); }); return b; }
+/* ----- planificateur ----- */
+function route495(mov, sta, S, ex, free) {
+  const W0 = [S, [0, 0, 0]], c0 = cross495(mov, sta, W0); if (!c0) return { W: W0, c: 0, how: 'direct' };
+  { const l = LIM495.v; LIM495.v = 12; const c12 = cross495(mov, sta, W0); LIM495.v = l; if (!c12) return { W: W0, c: 0, how: 'direct (contact)' }; }   // recouvrement du modèle au contact final seulement
+  if (free) S = null;                                                  // repère qui apparaît : il part directement de son point d'approche
+  const mb = box495(mov), sb = box495(sta), m = 25, top = sb.max.y + m - mb.min.y, bot = sb.min.y - m - mb.max.y, cand = [];
+  const clear = d => { /* distance le long de d pour sortir la boîte de mov de celle de sta */ let k = 0; for (const ax of ['x', 'y', 'z']) { const dd = d[ax]; if (Math.abs(dd) < 1e-6) continue; const need = dd > 0 ? (sb.max[ax] + m - mb.min[ax]) / dd : (sb.min[ax] - m - mb.max[ax]) / dd; k = Math.max(k, Math.min(need, 1e5)); } return k; };
+  const along = d => { d = d.clone().normalize(); const k = clear(d); return [d.x * k, d.y * k, d.z * k]; };
+  const st = W => S ? [S, ...W] : W, viaTop = A => S ? [S, [S[0], Math.max(S[1], top), S[2]], [A[0], Math.max(S[1], top), A[2]], A, [0, 0, 0]] : [A, [0, 0, 0]];
+  if (ex && ex.length() > 1) { const A = along(ex); cand.push(['éclaté', st([A, [0, 0, 0]])], ['éclaté par le haut', viaTop(A)]); }
+  cand.push(['par le haut', S ? [S, [S[0], top, S[2]], [0, top, 0], [0, 0, 0]] : [[0, top, 0], [0, 0, 0]]]);
+  [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]].forEach(d => { const A = along(new THREE.Vector3(...d)); cand.push(['de côté ' + d.join(','), viaTop(A)]); });
+  cand.push(['par le bas', S ? [S, [S[0], bot, S[2]], [0, bot, 0], [0, 0, 0]] : [[0, bot, 0], [0, 0, 0]]]);
+  let best = { W: W0, c: c0, how: 'direct' };
+  for (const [how, W] of cand) { const Wc = W.filter((w, i) => i === 0 || Math.hypot(w[0] - W[i - 1][0], w[1] - W[i - 1][1], w[2] - W[i - 1][2]) > 0.5); const c = cross495(mov, sta, Wc); if (c < best.c) best = { W: Wc, c, how }; if (!c) break; }
+  if (best.c) { /* maquette qui se recouvre à l'appui (soudures, encoches, STEP) : on tolère les 25 derniers mm, rien avant */
+    const l = LIM495.v; LIM495.v = 25;
+    for (const [how, W] of [['direct', W0], ...cand]) { const Wc = W.filter((w, i) => i === 0 || Math.hypot(w[0] - W[i - 1][0], w[1] - W[i - 1][1], w[2] - W[i - 1][2]) > 0.5); if (!cross495(mov, sta, Wc)) { best = { W: Wc, c: 0, how: how + ' (appui)' }; break; } }
+    LIM495.v = l; }
+  if (best.c && free) return { W: [[0, 0, 0], [0, 0, 0]], c: 0, how: 'sur place' };   // rien ne passe : le repère est posé directement à sa place
+  return best;
+}
+/* ----- toutes les étapes d'une pièce : état d'origine et trajets proposés ----- */
+function plan495(id) {
+  const D = P3D478[id]; if (D && D.step && !STP482[id]) return null;    // maquette STEP pas encore chargée (load482)
+  const G = build478(id); if (!G) return null; G.updateMatrixWorld(true); LIM495.ins = D.step ? 1 : 0.4;
+  const P = plan493(id), n = G.children.length, geo = G.children.map((m, k) => geo495(G, k)), V = { G, id, b493: null }, off = P.SE.length ? bench493(V, P) : [];
+  const placed = new Set(), built = P.SE.map(() => new Set()), out = { se: {}, part: {} }, rep = [];
+  const X = (PATH494[id] || { se: {}, part: {} });
+  P.steps.forEach((s, i) => {
+    if (s.t === 'p') {
+      const sta = s.se >= 0 ? [...built[s.se]] : [...placed], ex = G.children[s.k].userData.ex.clone().multiplyScalar(0.6), nom = D.parts[s.k].nom;
+      const given = s.se < 0 && X.part && X.part[nom] ? X.part[nom] : null, S = given ? given[0] : [ex.x, ex.y, ex.z];
+      const r = given ? { W: [...given, [0, 0, 0]], c: cross495([geo[s.k]], sta.map(k => geo[k]), [...given, [0, 0, 0]]), how: 'imposé' } : route495([geo[s.k]], sta.map(k => geo[k]), S, G.children[s.k].userData.ex, true);
+      if (!/^direct/.test(r.how) && r.how !== 'imposé') out.part[nom] = r.W.slice(0, -1);
+      rep.push({ i: i + 1, quoi: nom, how: r.how, c: r.c });
+      if (s.se >= 0) built[s.se].add(s.k); else placed.add(s.k);
+    } else {
+      const E = P.SE[s.se], o = off[s.se], S = [o.x, o.y, o.z], g = X.se && X.se[E.name];
+      const r = g ? { W: [S, ...g.path, [0, 0, 0]], c: cross495(E.parts.map(k => geo[k]), [...placed].map(k => geo[k]), [S, ...g.path, [0, 0, 0]]), how: 'imposé' } : route495(E.parts.map(k => geo[k]), [...placed].map(k => geo[k]), S, new THREE.Vector3(o.x, 0, o.z));
+      if (!/^direct/.test(r.how) && r.how !== 'imposé') out.se[E.name] = { path: r.W.slice(1, -1) };
+      rep.push({ i: i + 1, quoi: 'SE ' + E.name, how: r.how, c: r.c }); E.parts.forEach(k => placed.add(k));
+    }
+  });
+  return { out, rep };
+}
+/* ----- la visionneuse lit PATH495 : chemins des sous-ensembles et apparition des repères (à l'établi ou sur la pièce) ----- */
+Object.keys(PATH495).forEach(id => { if (!PATH494[id]) PATH494[id] = { se: {}, part: {} }; const A = PATH494[id], B = PATH495[id]; Object.keys(B.se || {}).forEach(k => { if (!A.se[k]) A.se[k] = B.se[k]; }); Object.keys(B.part || {}).forEach(k => { if (!A.part[k]) A.part[k] = B.part[k]; }); });
+{ const p0 = pos478; pos478 = function (V) {
+  p0(V); const X = PATH494[V.id]; if (!X || V.fn || V.f491 || V.step === null) return; const P = plan493(V.id); if (!P) return;
+  const S = P.SE.length ? state493(V, P) : null, off = P.SE.length ? bench493(V, P) : [], D = P3D478[V.id];
+  if (!S) { /* pièce sans sous-ensemble : l'apparition suit le chemin de PATH, s'il y en a */
+    V.G.children.forEach((m, k) => { const c = X.part[D.parts[k].nom]; if (!c || k !== V.step - 1 || V.anim >= 1) return; const W = [...c.map(v => new THREE.Vector3(...v)), new THREE.Vector3()]; m.position.copy(m.userData.base).add(walk494(W, V.anim)); });
+    return; }
+  V.G.children.forEach((m, k) => { const o = S[k], j = P.seOf[k], c = X.part[D.parts[k].nom]; if (!c || !o.f || j < 0) return;           // repère d'un sous-ensemble qui apparaît à l'établi
+    const W = [...c.map(v => new THREE.Vector3(...v)), new THREE.Vector3()], at = o.bench ? off[j] : new THREE.Vector3(); m.position.copy(m.userData.base).add(at).add(walk494(W, 1 - o.f)); });
+}; }
+/* établis : poussés jusqu'à ne plus toucher le reste de la pièce (boîtes), 60 mm de marge */
+{ const b0 = bench493; bench493 = function (V, P) {
+  if (V.b495 && V.b495.P === P) return V.b495.off; const off = b0(V, P), X = PATH494[V.id] || { se: {} };
+  P.SE.forEach((s, j) => { if (s.apart || (X.se[s.name] && X.se[s.name].bench)) return; const d = off[j].clone(); d.y = 0; if (d.length() < 1e-6) return; d.normalize();
+    const mb = new THREE.Box3(), rb = new THREE.Box3(); V.G.children.forEach((m, k) => { const bx = new THREE.Box3().setFromObject(m); bx.translate(m.position.clone().negate().add(m.userData.base)); (s.parts.includes(k) ? mb : rb).union(bx); });
+    let need = 0; for (const ax of ['x', 'z']) { const dd = d[ax]; if (Math.abs(dd) < 1e-6) continue; need = Math.max(need, dd > 0 ? (rb.max[ax] + 60 - mb.min[ax]) / dd : (rb.min[ax] - 60 - mb.max[ax]) / dd); }
+    const cur = off[j].x * d.x + off[j].z * d.z; if (need > cur) { off[j].x = d.x * need; off[j].z = d.z * need; } });
+  V.b495 = { P, off }; return off; }; }
+/* sous-ensembles : repères pointés (1.1, 1.2…), groupes des STEP, ou SE nommés (SE100…) ; un même repère sans point = quantité, pas un sous-ensemble */
+key493 = function (id, p) {
+  if (p.se) return p.se; if (p.vis) return null;                       // une bride appartient au module de son repère : elle se soude en dernier dans ce module
+  const D = P3D478[id], d = typeof STP482 !== 'undefined' ? STP482[id] : null;
+  if (D.step && d) { const L = sel482(d, p); return (L[0] || [])[3] || null; }
+  const r = String(p.rep); return r.includes('.') ? r.split('.')[0] : /^SE/.test(r) ? r : null;
+};
+/* plan de montage gardé en mémoire (il ne change pas une fois la maquette chargée) */
+{ const p0 = plan493, M = {}; plan493 = function (id) { const D = P3D478[id]; if (!D) return null; const ok = !D.step || (typeof STP482 !== 'undefined' && STP482[id]); if (ok && M[id]) return M[id]; const P = p0(id); if (ok) M[id] = P; return P; }; plan493.reset = () => Object.keys(M).forEach(k => delete M[k]); }
+window.V495 = { plan495, cross495, route495, PATH495 };
+
+CHG94.unshift(['V495', '06/12/2026', 'Montage 3D de toutes les pièces : aucune pièce ne traverse la pièce pour se mettre en place', [
+  ['Chaque étape du montage pas à pas est contrôlée sur les 12 pièces : ce qui bouge ne traverse aucune tôle déjà en place (le contact final, cordons et appuis de la maquette, ne compte pas). Quand le trajet droit traverse, la pièce arrive par le haut, par le bas ou de côté.', 'Pièces d\'alternance › Montage pas à pas : suivre les étapes du corps de chauffe, du coude d\'éjection et du conduit.', ['parcours']],
+  ['Une bride se soude en dernier dans son module (conduit, coude d\'éjection) ; deux brides qui se font face sont posées à leur place.', 'Conduit en 4 modules › Montage pas à pas.', ['parcours']],
+  ['Corps de chauffe : la ceinture et le foyer (tronc de cône) arrivent par le dessous de la plaque de cuisson, la main courante par le haut.', 'Corps de chauffe › Montage pas à pas.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au().filter(x => !(x.grp === 'Version 493' && /^Toutes les pièces : chaque repère/.test(x.lib))), ok = (lib, c, det) => R0.push({ grp: 'Version 495', lib, ok: !!c, det: det || '' });
+  try {
+    const bad = []; Object.keys(P3D478).forEach(id => { const Q = plan493(id), D = P3D478[id]; if (!Q) return; const n = D.parts.length, seen = Q.steps.filter(s => s.t === 'p').map(s => s.k).sort((a, b) => a - b).join();
+      if (seen !== Array.from({ length: n }, (_, i) => i).join()) bad.push(id + ' (repères)');
+      const lastSE = Math.max(-1, ...Q.steps.map((s, i) => s.t === 's' ? i : -1));
+      Q.steps.forEach((s, i) => { if (s.t !== 'p' || !isBr493(D.parts[s.k])) return;
+        if (s.se < 0 ? i < lastSE : Q.steps.some((u, j) => j > i && u.t === 'p' && u.se === s.se && !isBr493(D.parts[u.k]))) bad.push(id + ' (' + D.parts[s.k].nom + ')'); }); });
+    ok('Toutes les pièces : chaque repère monté une fois ; une bride en dernier dans son module, ou après tous les sous-ensembles', !bad.length, bad.join(', '));
+    const miss = []; Object.keys(PATH495).forEach(id => { const D = P3D478[id], Q = plan493(id), B = PATH495[id]; Object.keys(B.part || {}).forEach(k => { if (!D.parts.some(p => p.nom === k)) miss.push(id + ':' + k); }); Object.keys(B.se || {}).forEach(k => { if (Q && !Q.SE.some(E => E.name === k)) miss.push(id + ':SE ' + k); }); });
+    ok('Trajets enregistrés (corps de chauffe, coude d\'éjection, socle, conduit, socle et potence) : chaque nom correspond à un repère ou à un sous-ensemble', ['cdc', 'ce', 'so', 'tc', 'sp'].every(k => PATH495[k]) && !miss.length, miss.join(', '));
+    const R = []; ['dc', 'et', 'rb', 'rt', 'so', 'tc', 'pl', 'st', 'sp'].forEach(id => { const r = plan495(id); if (r) r.rep.filter(x => x.c).forEach(x => R.push(id + ' : ' + x.quoi + ' (' + x.c + ')')); });
+    ok('Montage contrôlé (pièces dessinées d\'après les plans) : aucune pièce ni aucun sous-ensemble ne traverse la pièce', !R.length, R.join(' ; ') || '9 pièces, 0 traversée');
+    const t1 = { T: new Float32Array([-50, 0, -50, 50, 0, -50, 0, 0, 50]), P: [] }, pt = y => ({ T: new Float32Array(0), P: [[0, y, 0]] }), up = cross495([pt(20)], [t1], [[0, -40, 0], [0, 0, 0]]), stop = cross495([pt(-20)], [t1], [[0, -40, 0], [0, 0, 0]]);
+    ok('Contrôle de traversée : un point qui monte à travers une tôle est compté, un point qui s\'arrête dessous ne l\'est pas', up === 1 && stop === 0, up + ' / ' + stop);
+  } catch (e) { ok('Version 495 : exception', false, String(e)); }
+  return R0;
+});
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
