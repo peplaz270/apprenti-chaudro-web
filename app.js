@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V467';
+const APP_VER = 'V468';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -42259,6 +42259,94 @@ AUDIT_ETAPES.push(au => function () {
   return R0;
 });
 window.V467 = { v: V467N, d467, re: B467, G467 };
+
+/* ===== V468 : cours Pliage (licence), figures 4 et 5 aux visuels actuels (06/12/2026) =====
+   Pep : « figure 4 dans le cours de pliage de LP caci ne reprend pas les nouveaux visuels, pareil pour figure 5 qui n'est pas à
+   la forme de l'outil. Sinon le principe me va mieux ».
+   (1) Figure 4 : l'ancienne presse « modèle de principe » (scène V60) est remplacée par la presse 60 t Jean Perrot de la page
+       « Presses plieuses en 3D » (machines/presse/machine.html), qui plie la pièce du jour : ailes, sens, ordre des plis et vé
+       passés dans l'adresse (#pliage&p=…&s=…&q=…&v=…, lus par HP468 dans la page). La page 3D ne se charge qu'au clic.
+   (2) Figure 5 : l'ancienne vue de côté (V60) est remplacée par l'animation de l'outil « Séquence de pliage » (ANIMS.seq :
+       vé à 88°, doigt de butée, cercles de translation, recul) jouée sur la pièce du jour : ANIMS.sq468 appelle ANIMS.seq.draw
+       avec un état de saisie à part (with468 : CV.st remplacé le temps de l'appel, l'état de l'apprenti n'est pas touché).
+   (3) Ordre des plis et butées pris dans le plan de l'outil (seqPlan) : le premier pli est celui de l'aile de 40 (X = 37),
+       le second se fait fond de 100 contre la butée (X = 97). Les « Essayez » de l'étape 1 suivent ce plan.
+   (4) Tableau des défauts : titre « Les défauts fréquents » rendu (la légende prenait le titre de la rubrique). */
+const V468N = 'V468';
+const SQ468 = { sqn: 2, sqc0: 60, sqc1: 100, sqc2: 40, sqa1: 90, sqa2: 90, sqs1: 1, sqs2: 1, sqe: 3, sqL: 1000, sqpn: 'p1027' };
+function with468(fn) { const s0 = CV.st, s = {}; Object.keys(s0).forEach(k => { if (!/^sq/.test(k)) s[k] = s0[k]; }); Object.assign(s, SQ468); CV.st = s; try { return fn(); } finally { CV.st = s0; } }
+function plan468() { return with468(() => { const c = seqCfg(), key = seqKey(c), p = seqPlan(c, key); return { c, key, p }; }); }
+ANIMS.sq468 = { get T() { return ANIMS.seq.T; }, def: 0, map: p => p, draw: v => with468(() => ANIMS.seq.draw(v)) };
+/* q de l'adresse de la presse 3D : indice du pli (0 = premier de la tôle), + si le début de la tôle est contre la butée, - sinon */
+function url468() {
+  const { p } = plan468(); if (!p.ok) return null;
+  const q = p.seq.map(s => (s.j - 1) + (s.adj === s.j ? '-' : '+')).join(','), A = [SQ468.sqc0, SQ468.sqc1, SQ468.sqc2];
+  return 'machines/presse/machine.html#pliage&p=' + A.join(',') + '&s=' + SQ468.sqs1 + ',' + SQ468.sqs2 + '&q=' + q + '&v=' + vStd62(SQ468.sqe) + '&x=' + p.seq.map(s => Math.round(s.X * 100) / 100).join(',') + '&n=' + encodeURIComponent('U ' + A.join(' × '));
+}
+const nom468 = (s, A) => s.adj === 0 ? `aile de ${A[0]}` : s.adj === A.length - 1 ? `aile de ${A[A.length - 1]}` : `fond de ${A[s.adj]}`;
+function fig468() {
+  const u = url468(), { c, key, p } = plan468(), A = [SQ468.sqc0, SQ468.sqc1, SQ468.sqc2];
+  const ord = p.ok ? p.seq.map((s, i) => `pli ${i + 1} : ${nom468(s, A)} contre la butée, X = ${nb467(s.X)} mm`).join(' ; ') : 'aucun ordre sans collision';
+  const f4 = `<div class="cvbox" data-cap="La presse 60 t de l'atelier en 3D : la pièce du jour pliée pas à pas"><div class="p3d468" data-src468="${esc(u || '')}"><p>Presse plieuse Jean Perrot 60 t, outillage ${esc(POINC[key] ? POINC[key].lib : key)}, vé de ${c.V} : pose de la tôle, descente, pli, remontée, basculement. Les cotes de butée affichées sont celles de l'outil (figure 5).</p><button type="button" class="btn sm pri" data-a468="p3d">Afficher la presse en 3D</button></div></div>`;
+  const f5 = `<div class="cvbox" data-cap="La séquence de pliage de la pièce du jour, dessinée comme dans l'outil « Séquence de pliage »"><svg class="cvsvg" data-anim="sq468" viewBox="0 0 640 320" role="img" aria-label="Séquence de pliage de la pièce du jour, vue de côté"></svg><div class="cvctl">${slider('ph_sq468', 'Avancement de la séquence (déplacer = pause)', 0, 1, 0.01, cvGet('ph_sq468', 0), '')}</div><div class="anbtn">${anBtn('sq468')}</div><div class="cvnote">Ordre retenu par l'outil : ${ord}. La pièce se tient côté opérateur ; le doigt de butée recule avant que le rebord ne se lève.</div></div>`;
+  return f4 + f5;
+}
+function fix468(h) {
+  const d = dom467(h), A = [SQ468.sqc0, SQ468.sqc1, SQ468.sqc2], { p } = plan468();
+  const v3 = d.querySelector('section[data-r467="4"] #v3d'), ct = d.querySelector('section[data-r467="4"] #cv3ctl');
+  if (v3) { v3.insertAdjacentHTML('beforebegin', fig468()); v3.remove(); } if (ct) ct.remove();
+  const s4 = d.querySelector('section[data-r467="4"]');
+  if (s4 && p.ok) {
+    const h4 = [...s4.querySelectorAll('h4.et467')], e1 = h4[0], e2 = h4[1];
+    if (e1) { const pa = e1.nextElementSibling; if (pa && pa.tagName === 'P') pa.innerHTML = `Sur la fiche de réglage : vé, débit, force pour ${(1000).toLocaleString('fr-FR')} mm, et la cote de butée X de chaque pli dans l'ordre de la figure 5.`; }
+    const ey = [...s4.querySelectorAll('.ey467')], but = ey.find(x => /Butée du premier pli/.test(x.textContent));
+    if (but) but.outerHTML = p.seq.map((s, i) => ey467(`Pli ${i + 1}, ${nom468(s, A)} contre la butée : quelle cote X ?`, Math.round(s.X * 100) / 100, 'mm', 0.05)).join('');
+    if (e2) { const pa = e2.nextElementSibling; if (pa && pa.tagName === 'P') pa.innerHTML = 'Saisissez la pièce comme sur la commande de la presse, puis suivez l\'ordre des plis sur les figures 4 et 5 : la pièce se tient côté opérateur et ne touche ni le poinçon ni la butée. Contrôle : le débit de l\'outil tombe sur le vôtre.'; }
+  }
+  const s5 = d.querySelector('section[data-r467="5"]'), tb = s5 ? s5.querySelector(':scope > table') : null;
+  if (tb && !(tb.previousElementSibling && /^H4$/.test(tb.previousElementSibling.tagName))) tb.insertAdjacentHTML('beforebegin', '<h4>Les défauts fréquents</h4>');
+  return d.innerHTML;
+}
+{ const f = B467.pliage; B467.pliage = h => fix468(f(h)); }
+/* figure 4 : la page 3D ne se charge qu'à la demande (écouteur en capture) */
+window.addEventListener('click', ev => {
+  const b = ev.target && ev.target.closest && ev.target.closest('[data-a468="p3d"]'); if (!b) return; ev.preventDefault();
+  const box = b.closest('.p3d468'), u = box && box.dataset.src468; if (!u) return;
+  box.innerHTML = `<iframe class="if468" src="${u}" title="Presse plieuse 60 t en 3D : pliage de la pièce du jour" loading="lazy" allowfullscreen></iframe>`;
+}, true);
+(() => { const st = document.createElement('style'); st.id = 'st468'; st.textContent = '.p3d468{min-height:120px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.4em;padding:.6em .9em}.p3d468 p{margin:0}.if468{width:100%;height:min(70vh,520px);border:0;border-radius:6px;display:block}@media print{.p3d468 button{display:none}}'; document.head.appendChild(st); })();
+
+CHG94.unshift([V468N, '06/12/2026', 'Cours Pliage (licence) : presse 3D et séquence aux visuels actuels', [
+  ['Figure 4 : la presse 60 t Jean Perrot en 3D plie la pièce du jour (bouton « Afficher la presse en 3D »). Figure 5 : la séquence de pliage dessinée comme dans l\'outil « Séquence de pliage » (vé à 88°, doigt de butée, recul), sur la même pièce. Les cotes de butée des « Essayez » suivent l\'ordre des plis de l\'outil.', 'Cours › Pliage (licence), rubrique « À l\'atelier », étape 2 : presse 3D (pose, plis, retournement) et animation de la séquence ; étape 1 : X = 37 puis 97 mm.', ['cours', 'pliage']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (l, c, x = '') => R0.push({ grp: 'Version 468', lib: l, ok: !!c, det: c ? '' : x });
+  ok('Numéro de version V468 en tête des nouveautés', APP_VER === V468N && CHG94[0][0] === V468N, APP_VER + ' / ' + CHG94[0][0]);
+  const parc = S.parc;
+  try {
+    if (S.parc !== 'lp') V11.parcApply('lp', true);
+    const { p } = plan468(), u = url468(), d = dom467(COURS.find(x => x.id === 'pliage').html()), bad = [];
+    if (!p.ok) bad.push('séquence impossible');
+    if (!u || !/#pliage&p=60,100,40&s=1,1&q=\d[+-],\d[+-]&v=25&x=[\d.]+,[\d.]+&/.test(u)) bad.push('adresse ' + u);
+    if (d.querySelector('#v3d') || d.querySelector('#cv3ctl')) bad.push('ancienne presse encore là');
+    if (!d.querySelector('section[data-r467="4"] .p3d468[data-src468*="machines/presse/machine.html#pliage"]')) bad.push('presse 3D absente');
+    if (!d.querySelector('section[data-r467="4"] svg[data-anim="sq468"]')) bad.push('séquence de l\'outil absente');
+    const sv = ANIMS.sq468.draw(0.5); if (!sv || /aucun ordre/.test(sv) || sv.length < 1000) bad.push('dessin de la séquence vide');
+    const X = [...d.querySelectorAll('section[data-r467="4"] .ey467')].map(x => +x.dataset.ey467);
+    if (p.ok && !p.seq.every(s => X.some(x => Math.abs(x - Math.round(s.X * 100) / 100) < 1e-9))) bad.push('butées des « Essayez » ≠ plan de l\'outil');
+    if (/Butée du premier pli \(aile de 60\)/.test(d.textContent)) bad.push('ancienne butée');
+    if (!/<h4>Les défauts fréquents<\/h4>\s*<table/.test(d.querySelector('section[data-r467="5"]').innerHTML)) bad.push('titre du tableau des défauts');
+    ok('Cours Pliage (licence) : figure 4 = presse 3D de l\'atelier avec la pièce du jour, figure 5 = séquence de l\'outil, butées des « Essayez » prises dans le plan de l\'outil (' + (p.ok ? p.seq.map(s => nb467(s.X)).join(' puis ') : '?') + ' mm)', !bad.length, bad.join(' ; '));
+    const k0 = Object.keys(CV.st).join('|'); ANIMS.sq468.draw(0.3); ok('Séquence de la pièce du jour jouée sans toucher la saisie de l\'outil de l\'apprenti', Object.keys(CV.st).join('|') === k0);
+  } catch (e) { ok('Cours Pliage V468', false, String(e && e.stack || e)); }
+  finally { if (S.parc !== parc) V11.parcApply(parc, true); }
+  try {
+    const st = { t: '' }, x = new XMLHttpRequest(); x.open('GET', 'machines/presse/machine.html', false); x.send(); st.t = x.status === 200 ? x.responseText : '';
+    ok('Presse 3D : pièce lue dans l\'adresse (HP468, cotes extérieures, butées de l\'outil affichées) et 40 t choisie seulement par « #40 » en tête', !st.t || (/const HP468 = /.test(st.t) && /X = xb468\(k, st\)/.test(st.t) && /X2 = xb468\(k \+ 1, nx\)/.test(st.t) && /choose\(\/\^#40\(&\|\$\)\//.test(st.t) && /outil\(OUT\.pz, HP468\.v\)/.test(st.t)), 'page sans HP468');
+  } catch (e) { ok('Presse 3D V468', false, String(e)); }
+  return R0;
+});
+window.V468 = { v: V468N, SQ468, plan468, url468, fix468 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);

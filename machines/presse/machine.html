@@ -452,6 +452,17 @@ const SEQ = [{b:0, d:1}, {b:2, d:-1}, {b:1, d:1}]; /* pli à faire ; d = +1 : le
    Pli 1 : bord tombé de 35 derrière, 280 mm tenus devant ; pli 2 : aile de 50 du bout derrière, 265 mm tenus devant ;
    pli 3 : aile de 50 et bord tombé derrière, fond de 180 et aile relevée tenus devant. Avec un fond de 90, l'aile relevée
    touchait les leviers des mâchoires au pli 3 (contrôle de collision) : fond de 180 mm. */
+/* V468 : pièce passée dans l'adresse par un cours (#pliage&p=60,100,40&s=1,1&q=1-,0-&v=25&n=…) : ailes en mm, sens des plis,
+   ordre des plis (indice du pli, + : début de la tôle contre la butée, - : fin), vé en mm, x = butées de l'outil (affichées).
+   Ailes en cotes extérieures, ramenées à la fibre moyenne de la maquette. Sans p, la démonstration du chéneau reste. */
+const HP468 = (() => { const h = decodeURIComponent(location.hash || ''), g = k => { const m = h.match(new RegExp('[#&]' + k + '=([^&]*)')); return m ? m[1] : null; }, p = g('p'); if(!p) return null;
+  const L = p.split(',').map(Number), s = (g('s') || '').split(',').map(Number), q = (g('q') || '').split(','), v = +g('v') || 0, n = (g('n') || '').slice(0, 60);
+  if(L.length < 2 || L.length > 5 || L.some(x => !(x > 0 && x < 1500)) || s.length !== L.length - 1 || q.length !== L.length - 1) return null;
+  const sq = q.map(x => ({b:parseInt(x, 10), d:/-$/.test(x) ? -1 : 1})); if(sq.some(x => !(x.b >= 0 && x.b < L.length - 1)) || new Set(sq.map(x => x.b)).size !== sq.length) return null;
+  const xb = (g('x') || '').split(',').filter(Boolean).map(Number), ne = i => (i > 0 ? 1 : 0) + (i < L.length - 1 ? 1 : 0);
+  PIECE.L.splice(0, PIECE.L.length, ...L.map((x, i) => (x - E*1000/2*ne(i))/1000)); PIECE.s.splice(0, PIECE.s.length, ...s.map(x => x < 0 ? -1 : 1)); SEQ.splice(0, SEQ.length, ...sq);
+  return {v, n, ext:L, x:xb.length === sq.length && xb.every(x => x > 0 && x < 1500) ? xb : null}; })();
+const xb468 = (k, st) => HP468 && HP468.x ? String(HP468.x[k]).replace('.', ',') : mm(st.X);
 const ease = k => k < 0.5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2)/2, lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k)), Q0 = new THREE.Quaternion();
 function prof(al){ /* profil dans son repère : faces gauche / droite, centres des plis */
   const Rm = PIECE.ri + E/2, n = PIECE.L.length, nr = h => [-Math.sin(h), Math.cos(h)], Lf = [], Rf = [], B = [];
@@ -505,17 +516,17 @@ function setTole(key, pts, off, q, c){ const P = S.P;
   c = c || cen(pts); P.piv.position.set(0, c[1], c[0]); P.tm.position.set(-P.tW/2, -c[1], -c[0]); P.piv.quaternion.copy(q || Q0);
   P.tole.position.set(P.tx, off[0], off[1]); P.tole.visible = true; }
 const mm = x => Math.round(x*1000);
-function texte(ph, k, st){ const n = k + 1, X = mm(st.X), e = mm(E), Lb = PIECE.L.map(mm).join(' / ');
-  if(ph === 'in') return `Chéneau à 3 plis de ${mm(S.P.tW)} mm de long (ailes ${Lb} mm, tôle de ${e} mm, poinçon ${POI[OUT.pz].ref}, vé de ${mm(V)}). Les bras supports sont écartés aux bouts : inutiles pour cette pièce, ils gêneraient le retournement. On pose la tôle sur la matrice et on la pousse contre les deux doigts de la butée : X = ${X} mm pour le pli 1.`;
+function texte(ph, k, st){ const n = k + 1, X = xb468(k, st), e = mm(E), Lb = (HP468 ? HP468.ext : PIECE.L.map(mm)).join(' / ');
+  if(ph === 'in') return `${HP468 && HP468.n ? HP468.n : 'Chéneau à 3 plis'} de ${mm(S.P.tW)} mm de long (ailes ${Lb} mm, tôle de ${e} mm, poinçon ${POI[OUT.pz].ref}, vé de ${mm(V)}). Les bras supports sont écartés aux bouts : inutiles pour cette pièce, ils gêneraient le retournement. On pose la tôle sur la matrice et on la pousse contre les deux doigts de la butée : X = ${X} mm pour le pli 1.`;
   if(ph === 'desc') return `Pli ${n} : pédale de descente (à gauche) enfoncée, le coulisseau descend en vitesse rapide jusqu'au changement de vitesse.`;
   if(ph === 'pli') return `Pli ${n} : pliage à vitesse lente, le poinçon enfonce la tôle dans le vé ; les deux ailes montent, l'opérateur accompagne la pièce en la tenant par la grande partie, devant ; la butée recule pour libérer la tôle.`;
   if(ph === 'pmb') return `Pli ${n} : point mort bas (P.M.B.), pli à 90° ; maintien.`;
   if(ph === 'mont') return `Pli ${n} : pédale de montée (à droite), remontée du coulisseau au point mort haut (P.M.H.).`;
-  if(ph === 'trans'){ const nx = PRE[k + 1], X2 = mm(nx.X);
+  if(ph === 'trans'){ const nx = PRE[k + 1], X2 = xb468(k + 1, nx);
     if(st.tr.nom === 'ret') return `Retournement : on sort la pièce, on la retourne autour de sa longueur (le pli ${n + 1} est dans l'autre sens), on la repose et on la pousse contre la butée : X = ${X2} mm.`;
     if(st.tr.nom === 'demi') return `Demi-tour : on sort la pièce, on la fait pivoter d'un demi-tour à plat (les bords déjà pliés restent en haut), on la repose contre la butée : X = ${X2} mm.`;
     return `Basculement : on sort la pièce, on la bascule bout pour bout, on la repose contre la butée : X = ${X2} mm.`; }
-  return 'Pièce terminée (3 plis à 90°) : on la sort de la presse.'; }
+  return `Pièce terminée (${SEQ.length} plis à 90°) : on la sort de la presse.`; }
 function animate(now){
   if(!PRE) PRE = pre();
   const el = A.fix != null ? A.fix : (now - A.s)/1000, loop = Math.floor(el/TA); let t = el - loop*TA, i = 0;
@@ -672,7 +683,8 @@ function frame(now){
 }
 function linear(){ root.traverse(o => { if(o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mm => { mm.envMapIntensity = 0.6; if(!seen.has(mm)){ seen.add(mm); if(!mm.map && mm.color) mm.color.convertSRGBToLinear(); if(mm.emissive && !mm.map) mm.emissive.convertSRGBToLinear(); } }); }); }
 FSP149.ctx = {camera, controls, canvas};
-choose(/40/.test(location.hash) ? '40' : '60');
+choose(/^#40(&|$)/.test(location.hash) ? '40' : '60'); /* V468 : « 40 » seul en tête d'adresse (une pièce p=…,40 ne choisit plus la 40 t) */
+if(HP468 && HP468.v) outil(OUT.pz, HP468.v);
 document.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', linear));
 if(/pliage/.test(location.hash)) setTimeout(() => btnAnim.click(), 600);
 requestAnimationFrame(frame);
