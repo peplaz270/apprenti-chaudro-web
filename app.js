@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V478';
+const APP_VER = 'V479';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -43493,6 +43493,44 @@ AUDIT_ETAPES.push(au => function () {
     ok('Page de la pièce : cadre 3D sous « Votre mission » pour le Décompresseur, rien pour une pièce encore sans modèle', /class="blk p3d478" data-p478="dc"/.test(h) && h.indexOf('p3d478') > h.indexOf('Votre mission') && !/p3d478/.test(h2));
     ok('Info d\'un repère : nom, quantité, épaisseur et utilité', /Repère <b>5<\/b> : <b>Tube DN50<\/b> \(quantité 1, 2 mm\)/.test(info478('dc', 4)));
   } catch (e) { ok('Version 478 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V479 : pièces d'alternance, aperçu formateur (Pep, 06/12/2026) =====
+   Pep (capture iPhone, page « Évacuation transformée ») : « En mode formateur, je peux pas voir toutes les pièces ».
+   Cause : view418 n'affiche la fiche, le QCM et les tâches que pour la pièce choisie par le compte (« mine ») ; un formateur qui a
+   choisi une pièce en essayant voyait seulement « Terminez d'abord votre pièce en cours » sur les autres.
+   Correction : en mode Formateur (teach417), chaque pièce s'affiche en entier, en lecture seule (cur418 renvoie la pièce affichée
+   le temps de l'appel) ; boutons « fait » et « Choisir cette pièce » retirés, bandeau « Aperçu formateur ». Règle de l'apprenti
+   (une pièce à la fois) inchangée. */
+{ const v0 = view418; view418 = function () {
+    if (!teach417()) return v0.apply(this, arguments);
+    const P = pie418(S.p418) || PIE418[0], c0 = cur418; let h;
+    try { cur418 = function () { return P.id; }; h = v0.apply(this, arguments); } finally { cur418 = c0; }
+    const d = inert474(h); d.querySelectorAll('[data-a418="fait"], [data-a418="choix"]').forEach(b => b.remove());
+    d.querySelectorAll('.fb.ko').forEach(x => { if (/Terminez d'abord votre pièce/.test(x.textContent)) x.remove(); });
+    const n = IDOC474.createElement('p'); n.className = 'fb ap479'; n.innerHTML = '<b>Aperçu formateur</b> : la pièce s\'affiche en entier (fiche, QCM, tâches, ressources, 3D), en lecture seule. Les visas se donnent dans Ma classe ; chaque apprenti ne voit que la pièce qu\'il a choisie ou que vous lui ouvrez.';
+    const kt = d.querySelector('.ktiles'); if (kt) kt.before(n); else d.insertBefore(n, d.firstChild);
+    return d.innerHTML;
+  }; }
+(() => { const st = document.createElement('style'); st.id = 'st479'; st.textContent = '.pie418 .ap479{margin:10px 0;background:var(--blue-soft,#e3eef5);border-radius:8px;padding:8px 12px}'; document.head.appendChild(st); })();
+window.V479 = { v: 'V479' };
+
+CHG94.unshift(['V479', '06/12/2026', 'Pièces d\'alternance : aperçu formateur', [
+  ['En mode Formateur, chaque pièce d\'alternance s\'affiche en entier (fiche, QCM, tâches, ressources, 3D), même si vous avez choisi une autre pièce en essayant ; lecture seule, bandeau « Aperçu formateur ». Les apprentis gardent la règle d\'une pièce à la fois.', 'Mode Formateur › Ma formation › Pièces d\'alternance › ouvrir deux pièces différentes : tout s\'affiche.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 479', lib, ok: !!c, det: det || '' });
+  const e0 = S.el417, p0 = S.p418, c0 = cur418;
+  try {
+    S.el417 = 0; cur418 = function () { return 'cdc'; }; S.p418 = 'et';
+    const h = view418(), cd = cur418;
+    ok('Formateur : une pièce autre que la pièce choisie s\'affiche en entier (tâches, aperçu), sans « Terminez d\'abord » ni bouton « fait »', canT417() ? (/Aperçu formateur/.test(h) && /class="t418/.test(h) && !/Terminez d'abord votre pièce/.test(h) && !/data-a418="fait"/.test(h) && !/data-a418="choix"/.test(h)) : true, canT417() ? '' : 'banc sans mode formateur');
+    ok('Formateur : la règle de l\'apprenti reste en place après l\'aperçu (cur418 rendu)', cd === cur418);
+    S.el417 = 1; const h2 = view418();
+    ok('Apprenti : une pièce non choisie garde « Terminez d\'abord votre pièce en cours » et n\'affiche pas les tâches', /Terminez d'abord votre pièce/.test(h2) && !/class="t418/.test(h2) && !/Aperçu formateur/.test(h2));
+  } catch (e) { ok('Version 479 : exception', false, String(e)); }
+  finally { S.el417 = e0; S.p418 = p0; cur418 = c0; }
   return R0;
 });
 
