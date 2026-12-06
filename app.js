@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V472';
+const APP_VER = 'V473';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -42592,6 +42592,83 @@ AUDIT_ETAPES.push(au => function () {
   return R0;
 });
 window.V472 = { v: V472N, FIG472, G472 };
+
+/* ===== V473 : ordre logique des modules et robot de Terminale en découverte (Pep, 06/12/2026) =====
+   Licence : chaque période listée dans l'ordre réel des journées ; Arc passe en P2 (avant Électrodes),
+   Cordons d'angle en P3 (avant Défauts), Risques en P4 (sa première séance, le 02/04/2027).
+   Seconde (matière TM) : Manutention en premier, Matières avant Débit, Plier-rouler après Développés.
+   Terminale : Métallurgie avant DMOS, Levage avant Robot (matière PR). Première inchangée (Pep : on soude dès la Seconde).
+   Robot (bt_robot) : découverte sans programmation (Pep : la programmation se voit en BTS, licence ou MC). */
+const ORD473 = {
+  P1: ['plans', 'anglais', 'concept', 'maths', 'statique', 'cotation', 'chiffrage', 'bases', 'aerer'],
+  P2: ['prepa', 'poutre', 'reseaux', 'metaux', 'procsoud', 'arc', 'electrodes', 'poteau', 'qualite', 'reseaux2'],
+  P3: ['anglais2', 'joints', 'platine', 'eco', 'metallo', 'deform', 'soudure'],
+  P4: ['decoupe', 'defauts', 'anglais3', 'pliage', 'risques'],
+  P5: ['tracage', 'cnd', 'formage', 'implantation']
+};
+const BAC473 = [
+  ['b2_manut', 'b2_mesure', 'b2_outils', 'b2_usinage', 'b2_matiere', 'b2_debit', 'b2_former', 'b2_assemb', 'b2_cn'],
+  ['bt_metallo', 'bt_dmos'],
+  ['bt_levage', 'bt_robot']
+];
+const BT473 = {"id": "bt_robot", "pj": "<p><b>Le robot de soudage Yaskawa AR1440 de l'atelier</b>, dans sa cellule avec sa baie YRC1000 et son positionneur : vous découvrez ce qu'il fait, comment le formateur lui apprend un cordon et les règles de sécurité de la cellule. La programmation du robot n'est pas au programme du Bac pro : elle se voit en BTS, en licence ou en mention complémentaire.</p><p>À la fin de la séance, vous rendez une fiche de découverte : les éléments de la cellule, ses sécurités, les étapes de l'apprentissage observé et votre avis sur une pièce adaptée ou non au robot.</p>", "pjEls": [4], "pj2": [5], "drop": [0, 2, 3, 10, 21, 31, 33, 34, 38, 43], "savoir": [{"t": "1. Ce que fait un robot", "els": [7, 8], "ey": [{"q": "La pièce est posée 5 mm plus loin que d'habitude. Sans capteur de suivi de joint, que fait le robot ?", "type": "qcm", "opts": ["Il corrige seul sa trajectoire", "Il s'arrête et affiche le décalage", "Il suit ses points, à côté du joint"], "ok": 2}]}, {"t": "2. La sécurité de la cellule", "els": [16], "ey": [{"q": "Le robot est en mode automatique et un fil reste accroché à la torche. Que faites-vous ?", "type": "qcm", "opts": ["Vous entrez le décrocher pendant que le robot attend", "Vous arrêtez le cycle et appelez une personne formée", "Vous ouvrez la porte pour mieux voir le fil"], "ok": 1}]}, {"t": "3. Les réglages de la torche et le TCP", "els": [15, 18], "ey": [{"q": "Après un choc, la torche penche de 2° (tan 2° ≈ 0,035). Avec 250 mm entre le pivot et le bout du fil, de combien le fil manque-t-il le joint ?", "type": "num", "expr": "250 * 0.035", "val": 8.75, "unit": "mm", "tol": 0.15}]}, {"t": "4. Préparer une pièce pour le robot", "els": [20], "ey": [{"q": "Le jeu varie de 0 à 3 mm d'une pièce à l'autre. Que corrigez-vous ?", "type": "qcm", "opts": ["La trajectoire, à chaque nouvelle pièce", "La préparation : débit et pointage sur gabarit", "La vitesse de soudage écrite dans le DMOS"], "ok": 1}]}], "methode": [{"t": "Comment on apprend un cordon au robot (à observer)", "els": [12, 13]}], "atIntro": "<p>En binôme, avec le formateur pour la partie au robot. Vous observez : seule une personne formée et autorisée conduit le robot. Chaque étape se termine par un contrôle.</p>", "etapes": [{"t": "Repérer la cellule", "min": 20, "html": "<p>Dans la cellule robot en 3D, puis devant la vraie cellule si elle est libre, repérez et nommez : le bras à six axes, la torche, le positionneur, la baie YRC1000, le pendant d'apprentissage, les barrières, la porte et les arrêts d'urgence. Contrôle : vous savez montrer chaque arrêt d'urgence et dire quand la porte peut s'ouvrir.</p><p><button type=\"button\" class=\"chipb\" data-a421=\"mach\" data-k=\"robot\">🛠 Cellule robot en 3D</button></p>"}, {"t": "Observer un apprentissage", "min": 25, "html": "<p>Au robot, le formateur apprend un cordon droit à vitesse réduite, le pendant en main. Notez dans l'ordre : la pose de la pièce sur son montage, les points enregistrés, le test à vide en pas à pas, puis la pièce d'essai et son contrôle. Si la cellule n'est pas libre, suivez le cycle « Cordon » de la cellule robot en 3D. Contrôle : personne n'est dans la cellule en mode automatique, et vos notes suivent l'ordre du cycle.</p>"}, {"t": "Comparer avec le soudage à la main", "min": 15, "html": "<p>Avec l'outil Réglages de soudage ou le DMOS interactif, relevez les paramètres du cordon observé : ce sont ceux du DMOS, au robot comme à la main. Calculez le temps d'arc. Contrôle : la vitesse vient du DMOS, elle n'est pas augmentée pour gagner du temps.</p>", "els": [17], "ey": [{"q": "Cordon de 300 mm soudé à 50 cm/min : combien de secondes d'arc ?", "type": "num", "expr": "300 / 500 * 60", "val": 36, "unit": "s", "tol": 0.5}]}, {"t": "Juger une pièce", "min": 10, "html": "<p>Prenez une pièce de l'atelier (le support d'outillage du robot, ou une pièce de votre entreprise) et dites si elle peut passer au robot : jeu constant, accès de la torche, nombre de pièces. Contrôle : chaque avis cite une exigence du tableau « Préparer une pièce pour le robot ».</p>"}, {"t": "Rendre", "min": 10, "html": "<p>La fiche de découverte : éléments de la cellule, sécurités, étapes de l'apprentissage observé, temps d'arc, et votre avis sur la pièce.</p>"}], "exos": [], "cas": [40], "atel": [27, 29], "pieges": [23, 25], "plus": [36], "src": [41]};
+const G473 = { ok: false };
+window.V473 = G473;
+(() => {
+  try {
+    /* licence : listes des périodes puis ORDER */
+    const all0 = PERIODES.filter(p => p[3]).flatMap(p => p[3]).slice().sort().join();
+    const all1 = Object.values(ORD473).flat().slice().sort().join();
+    if (all0 !== all1) { G473.err = 'modules licence différents'; return; }
+    PERIODES.forEach(p => { const L = ORD473[p[0]]; if (L && p[3]) p[3].splice(0, p[3].length, ...L); });
+    ORDER.splice(0, ORDER.length, ...PERIODES.filter(p => p[3]).flatMap(p => p[3]));
+    /* Bac pro : chaque groupe reprend les places de ses modules, dans l'ordre voulu */
+    const B = V11.BACM;
+    BAC473.forEach(ids => { const mods = ids.map(id => B.find(M => M.id === id)); if (mods.some(m => !m)) return; const pos = mods.map(m => B.indexOf(m)).sort((a, b) => a - b); pos.forEach((p, k) => { B[p] = mods[k]; }); });
+    const pb = PARC.find(p => p.id === 'bac');
+    if (pb && pb.ans) pb.ans.forEach((a, y) => { a[2] = B.filter(M => +M.y === y).map(M => `${M.id}:${M.n}:${M.b}`).join(' '); });
+    const ord = B.map(M => M.id), srt = P => Object.values(P || {}).forEach(L => { if (Array.isArray(L)) L.sort((a, b) => (ord.indexOf(a) + 1 || 1e4) - (ord.indexOf(b) + 1 || 1e4)); });
+    srt(PRO99); srt(YR459[1] && YR459[1].PRO); srt(YR459[2] && YR459[2].PRO);
+    const re = (o, n) => { Object.keys(o).forEach(k => delete o[k]); Object.assign(o, n); };
+    re(P99, plan99()); re(P459[1], plan459(1)); re(P459[2], plan459(2));
+    /* robot de Terminale : découverte */
+    const T = 'Tle · Découvrir le robot de soudage', M = B.find(x => x.id === 'bt_robot'), C = COURS.find(x => x.id === 'bt_robot');
+    if (M) M.titre = T; if (C) C.titre = T;
+    if (BT473) GAB471.bt_robot = BT473;
+    const NQ = [['En mode automatique, entrer dans la cellule du robot :', ['est permis avec le pendant en main', 'est interdit à toute personne', 'est permis à vitesse réduite'], 1, 'Personne dans la cellule en mode automatique.'],
+      ['Une pièce convient au robot si :', ['elle est faite à l\'unité', 'son jeu change d\'une pièce à l\'autre', 'son jeu est constant et la torche y accède'], 2, 'Le robot ne s\'adapte pas : la préparation fait la qualité.']];
+    const swapQ = L => (L || []).forEach(q => { if (!Array.isArray(q)) return; const k = /^ARCON sert/.test(q[0]) ? 0 : /^MOVC correspond/.test(q[0]) ? 1 : -1; if (k >= 0) q.splice(0, q.length, NQ[k][0], NQ[k][1].slice(), NQ[k][2], NQ[k][3]); });
+    swapQ(PEDA.bt_robot && PEDA.bt_robot.q); swapQ(M && M.q);
+    G473.ok = true;
+  } catch (e) { G473.err = String(e); }
+})();
+{ const g1 = gab471; gab471 = function (id, h, S) { if (id === 'bt_robot') h = String(h).replace(/\s*\(voir\s*«\s*À l'atelier\s*»\s*plus bas\)/, ''); return g1(id, h, S); }; }
+
+CHG94.unshift(['V473', '06/12/2026', 'Modules dans un ordre logique ; robot de Terminale en découverte', [
+  ['Licence : chaque période suit l\'ordre réel des journées. Arc passe en P2 avant Électrodes, Cordons d\'angle en P3 avant Défauts, Risques chantier en P4 (sa première séance, le 02/04/2027).', 'Ouvrir Ma formation › Parcours de l\'année et lire P2 à P4.', ['parcours']],
+  ['Seconde : Manutentionner sans se blesser vient en premier en technologie (30/09), Aciers, inox, alu avant Les machines de débit, Plier, rouler, cintrer après Premiers développés.', 'Ma formation › Seconde : dates de la colonne « Séance prévue ».', null],
+  ['Terminale : Métallurgie avant DMOS, Préparer un levage avant le robot. Première inchangée.', null, null],
+  ['« Programmer un robot de soudage » devient « Découvrir le robot de soudage » : cellule, sécurité, apprentissage observé, pièce adaptée ; plus de programmation (vue en BTS, licence ou MC). Deux questions d\'évaluation sur ARCON et MOVC remplacées.', 'Ouvrir le cours robot de Terminale.', ['cours', 'bt_robot']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 473', lib, ok: !!c, det: det || '' });
+  try {
+    ok('Ordre monté sans erreur', G473.ok, G473.err);
+    ok('Licence : périodes et ORDER dans le nouvel ordre', Object.entries(ORD473).every(([k, L]) => (PERIODES.find(p => p[0] === k) || [])[3].join() === L.join()) && ORDER.join() === Object.values(ORD473).flat().join());
+    const J = jours42(), f = {}; J.forEach(j => (j.mods || []).forEach(id => { if (!f[id]) f[id] = j.d; }));
+    ok('Licence : chaque période listée dans l\'ordre des dates', Object.values(ORD473).every(L => L.every((id, i) => !i || !f[id] || !f[L[i - 1]] || f[L[i - 1]] <= f[id])));
+    ok('Licence : Arc avant Électrodes, Cordons d\'angle avant Défauts, Métaux avant Métallurgie', f.arc <= f.electrodes && f.soudure < f.defauts && f.metaux < f.metallo, `${f.arc} ${f.electrodes} ${f.soudure} ${f.defauts}`);
+    ok('Licence : Risques rangé dans la période de sa première séance', (() => { const p = J.find(j => (j.mods || []).includes('risques')); return p && ORD473[p.per] && ORD473[p.per].includes('risques'); })());
+    const m = P99.mod, t = P459[2].mod;
+    ok('Seconde : Manutention avant Mesurer, Matières avant Débit, Développés avant Plier', m.b2_manut.s.d < m.b2_mesure.s.d && m.b2_matiere.s.d < m.b2_debit.s.d && m.b2_dev.s.d < m.b2_former.s.d);
+    ok('Terminale : Métallurgie avant DMOS, Levage avant Robot', t.bt_metallo.s.d < t.bt_dmos.s.d && t.bt_levage.s.d < t.bt_robot.s.d);
+    const pb = PARC.find(p => p.id === 'bac'), s0 = pb.ans[0][2];
+    ok('Parcours Bac pro suit le nouvel ordre', s0.indexOf('b2_manut') < s0.indexOf('b2_mesure') && pb.ans.every((a, y) => a[2] === V11.BACM.filter(M => +M.y === y).map(M => `${M.id}:${M.n}:${M.b}`).join(' ')));
+    const C = COURS.find(x => x.id === 'bt_robot'), Q = (PEDA.bt_robot.q || []).map(q => q[0]).join(' ');
+    ok('Robot de Terminale : découverte, sans question de programmation', /Découvrir le robot/.test(C.titre) && !/ARCON|MOVC/.test(Q) && GAB471.bt_robot && GAB471.bt_robot.drop.includes(21) && GAB471.bt_robot.etapes.length === 5);
+  } catch (e) { ok('Version 473 : exception', false, String(e)); }
+  return R0;
+});
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
