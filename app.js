@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V480';
+const APP_VER = 'V481';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -43566,6 +43566,99 @@ AUDIT_ETAPES.push(au => function () {
     ok('Éclaté : la bride descend, les autres repères montent ou s\'écartent sur le côté', D.parts.every(p => /bride/i.test(p.nom) ? p.ex[1] < 0 : (p.ex[1] >= 0 || Math.abs(p.ex[0]) > 0)));
     ok('Info d\'un repère : nom, quantité, épaisseur et utilité', /Repère <b>5<\/b> : <b>Tube DN50<\/b> \(quantité 1, 2 mm\)/.test(info478('dc', 3)));
   } catch (e) { ok('Version 480 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V481 : pièces d'alternance en 3D, lot Terminale 1 : Corps de chauffe et Intersection murale (Pep, 06/12/2026) =====
+   Pep : « Oui continue sur le même principe ». Cotes relevées sur « Plans TP › Brasero › Corps de chauffe » (4 feuilles) et
+   « S-TCI-Té 90° 180-130 » (7 feuilles), rendues dans _outils/out/v481 (privé). Brides en dernier (règle V480).
+   Nouvelles formes : disc (disque ou couronne percée), tarc (tube cintré en arc horizontal), box, poly (profil extrudé),
+   multi (plusieurs formes réunies en un repère, avec rotations), shell avec secteur (a0, a1 en degrés). */
+Object.assign(geo478, {
+  disc(g) { const s = new THREE.Shape(); s.absarc(0, 0, g.R, 0, Math.PI * 2, false); if (g.r) { const h = new THREE.Path(); h.absarc(0, 0, g.r, 0, Math.PI * 2, true); s.holes.push(h); }
+    for (let k = 0; k < (g.hn || 0); k++) { const a = (g.ha || 0) + k * 2 * Math.PI / g.hn, h = new THREE.Path(); h.absarc(g.hd / 2 * Math.cos(a), g.hd / 2 * Math.sin(a), g.hr || 5, 0, Math.PI * 2, true); s.holes.push(h); }
+    const e = new THREE.ExtrudeGeometry(s, { depth: g.ep, bevelEnabled: false, curveSegments: 48 }); e.rotateX(-Math.PI / 2); return e; },
+  tarc(g) { const t = new THREE.TorusGeometry(g.R, g.r, 14, 96, (g.a1 - g.a0) * Math.PI / 180); t.rotateX(Math.PI / 2); t.rotateY(-g.a0 * Math.PI / 180); return t; },
+  box(g) { return new THREE.BoxGeometry(g.w, g.h, g.d); },
+  poly(g) { const s = new THREE.Shape(); g.pts.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); const e = new THREE.ExtrudeGeometry(s, { depth: g.ep, bevelEnabled: false }); e.translate(0, 0, -g.ep / 2); return e; },
+  multi(g) {
+    const P = []; g.items.forEach(it => { let q = geo478[it.g.t](it.g); if (q.index) q = q.toNonIndexed(); if (it.rx) q.rotateX(it.rx * Math.PI / 180); if (it.rz) q.rotateZ(it.rz * Math.PI / 180); if (it.ry) q.rotateY(it.ry * Math.PI / 180); if (it.at) q.translate(it.at[0], it.at[1], it.at[2]); P.push(...q.attributes.position.array); });
+    const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); m.computeVertexNormals(); return m;
+  }
+});
+{ const s0 = geo478.shell; geo478.shell = function (g) { if (g.a0 === undefined) return s0(g); const p = [[g.r1 - g.ep, 0], [g.r1, 0], [g.r2, g.h], [g.r2 - g.ep, g.h], [g.r1 - g.ep, 0]].map(([x, y]) => new THREE.Vector2(x, y)); return new THREE.LatheGeometry(p, 64, g.a0 * Math.PI / 180, (g.a1 - g.a0) * Math.PI / 180); }; }
+const one481 = (g, o) => ({ t: 'multi', items: [Object.assign({ g }, o)] });
+/* ----- Corps de chauffe du brasero (plans du 02/04/2024) : de la plaque de cuisson vers le dessous, puis les rapports ----- */
+const SUPP481 = [-60, 0, 60].map(a => ({ g: { t: 'box', w: 192, h: 50, d: 6 }, at: [480 * Math.cos(a * Math.PI / 180), 184, -480 * Math.sin(a * Math.PI / 180)], ry: a }));
+const FOND481 = [-65, 65].map(a => ({ g: { t: 'disc', R: 16.5, ep: 2 }, rx: 90, ry: a, at: [560 * Math.cos(a * Math.PI / 180), 192, -560 * Math.sin(a * Math.PI / 180)] }));
+P3D478.cdc = {
+  note: 'Aux cotes des plans « Corps de chauffe » (4 feuilles A3) : plaque Ø 950 / 450, ceinture de 56, virole Ø 448 × 50, tronc de cône de 188, hauteurs 194, 215 et 224. Ordre proposé par Claude : la plaque de cuisson sert de base, on monte dessous puis les pièces rapportées. Simplifications : lunules de la virole, découpes des plaques 2 et 5 et formes des supports non dessinées.',
+  parts: [
+    { rep: '4', nom: 'Plaque de cuisson', q: 1, ep: '6 mm', role: 'Surface de cuisson Ø 950, percée Ø 450 au centre pour le foyer ; pièce de base du montage, retournée sur le marbre.',
+      g: { t: 'disc', R: 475, r: 225, ep: 6 }, at: [0, 194, 0], ex: [0, 0, 0] },
+    { rep: '1.1', nom: 'Demi-ceinture gauche', q: 1, ep: '6 mm', role: 'Cercle extérieur de 56 de haut qui ceinture la plaque et la raidit ; la plaque arrive à 15 du haut.',
+      g: { t: 'shell', r1: 487, r2: 487, ep: 6, h: 56, a0: 180, a1: 360 }, at: [0, 159, 0], ex: [-160, 80, 0] },
+    { rep: '1.2', nom: 'Demi-ceinture droite', q: 1, ep: '6 mm', role: 'Seconde moitié de la ceinture, soudée bout à bout à la première autour de la plaque.',
+      g: { t: 'shell', r1: 487, r2: 487, ep: 6, h: 56, a0: 0, a1: 180 }, at: [0, 159, 0], ex: [160, 80, 0] },
+    { rep: '9', nom: 'Virole intérieur corps', q: 1, ep: '6 mm', role: 'Virole Ø 448 posée dans le trou de la plaque ; elle dépasse de 24 au-dessus et retient les braises (ses lunules laissent passer l\'air).',
+      g: { t: 'shell', r1: 224, r2: 224, ep: 6, h: 50 }, at: [0, 174, 0], ex: [0, 220, 0] },
+    { rep: '8.1', nom: 'Demi-tronc de cône (1)', q: 2, ep: '2 mm', role: 'Foyer en entonnoir sous la plaque : il descend sur 188 vers le disque de raccordement.',
+      g: { t: 'shell', r1: 125, r2: 225, ep: 2, h: 188, a0: 0, a1: 180 }, at: [0, 6, 0], ex: [140, -80, 0] },
+    { rep: '8.1', nom: 'Demi-tronc de cône (2)', q: 2, ep: '2 mm', role: 'Seconde moitié du tronc de cône, soudée bord à bord à la première.',
+      g: { t: 'shell', r1: 125, r2: 225, ep: 2, h: 188, a0: 180, a1: 360 }, at: [0, 6, 0], ex: [-140, -80, 0] },
+    { rep: '5', nom: 'Plaque intermédiaire', q: 1, ep: '6 mm', role: 'Grille Ø 400 posée dans le cône : elle porte le bois et laisse tomber les cendres par ses lumières.',
+      g: { t: 'disc', R: 197, r: 17.5, ep: 6 }, at: [0, 141, 0], ex: [0, -160, 0] },
+    { rep: '2', nom: 'Disque de raccordement', q: 1, ep: '6 mm', role: 'Disque Ø 250 qui ferme le bas du cône et relie le corps de chauffe au socle.',
+      g: { t: 'disc', R: 125, r: 10, ep: 6 }, at: [0, 0, 0], ex: [0, -240, 0] },
+    { rep: '6', nom: 'Supports main courante (3)', q: 3, ep: '6 mm', role: 'Trois pattes à 60° soudées sous la plaque et sur la ceinture ; leur encoche R 17 reçoit le tube de la main courante.',
+      g: { t: 'multi', items: SUPP481 }, at: [0, 0, 0], ex: [140, -40, 0] },
+    { rep: '3.2', nom: 'Tube main courante', q: 1, ep: 'Ø 33,7', role: 'Tube cintré à R 560 sur 130° : on saisit le brasero sans toucher la plaque chaude.',
+      g: { t: 'tarc', R: 560, r: 16.85, a0: -65, a1: 65 }, at: [0, 192, 0], ex: [260, 0, 0] },
+    { rep: '3.1', nom: 'Fonds main courante (2)', q: 2, ep: '2 mm', role: 'Deux pastilles Ø 33 qui ferment les bouts du tube.',
+      g: { t: 'multi', items: FOND481 }, at: [0, 0, 0], ex: [320, 0, 0] },
+    { rep: '7.1', nom: 'Fixation ceinture', q: 1, ep: '6 mm', role: 'Plaque de 100 × 56 soudée contre la ceinture : base du support de potence.',
+      g: one481({ t: 'box', w: 6, h: 56, d: 100 }, { at: [-490, 187, 0] }), at: [0, 0, 0], ex: [-180, 0, 0] },
+    { rep: '7.2', nom: 'Fixation potence', q: 1, ep: '6 mm', role: 'Plaque de 150 × 100 à lumière : la potence s\'y boulonne et se règle le long de la lumière.',
+      g: one481({ t: 'box', w: 150, h: 6, d: 100 }, { at: [-568, 212, 0] }), at: [0, 0, 0], ex: [-260, 60, 0] },
+    { rep: '7.3', nom: 'Goussets support potence (2)', q: 2, ep: '6 mm', role: 'Deux goussets de 155 qui raidissent la fixation de potence sous son poids.',
+      g: { t: 'multi', items: [-47, 47].map(z => ({ g: { t: 'poly', pts: [[0, 0], [0, 56], [-155, 56], [-155, 31]], ep: 6 }, at: [-493, 153, z] })) }, at: [0, 0, 0], ex: [-260, -40, 0] }
+  ]
+};
+/* ----- Intersection murale : té 90° 180-130 (plans du 06/12/2023) ----- */
+P3D478.te = {
+  note: 'Aux cotes des plans « S-TCI-Té 90° 180-130 » (7 feuilles A3) : conduite Ø 180 de 300 entre brides, piquage Ø 130 d\'axe à 170, face à 200 de l\'axe, brides de 6. Ordre : les deux cylindres, le support mural, puis les trois brides en dernier pour rattraper les cotes. Support mural relevé sur la vue de dessus (L de 124 × 140, haut 151) ; trous en trou de serrure non dessinés.',
+  parts: [
+    { rep: '1', nom: 'Cylindre pénétré Ø 180', q: 1, ep: '1,5 mm', role: 'Conduite principale Ø 180, percée Ø 131 sur le côté pour le piquage ; pièce de base du té.',
+      g: { t: 'cylHole', ro: 90, ri: 88.5, h: 294, hy: 167, hr: 65.5, ha: Math.PI }, at: [0, 3, 0], ex: [0, 0, 0] },
+    { rep: '2', nom: 'Cylindre pénétrant Ø 130', q: 1, ep: '1,5 mm', role: 'Piquage Ø 130 à 90°, découpé en selle sur la conduite et soudé tout autour.',
+      g: one481({ t: 'saddle', ro: 65, ri: 63.5, Rc: 88.5, x1: 197 }, { ry: 180 }), at: [0, 170, 0], ex: [-200, 0, 0] },
+    { rep: '6', nom: 'Support mural', q: 1, ep: '1,5 mm', role: 'Équerre pliée vissée au mur par ses trous en trou de serrure : elle porte le té à 140 du mur.',
+      g: { t: 'multi', items: [{ g: { t: 'box', w: 124, h: 151, d: 1.5 }, at: [62, 154.5, -140.75] }, { g: { t: 'box', w: 1.5, h: 151, d: 140 }, at: [90.75, 154.5, -70] }] }, at: [0, 0, 0], ex: [120, 0, -120] },
+    { rep: '3', nom: 'Bride 131-180 (4 trous)', q: 1, ep: '6 mm', role: 'Bride du piquage, 4 trous Ø 10 sur Ø 155 ; posée en dernier pour rattraper la cote de 200.',
+      g: one481({ t: 'disc', R: 90, r: 65.5, ep: 6, hn: 4, hd: 155, hr: 5 }, { rz: 90, at: [-194, 0, 0] }), at: [0, 170, 0], ex: [-320, 0, 0] },
+    { rep: '4', nom: 'Bride 181-235 (6 trous)', q: 1, ep: '6 mm', role: 'Bride du haut, 6 trous Ø 10 sur Ø 205 ; posée en dernier pour tenir les 300 et le parallélisme (1 par rapport à A).',
+      g: { t: 'disc', R: 117.5, r: 90.5, ep: 6, hn: 6, hd: 205, hr: 5 }, at: [0, 294, 0], ex: [0, 160, 0] },
+    { rep: '5', nom: 'Bride 181-235 (8 trous)', q: 1, ep: '6 mm', role: 'Bride du bas, 8 trous Ø 10 sur Ø 205 ; son dessous est la référence A.',
+      g: { t: 'disc', R: 117.5, r: 90.5, ep: 6, hn: 8, hd: 205, hr: 5 }, at: [0, 0, 0], ex: [0, -160, 0] }
+  ]
+};
+window.V481 = { v: 'V481' };
+
+CHG94.unshift(['V481', '06/12/2026', 'Pièces d\'alternance en 3D : Corps de chauffe et Intersection murale', [
+  ['Deux pièces de Terminale de plus en 3D, avec éclaté et montage pas à pas : le Corps de chauffe du brasero (14 repères, de la plaque de cuisson à la fixation de potence) et l\'Intersection murale té 90° (6 repères, les trois brides en dernier).', 'Pièces d\'alternance › Corps de chauffe, puis Intersection murale : afficher la 3D, éclaté, montage pas à pas.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 481', lib, ok: !!c, det: det || '' });
+  try {
+    const bx = id => new THREE.Box3().setFromObject(build478(id)), b1 = bx('cdc'), G = build478('cdc'), pl = new THREE.Box3().setFromObject(G.children[0]), ce = new THREE.Box3().setFromObject(G.children[1]);
+    ok('Corps de chauffe 3D : 14 repères, bas à 0, haut de la virole à 224, plaque Ø 950 à 194, ceinture jusqu\'à 215', P3D478.cdc.parts.length === 14 && Math.abs(b1.min.y) < 0.5 && Math.abs(b1.max.y - 224) < 0.6 && Math.abs(pl.min.y - 194) < 0.5 && Math.abs(pl.max.x - 475) < 1 && Math.abs(ce.max.y - 215) < 0.5, `${b1.min.y.toFixed(1)}…${b1.max.y.toFixed(1)}`);
+    const b2 = bx('te'), T = build478('te'), br3 = new THREE.Box3().setFromObject(T.children[3]);
+    ok('Intersection 3D : 300 entre brides, Ø 235, face de la bride du piquage à 200 de l\'axe', Math.abs(b2.min.y) < 0.5 && Math.abs(b2.max.y - 300) < 0.5 && Math.abs(b2.max.z - 117.5) < 1.5 && Math.abs(br3.min.x + 200) < 0.6, `${b2.min.y.toFixed(1)}…${b2.max.y.toFixed(1)} ; bride piquage x ${br3.min.x.toFixed(1)}`);
+    ok('Intersection : les trois brides se montent en dernier', P3D478.te.parts.slice(-3).every(p => /Bride/.test(p.nom)) && !P3D478.te.parts.slice(0, -3).some(p => /Bride/.test(p.nom)));
+    ok('Corps de chauffe et Intersection : chaque repère a son utilité, sa quantité et son épaisseur', ['cdc', 'te'].every(id => P3D478[id].parts.every(p => p.role.length > 30 && p.q && p.ep && p.ex)));
+    const e0 = S.p418; S.p418 = 'cdc'; const h = view418(); S.p418 = 'te'; const h2 = view418(); S.p418 = e0;
+    ok('Pages du Corps de chauffe et de l\'Intersection : cadre 3D présent', /data-p478="cdc"/.test(h) && /data-p478="te"/.test(h2));
+  } catch (e) { ok('Version 481 : exception', false, String(e)); }
   return R0;
 });
 
