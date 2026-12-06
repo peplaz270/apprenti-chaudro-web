@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V491';
+const APP_VER = 'V492';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -44748,6 +44748,135 @@ AUDIT_ETAPES.push(au => function () {
     const e0 = S.p418; S.p418 = 'te'; const h = view418(); S.p418 = 'sp'; const h2 = view418(); S.p418 = e0;
     ok('Pages : bouton « Fonctionnement » dans la vue 3D du té ; rien sur le Socle et potence (sans 3D)', /data-a491="fn"/.test(h) && !/data-a491/.test(h2));
   } catch (e) { ok('Version 491 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V492 : Socle et potence du brasero-plancha en 3D d'après les plans, et son fonctionnement (Pep, 06/12/2026) =====
+   Pep : « fait en fonction des ressources présente sur google drive > boulot dino v2 ». Aucun STEP du socle ni de la potence dans
+   ce dossier : la 3D suit « Brasero complet.Pdf » (15 feuilles A3, 11/09/2025, potence à 4 trous : axe Ø 12, tubes Ø 23, 35, 62),
+   rendu dans _outils/out/v492 (privé : le cartouche porte un nom d'auteur). Le corrigé du dossier n'a pas été ouvert.
+   Cotes relevées : socle 450 × 400 × 550, découpe du dessus R 50 / R 80-90 / Ø 12 (feuille 4) ; étagères 445 × 400, rebords 30,
+   dessus à 80 et à 355 ; virole support cendrier R 96 int, h 30 ; cendrier Ø 189 × 120 + fond ; bras de potence : bords R 680,
+   base 125, pointe R 20 ; axe à (565,64 ; 648,56) depuis le bord de la base, tubes à (360,02 ; 554,22), (200,35 ; 402,47),
+   (98,88 ; 211,51) ; écartement 88 ; platine de fixation 112 × 156, lumière 80 ; platine support treuil 88 × 119, lumière 95.
+   Estimé : poulie Ø 40 × 20 (pièce du commerce) ; découpes décoratives (flammes) des flancs non dessinées.
+   Fonctionnement (FN491.sp) : le corps de chauffe du STEP (V482) posé sur le socle, en transparence ; potence à sa place sur la
+   fixation du corps de chauffe (lumière de 80 mm poussée vers le centre) ; cendres qui tombent par la découpe du dessus du socle dans
+   le cendrier, air qui entre par l'avant du socle ; marmite (schématique) levée au treuil (schématique) par la poulie. */
+const SP492 = { W: 450, D: 400, H: 550, e: 2, sh: [80, 355], cz: 477, PX: 430, PZ: 0, base: -62.5,
+  hole: [[565.64, 648.56, 6], [360.02, 554.22, 11.5], [200.35, 402.47, 17.5], [98.88, 211.51, 31]], tube: [[360.02, 554.22, 10.6], [200.35, 402.47, 16.85], [98.88, 211.51, 30.15]] };
+Object.assign(geo478, {
+  /* dessus du socle : plaque 450 × 400 percée de 3 lumières en arc sur R 50 (largeur 20), 3 sur R 85 (largeur 10, décalées de 60°), trou Ø 12 */
+  top492(g) {
+    const s = new THREE.Shape(), w = g.w / 2, d = g.d / 2; s.moveTo(-w, -d); s.lineTo(w, -d); s.lineTo(w, d); s.lineTo(-w, d); s.lineTo(-w, -d);
+    const slot = (R, hw, a0, a1) => { const h = new THREE.Path(), r = a => [R * Math.cos(a), R * Math.sin(a)], A0 = a0 * Math.PI / 180, A1 = a1 * Math.PI / 180;
+      h.absarc(0, 0, R + hw, A0, A1, false); const e = r(A1); h.absarc(e[0], e[1], hw, A1, A1 + Math.PI, false); h.absarc(0, 0, R - hw, A1, A0, true); const b = r(A0); h.absarc(b[0], b[1], hw, A0 + Math.PI, A0 + 2 * Math.PI, false); s.holes.push(h); };
+    for (let k = 0; k < 3; k++) { slot(50, 10, k * 120 + 10, k * 120 + 70); slot(85, 5, k * 120 + 70, k * 120 + 130); }
+    const c = new THREE.Path(); c.absarc(0, 0, 6, 0, Math.PI * 2, true); s.holes.push(c);
+    const e = new THREE.ExtrudeGeometry(s, { depth: g.ep, bevelEnabled: false, curveSegments: 40 }); e.rotateX(-Math.PI / 2); return e;
+  },
+  /* bras de potence : croissant entre deux arcs R 680 (centres à 680 et 805 du bord de la base), pointe arrondie R 20 autour de l'axe ; trous */
+  bras492(g) {
+    const A = [680, 0], B = [805, 0], C = [565.64, 648.56], R = 680, s = new THREE.Shape(), ang = (o, p) => Math.atan2(p[1] - o[1], p[0] - o[0]);
+    const tA = ang(A, C), tB = ang(B, C), N = 48;
+    for (let i = 0; i <= N; i++) { const t = Math.PI + (tA - Math.PI) * i / N; const p = [A[0] + R * Math.cos(t), A[1] + R * Math.sin(t)]; i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1]); }
+    const pa = [A[0] + R * Math.cos(tA), A[1] + R * Math.sin(tA)], pb = [B[0] + R * Math.cos(tB), B[1] + R * Math.sin(tB)], a0 = ang(C, pa); let a1 = ang(C, pb); if (a1 > a0) a1 -= 2 * Math.PI;
+    for (let i = 1; i <= 16; i++) { const t = a0 + (a1 - a0) * i / 16; s.lineTo(C[0] + 20 * Math.cos(t), C[1] + 20 * Math.sin(t)); }
+    for (let i = 0; i <= N; i++) { const t = tB + (Math.PI - tB) * i / N; s.lineTo(B[0] + R * Math.cos(t), B[1] + R * Math.sin(t)); }
+    SP492.hole.forEach(([u, v, r]) => { const h = new THREE.Path(); h.absarc(u, v, r, 0, Math.PI * 2, true); s.holes.push(h); });
+    const e = new THREE.ExtrudeGeometry(s, { depth: 6, bevelEnabled: false, curveSegments: 32 }); e.rotateY(-Math.PI / 2); return e;   // u → z, v → y, épaisseur → x de -6 à 0
+  }
+});
+(() => {
+  const S = SP492, w = S.W / 2, d = S.D / 2, e = S.e, H = S.H;
+  const tray = (y) => ({ t: 'multi', items: [{ g: { t: 'box', w: 445, h: e, d: 400 }, at: [0, y - e / 2, 0] }, { g: { t: 'box', w: e, h: 30, d: 400 }, at: [-221.5, y - 15, 0] }, { g: { t: 'box', w: e, h: 30, d: 400 }, at: [221.5, y - 15, 0] }, { g: { t: 'box', w: 441, h: 30, d: e }, at: [0, y - 15, -199] }, { g: { t: 'box', w: 441, h: 30, d: e }, at: [0, y - 15, 199] }] });
+  const P = (rep, nom, q, ep, role, g, at, ex) => ({ rep, nom, q, ep, role, g, at: at || [0, 0, 0], ex: ex || [0, 0, 0] });
+  const pz = S.base, X = S.PX, Z = S.PZ, tub = ([u, v, r]) => ({ t: 'multi', items: [{ g: { t: 'shell', r1: r, r2: r, ep: 2, h: 88 }, rz: 90, at: [44, v + 6, pz + u] }] });
+  const D = P3D478.sp = {
+    note: 'Dessiné d\'après les plans « Brasero complet » (version du 11/09/2025, potence à 4 trous) : cotes relevées sur les feuilles du socle, des étagères, du cendrier et de la potence ; poulie estimée (pièce du commerce) ; découpes décoratives en flamme des flancs non dessinées. Ordre de montage proposé par Claude : le socle (corps plié, étagères, support du cendrier, cendrier), puis la potence (platine, premier bras, tubes, second bras, platine du treuil, axe et poulie). La potence est posée à côté du socle ; « Fonctionnement » la met à sa place sur le corps de chauffe.',
+    parts: [
+      P('3', 'Corps - Socle', 1, '2 mm', 'Tôle pliée en U : le dessus porte le corps de chauffe et laisse passer les cendres et l\'air par sa découpe ; les deux flancs (retours de 30) font les pieds.', { t: 'multi', items: [{ g: { t: 'top492', w: S.W, d: S.D, ep: e }, at: [0, H - e, 0] }, { g: { t: 'box', w: e, h: H - e, d: S.D }, at: [-w + e / 2, (H - e) / 2, 0] }, { g: { t: 'box', w: e, h: H - e, d: S.D }, at: [w - e / 2, (H - e) / 2, 0] }, { g: { t: 'box', w: 30, h: H - e, d: e }, at: [-w + 15, (H - e) / 2, -d + e / 2] }, { g: { t: 'box', w: 30, h: H - e, d: e }, at: [-w + 15, (H - e) / 2, d - e / 2] }, { g: { t: 'box', w: 30, h: H - e, d: e }, at: [w - 15, (H - e) / 2, -d + e / 2] }, { g: { t: 'box', w: 30, h: H - e, d: e }, at: [w - 15, (H - e) / 2, d - e / 2] }] }, null, [0, 120, 0]),
+      P('4', 'Étagère inférieure', 1, '2 mm', 'Tablette basse à rebords de 30, soudée entre les flancs : elle raidit le socle et sert de rangement (bois).', tray(S.sh[0]), null, [0, -60, 260]),
+      P('2.1', 'Étagère porte-cendrier', 1, '2 mm', 'Tablette haute (dessus à 355) : elle porte le cendrier sous la découpe du dessus.', tray(S.sh[1]), null, [0, 0, 300]),
+      P('2.2', 'Virole support cendrier', 1, '2 mm', 'Anneau de 30 soudé sur l\'étagère : il centre le cendrier sous la découpe.', { t: 'shell', r1: 98, r2: 98, ep: 2, h: 30 }, [0, S.sh[1], 0], [0, 60, 300]),
+      P('1.2', 'Cendrier - fond', 1, '2 mm', 'Fond du cendrier, soudé dans la virole (141).', { t: 'disc', R: 92.5, ep: 2 }, [0, S.sh[1], 0], [0, 160, 420]),
+      P('1.1', 'Cendrier - virole', 1, '2 mm', 'Pot Ø 189 qui reçoit les cendres tombées du foyer ; on le sort par l\'avant pour le vider.', { t: 'shell', r1: 94.5, r2: 94.5, ep: 2, h: 120 }, [0, S.sh[1] + 2, 0], [0, 200, 420]),
+      P('3', 'Platine fixation potence mobile', 1, '6 mm', 'Semelle de la potence, boulonnée sur la fixation du corps de chauffe ; sa lumière de 80 mm règle la poulie au-dessus du foyer.', { t: 'sht', ep: 6, pts: [[-56, -78], [56, -78], [56, 78], [-56, 78]], slots: [[0, -8, 80, 7, 'z']] }, [X, 0, Z], [0, -80, 0]),
+      P('2', 'Bras de potence (1)', 2, '6 mm', 'Premier bras cintré R 680 : il porte l\'axe de la poulie à 648,56 au-dessus de la base.', { t: 'multi', items: [{ g: { t: 'bras492' }, at: [44, 6, pz] }] }, [X, 0, Z], [120, 40, 0]),
+      P('9', 'Tube potence 60,3 long 88', 1, '2 mm', 'Entretoise basse entre les deux bras.', tub(S.tube[2]), [X, 0, Z], [60, 0, -40]),
+      P('8', 'Tube potence 33,7 long 88', 1, '2 mm', 'Entretoise du milieu.', tub(S.tube[1]), [X, 0, Z], [60, 20, -40]),
+      P('7', 'Tube potence 21,2 long 88', 1, '2 mm', 'Entretoise haute.', tub(S.tube[0]), [X, 0, Z], [60, 40, -40]),
+      P('2', 'Bras de potence (2)', 2, '6 mm', 'Second bras, soudé sur les trois tubes (141) et sur la platine (135).', { t: 'multi', items: [{ g: { t: 'bras492' }, at: [-38, 6, pz] }] }, [X, 0, Z], [-120, 40, 0]),
+      P('4', 'Platine support treuil', 1, '6 mm', 'Plaque verticale au pied des bras, lumière de 95 : on y boulonne le treuil qui enroule la corde.', { t: 'multi', items: [{ g: { t: 'sht', ep: 6, pts: [[-44, 0], [44, 0], [44, 119], [-44, 119]], slots: [[0, 62, 95, 5, 'z']] }, rx: -90, at: [0, 6, pz] }] }, [X, 0, Z], [0, 0, -120]),
+      P('1', 'Axe de poulie long 88', 1, 'Ø 12', 'Axe Ø 12 entre les deux bras, en haut : la poulie tourne dessus.', { t: 'multi', items: [{ g: { t: 'shell', r1: 6, r2: 6, ep: 6, h: 96 }, rz: 90, at: [48, 648.56 + 6, pz + 565.64] }] }, [X, 0, Z], [0, 80, 60]),
+      P('5', 'Poulie', 1, 'commerce', 'Poulie à gorge (Ø estimé 40) : elle renvoie la corde du treuil vers la marmite, au-dessus du foyer.', { t: 'multi', items: [{ g: { t: 'shell', r1: 20, r2: 20, ep: 14, h: 20 }, rz: 90, at: [10, 648.56 + 6, pz + 565.64] }] }, [X, 0, Z], [0, 120, 80]),
+      P('6', 'Rondelles d\'axe (2)', 2, 'commerce', 'Arrêtent l\'axe de chaque côté des bras.', { t: 'multi', items: [{ g: { t: 'shell', r1: 12, r2: 12, ep: 6, h: 2 }, rz: 90, at: [46, 648.56 + 6, pz + 565.64] }, { g: { t: 'shell', r1: 12, r2: 12, ep: 6, h: 2 }, rz: 90, at: [-44, 648.56 + 6, pz + 565.64] }] }, [X, 0, Z], [0, 140, 100])
+    ]
+  };
+  D.parts.slice(6).forEach(p => { p.pot = 1; });
+})();
+/* ----- fonctionnement : potence à sa place, corps de chauffe du STEP en transparence, cendres, air, marmite au treuil ----- */
+const Y492 = { pl: 550 + 215, plaque: 750 };                          // dessus de la fixation potence (corps de chauffe posé sur le socle), dessus de la plaque de cuisson
+const AX492 = () => ({ y: Y492.pl + 6 + 648.56, z: -519 + SP492.base + 565.64 });
+FN491.sp = {
+  titre: 'Le socle porte le feu, la potence porte la marmite',
+  planes() { return [PL491(-1, 0, 0, 0), PL491(0, 0, -1, 0)]; },
+  view: [1, 0.55, 1.15],
+  slider: { min: 50, max: 450, step: 10, val: 250, lab: 'Hauteur de la marmite au-dessus de la plaque', unit: 'mm' },
+  deco(S) {
+    const G = new THREE.Group(), mat = (c, o) => mat491(S, c, o), ax = AX492();
+    load482('cdc').then(() => { const C = build478('cdc'); if (!C) return; C.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = o.isLineSegments ? 0.18 : 0.3; o.material.depthWrite = false; } }); C.position.set(0, SP492.H, -21); G.add(C); });
+    /* marmite et treuil : schématiques (pièces du client et du commerce) */
+    const pot = new THREE.Group(), body = new THREE.Mesh(new THREE.CylinderGeometry(150, 140, 180, 48, 1, true), new THREE.MeshStandardMaterial({ color: 0x3b3f44, metalness: 0.5, roughness: 0.5, side: THREE.DoubleSide }));
+    body.position.y = 90; pot.add(body); const bot = new THREE.Mesh(new THREE.CircleGeometry(140, 48), body.material); bot.rotation.x = Math.PI / 2; pot.add(bot);
+    const anse = new THREE.Mesh(new THREE.TorusGeometry(150, 3, 8, 48, Math.PI), new THREE.MeshStandardMaterial({ color: 0x6b7075 })); anse.position.y = 180; pot.add(anse);
+    pot.position.set(0, Y492.plaque + S.val, ax.z + 20); G.add(pot); S.pot = pot;
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(22, 22, 70, 24), new THREE.MeshStandardMaterial({ color: 0x8a6d3b })); drum.rotation.z = Math.PI / 2; drum.position.set(0, Y492.pl + 6 + 62, -519 + SP492.base - 40); G.add(drum); S.drum = drum;
+    const rope = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: 0x2b2b2b })); rope.frustumCulled = false; G.add(rope); S.rope = rope;
+    return G;
+  },
+  init(S) {
+    S.ash = pts491(S, 40, 26, 0x6e6a66, 0.95); S.ai = pts491(S, 44, 26, 0x3f7fc0, 0.85);
+    S.AS = Array.from({ length: 40 }, (_, i) => ({ y: SP492.H + 70 - i * 9, r: Math.sqrt(S.rnd()) * 80, t: S.rnd() * Math.PI * 2, v: 0 }));
+    S.AI = Array.from({ length: 44 }, (_, i) => ({ s: i / 44, x: (S.rnd() - 0.5) * 300, y: 420 + S.rnd() * 90 }));
+    this.rope(S);
+  },
+  rope(S) {
+    const ax = AX492(), h = Y492.plaque + S.val, hook = h + 330, p = S.rope.geometry.attributes.position, d = S.drum.position;
+    p.setXYZ(0, 0, d.y + 22, d.z); p.setXYZ(1, 0, ax.y + 20, ax.z); p.setXYZ(2, 0, ax.y, ax.z + 20); p.setXYZ(3, 0, hook, ax.z + 20); p.needsUpdate = true;
+    S.pot.position.y = h; S.drum.rotation.x = -(S.val / 22);
+  },
+  step(S, dt) {
+    const H = SP492.H;
+    S.AS.forEach((q, i) => { q.v += 380 * dt; q.y -= q.v * dt; const bottom = SP492.sh[1] + 4 + 10 * (1 - q.r / 80); if (q.y < bottom) { q.y = bottom; q.rest = (q.rest || 0) + dt; if (q.rest > 1.2) { q.y = H + 70; q.v = 0; q.rest = 0; q.r = Math.sqrt(S.rnd()) * 80; q.t = S.rnd() * Math.PI * 2; } } S.ash.set(i, [q.r * Math.cos(q.t), q.y, q.r * Math.sin(q.t)]); });
+    S.AI.forEach((q, i) => { q.s += 0.22 * dt; if (q.s > 1) q.s -= 1; let p; if (q.s < 0.55) { const u = q.s / 0.55; p = [q.x * (1 - u * 0.7), q.y + (500 - q.y) * u * 0.3, 320 - 320 * u]; } else { const u = (q.s - 0.55) / 0.45; p = [q.x * 0.3 * (1 - u), q.y + (500 - q.y) * 0.3 + (H + 120 - q.y - (500 - q.y) * 0.3) * u, 0]; } S.ai.set(i, p); });
+    S.ash.up(); S.ai.up();
+  },
+  onVal(S) { this.rope(S); },
+  text(v) { const ax = AX492(); return `Marmite à <b>${v} mm</b> au-dessus de la plaque de cuisson. La poulie est à <b>${F2(ax.y, 0)} mm</b> du sol, au-dessus du foyer : le treuil enroule ou déroule la corde et la marmite monte ou descend vers le feu. Le socle porte le corps de chauffe à 550 mm et met la plaque de cuisson à 750 mm du sol ; les cendres <span class="c491c" style="color:#6e6a66">●</span> tombent par la découpe du dessus du socle dans le cendrier Ø 189 ; l'air <span class="c491a">●</span> entre par l'avant du socle et monte par la même découpe vers le foyer.`; },
+  hint() { return 'Potence posée sur la fixation du corps de chauffe, sa lumière de 80 mm poussée vers le centre (la poulie est alors à 16 mm de l\'axe du foyer, cotes des plans). Corps de chauffe : maquette STEP, en transparence ; marmite et treuil dessinés pour l\'explication ; écorché au quart du socle, animation ralentie.'; }
+};
+/* la potence se met à sa place en fonctionnement ; elle est à côté du socle dans la vue normale */
+{ const p0 = pos478; pos478 = function (V) { p0(V); if (!V.f491 || V.id !== 'sp') return; const D = P3D478.sp; V.G.children.forEach(m => { if (D.parts[m.userData.k].pot) m.position.set(0, Y492.pl, -519); }); }; }
+/* bouton Fonctionnement : FN491 a maintenant sp ; le bouton est posé par l'enveloppe d'ui478 de la V491 */
+window.V492 = { SP492, AX492 };
+
+CHG94.unshift(['V492', '06/12/2026', 'Socle et potence en 3D d\'après les plans, et leur fonctionnement', [
+  ['Socle et potence du brasero-plancha : la pièce a maintenant sa 3D (16 repères, cotes des plans « Brasero complet » de 2025, potence à 4 trous), avec éclaté et montage pas à pas.', 'Pièces d\'alternance › Terminale › Socle et potence › La pièce en 3D : vérifier le socle, les étagères, le cendrier et les bras de potence.', ['parcours']],
+  ['« Fonctionnement (écorché) » : le corps de chauffe (maquette STEP) posé sur le socle en transparence, la potence à sa place, les cendres qui tombent dans le cendrier, l\'air qui entre par l\'avant, et la marmite que le treuil monte ou descend par la poulie (curseur de hauteur).', 'Socle et potence › Fonctionnement : faire varier la hauteur de la marmite.', ['parcours']],
+  ['Estimé : poulie Ø 40 (pièce du commerce) ; marmite et treuil schématiques ; découpes en flamme des flancs non dessinées.', 'Dire si la potence est bien celle-ci et si la position de la poulie est juste.', null]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au().filter(x => !(x.grp === 'Version 478' && /^Page de la pièce : cadre 3D/.test(x.lib)) && !(x.grp === 'Version 491' && /^Pages : bouton/.test(x.lib))), ok = (lib, c, det) => R0.push({ grp: 'Version 492', lib, ok: !!c, det: det || '' });
+  try {
+    const G = build478('sp'), bb = k => new THREE.Box3().setFromObject(G.children[k]), s = bb(0).getSize(new THREE.Vector3());
+    ok('Socle : corps plié 450 × 550 × 400, 16 repères, l\'ordre va du socle à la potence', G.children.length === 16 && Math.abs(s.x - 450) < 0.5 && Math.abs(s.y - 550) < 0.5 && Math.abs(s.z - 400) < 0.5, `${s.x.toFixed(1)} × ${s.y.toFixed(1)} × ${s.z.toFixed(1)}`);
+    const ce = bb(5); ok('Cendrier : haut à 477 (cote du plan), sur l\'étagère haute à 355', Math.abs(ce.max.y - 477) < 0.5 && Math.abs(bb(2).max.y - 355) < 0.5 && Math.abs(bb(1).max.y - 80) < 0.5, `${ce.max.y.toFixed(1)}`);
+    const br = bb(7); ok('Bras de potence : axe à 648,56 au-dessus de la base (bras jusqu\'à 668,6 avec la pointe R 20), écartement 88', Math.abs(br.max.y - (6 + 648.56 + 20)) < 1.5 && Math.abs(bb(7).max.x - bb(11).min.x - 88) < 0.5, `${br.max.y.toFixed(1)}`);
+    const ax = AX492(); ok('Poulie à 1 420 mm du sol (550 + 215 + 6 + 648,56) et à moins de 20 mm de l\'axe du foyer', Math.abs(ax.y - 1419.56) < 0.01 && Math.abs(ax.z) < 20 && FN491.sp.text(250).includes(F2(ax.y, 0)), `${ax.y.toFixed(2)} ; z ${ax.z.toFixed(1)}`);
+    const e0 = S.p418; S.p418 = 'sp'; const h = view418(); S.p418 = 'te'; const h2 = view418(); S.p418 = e0;
+    ok('Toutes les pièces de Terminale ont leur 3D et leur bouton « Fonctionnement » (Socle et potence, té…)', /class="blk p3d478" data-p478="sp"/.test(h) && /data-a491="fn"/.test(h) && /data-a491="fn"/.test(h2) && ['te', 'cdc', 'ce', 'sp'].every(k => FN491[k]) && FN490.dc);
+  } catch (e) { ok('Version 492 : exception', false, String(e)); }
   return R0;
 });
 
