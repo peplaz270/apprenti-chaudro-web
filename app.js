@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V497';
+const APP_VER = 'V498';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -45309,6 +45309,181 @@ AUDIT_ETAPES.push(au => function () {
     if (STP482.ce) { const D = P3D478.ce, Q = plan493('ce'), seq = Q.steps.filter(s => s.t === 'p' && Q.SE[s.se] && Q.SE[s.se].name === 'Module 1 – Coude cylindrique').map(s => D.parts[s.k].nom), w = n => seq.indexOf(n);
       ok('Coude d\'éjection, module 1 : éléments du coude, bride 1.6, rail 1.5 et platine 1.7, support de raccordement bas', w('CC- Élément 3') < w('Bride Ø 141-210, 4 trous (coude)') && w('Bride Ø 141-210, 4 trous (coude)') < w('Raille de support') && w('Raille de support') < w('Platine raille') && w('Platine raille') < w('Support de raccordement bas') && seq.length === 7, seq.join(' ; ')); }
   } catch (e) { ok('Version 497 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V498 : fonctionnement dans la vue 3D, lot Première 1 : évacuation transformée, raccordement de transfert, réducteur sur bride,
+   conduit en 4 modules (Pep, 06/12/2026) =====
+   Réponses de Pep : Évacuation transformée = fumées aspirées du carré vers le rond (vers le ventilateur) ; Raccordement de transfert = air
+   aspiré de la bride rectangulaire vers la virole Ø 160 ; Réducteur sur bride = air refoulé par un ventilateur sous la bride carrée,
+   éjecté par la coupe à 60° ; Conduit en 4 modules = aspiration par le cadre carré 270, le piquage Ø 135 et le départ carré, sortie par
+   le coude Ø 150. Même moteur que la V491 (FN491, fnOn491, pts491, mat491) : maquettes 3D des V484 et V485, demi-coupes, particules
+   le long de l'axe ; toute vitesse affichée vient du débit conservé (Q = v × S) sur les sections intérieures des plans (épaisseurs
+   déduites). flow498 = flux le long d'une ligne d'axe du plan XY, particules dans la moitié gardée de la section (z ≤ z0). */
+const arc498 = (cx, cy, R, a0, a1, n) => Array.from({ length: n + 1 }, (_, k) => { const a = (a0 + (a1 - a0) * k / n) * Math.PI / 180; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
+const lp498 = (a, b, u) => a + (b - a) * Math.min(1, Math.max(0, u));
+function flow498(S, o) {
+  const f = Object.assign({}, o); f.L = len490(o.P); f.T = f.L[f.L.length - 1]; f.p = pts491(S, o.n, o.size || 32, o.color, o.op || 0.9);
+  f.Q = Array.from({ length: o.n }, (_, i) => ({ s: i / o.n * f.T, u: Math.sqrt(S.rnd()) * 0.9, t: Math.PI * (0.5 + S.rnd()) }));
+  return f;
+}
+function step498(f, v, dt) {
+  f.Q.forEach((q, i) => {
+    const e = pol491(f.P, f.L, q.s), r = f.rad(e.x, e.y, q.s) * q.u, z0 = f.z0 ? f.z0(e.x, e.y, q.s) : 0;
+    f.p.set(i, [e.x + e.nx * r * Math.sin(q.t), e.y + e.ny * r * Math.sin(q.t), z0 + r * Math.cos(q.t)]);
+    q.s += Math.max(0.5, f.spd(e.x, e.y, q.s, v)) * SC491 * 2 * dt; if (q.s > f.T) q.s -= f.T;
+  });
+  f.p.up();
+}
+function tube498(G, m, r, A, B) { const a = new THREE.Vector3(...A), b = new THREE.Vector3(...B), d = b.clone().sub(a), me = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 48, 1, true), m); me.position.copy(a).add(b).multiplyScalar(0.5); me.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); G.add(me); return me; }
+function ring498(G, m, R, r, C, dir, ep) { const s = new THREE.Shape(); s.absarc(0, 0, R, 0, Math.PI * 2, false); const h = new THREE.Path(); h.absarc(0, 0, r, 0, Math.PI * 2, true); s.holes.push(h); const me = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: ep, bevelEnabled: false, curveSegments: 48 }), m); me.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(...dir).normalize()); me.position.set(...C); G.add(me); return me; }
+const SQ498 = Math.SQRT1_2, PI498 = Math.PI;
+
+Object.assign(FN491, {
+  /* ----- Évacuation transformée : carré 200 (int. 197) en bas → Ø 150 (int. 147), coude R 200 en 2 éléments vers -x à 45° ----- */
+  et: {
+    titre: 'Fumées aspirées : le carré devient rond, l\'air accélère',
+    Ab: 197 * 197, At: PI498 * 73.5 * 73.5, ym: 190 + 200 * Math.tan(PI498 / 8),
+    planes() { return [PL491(0, 0, -1, 0)]; },                       // demi-coupe : la moitié z > 0 est retirée
+    view: [0.5, 0.35, 1],
+    slider: { min: 5, max: 20, step: 1, val: 12, lab: 'Vitesse de l\'air dans le coude Ø 150', unit: 'm/s' },
+    deco(S) {
+      const G = new THREE.Group(), st = mat491(S, 0x9aa7af), br = mat491(S, 0x7d8a92), L = 200 * Math.tan(PI498 / 8), d = [-SQ498, SQ498, 0];
+      const c = k => [-(L - 3) * SQ498 + d[0] * k, this.ym + (L - 3) * SQ498 + d[1] * k, 0];
+      ring498(G, br, 92.5, 75.5, c(6), d, 6); tube498(G, st, 75, c(12), c(330));          // contre-bride et conduit vers le ventilateur
+      return G;
+    },
+    rad(x, y) { return y < 0 ? 98.5 * (1 - y / 180 * 0.6) : y < 20 ? 98.5 : y < 190 ? lp498(98.5, 73.5, (y - 20) / 170) : 73.5; },
+    area(x, y) { const F = this; return y < 0 ? F.Ab * (1 - y / 180 * 0.6) ** 2 : y < 20 ? F.Ab : y < 190 ? lp498(F.Ab, F.At, (y - 20) / 170) : F.At; },
+    init(S) {
+      const F = this;
+      const P = [[0, -190], [0, 190], ...arc498(-200, 190, 200, 0, 45, 14).slice(1), [-200 + 200 * SQ498 - 400 * SQ498, 190 + 200 * SQ498 + 400 * SQ498]];
+      S.f = flow498(S, { n: 110, size: 48, color: 0x7d848a, op: 0.8, P, rad: (x, y) => F.rad(x, y), spd: (x, y, s, v) => v * F.At / F.area(x, y) });
+    },
+    step(S, dt) { step498(S.f, S.val, dt); },
+    text(v) {
+      const F = this, vb = v * F.At / F.Ab, k = F.Ab / F.At;
+      return `Fumées <span class="c498f">●</span> aspirées par le cadre carré (passage 197 × 197) à <b>${fr491(vb)} m/s</b>, puis dans le coude Ø 150 (Ø intérieur 147) à <b>${fr491(v, 0)} m/s</b> : ${fr491(m3h491(v, F.At), 0)} m³/h. La section passe de ${fr491(F.Ab / 100, 0)} cm² à ${fr491(F.At / 100, 0)} cm² dans la transformation : elle est ${fr491(k, 2)} fois plus petite, donc l'air va ${fr491(k, 2)} fois plus vite (Q = v × S, le débit se conserve). Le coude tourne de 45° vers le conduit du ventilateur.`;
+    },
+    hint() { return 'Évacuation transformée : sens donné par Pep (fumées aspirées du carré vers le rond, vers un ventilateur). Ventilateur et origine des fumées non dits sur les plans ; contre-bride et conduit de sortie dessinés pour l\'explication. Demi-coupe dans le plan du coude, animation ralentie.'; }
+  },
+  /* ----- Raccordement de transfert : bride 220 × 190 (prisme int. 176 × 146) → Ø 125 (int. 121) → virole Ø 160 (int. 156) vers +x ----- */
+  rt: {
+    titre: 'Air aspiré : de la bride rectangulaire vers la virole Ø 160',
+    Ab: 176 * 146, A1: PI498 * 60.5 * 60.5, A2: PI498 * 78 * 78,
+    planes() { return [PL491(0, 0, -1, 0)]; },
+    view: [0.5, 0.35, 1],
+    slider: { min: 5, max: 25, step: 1, val: 15, lab: 'Vitesse de l\'air dans la virole Ø 160', unit: 'm/s' },
+    deco(S) { const G = new THREE.Group(); tube498(G, mat491(S, 0x9aa7af), 80.5, [118, 335, 0], [460, 335, 0]); return G; },   // conduit vers l'aspiration, emboîté sur la virole
+    zone(x, y) { const F = this; if (y < 0) { const k = 1 - y / 180 * 0.6; return [73 * k, F.Ab * k * k]; } if (y < 60) return [73, F.Ab]; if (y < 185) { const u = (y - 60) / 125; return [lp498(73, 60.5, u), lp498(F.Ab, F.A1, u)]; }
+      if (x < 1 && y < 286) return [60.5, F.A1]; if (x < 50) { const u = x / 50; return [lp498(60.5, 78, u), lp498(F.A1, F.A2, u)]; } return [78, F.A2]; },
+    init(S) {
+      const F = this, P = [[0, -190], [0, 285], ...arc498(50, 285, 50, 180, 90, 10).slice(1), [450, 335]];
+      S.f = flow498(S, { n: 100, size: 42, color: 0x3f7fc0, P, rad: (x, y) => F.zone(x, y)[0], spd: (x, y, s, v) => v * F.A2 / F.zone(x, y)[1] });
+    },
+    step(S, dt) { step498(S.f, S.val, dt); },
+    text(v) {
+      const F = this, vb = v * F.A2 / F.Ab, v1 = v * F.A2 / F.A1;
+      return `Air <span class="c491a">●</span> aspiré par la bride (passage 176 × 146) à <b>${fr491(vb)} m/s</b> ; il monte dans la virole Ø 125 (Ø intérieur 121) à <b>${fr491(v1)} m/s</b>, puis tourne dans la virole Ø 160 (Ø intérieur 156) à <b>${fr491(v, 0)} m/s</b> vers l'aspiration : ${fr491(m3h491(v, F.A2), 0)} m³/h. Le bouchon ferme l'autre bout de la virole Ø 160 : tout l'air part du même côté. La virole Ø 125 est le passage le plus étroit : c'est là que l'air va le plus vite.`;
+    },
+    hint() { return 'Raccordement de transfert : sens donné par Pep (air aspiré de la bride vers la virole Ø 160). Conduit d\'aspiration emboîté dessiné pour l\'explication ; rôle des 4 trous du bouchon non dit sur les plans. Demi-coupe, animation ralentie.'; }
+  },
+  /* ----- Réducteur sur bride : bride □ 146 → Ø 220 (int. 216) → réducteur → Ø 140 (int. 136) coupée à 60° ----- */
+  rb: {
+    titre: 'Air soufflé : il ralentit, accélère dans le réducteur et sort à 60°',
+    Ab: 146 * 146, A1: PI498 * 108 * 108, A2: PI498 * 68 * 68,
+    planes() { return [PL491(0, 0, -1, 0)]; },                       // coupe sur l'axe du piquage DN50
+    view: [0.5, 0.3, 1],
+    slider: { min: 5, max: 20, step: 1, val: 10, lab: 'Vitesse de l\'air à la bride (sortie du ventilateur)', unit: 'm/s' },
+    deco(S) { const G = new THREE.Group(), m = mat491(S, 0x7d8a92), b = (w, d, x, z) => { const me = new THREE.Mesh(new THREE.BoxGeometry(w, 160, d), m); me.position.set(x, -80, z); G.add(me); };
+      b(150, 2, 0, 74); b(150, 2, 0, -74); b(2, 146, 74, 0); b(2, 146, -74, 0); return G; },                   // gaine carrée du ventilateur (explication)
+    zone(y) { const F = this; if (y < 6) return [73, F.Ab]; if (y < 150) { const u = (y - 6) / 144; return [lp498(73, 108, u), lp498(F.Ab, F.A1, u)]; } if (y < 280) return [108, F.A1];
+      if (y < 430) { const u = (y - 280) / 150; return [lp498(108, 68, u), lp498(F.A1, F.A2, u)]; } if (y < 705) return [68, F.A2]; const r = 68 + (y - 705) * 0.3; return [r, PI498 * r * r]; },
+    init(S) { const F = this; S.f = flow498(S, { n: 110, size: 50, color: 0x3f7fc0, P: [[0, -170], [0, 1080]], rad: (x, y) => F.zone(y)[0], spd: (x, y, s, v) => v * F.Ab / F.zone(y)[1] }); },
+    step(S, dt) { step498(S.f, S.val, dt); },
+    text(v) {
+      const F = this, v1 = v * F.Ab / F.A1, v2 = v * F.Ab / F.A2;
+      return `Air <span class="c491a">●</span> soufflé par le ventilateur à <b>${fr491(v, 0)} m/s</b> dans la bride (passage 146 × 146) : ${fr491(m3h491(v, F.Ab), 0)} m³/h. Il ralentit dans la virole Ø 220 (Ø intérieur 216) : <b>${fr491(v1)} m/s</b>, puis le réducteur le fait accélérer : <b>${fr491(v2)} m/s</b> dans la virole d'éjection Ø 140 (Ø intérieur 136). Il sort par la coupe à 60° ; dehors, le jet s'élargit et ralentit.`;
+    },
+    hint() { return 'Réducteur sur bride : sens donné par Pep (air refoulé par un ventilateur sous la bride carrée, éjecté par la coupe à 60°). Gaine du ventilateur dessinée pour l\'explication ; rôle du piquage DN50 non dit sur les plans (à confirmer). Demi-coupe sur l\'axe du piquage, animation ralentie.'; }
+  },
+  /* ----- Conduit en 4 modules : axe à 250 selon +x ; entrées : cadre 270 (x 0), piquage Ø 135 (x 370, z 30, par le haut), prisme □ 160 (x 425, par le bas) ----- */
+  tc: {
+    titre: 'Aspiration : trois entrées, une seule sortie par le coude',
+    SA: 217 * 217, SC: PI498 * 66 * 66, SB: 157 * 157, Sc: PI498 * 108.5 * 108.5, So: PI498 * 73.5 * 73.5,
+    planes() { return [PL491(0, 0, -1, 30)]; },                      // coupe sur l'axe du piquage (z 30) : la partie z > 30 est retirée
+    view: [0.3, 0.5, 1],
+    hide: ['Corps'],
+    slider: { min: 2, max: 8, step: 1, val: 4, lab: 'Vitesse de l\'air à chaque entrée', unit: 'm/s' },
+    /* corps Ø 220 × 294 avec ses deux ouvertures (Ø 132 sous le piquage posé, □ 157 sur le prisme) : la maquette normale n'est pas percée */
+    corps(S) {
+      const P = [], I = [], E = [], na = 180, nl = 98, x0 = 263, x1 = 557, yz = (R, a) => [250 + R * Math.cos(a), R * Math.sin(a)];
+      const hole = (x, y, z) => (y > 250 && (x - 370) ** 2 + (z - 30) ** 2 < 66 * 66) || (y < 250 && Math.abs(x - 425) < 78.5 && Math.abs(z) < 78.5);
+      [110, 108.5].forEach(R => { for (let i = 0; i < na; i++) for (let j = 0; j < nl; j++) {
+        const a0 = i / na * 2 * PI498, a1 = (i + 1) / na * 2 * PI498, xa = x0 + (x1 - x0) * j / nl, xb = x0 + (x1 - x0) * (j + 1) / nl, m = yz(R, (a0 + a1) / 2);
+        if (hole((xa + xb) / 2, m[0], m[1])) continue; const k = P.length / 3;
+        [[xa, a0], [xb, a0], [xb, a1], [xa, a1]].forEach(([x, a]) => { const q = yz(R, a); P.push(x, q[0], q[1]); }); I.push(k, k + 1, k + 2, k, k + 2, k + 3); } });
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
+      const ln = pts => { for (let i = 0; i < pts.length - 1; i++) E.push(...pts[i], ...pts[i + 1]); };
+      for (const x of [x0, x1]) for (const R of [110, 108.5]) ln(Array.from({ length: 97 }, (_, i) => { const q = yz(R, i / 96 * 2 * PI498); return [x, q[0], q[1]]; }));
+      ln(Array.from({ length: 97 }, (_, i) => { const t = i / 96 * 2 * PI498, z = 30 + 66 * Math.sin(t); return [370 + 66 * Math.cos(t), 250 + Math.sqrt(110 * 110 - z * z), z]; }));
+      const yb = z => 250 - Math.sqrt(110 * 110 - z * z), zs = Array.from({ length: 33 }, (_, i) => -78.5 + 157 * i / 32);
+      ln(zs.map(z => [346.5, yb(z), z])); ln(zs.map(z => [503.5, yb(z), z])); ln([[346.5, yb(78.5), 78.5], [503.5, yb(78.5), 78.5]]); ln([[346.5, yb(-78.5), -78.5], [503.5, yb(-78.5), -78.5]]);
+      const k = P3D478.tc.parts.findIndex(p => p.nom === 'Corps'), c0 = S.V.G.children[k] ? S.V.G.children[k].userData.c0 : 0xa9b4bb, G = new THREE.Group();
+      G.add(new THREE.Mesh(g, mat491(S, c0, { metalness: 0.35, roughness: 0.55 })));
+      const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(E, 3)); G.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: 0x1d2b33, transparent: true, opacity: 0.55, clippingPlanes: S.planes, clipIntersection: true })));
+      return G;
+    },
+    deco(S) { return this.corps(S); },
+    main(x, y, v) {                                                  // [rayon dessiné, vitesse] sur l'axe commun ; débits ajoutés au piquage (x 370) puis au prisme (x 425)
+      const F = this, Q = v * (F.SA + (x >= 370 || y < 245 ? F.SC : 0) + (x >= 425 || y < 245 ? F.SB : 0));
+      if (y < 245 || x >= 805) return [73.5, Q / F.So];
+      if (x < 0) { const k = 1 - x / 260 * 0.6; return [108.5 * k, v / (k * k)]; }
+      if (x < 200) return [108.5, Q / lp498(F.SA, F.Sc, (x - 25) / 175)];
+      if (x < 620) return [108.5, Q / F.Sc]; if (x < 745) { const u = (x - 620) / 125; return [lp498(108.5, 73.5, u), Q / lp498(F.Sc, F.So, u)]; } return [73.5, Q / F.So];
+    },
+    init(S) {
+      const F = this, M = [[805, 250], ...arc498(805, 0, 250, 90, 0, 18).slice(1), [1055, -230]];
+      const PA = [[-260, 250], ...M], PC = [[370, 720], [370, 330], ...arc498(450, 330, 80, 180, 270, 10).slice(1), ...M], PB = [[425, -110], [425, 170], ...arc498(505, 170, 80, 180, 90, 10).slice(1), ...M];
+      const sC = len490(PC)[11], sB = len490(PB)[11];        // fin de l'arc de raccordement = entrée dans le corps
+      S.a = flow498(S, { n: 100, size: 42, color: 0x3f7fc0, P: PA, rad: (x, y) => F.main(x, y, 1)[0], spd: (x, y, s, v) => F.main(x, y, v)[1] });
+      S.c = flow498(S, { n: 46, size: 42, color: 0xe08a2c, P: PC, z0: (x, y, s) => s >= sC ? 0 : y > 330 ? 30 : lp498(30, 0, (x - 370) / 80),
+        rad: (x, y, s) => s >= sC ? F.main(x, y, 1)[0] : y > 450 ? 66 + (y - 450) * 0.25 : y > 330 ? 66 : lp498(66, 108.5, (x - 370) / 80),
+        spd: (x, y, s, v) => s >= sC ? F.main(x, y, v)[1] : y > 450 ? v * (66 / (66 + (y - 450) * 0.25)) ** 2 : v });
+      S.b = flow498(S, { n: 54, size: 42, color: 0x4caf6a, P: PB,
+        rad: (x, y, s) => s >= sB ? F.main(x, y, 1)[0] : y < 0 ? 78.5 - y * 0.25 : y <= 170 ? 78.5 : lp498(78.5, 108.5, (x - 425) / 80),
+        spd: (x, y, s, v) => s >= sB ? F.main(x, y, v)[1] : y < 0 ? v * (78.5 / (78.5 - y * 0.25)) ** 2 : v });
+    },
+    step(S, dt) { [S.a, S.b, S.c].forEach(f => step498(f, S.val, dt)); },
+    text(v) {
+      const F = this, Qt = v * (F.SA + F.SB + F.SC);
+      return `Air aspiré à <b>${fr491(v, 0)} m/s</b> par chaque entrée : le cadre carré 270 (<span class="c491a">● ${fr491(m3h491(v, F.SA), 0)} m³/h</span>), le piquage Ø 135 (<span class="c491b">● ${fr491(m3h491(v, F.SC), 0)} m³/h</span>) et le départ carré du prisme (<span class="c498g">● ${fr491(m3h491(v, F.SB), 0)} m³/h</span>). Les débits s'ajoutent dans le corps Ø 220 : <b>${fr491(Qt / F.Sc)} m/s</b> ; le réducteur passe à Ø 150 : <b>${fr491(Qt / F.So)} m/s</b> dans le coude, vers le ventilateur (${fr491(Qt * 3.6e-3, 0)} m³/h).`;
+    },
+    hint() { return 'Conduit en 4 modules : sens donné par Pep (aspiration par le cadre 270, le piquage et le départ carré, sortie par le coude). Même vitesse supposée à chaque entrée : le partage réel dépend des pertes de charge. Sections intérieures : □ 217, Ø 132, □ 157, corps Ø 217, coude Ø 147. Les ouvertures du corps sous le piquage et sur le prisme sont découpées dans cette vue : la maquette normale ne les montre pas encore. Coupe sur l\'axe du piquage, animation ralentie.'; }
+  }
+});
+/* le corps percé remplace le corps de la maquette pendant le fonctionnement */
+{ const p0 = pos478; pos478 = function (V) { p0(V); const S = V.f491; if (!S || !S.F.hide) return; const D = P3D478[V.id]; V.G.children.forEach(m => { if (S.F.hide.includes(D.parts[m.userData.k].nom)) m.visible = false; }); }; }
+(() => { const st = document.createElement('style'); st.id = 'st498'; st.textContent = '.c498f{color:#6b7278}.c498g{color:#3f9a5c}'; document.head.appendChild(st); })();
+window.V498 = { flow498, arc498 };
+
+CHG94.unshift(['V498', '06/12/2026', 'Pièces de Première : le fonctionnement dans la vue 3D (évacuation, raccordement, réducteur, conduit)', [
+  ['Évacuation transformée : « Fonctionnement (écorché) » montre les fumées aspirées par le cadre carré, qui accélèrent dans la transformation (section 2,29 fois plus petite) puis tournent de 45° dans le coude Ø 150.', 'Pièces d\'alternance › Première › Évacuation transformée › La pièce en 3D : « Fonctionnement (écorché) », faire varier la vitesse.', ['parcours']],
+  ['Raccordement de transfert : l\'air aspiré entre par la bride rectangulaire, monte dans la virole Ø 125 (passage le plus étroit, vitesse la plus forte) et part par la virole Ø 160 ; le bouchon ferme l\'autre côté.', 'Raccordement de transfert › Fonctionnement : vérifier le sens et dire à quoi servent les 4 trous du bouchon.', ['parcours']],
+  ['Réducteur sur bride : l\'air soufflé par le ventilateur ralentit dans la virole Ø 220, accélère dans le réducteur (Ø 140) et sort par la coupe à 60°.', 'Réducteur sur bride › Fonctionnement : dire à quoi sert le piquage DN50.', ['parcours']],
+  ['Conduit en 4 modules : trois entrées (cadre 270, piquage Ø 135, départ carré du prisme) dont les débits s\'ajoutent dans le corps, puis le réducteur et le coude vers le ventilateur ; les ouvertures du corps sont découpées dans cette vue.', 'Conduit › Fonctionnement : vérifier les entrées et la sortie ; même vitesse supposée à chaque entrée.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 498', lib, ok: !!c, det: det || '' });
+  try {
+    const kE = 197 * 197 / (Math.PI * 73.5 ** 2); ok('Évacuation : vitesse au cadre = vitesse du coude ÷ ' + F2(kE, 2) + ' (□ 197 et Ø 147)', Math.abs(kE - 2.2867) < 1e-3 && FN491.et.text(12).includes(F2(12 / kE, 1) + ' m/s</b>') && FN491.et.text(12).includes(F2(kE, 2) + ' fois'));
+    const v1 = 15 * (78 / 60.5) ** 2; ok('Raccordement : vitesse dans la virole Ø 125 = ' + F2(v1, 1) + ' m/s pour 15 m/s dans la virole Ø 160 (Ø 121 et Ø 156)', FN491.rt.text(15).includes(F2(v1, 1) + ' m/s</b>'));
+    const v2 = 10 * 146 * 146 / (Math.PI * 68 * 68); ok('Réducteur : ' + F2(v2, 1) + ' m/s dans la virole d\'éjection pour 10 m/s à la bride (□ 146 et Ø 136)', FN491.rb.text(10).includes(F2(v2, 1) + ' m/s</b>'));
+    const T = FN491.tc, Qt = 4 * (217 * 217 + 157 * 157 + Math.PI * 66 * 66); ok('Conduit : débits des trois entrées additionnés, ' + F2(Qt / (Math.PI * 73.5 ** 2), 1) + ' m/s dans le coude pour 4 m/s aux entrées', T.text(4).includes(F2(Qt / (Math.PI * 73.5 ** 2), 1) + ' m/s</b> dans le coude') && Math.abs(T.main(700, 250, 4)[1] - Qt / lp498(Math.PI * 108.5 ** 2, Math.PI * 73.5 ** 2, 80 / 125)) < 1e-6 && Math.abs(T.main(300, 250, 4)[1] - 4 * 217 * 217 / (Math.PI * 108.5 ** 2)) < 1e-6);
+    ok('Conduit : la vue Fonctionnement cache bien le corps non percé de la maquette (repère « Corps » trouvé)', P3D478.tc.parts.some(p => p.nom === 'Corps'));
+    const e0 = S.p418, H = {}; ['et', 'rt', 'rb', 'tc'].forEach(k => { S.p418 = k; H[k] = view418(); }); S.p418 = e0;
+    ok('Pages des 4 pièces : bouton « Fonctionnement (écorché) » dans la vue 3D', ['et', 'rt', 'rb', 'tc'].every(k => /data-a491="fn"/.test(H[k])));
+  } catch (e) { ok('Version 498 : exception', false, String(e)); }
   return R0;
 });
 
