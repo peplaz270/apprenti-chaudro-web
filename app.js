@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V492';
+const APP_VER = 'V493';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -44877,6 +44877,142 @@ AUDIT_ETAPES.push(au => function () {
     const e0 = S.p418; S.p418 = 'sp'; const h = view418(); S.p418 = 'te'; const h2 = view418(); S.p418 = e0;
     ok('Toutes les pièces de Terminale ont leur 3D et leur bouton « Fonctionnement » (Socle et potence, té…)', /class="blk p3d478" data-p478="sp"/.test(h) && /data-a491="fn"/.test(h) && /data-a491="fn"/.test(h2) && ['te', 'cdc', 'ce', 'sp'].every(k => FN491[k]) && FN490.dc);
   } catch (e) { ok('Version 492 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V493 : montage par sous-ensembles pour toutes les pièces ; pied du brasero corrigé (Pep, 06/12/2026) =====
+   Pep : « Corrige le pied du brasero, tes étagères sont en conflit avec le pied, il faut que tu mettes l'encoche au bon endroit et
+   le support cendrier se met avant le montage de l'étagère intermédiaire. Pareil, le cendrier est un autre sous ensemble. Il faut
+   que tu crées des sous ensemble et que tu les assembles par la suite. Fait ça sur tout ».
+   - Étagères du socle : encoche de 28,5 × 6 à chaque angle (feuille « étagère » des plans) pour passer les retours de 30 des flancs ;
+     rebords avant et arrière arrêtés à 194 de l'axe, rebords latéraux à 194 de l'axe (plus aucun recouvrement avec le corps plié).
+   - Montage pas à pas : les sous-ensembles se montent d'abord « à l'établi » (à côté de la pièce), puis ils sont assemblés.
+     Sous-ensemble = groupe du STEP (modules du coude d'éjection, ceinture, foyer, main courante, support de potence du corps de
+     chauffe) ou repères de même préfixe dans la nomenclature (1.1, 1.2… → sous-ensemble 1) ; p.se impose un sous-ensemble.
+     Les brides restent hors des sous-ensembles et se posent à la fin (règle de l'atelier), la visserie après.
+   - Socle et potence : sous-ensembles Cendrier (virole puis fond), Étagère porte-cendrier (étagère puis virole support, soudée
+     avant la pose dans le socle), Potence (montée à part : elle se pose sur le corps de chauffe, pas sur le socle). */
+
+/* ----- étagère du socle avec ses encoches ----- */
+function tray493(y) {
+  const e = 2, X = 222.5, Z = 200, nx = 28.5, nz = 6, xi = X - nx, zi = Z - nz;
+  const plate = { t: 'sht', ep: e, pts: [[-xi, -Z], [xi, -Z], [xi, -zi], [X, -zi], [X, zi], [xi, zi], [xi, Z], [-xi, Z], [-xi, zi], [-X, zi], [-X, -zi], [-xi, -zi]] };
+  return { t: 'multi', items: [{ g: plate, at: [0, y - e, 0] }, { g: { t: 'box', w: e, h: 30, d: 2 * zi }, at: [-X + 1, y - 15, 0] }, { g: { t: 'box', w: e, h: 30, d: 2 * zi }, at: [X - 1, y - 15, 0] },
+    { g: { t: 'box', w: 2 * xi, h: 30, d: e }, at: [0, y - 15, -Z + 1] }, { g: { t: 'box', w: 2 * xi, h: 30, d: e }, at: [0, y - 15, Z - 1] }] };
+}
+(() => {
+  const D = P3D478.sp, by = n => D.parts.find(p => p.nom === n);
+  by('Étagère inférieure').g = tray493(SP492.sh[0]); by('Étagère porte-cendrier').g = tray493(SP492.sh[1]);
+  /* cendrier : la virole d'abord, puis le fond soudé dedans */
+  const cv = by('Cendrier - virole'), cf = by('Cendrier - fond'), iv = D.parts.indexOf(cv), jf = D.parts.indexOf(cf); if (jf < iv) { D.parts[iv] = cf; D.parts[jf] = cv; }
+  D.parts.forEach(p => { if (/^Cendrier/.test(p.nom)) p.se = 'Cendrier'; else if (/^(Étagère porte|Virole support)/.test(p.nom)) p.se = 'Étagère porte-cendrier'; else if (p.pot) p.se = 'Potence'; });
+  by('Virole support cendrier').role = 'Anneau de 30 soudé sur l\'étagère haute AVANT de poser l\'étagère dans le socle : il centre le cendrier sous la découpe.';
+  by('Cendrier - fond').role = 'Fond du cendrier, soudé dans la virole (141) : le cendrier est un sous-ensemble à part, posé en dernier et sorti pour le vider.';
+  D.note = 'Dessiné d\'après les plans « Brasero complet » (version du 11/09/2025, potence à 4 trous) : cotes relevées sur les feuilles du socle, des étagères (encoches 28,5 × 6 pour passer les retours des flancs), du cendrier et de la potence ; poulie estimée (pièce du commerce) ; découpes en flamme des flancs non dessinées. Montage : les sous-ensembles Étagère porte-cendrier (étagère + virole support) et Cendrier (virole + fond) se font d\'abord ; le socle reçoit l\'étagère basse, puis l\'étagère porte-cendrier, puis le cendrier. La potence est un sous-ensemble à part, qui se pose sur le corps de chauffe.';
+})();
+
+/* ----- sous-ensembles et plan de montage ----- */
+const SEN493 = {
+  dc: { '1': 'Trémie' }, et: { '2': 'Coude cylindrique' }, rt: { '6': 'Prisme de transfert' }, so: { '1': 'Bac' }, pl: { '1': 'Bac à graisse' },
+  st: { SE100: 'Évacuateur', SE200: 'Tenseur' }, tc: { '1': 'Module 1 – Trémie', '2': 'Module 2 – Corps', '3': 'Module 3 – Réducteur', '4': 'Module 4 – Coude' },
+  rb: { '1': 'Trémie de transfert', '2': 'Virole de transfert et piquage', '3': 'Réducteur et virole d\'éjection' },
+  cdc: { 'Ceinture': 'Ceinture', 'Tronc de cone': 'Foyer (tronc de cône)', 'Main courante': 'Main courante', 'Support Potence': 'Support de potence' },
+  ce: { 'Module 1 - Coude cylindrique': 'Module 1 – Coude cylindrique', 'Module 2 - Tremie': 'Module 2 – Trémie', 'Module 3 - Reducteur': 'Module 3 – Réducteur', 'Module 4 - Cuve': 'Module 4 – Cuve' }
+};
+const APART493 = { sp: ['Potence'] };
+const isBr493 = p => /bride/i.test(p.nom);
+function key493(id, p) {
+  if (p.se) return p.se; if (p.vis || isBr493(p)) return null;
+  const D = P3D478[id], d = typeof STP482 !== 'undefined' ? STP482[id] : null;
+  if (D.step && d) { const L = sel482(d, p); return (L[0] || [])[3] || null; }
+  return String(p.rep).split('.')[0];
+}
+function plan493(id) {
+  const D = P3D478[id]; if (!D) return null;
+  const keys = D.parts.map(p => key493(id, p)), cnt = {}; keys.forEach(k => { if (k) cnt[k] = (cnt[k] || 0) + 1; });
+  const seOf = keys.map((k, i) => (k && (cnt[k] >= 2 || D.parts[i].se)) ? k : null), SE = [], idx = {};
+  seOf.forEach((k, i) => { if (!k) return; if (!(k in idx)) { idx[k] = SE.length; SE.push({ key: k, name: (SEN493[id] || {})[k] || (D.parts[i].se ? k : 'Sous-ensemble ' + k), parts: [], apart: (APART493[id] || []).includes(k) }); } SE[idx[k]].parts.push(i); });
+  const steps = []; SE.forEach((s, j) => s.parts.forEach(k => steps.push({ t: 'p', k, se: j })));
+  const placed = new Set(); D.parts.forEach((p, k) => { const j = seOf[k] === null ? -1 : idx[seOf[k]]; if (j < 0) steps.push({ t: 'p', k, se: -1 }); else if (!placed.has(j)) { placed.add(j); if (!SE[j].apart) steps.push({ t: 's', se: j }); } });
+  return { SE, steps, seOf: seOf.map(k => k === null ? -1 : idx[k]) };
+}
+/* état d'une étape : visibilité, position (établi ou place), surbrillance */
+function state493(V, P) {
+  const n = V.G.children.length, st = V.step, out = Array.from({ length: n }, () => ({ vis: false, bench: true, hi: false, f: 0 }));
+  P.steps.forEach((s, i) => {
+    if (i >= st) return; const cur = i === st - 1, a = cur ? V.anim : 1;
+    if (s.t === 'p') { const o = out[s.k]; o.vis = true; o.bench = s.se >= 0; o.f = cur ? 1 - a : 0; o.hi = cur; }
+    else P.SE[s.se].parts.forEach(k => { const o = out[k]; o.bench = false; o.mv = cur ? a : 1; o.hi = cur; });
+  });
+  return out;
+}
+function bench493(V, P) {
+  if (V.b493 && V.b493.P === P) return V.b493.off;
+  const apart = new Set(); P.SE.forEach(s => { if (s.apart) s.parts.forEach(k => apart.add(k)); });
+  const B = new THREE.Box3(); V.G.children.forEach((m, k) => { if (!apart.has(k)) B.union(new THREE.Box3().setFromObject(m)); });
+  const C = B.getCenter(new THREE.Vector3()), size = B.getSize(new THREE.Vector3()).length(), dirs = [[1, 0, 0.5], [-0.5, 0, 1], [-1, 0, -0.3], [0.4, 0, -1]], used = [];
+  P.SE.forEach(s => { if (!s.apart) return; const b = new THREE.Box3(); s.parts.forEach(k => b.union(new THREE.Box3().setFromObject(V.G.children[k]))); const c = b.getCenter(new THREE.Vector3()), d = new THREE.Vector3(c.x - C.x, 0, c.z - C.z); if (d.length() > 1) used.push(d.normalize()); });
+  const off = P.SE.map((s, j) => {
+    if (s.apart) return new THREE.Vector3(0, 0, 0);                  // monté à part : il reste là où il est
+    const b = new THREE.Box3(); s.parts.forEach(k => b.union(new THREE.Box3().setFromObject(V.G.children[k]))); const c = b.getCenter(new THREE.Vector3()); let d = new THREE.Vector3(c.x - C.x, 0, c.z - C.z);
+    if (d.length() < size * 0.08) d.set(...dirs[used.length % dirs.length]); d.normalize();
+    for (let t = 0; t < 6 && used.some(u => u.dot(d) > 0.75); t++) d.applyAxisAngle(new THREE.Vector3(0, 1, 0), 1.2);
+    used.push(d.clone()); d.multiplyScalar(size * 0.6); d.y = size * 0.06; return d; });
+  V.b493 = { P, off }; return off;
+}
+{ const p0 = pos478; pos478 = function (V) {
+  p0(V); if (V.fn || V.f491 || V.step === null) return; const P = plan493(V.id); if (!P || !P.SE.length) return;
+  const S = state493(V, P), off = bench493(V, P);
+  V.G.children.forEach((m, k) => { const o = S[k], j = P.seOf[k], base = m.userData.base, pos = base.clone(); m.visible = o.vis;
+    if (j >= 0) { const w = o.bench ? 1 : (o.mv === undefined ? 0 : 1 - o.mv); pos.addScaledVector(off[j], w); }
+    if (o.f) pos.addScaledVector(m.userData.ex, o.f * 0.6);
+    m.position.copy(pos); m.material.color.setHex(o.hi ? 0xe8a33d : m.userData.c0); m.material.emissive.setHex(o.hi ? 0x3a2400 : 0); });
+}; }
+function say493(V) {
+  const P = plan493(V.id), box = V.box, p = box.querySelector('.in478'); if (!P || !p) return; const N = P.steps.length, s = P.steps[V.step - 1]; if (!s) return;
+  const head = `<b>Étape ${V.step} / ${N}</b> · `;
+  if (s.t === 's') { const E = P.SE[s.se]; p.innerHTML = head + `Assemblage : le sous-ensemble <b>« ${esc(E.name)} »</b> (${E.parts.length} repères, monté à l'établi) se met en place sur la pièce.`; return; }
+  const E = s.se >= 0 ? P.SE[s.se] : null; p.innerHTML = head + (E ? `Sous-ensemble <b>« ${esc(E.name)} »</b>, à l'établi${E.apart ? ' (il se monte à part)' : ''} : ` : 'Assemblage : ') + info478(V.id, s.k, null);
+}
+/* boutons du montage : on reprend la main quand la pièce a des sous-ensembles */
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-a478]'); if (!b) return; const a = b.getAttribute('data-a478'); if (!['mont', 'next', 'prev'].includes(a)) return;
+  const box = b.closest('.p3d478'), V = W478.v; if (!box || !V || V.box !== box) return; const P = plan493(V.id); if (!P || !P.SE.length) return;
+  e.stopImmediatePropagation(); const N = P.steps.length;
+  if (V.fn && typeof fnOff490 === 'function') fnOff490(V); if (V.f491 && typeof fnOff491 === 'function') fnOff491(V);
+  if (a === 'mont') { V.step = 1; V.anim = 0; } else if (a === 'next') { V.step = V.step === null ? 1 : Math.min(N, V.step + 1); V.anim = 0; } else { V.step = V.step === null ? N : Math.max(1, V.step - 1); V.anim = 1; }
+  V.sel = -1; V.ex = 0; const r = box.querySelector('[data-a478="ex"]'); if (r) r.value = 0; V.fitT = performance.now() + 1400; say493(V);
+}, true);
+/* recadrage pendant le montage : la pièce et l'établi */
+{ const f0 = fit478; fit478 = function (V) { if (V.step === null || V.fn || V.f491) return f0(V); const B = new THREE.Box3(); V.G.children.forEach(m => { if (m.visible) B.union(new THREE.Box3().setFromObject(m)); }); if (B.isEmpty()) return f0(V);
+  const c = B.getCenter(new THREE.Vector3()), r = B.getSize(new THREE.Vector3()).length() / 2, d = r / Math.sin(V.C.fov * Math.PI / 360) * 1.05, dir = V.C.position.clone().sub(V.O.target).normalize(); V.O.target.lerp(c, 0.12); V.C.position.lerp(V.O.target.clone().addScaledVector(dir, d), 0.12); }; }
+/* liste des repères : on montre les sous-ensembles */
+{ const u0 = ui478; ui478 = function (id) { const h = u0.apply(this, arguments), P = plan493(id); if (!h || !P || !P.SE.length) return h;
+  const li = P.SE.map(E => `<li><b>${esc(E.name)}</b>${E.apart ? ' (monté à part)' : ''} : ${E.parts.map(k => esc(P3D478[id].parts[k].rep + ' ' + P3D478[id].parts[k].nom)).join(', ')}</li>`).join('');
+  return h.replace('<ol class="ls478">', `<p class="se493"><b>Sous-ensembles</b>, montés d'abord à l'établi puis assemblés (les brides se posent à la fin) :</p><ul class="se493">${li}</ul><ol class="ls478">`); }; }
+(() => { const st = document.createElement('style'); st.id = 'st493'; st.textContent = '.p3d478 p.se493{margin:8px 0 2px}.p3d478 ul.se493{margin:2px 0 8px;padding-left:20px}.p3d478 ul.se493 li{margin:2px 0}'; document.head.appendChild(st); })();
+window.V493 = { plan493, tray493, SEN493 };
+
+CHG94.unshift(['V493', '06/12/2026', 'Montage par sous-ensembles ; pied du brasero corrigé', [
+  ['Toutes les pièces en 3D : « Montage pas à pas » monte d\'abord chaque sous-ensemble à l\'établi (à côté de la pièce), puis l\'assemble ; les brides se posent à la fin. La liste « Sous-ensembles » est donnée au-dessus des repères.', 'Ouvrir une pièce (Coude d\'éjection, Conduit en 4 modules…) › La pièce en 3D › Montage pas à pas, puis ▶ jusqu\'au bout.', ['parcours']],
+  ['Socle et potence : étagères avec leurs encoches de 28,5 × 6 (plus de conflit avec les retours du pied) ; l\'étagère porte-cendrier reçoit sa virole support avant d\'être posée ; le cendrier et la potence sont des sous-ensembles à part.', 'Socle et potence › Montage pas à pas : vérifier l\'ordre et les encoches.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au().filter(x => !(x.grp === 'Version 492' && /^Cendrier : haut à 477/.test(x.lib))), ok = (lib, c, det) => R0.push({ grp: 'Version 493', lib, ok: !!c, det: det || '' });
+  try {
+    const D = P3D478.sp, G = build478('sp'), k = n => D.parts.findIndex(p => p.nom === n), bb = n => new THREE.Box3().setFromObject(G.children[k(n)]);
+    const tr = G.children[k('Étagère porte-cendrier')].geometry.attributes.position, ret = [[195, 223], [-223, -195]];
+    let hit = 0; for (let i = 0; i < tr.count; i++) { const x = tr.getX(i), z = tr.getZ(i); if (Math.abs(z) > 197.9 && ret.some(([a, b]) => x > a + 0.1 && x < b - 0.1)) hit++; }
+    ok('Étagères : encoches 28,5 × 6 aux angles, aucun point dans les retours de 30 des flancs', hit === 0 && Math.abs(bb('Étagère porte-cendrier').max.y - 355) < 0.5 && Math.abs(bb('Étagère inférieure').max.y - 80) < 0.5, `${hit} points`);
+    ok('Cendrier : haut à 477, virole avant fond', Math.abs(bb('Cendrier - virole').max.y - 477) < 0.5 && k('Cendrier - virole') < k('Cendrier - fond'));
+    const P = plan493('sp'), nm = P.SE.map(E => E.name).join(' | '), seq = P.steps.map(s => s.t === 's' ? 'SE:' + P.SE[s.se].name : D.parts[s.k].nom.split(' ')[0] + (s.se >= 0 ? '@' + P.SE[s.se].name : '')).join(' ; ');
+    const iE = P.steps.findIndex(s => s.t === 'p' && D.parts[s.k].nom === 'Virole support cendrier'), iS = P.steps.findIndex(s => s.t === 's' && P.SE[s.se].name === 'Étagère porte-cendrier'), iC = P.steps.findIndex(s => s.t === 's' && P.SE[s.se].name === 'Cendrier');
+    ok('Socle : sous-ensembles Étagère porte-cendrier, Cendrier, Potence ; virole support soudée avant la pose de l\'étagère, cendrier posé après', /Cendrier/.test(nm) && /Étagère porte-cendrier/.test(nm) && /Potence/.test(nm) && iE >= 0 && iE < iS && iS < iC && !P.steps.some(s => s.t === 's' && P.SE[s.se].apart), seq);
+    let bad = []; Object.keys(P3D478).forEach(id => { const Q = plan493(id), n = P3D478[id].parts.length, seen = Q.steps.filter(s => s.t === 'p').map(s => s.k).sort((a, b) => a - b).join(); if (seen !== Array.from({ length: n }, (_, i) => i).join()) bad.push(id + ' (repères)');
+      const lastSE = Math.max(-1, ...Q.steps.map((s, i) => s.t === 's' ? i : -1)), brs = Q.steps.map((s, i) => s.t === 'p' && isBr493(P3D478[id].parts[s.k]) ? i : null).filter(x => x !== null); if (brs.some(i => i < lastSE || Q.steps[i].se >= 0)) bad.push(id + ' (brides)'); });
+    ok('Toutes les pièces : chaque repère monté une fois, les brides hors des sous-ensembles et après leur assemblage', !bad.length, bad.join(', '));
+    const nSE = id => plan493(id).SE.length; ok('Sous-ensembles trouvés : coude d\'éjection 4 modules, conduit 4 modules, corps de chauffe 4, décompresseur 1 (trémie)', nSE('ce') === 4 && nSE('tc') === 4 && nSE('cdc') === 4 && nSE('dc') === 1, ['ce', 'tc', 'cdc', 'dc'].map(nSE).join(','));
+  } catch (e) { ok('Version 493 : exception', false, String(e)); }
   return R0;
 });
 
