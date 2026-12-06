@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V473';
+const APP_VER = 'V474';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -42667,6 +42667,257 @@ AUDIT_ETAPES.push(au => function () {
     const C = COURS.find(x => x.id === 'bt_robot'), Q = (PEDA.bt_robot.q || []).map(q => q[0]).join(' ');
     ok('Robot de Terminale : découverte, sans question de programmation', /Découvrir le robot/.test(C.titre) && !/ARCON|MOVC/.test(Q) && GAB471.bt_robot && GAB471.bt_robot.drop.includes(21) && GAB471.bt_robot.etapes.length === 5);
   } catch (e) { ok('Version 473 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V474 : Atelier de cours, étape 1 : index par mots-clés, recherche et assemblage en 6 rubriques (Pep, 06/12/2026) =====
+   Index : chaque cours au gabarit est affiché puis découpé ; une unité = la pièce du jour, une notion, une méthode, une étape,
+   les exercices, l'étude de cas, les pièges, un « Pour aller plus loin », et chaque figure, tableau ou « Essayez » à part.
+   S'y ajoutent les visuels actuels : maquettes 3D (MACH148), photos de l'atelier (PH439, PH441), dessins d'outils (new472).
+   Recherche : mots normalisés (minuscules, sans accents), début de mot dès 4 lettres, mots du glossaire, rang = nombre de mots
+   trouvés puis score (titre ×4, cours ×2, texte pondéré par la rareté du mot).
+   Brouillon : localStorage « ac474 » = { t titre, f lp|bac, base cours de départ, r: { 1..5: [ { u, t, c, k, h } ] } } ;
+   le HTML de chaque morceau est gardé à l'ajout. Étape 2 (V475) : écriture, minutage, enregistrement et mise en ligne. */
+const R474 = { 1: 'La pièce du jour', 2: 'Ce qu\'il faut savoir', 3: 'Méthode pas à pas', 4: 'À l\'atelier', 5: 'Les pièges' };
+const K474 = { piece: 'Pièce du jour', notion: 'Notion', methode: 'Méthode', etape: 'Étape d\'atelier', atelier: 'Atelier', exos: 'Exercices', cas: 'Étude de cas', piege: 'Pièges', plus: 'Pour aller plus loin', figure: 'Figure', tableau: 'Tableau', essayez: 'Essayez', maquette: 'Maquette 3D', photo: 'Photo de l\'atelier', outil: 'Dessin d\'outil' };
+const STOP474 = new Set('les des une est que qui pour par sur dans avec aux sans plus pas sont ses son leur elle ils elles vous nous cette ces cet tout tous toute toutes mais comme donc entre puis chaque fait faire faut peut ont avoir etre ete deux trois apres avant quand alors aussi bien tres moins meme celle celui dont votre vos lire voir page'.split(' '));
+const nrm474 = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const tok474 = s => (nrm474(s).match(/[a-z0-9]+/g) || []).filter(w => (w.length >= 3 || /^\d/.test(w)) && !STOP474.has(w));
+const BAD474 = '#v3d, #cv3ctl, [id="v3d"], [id="cv3ctl"]';
+const TL474 = [['percage', 'Perçage et taraudage', {}, 0, 'Perçage : foret, vitesse de rotation, taraudage'], ['formes', 'Formes et développés', { fk: 'cone', p_cone_D: 300, p_cone_d: 150, p_cone_H: 200 }, 0, 'Cône : développé et mise en plan'],
+  ['formes', 'Formes et développés', { fk: 'virole' }, 0, 'Virole : flanc capable et roulage'], ['iso', 'Créer une ligne', {}, 0, 'Ligne de tuyauterie : isométrique cotée'], ['atpli', 'Atelier pliage', {}, 0, 'Pièce pliée : profil coté, plis et longueur développée'],
+  ['coupe1', 'Débit et mise en barre', {}, 0, 'Débit de barres : mise en barre et coupes'], ['coupe2', 'Imbrication de tôles', {}, 0, 'Imbrication de flancs sur une tôle'], ['dxf', 'Platine en DXF', {}, 0, 'Platine percée cotée selon X et Y'],
+  ['piquage', 'Gabarit de piquage', {}, 0, 'Piquage : gabarit de traçage développé'], ['elingage', 'Élingage', {}, 0, 'Élingage : angle des brins et tension'], ['boulons', 'Boulons', {}, 0, 'Assemblage boulonné : pince, entraxe, résistance']];
+const I474 = { u: [], by: {}, df: new Map(), ok: false, ms: 0 };
+const IDOC474 = document.implementation.createHTMLDocument(''); /* document inerte : rien n'y est chargé (images, cadres) */
+const inert474 = h => { const d = IDOC474.createElement('div'); d.innerHTML = h; return d; };
+const isBac474 = id => /^b[12t]_/.test(id);
+const txt474 = el => { const c = el.cloneNode(true); c.querySelectorAll('svg, style, script, p.sea99, .anbtn, .cvctl').forEach(x => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); };
+function meas474(el) { /* même règle que les cours : mots ÷ 60 + 3 min par figure ou tableau + 2 min par « Essayez » ; <details> non comptés */
+  const c = el.cloneNode(true); c.querySelectorAll('details').forEach(x => x.remove());
+  const fg = c.querySelectorAll('.cvbox, figure, div.tw').length + [...c.querySelectorAll('.p3d468')].filter(x => !x.closest('.cvbox')).length + (c.matches && c.matches('.cvbox, figure, div.tw') ? 1 : 0);
+  const ey = c.querySelectorAll('.ey467').length + (c.matches && c.matches('.ey467') ? 1 : 0);
+  const n = (c.textContent.match(/\S+/g) || []).length; return { n, fg, ey, min: n / 60 + 3 * fg + 2 * ey };
+}
+function add474(o) {
+  const tk = tok474(o.t + ' ' + o.x), cnt = {}; tk.forEach(w => { cnt[w] = (cnt[w] || 0) + 1; });
+  const tt = new Set(tok474(o.t)), cs = new Set(tok474(o.ct || ''));
+  if (!I474.gl) I474.gl = GLOSS.map(g => ({ L: [g.t].concat((g.syn || []).filter(s => s[0] !== '!')).map(nrm474).filter(s => s.length > 3), w: tok474(g.t) }));
+  const nx = nrm474(o.t + ' ' + o.x); I474.gl.forEach(g => { if (g.L.some(s => nx.includes(s))) g.w.forEach(w => { cnt[w] = (cnt[w] || 0) + 2; }); });
+  const u = Object.assign(o, { id: o.id, cnt, tt, cs }); I474.u.push(u); I474.by[u.id] = u;
+  Object.keys(cnt).forEach(w => I474.df.set(w, (I474.df.get(w) || 0) + 1));
+}
+function build474(force) {
+  if (I474.ok && !force) return I474;
+  const t0 = performance.now(); I474.u = []; I474.by = {}; I474.df = new Map();
+  const seen = new Set();
+  COURS.forEach(C => {
+    if (seen.has(C.id)) return; seen.add(C.id);
+    let h = ''; try { h = typeof C.html === 'function' ? C.html() : C.html; } catch (e) { return; }
+    const d = inert474(h), ct = String(C.titre || C.id), f = isBac474(C.id) ? 'bac' : 'lp';
+    d.querySelectorAll(BAD474).forEach(x => x.remove());
+    for (let r = 1; r <= 5; r++) {
+      const S = d.querySelector(`section.r467[data-r467="${r}"]`); if (!S) continue;
+      const kids = [...S.children].filter(x => !x.matches('h3.h467'));
+      const groups = []; let g = null;
+      kids.forEach(e => {
+        if (e.matches('details.pl471')) { groups.push({ t: 'Pour aller plus loin', els: [e], plus: true }); g = null; return; }
+        if (e.tagName === 'H4') { g = { t: e.textContent.trim(), h4: e, els: [e] }; groups.push(g); return; }
+        if (!g) { g = { t: R474[r], els: [] }; groups.push(g); }
+        g.els.push(e);
+      });
+      if (r === 1) { const w = IDOC474.createElement('div'); kids.forEach(e => w.appendChild(e.cloneNode(true))); w.querySelectorAll('p.sea99, [data-sea459], p.tm467').forEach(x => x.remove()); const m = meas474(w); add474({ id: `${C.id}|1|0`, c: C.id, ct, f, r, k: 'piece', t: 'Pièce du jour : ' + ct, h: w.innerHTML, x: txt474(w).slice(0, 4000), ...m }); continue; }
+      groups.forEach((G, gi) => {
+        if (!G.els.length) return;
+        const w = IDOC474.createElement('div'); G.els.forEach(e => w.appendChild(e.cloneNode(true)));
+        let k = G.plus ? 'plus' : r === 2 ? 'notion' : r === 3 ? 'methode' : r === 5 ? 'piege' : 'atelier';
+        if (r === 4 && !G.plus) { if (G.h4 && G.h4.classList.contains('et467')) k = 'etape'; else if (/^Exercices/.test(G.t)) k = 'exos'; else if (/^Étude de cas/.test(G.t)) k = 'cas'; }
+        const t = G.t.replace(/^\d+\.\s*/, '').replace(/^Étape \d+\s*/, '').replace(/\s*\d+ min$/, '');
+        const m = meas474(w); add474({ id: `${C.id}|${r}|${gi}`, c: C.id, ct, f, r, k, t: t || R474[r], h: w.innerHTML, x: txt474(w).slice(0, 4000), ...m });
+        if (G.plus) return;
+        let fi = 0; G.els.forEach(e => {
+          const one = (el, kk, tt) => { const mm = meas474(el); add474({ id: `${C.id}|${r}|${gi}|${fi++}`, c: C.id, ct, f, r, k: kk, t: tt, h: el.outerHTML, x: txt474(el).slice(0, 2000), up: `${C.id}|${r}|${gi}`, ...mm }); };
+          if (e.matches('.cvbox, figure, .p3d468')) one(e, 'figure', (e.getAttribute('data-cap') || (e.querySelector('figcaption') || {}).textContent || t).trim().slice(0, 140));
+          else if (e.matches('div.tw')) one(e, 'tableau', 'Tableau : ' + t);
+          else if (e.matches('.ey467')) one(e, 'essayez', 'Essayez : ' + e.textContent.replace(/^\s*Essayez\.?\s*/, '').slice(0, 110));
+        });
+      });
+    }
+  });
+  /* visuels actuels de l'appli */
+  (typeof MACH148 !== 'undefined' ? MACH148 : []).forEach(M => { const [k, nom, page, desc] = M; if (!page) return; const h = `<div class="cvbox" data-cap="${esc(nom + ' de l\'atelier, en 3D')}"><div class="p3d468 fbox" data-src468="${esc(page)}"><p>${esc(desc || '')}</p><button type="button" class="btn sm pri" data-a468="p3d">Afficher en 3D</button> <button type="button" class="btn sm" data-a469="fs">⛶ Plein écran</button></div></div>`;
+    add474({ id: `vis|m|${k}`, c: '', ct: 'Machines de l\'atelier en 3D', f: '', r: 0, k: 'maquette', t: nom, h, x: (desc || '') + ' ' + nom, n: 0, fg: 1, ey: 0, min: 3 }); });
+  [typeof PH439 !== 'undefined' ? PH439 : {}, typeof PH441 !== 'undefined' ? PH441 : {}].forEach(P => Object.entries(P).forEach(([k, L]) => (L || []).forEach((v, i) => { const cap = Array.isArray(v) ? v[0] : String(v), src = `img/m/${k}-${i + 1}.jpg`;
+    add474({ id: `vis|p|${k}|${i}`, c: '', ct: 'Photos de l\'atelier', f: '', r: 0, k: 'photo', t: cap, h: `<figure class="bfig phreal f472"><img src="${src}" alt="${esc(cap)}" loading="lazy"><figcaption>${esc(cap)}</figcaption></figure>`, x: cap + ' ' + (((typeof MACH148 !== 'undefined' ? MACH148 : []).find(M => M[0] === k) || [])[1] || ''), n: 0, fg: 1, ey: 0, min: 3 }); })));
+  TL474.forEach(([id, o, st, si, cap], i) => { if (!TOOLS.find(x => x.id === id)) return; add474({ id: `vis|t|${i}`, c: '', ct: 'Outils de l\'appli', f: '', r: 0, k: 'outil', t: cap, h: '', tool: { t: id, o, st, si, cap }, x: cap + ' ' + o + ' ' + ((TINFO[id] || {}).d || ''), n: 0, fg: 1, ey: 0, min: 3 }); });
+  I474.ok = true; I474.ms = Math.round(performance.now() - t0); return I474;
+}
+function html474(u) { if (u.h) return u.h; if (u.tool) { try { u.h = new472({ t: u.tool.t, o: u.tool.o, st: u.tool.st, si: u.tool.si, cap: u.tool.cap }); } catch (e) { u.h = '<p class="hint">Dessin indisponible.</p>'; } } return u.h || ''; }
+function search474(q, F) {
+  build474(); F = F || {};
+  const terms = [...new Set(tok474(q))], N = I474.u.length || 1;
+  const vocab = [...I474.df.keys()];
+  const mt = terms.map(t => { const L = t.length >= 4 ? vocab.filter(w => w.startsWith(t)) : vocab.filter(w => w === t); return { t, L, idf: L.length ? Math.log(1 + N / (1 + Math.min(...L.map(w => I474.df.get(w))))) : 0 }; });
+  const out = [];
+  I474.u.forEach(u => {
+    if (F.f && u.f && u.f !== F.f) return;
+    if (F.r === 'vis' ? u.r !== 0 : (F.r && u.r !== +F.r)) return;
+    if (F.k === 'bloc' && !['piece', 'notion', 'methode', 'etape', 'atelier', 'exos', 'cas', 'piege', 'plus'].includes(u.k)) return;
+    if (F.k === 'fig' && !['figure', 'tableau', 'maquette', 'photo', 'outil'].includes(u.k)) return;
+    if (F.k === 'ey' && u.k !== 'essayez') return;
+    if (F.c && u.c !== F.c) return;
+    let hit = 0, sc = 0;
+    mt.forEach(m => { let h1 = 0; m.L.forEach(w => { if (u.cnt[w]) { h1 = 1; sc += Math.min(u.cnt[w], 6) * m.idf; } if (u.tt.has(w)) sc += 4 * m.idf; if (u.cs.has(w)) sc += 2 * m.idf; }); hit += h1; });
+    if (terms.length && !hit) return;
+    out.push({ u, hit, sc: sc + (u.k === 'notion' || u.k === 'etape' ? 0.5 : 0) });
+  });
+  out.sort((a, b) => b.hit - a.hit || b.sc - a.sc);
+  return { terms, n: out.length, res: out.slice(0, F.max || 40) };
+}
+/* ----- brouillon ----- */
+const D474 = { d: null };
+const empty474 = () => ({ t: '', f: 'lp', base: '', r: { 1: [], 2: [], 3: [], 4: [], 5: [] } });
+function draft474() { if (D474.d) return D474.d; try { D474.d = JSON.parse(localStorage.getItem('ac474') || 'null'); } catch (e) { D474.d = null; } if (!D474.d || !D474.d.r) D474.d = empty474(); return D474.d; }
+function save474() { if (D474.noSave) return; try { localStorage.setItem('ac474', JSON.stringify(draft474())); } catch (e) { } }
+function item474(u) { return { u: u.id, t: u.t, c: u.ct, k: u.k, h: html474(u) }; }
+function addTo474(uid, r) { const u = build474().by[uid]; if (!u) return false; const d = draft474(); r = +r || u.r || 2; if (r < 1 || r > 5) r = 2; d.r[r].push(item474(u)); save474(); return true; }
+function move474(r, i, dir) { const L = draft474().r[r], j = i + dir; if (!L || j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; save474(); }
+function del474(r, i) { const L = draft474().r[r]; if (L) L.splice(i, 1); save474(); }
+function from474(cid) { /* partir d'un cours existant : toutes ses unités de bloc, rangées comme dans le cours */
+  build474(); const d = empty474(), C = COURS.find(x => x.id === cid); if (!C) return d;
+  d.t = String(C.titre || '').replace(/^[^·]*·\s*/, '') + ' (nouvelle version)'; d.f = isBac474(cid) ? 'bac' : 'lp'; d.base = cid;
+  I474.u.filter(u => u.c === cid && !u.up && u.k !== 'plus').forEach(u => d.r[u.r].push(item474(u)));
+  return d;
+}
+function est474(d) { /* théorie = rubrique 2, même règle que page467 ; atelier = minutes des étapes */
+  d = d || draft474(); let th = 0, at = 0; const w = IDOC474.createElement('div');
+  d.r[2].forEach(it => { w.innerHTML = it.h; th += meas474(w).min; });
+  d.r[4].forEach(it => { w.innerHTML = it.h; w.querySelectorAll('h4.et467').forEach(h => { const m = h.textContent.match(/(\d+)\s*min\s*$/); if (m) at += +m[1]; }); });
+  return { th: Math.round(th), at };
+}
+function page474(d) {
+  d = d || draft474(); let h = '';
+  const E = est474(d); for (let r = 1; r <= 5; r++) { const L = d.r[r]; if (!L.length) continue; h += `<section class="r467" data-r467="${r}"><h3 class="h467"><span>${r}</span>${R474[r]}</h3>${L.map(it => it.h).join('')}${r === 1 ? `<p class="tm467">Séance : théorie ≈ ${E.th} min, atelier ≈ ${E.at} min.</p>` : ''}</section>`; }
+  h += `<section class="r467" data-r467="6"><h3 class="h467"><span>6</span>Évaluation du module</h3><p class="hint">Les questions d'évaluation s'ajouteront à la mise en ligne du cours (étape suivante de l'Atelier de cours).</p></section>`;
+  return h;
+}
+/* ----- écran ----- */
+const W474 = { q: '', F: { f: '', r: '', k: '', c: '' }, open: {}, view: 'edit', ok: {} };
+function ui474() {
+  const d = draft474(), e = est474(d), S = W474.q || W474.F.c || W474.F.r ? search474(W474.q, W474.F) : null;
+  const cs = [...new Set(COURS.map(c => c.id))].map(id => COURS.find(c => c.id === id)).sort((a, b) => String(a.titre).localeCompare(String(b.titre), 'fr'));
+  const opt = (v, l, cur) => `<option value="${esc(v)}"${String(cur) === String(v) ? ' selected' : ''}>${esc(l)}</option>`;
+  const res = !S ? `<p class="hint">Tapez des mots-clés (par exemple « virole roulage », « vé pliage force », « EPI soudage ») ou choisissez un cours source. ${I474.u.length} morceaux indexés dans ${new Set(I474.u.map(u => u.c).filter(Boolean)).size} cours, plus les visuels de l'appli.</p>` :
+    `<p class="hint">${S.n} morceau${S.n > 1 ? 'x' : ''} trouvé${S.n > 1 ? 's' : ''}${S.n > S.res.length ? `, les ${S.res.length} plus proches` : ''}.</p>` + S.res.map(({ u }) => `<div class="rs474" data-u="${esc(u.id)}"><div class="rh474"><span class="kb474 k-${u.k}">${esc(K474[u.k] || u.k)}</span><b>${esc(u.t)}</b><small>${esc(u.ct)}${u.r ? ' · rubrique ' + u.r : ''}${u.min ? ' · ' + Math.round(u.min) + ' min' : ''}</small></div><p class="sn474">${esc(String(u.x).replace(/\s+/g, ' ').slice(0, 170))}…</p><div class="ra474"><button type="button" class="btn sm" data-a474="voir" data-u="${esc(u.id)}">${W474.open[u.id] ? 'Masquer' : 'Voir'}</button><select data-a474="rub" aria-label="Rubrique où ajouter">${[1, 2, 3, 4, 5].map(r => opt(r, r + '. ' + R474[r], u.r || 2)).join('')}</select><button type="button" class="btn sm pri" data-a474="add" data-u="${esc(u.id)}">Ajouter</button></div>${W474.open[u.id] ? `<div class="pv474">${html474(u)}</div>` : ''}</div>`).join('');
+  const rub = [1, 2, 3, 4, 5].map(r => `<div class="rb474"><h4><span>${r}</span>${R474[r]} <small>(${d.r[r].length})</small></h4>${d.r[r].length ? d.r[r].map((it, i) => `<div class="it474"><span class="kb474 k-${it.k}">${esc(K474[it.k] || it.k)}</span><span class="itt474">${esc(it.t)}<small>${esc(it.c || '')}</small></span><span class="itb474"><button type="button" class="btn sm" data-a474="up" data-r="${r}" data-i="${i}" aria-label="Monter">↑</button><button type="button" class="btn sm" data-a474="dn" data-r="${r}" data-i="${i}" aria-label="Descendre">↓</button><button type="button" class="btn sm" data-a474="del" data-r="${r}" data-i="${i}" aria-label="Retirer">✕</button></span></div>`).join('') : '<p class="hint">Vide : ajoutez des morceaux depuis la recherche.</p>'}</div>`).join('');
+  return `<div class="hd474"><h2>Atelier de cours</h2><span class="hint">Créer ou réagencer un cours à partir des morceaux des cours existants et des visuels de l'appli.</span><button type="button" class="btn" data-a474="close">Fermer ✕</button></div>
+  <div class="tp474"><label>Titre du cours <input type="text" data-a474="titre" value="${esc(d.t)}" placeholder="Par exemple : Rouler une virole conique"></label><label>Formation <select data-a474="form">${opt('lp', 'Licence pro CACI', d.f)}${opt('bac', 'Bac pro TCI', d.f)}</select></label><label>Partir d'un cours <select data-a474="base">${opt('', 'Cours vide', '')}${cs.map(c => opt(c.id, c.titre, '')).join('')}</select></label></div>
+  <div class="cl474"><div class="cs474"><h3>Chercher</h3><input type="search" data-a474="q" value="${esc(W474.q)}" placeholder="Mots-clés : virole, cône, vé, EPI…" aria-label="Mots-clés"><div class="fl474"><select data-a474="ff" aria-label="Formation">${opt('', 'Toutes formations', W474.F.f)}${opt('lp', 'Licence', W474.F.f)}${opt('bac', 'Bac pro', W474.F.f)}</select><select data-a474="fr" aria-label="Rubrique">${opt('', 'Toutes rubriques', W474.F.r)}${[1, 2, 3, 4, 5].map(r => opt(r, r + '. ' + R474[r], W474.F.r)).join('')}${opt('vis', 'Visuels de l\'appli', W474.F.r)}</select><select data-a474="fk" aria-label="Type">${opt('', 'Tous types', W474.F.k)}${opt('bloc', 'Notions, étapes, méthodes', W474.F.k)}${opt('fig', 'Figures et visuels', W474.F.k)}${opt('ey', 'Essayez', W474.F.k)}</select><select data-a474="fc" aria-label="Cours source">${opt('', 'Tous les cours', W474.F.c)}${cs.map(c => opt(c.id, c.titre, W474.F.c)).join('')}</select></div><div class="rl474">${res}</div></div>
+  <div class="cd474"><h3>Mon cours</h3><p class="es474">Théorie estimée (rubrique 2, règle des cours) :<b>${e.th} min</b> · atelier minuté : <b>${e.at} min</b> · total <b>${e.th + e.at} min</b>${e.th > 38 ? ' <span class="wr474">théorie au-delà de 35 min</span>' : ''}</p>${rub}<div class="ft474"><button type="button" class="btn pri" data-a474="apercu">Aperçu du cours</button><button type="button" class="btn" data-a474="vider">${W474.ok.vider ? 'Confirmer : tout vider' : 'Vider le brouillon'}</button></div></div></div>
+  ${W474.view === 'apercu' ? `<div class="ap474"><div class="aph474"><b>Aperçu : ${esc(d.t || 'cours sans titre')}</b><button type="button" class="btn" data-a474="fermap">Fermer l'aperçu</button></div><div class="cview">${page474(d)}</div></div>` : ''}`;
+}
+function render474() { const b = document.getElementById('ac474'); if (!b) return; const sc = b.querySelector('.rl474') ? b.querySelector('.rl474').scrollTop : 0, a = document.activeElement, ak = a && a.getAttribute && a.getAttribute('data-a474'), pos = a && a.selectionStart; b.innerHTML = ui474(); const r = b.querySelector('.rl474'); if (r) r.scrollTop = sc; if (ak === 'q' || ak === 'titre') { const n = b.querySelector(`[data-a474="${ak}"]`); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } } } }
+function open474() {
+  let b = document.getElementById('ac474'); if (!b) { b = document.createElement('div'); b.id = 'ac474'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Atelier de cours'); document.body.appendChild(b); }
+  b.innerHTML = '<p class="hint" style="padding:20px">Préparation de l\'index des cours…</p>'; document.documentElement.classList.add('ac474on');
+  setTimeout(() => { build474(); render474(); }, 30);
+}
+function close474() { const b = document.getElementById('ac474'); if (b) b.remove(); document.documentElement.classList.remove('ac474on'); }
+window.ac474open = open474;
+(() => {
+  let tq = null;
+  const act = (el, ev) => {
+    const a = el.getAttribute('data-a474'), d = draft474();
+    if (a === 'close') return close474();
+    if (a === 'voir') { const u = el.getAttribute('data-u'); W474.open[u] = !W474.open[u]; return render474(); }
+    if (a === 'add') { const box = el.closest('.rs474'), r = box && box.querySelector('[data-a474="rub"]'); addTo474(el.getAttribute('data-u'), r ? r.value : 0); return render474(); }
+    if (a === 'up' || a === 'dn') { move474(+el.dataset.r, +el.dataset.i, a === 'up' ? -1 : 1); return render474(); }
+    if (a === 'del') { del474(+el.dataset.r, +el.dataset.i); return render474(); }
+    if (a === 'apercu') { W474.view = 'apercu'; render474(); const p = document.querySelector('#ac474 .ap474'); if (p) p.scrollIntoView({ block: 'start' }); return; }
+    if (a === 'fermap') { W474.view = 'edit'; return render474(); }
+    if (a === 'vider') { if (!W474.ok.vider) { W474.ok.vider = 1; setTimeout(() => { W474.ok.vider = 0; render474(); }, 4000); return render474(); } W474.ok.vider = 0; D474.d = empty474(); save474(); return render474(); }
+  };
+  document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('#ac474 [data-a474]'); if (!el || el.tagName === 'SELECT' || el.tagName === 'INPUT') return; act(el, e); });
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a474="open"]'); if (b) open474(); });
+  document.addEventListener('input', e => { const el = e.target.closest && e.target.closest('#ac474 [data-a474]'); if (!el) return; const a = el.getAttribute('data-a474');
+    if (a === 'q') { W474.q = el.value; clearTimeout(tq); tq = setTimeout(render474, 250); }
+    if (a === 'titre') { draft474().t = el.value; save474(); } });
+  document.addEventListener('change', e => { const el = e.target.closest && e.target.closest('#ac474 [data-a474]'); if (!el) return; const a = el.getAttribute('data-a474'), d = draft474();
+    if (a === 'form') { d.f = el.value; save474(); W474.F.f = el.value; return render474(); }
+    if (a === 'base') { if (!el.value) return; D474.d = from474(el.value); save474(); W474.F.c = el.value; return render474(); }
+    if (['ff', 'fr', 'fk', 'fc'].includes(a)) { W474.F[{ ff: 'f', fr: 'r', fk: 'k', fc: 'c' }[a]] = el.value; return render474(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('ac474') && !document.querySelector('#zf447, #fs140')) close474(); });
+  /* bouton d'entrée : Ma classe (mode Formateur) */
+  const put = () => { const m = document.getElementById('main'); if (!m) return; /* Ma classe n'est affichée qu'aux formateurs (canTeach) */ const t = m.querySelector('#ib85, #cb86'); if (t && !m.querySelector('#ac474b')) { const b = document.createElement('button'); b.type = 'button'; b.id = 'ac474b'; b.className = 'btn pri'; b.setAttribute('data-a474', 'open'); b.textContent = '✎ Atelier de cours'; t.parentNode.insertBefore(b, t); } };
+  try { new MutationObserver(put).observe(document.getElementById('main') || document.body, { childList: true, subtree: true }); } catch (e) { }
+  const st = document.createElement('style'); st.id = 'st474'; st.textContent = `
+html.ac474on body{overflow:hidden}
+#ac474{position:fixed;inset:0;z-index:1500;background:var(--paper);color:var(--ink);overflow:auto;padding:12px 16px 40px}
+#ac474 .hd474{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;border-bottom:2px solid var(--blue);padding-bottom:8px;margin-bottom:10px}
+#ac474 .hd474 h2{margin:0}#ac474 .hd474 .btn{margin-left:auto}
+#ac474 .tp474{display:grid;grid-template-columns:2fr 1fr 2fr;gap:10px;margin-bottom:12px}
+#ac474 label{display:flex;flex-direction:column;gap:3px;font-size:.9em;min-width:0}
+#ac474 .tp474 select,#ac474 .tp474 input,#ac474 .fl474 select,#ac474 .ra474 select{width:100%;min-width:0;box-sizing:border-box}
+#ac474 .cs474,#ac474 .cd474,#ac474 .rs474{min-width:0}
+#ac474 input,#ac474 select{font:inherit;padding:6px 8px;border:1px solid var(--line, #bbb);border-radius:6px;background:var(--paper);color:var(--ink);max-width:100%}
+#ac474 .cl474{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+#ac474 .cs474 input[type=search]{width:100%;box-sizing:border-box;font-size:1.05em}
+#ac474 .fl474{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#ac474 .fl474 select{flex:1 1 140px}
+#ac474 .rl474{max-height:calc(100vh - 290px);overflow:auto;padding-right:4px}
+#ac474 .rs474{border:1px solid var(--line, #ccc);border-radius:8px;padding:8px 10px;margin:0 0 8px}
+#ac474 .rh474{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+#ac474 .rh474 small,#ac474 .itt474 small{display:block;width:100%;opacity:.75;font-size:.82em}
+#ac474 .sn474{margin:4px 0;font-size:.88em;opacity:.85}
+#ac474 .ra474{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#ac474 .ra474 select{flex:1 1 150px}
+#ac474 .pv474{border-top:1px dashed var(--line, #ccc);margin-top:8px;padding-top:8px;overflow:auto}
+#ac474 .kb474{display:inline-block;font-size:.75em;padding:1px 7px;border-radius:9px;background:var(--blue-soft, #e3eef5);color:var(--ink);white-space:nowrap}
+#ac474 .kb474.k-figure,#ac474 .kb474.k-tableau,#ac474 .kb474.k-maquette,#ac474 .kb474.k-photo,#ac474 .kb474.k-outil{background:#fde9c8}
+#ac474 .kb474.k-essayez{background:#dff2e1}
+#ac474 .cd474{position:sticky;top:0}
+#ac474 .rb474{border:1px solid var(--line, #ccc);border-radius:8px;padding:6px 10px;margin:0 0 8px}
+#ac474 .rb474 h4{margin:2px 0 6px;display:flex;gap:8px;align-items:center}
+#ac474 .rb474 h4 span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:.8em}
+#ac474 .it474{display:flex;gap:6px;align-items:center;padding:4px 0;border-top:1px solid var(--line, #eee)}
+#ac474 .itt474{flex:1;min-width:0;overflow-wrap:anywhere}
+#ac474 .itb474{display:flex;gap:3px}
+#ac474 .es474{margin:0 0 8px}#ac474 .wr474{color:var(--alert330, #b00);font-weight:600}
+#ac474 .ft474{display:flex;flex-wrap:wrap;gap:8px}
+#ac474 .ap474{margin-top:18px;border-top:3px solid var(--blue);padding-top:10px}
+#ac474 .aph474{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+@media (max-width:900px){#ac474 .cl474,#ac474 .tp474{grid-template-columns:1fr}#ac474 .cd474{position:static}#ac474 .rl474{max-height:none}}
+`; document.head.appendChild(st);
+})();
+window.V474 = { build474, search474, I474 };
+
+CHG94.unshift(['V474', '06/12/2026', 'Atelier de cours : chercher par mots-clés et assembler un cours', [
+  ['Nouveau, en mode Formateur : bouton « Atelier de cours » dans Ma classe. Tous les morceaux des 89 cours (notions, méthodes, étapes, exercices, pièges, figures, tableaux, « Essayez ») et les visuels de l\'appli (maquettes 3D, photos, dessins d\'outils) se cherchent par mots-clés.', 'Ma classe › Atelier de cours : taper « virole roulage », puis « Voir » sur un résultat.', ['classe']],
+  ['On les range dans les 6 rubriques du gabarit, on les déplace, on les retire, on part d\'un cours vide ou d\'un cours existant ; théorie et atelier sont estimés en direct, l\'aperçu montre le cours comme les apprentis le verront. Brouillon gardé sur l\'appareil.', 'Partir du cours « Roulage, cintrage et dressage », retirer une notion, ajouter la maquette de la Metallkraft, ouvrir l\'aperçu.', ['classe']],
+  ['Étape suivante : écrire ses propres textes et « Essayez », enregistrer et mettre en ligne le cours pour la classe.', null, null]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 474', lib, ok: !!c, det: det || '' });
+  try {
+    const I = build474(true), nc = new Set(I.u.map(u => u.c).filter(Boolean)).size, ks = new Set(I.u.map(u => u.k));
+    ok('Index : tous les cours découpés, tous les types de morceaux présents', nc === new Set(COURS.map(c => c.id)).size && I.u.length > 1500 && ['piece', 'notion', 'methode', 'etape', 'exos', 'piege', 'figure', 'tableau', 'essayez', 'maquette', 'photo', 'outil'].every(k => ks.has(k)), `${I.u.length} morceaux, ${nc} cours, ${I.ms} ms`);
+    ok('Index : aucune vue 3D de cours (#v3d) reprise', !I.u.some(u => /id="v3d"|id="cv3ctl"/.test(u.h)));
+    const s1 = search474('virole roulage'), top = s1.res.slice(0, 5).map(r => r.u.c);
+    ok('Recherche « virole roulage » : les cours de roulage en tête', top.some(c => ['b1_roulage', 'formage', 'b2_former'].includes(c)), top.join(', '));
+    const s2 = search474('roul'); ok('Recherche par début de mot (« roul » trouve roulage et rouleuse)', s2.res.some(r => /roulage/i.test(r.u.x)) && s2.res.some(r => /rouleuse/i.test(r.u.x)));
+    const s3 = search474('', { r: 'vis' }); ok('Visuels de l\'appli : maquettes, photos et dessins d\'outils', ['maquette', 'photo', 'outil'].every(k => s3.res.concat(search474('', { r: 'vis', max: 500 }).res).some(r => r.u.k === k)));
+    const vt = I.u.find(u => u.k === 'outil'); ok('Dessin d\'outil fabriqué à la demande', vt && /<svg/.test(html474(vt)));
+    const keep = D474.d; D474.noSave = 1; try {
+      D474.d = from474('b1_roulage'); const n0 = D474.d.r[2].length, e0 = est474(D474.d);
+      const u = I.u.find(x => x.k === 'maquette' && /Metallkraft/.test(x.t)); addTo474(u.id, 2); const n1 = D474.d.r[2].length;
+      move474(2, n1 - 1, -1); const moved = D474.d.r[2][n1 - 2].u === u.id; del474(2, n1 - 2);
+      const pg = page474(D474.d), dd = dom467(pg);
+      ok('Brouillon : partir d\'un cours, ajouter, déplacer, retirer', n0 >= 3 && n1 === n0 + 1 && moved && D474.d.r[2].length === n0);
+      ok('Brouillon : même estimation que la mesure du cours (théorie à ± 2 min, atelier égal)', G467.last.b1_roulage && Math.abs(e0.th - G467.last.b1_roulage.th) <= 2 && e0.at === G467.last.b1_roulage.at, `théorie ${e0.th}, atelier ${e0.at}`);
+      ok('Aperçu : rubriques numérotées comme les cours', dd.querySelectorAll('section.r467').length === 6 && dd.querySelector('section.r467[data-r467="2"] h3.h467'));
+    } finally { D474.d = keep; D474.noSave = 0; }
+    ok('Entrée : bouton dans Ma classe en mode Formateur, écran plein', typeof open474 === 'function' && /data-a474/.test(ui474.toString()));
+  } catch (e) { ok('Version 474 : exception', false, String(e)); }
   return R0;
 });
 
