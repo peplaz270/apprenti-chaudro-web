@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V488';
+const APP_VER = 'V489';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -44268,6 +44268,61 @@ AUDIT_ETAPES.push(au => function () {
     const PR = typeof PR47 !== 'undefined'; if (PR) { const p0 = PR47; PR47 = true; let hp = ''; try { hp = c.html(); } finally { PR47 = p0; } ok('Impression du cours : la liste des exercices reste', /class="td"/.test(hp)); }
   } catch (x) { ok('Version 488 : exception', false, String(x && x.stack || x)); }
   finally { store.canEdit = ce; if (S.parc !== parc) V11.parcApply(parc, true); }
+  return R0;
+});
+
+/* ===== V489 : pièces d'alternance, « Comment fonctionne la pièce » en figure anatomie (Pep, 06/12/2026) =====
+   Pep : « J'aimerais que tu m'expliques le fonctionnement de chaque pièces que les première et terminales auront à faire en
+   utilisant la commande que je t'ai demandé » (/anatomy) ; choix : une figure modèle (Décompresseur) puis les autres par lots,
+   dans l'appli ; rôle du Décompresseur confirmé par Pep : chambre de détente.
+   ANAT489[id] = { f: fichier sans extension (anat/…), t: titre, s: phrase }. La figure est une page à part (anat/dc.html, version
+   claire anat/dc-light.html), fabriquée par scripts/anat489/dc.mjs avec le kit anatomy (scripts/anatomy, licence MIT) ;
+   elle est chargée au clic dans un cadre, sous « La pièce en 3D ». Version claire si le fond de l'appli est clair. */
+const ANAT489 = {
+  dc: { f: 'anat/dc', t: 'Comment fonctionne le décompresseur', s: 'Une chambre de détente : l\'air chargé de grains arrive vite par le piquage DN50, ralentit dans le corps Ø 220, les grains tombent par la trémie et la bride, l\'air ressort par la virole coupée. Écorché animé : faites glisser pour changer la vitesse de l\'air.' }
+};
+function clair489() { try { const c = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g).map(Number); return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) > 128; } catch (e) { return true; } }
+function ui489(id) {
+  const A = ANAT489[id]; if (!A) return '';
+  return `<div class="blk an489" data-an489="${esc(id)}"><h3><span class="tt">${esc(A.t)}</span></h3>
+  <div class="v489"><p>${esc(A.s)}</p><div class="cv489"><button type="button" class="btn pri" data-a489="on">Voir le fonctionnement</button></div>
+  <p class="hint">Figure calculée : les vitesses viennent des sections des plans (le débit se conserve). Le bac, le flexible et le socle sont schématiques.</p></div></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-a489="on"]'); if (!b) return;
+  const box = b.closest('.an489'), A = box && ANAT489[box.getAttribute('data-an489')]; if (!A) return;
+  const cv = box.querySelector('.cv489'), f = document.createElement('iframe');
+  f.src = A.f + (clair489() ? '-light' : '') + '.html'; f.title = A.t; f.loading = 'lazy'; f.className = 'fr489';
+  f.addEventListener('load', () => { try { const h = f.contentDocument.documentElement.scrollHeight; if (h > 200) f.style.height = (h + 4) + 'px'; } catch (er) { } });
+  cv.innerHTML = ''; cv.appendChild(f);
+});
+/* la page de la pièce reçoit le bloc sous la 3D (ou sous « Votre mission » si la pièce n'a pas encore de 3D) */
+{ const v0 = view418; view418 = function () { const h = v0.apply(this, arguments), P = pie418(S.p418) || PIE418[0]; if (!P || !ANAT489[P.id]) return h; const d = inert474(h);
+  const after = d.querySelector('.p3d478') || ([...d.querySelectorAll('.blk h3')].find(x => /Votre mission/.test(x.textContent)) || {}).closest?.('.blk');
+  const n = inert474(ui489(P.id)).firstElementChild; if (after) after.after(n); else d.insertBefore(n, d.firstChild); return d.innerHTML; }; }
+(() => { const st = document.createElement('style'); st.id = 'st489'; st.textContent = `
+.an489 .v489{padding:10px 14px 12px}
+.an489 .cv489{min-height:90px;display:flex;align-items:center;justify-content:center;border-radius:8px;overflow:hidden}
+.an489 .fr489{display:block;width:100%;height:860px;border:0;border-radius:8px;background:transparent}
+@media (max-width:700px){.an489 .fr489{height:820px}}
+`; document.head.appendChild(st); })();
+window.V489 = { ANAT489, ui489 };
+
+CHG94.unshift(['V489', '06/12/2026', 'Pièces d\'alternance : comment fonctionne la pièce (figure animée)', [
+  ['Page du Décompresseur : nouveau bloc « Comment fonctionne le décompresseur » sous la 3D. Le bouton « Voir le fonctionnement » ouvre un écorché animé : les grains arrivent vite par le piquage, freinent dans le corps et tombent dans le bac ; l\'air ressort par la virole coupée. Faire glisser change la vitesse de l\'air ; les vitesses dans le corps et à la sortie sont calculées par les sections (14,9 et 7,8 fois plus grandes que le piquage).', 'Ma formation › Pièces d\'alternance › Terminale › Décompresseur : « Voir le fonctionnement », faire glisser de gauche à droite, lire les vitesses en bas à droite.', ['parcours']],
+  ['Figure modèle : les 11 autres pièces suivront par lots après validation. Rôle « chambre de détente » confirmé par Pep ; bac, flexible et socle dessinés pour l\'explication.', 'Vérifier le dessin (écorché au quart, trémie à facettes, flexible) et les phrases.', null]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 489', lib, ok: !!c, det: det || '' });
+  try {
+    const e0 = S.p418; S.p418 = 'dc'; const h = view418(); S.p418 = 'sp'; const h2 = view418(); S.p418 = e0;
+    ok('Page du Décompresseur : bloc « Comment fonctionne » après la 3D ; rien sur une pièce sans figure', /class="blk an489" data-an489="dc"/.test(h) && h.indexOf('an489') > h.indexOf('p3d478') && !/an489/.test(h2));
+    const get = u => { const x = new XMLHttpRequest(); x.open('GET', u, false); x.send(); return x.status === 200 ? x.responseText : ''; };
+    const t1 = get('anat/dc.html'), t2 = get('anat/dc-light.html');
+    ok('Figures publiées : anat/dc.html (sombre) et anat/dc-light.html (claire), en français', t1.length > 50000 && t2.length > 50000 && /<html lang="fr">/.test(t1) && /data-theme="light"/.test(t2), `${t1.length} / ${t2.length} octets`);
+    const s1 = Math.PI * 28.15 ** 2, s2 = Math.PI * 108.5 ** 2, s3 = Math.PI * 78.5 ** 2, f1 = (v) => v.toFixed(1).replace('.', ',');
+    ok('Figure : rapports de sections justes (corps ' + f1(s2 / s1) + ', sortie ' + f1(s3 / s1) + ') et vitesses à 20 m/s dans la légende', t2.indexOf(f1(s2 / s1) + ' fois plus grande') > 0 && t2.indexOf(f1(20 * s1 / s2) + ' m/s dans le corps') > 0 && t2.indexOf(f1(20 * s1 / s3) + ' m/s') > 0);
+  } catch (e) { ok('Version 489 : exception', false, String(e)); }
   return R0;
 });
 
