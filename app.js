@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V466';
+const APP_VER = 'V467';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -42041,6 +42041,224 @@ AUDIT_ETAPES.push(au => function () {
   return R0;
 });
 window.V466 = { v: V466N, BAR466, percMin466, planS466 };
+
+/* ===== V467 : cours modèles au nouveau gabarit, Pliage (licence) et Pliage (1re) (06/12/2026) =====
+   Pep : « Revois la structure des cours, elle est trop générique et tu ajoutes des mots pour ajouter des mots. Si nous devons
+   réduire la durée des cours théoriques pour que ça soit plus pertinent fait-le. L'objectif est qu'on fasse beaucoup de pratique
+   et surtout que notre cours suive un ordre logique. » Choix : gabarit à 6 rubriques ; 25 à 35 min de théorie selon le cours ;
+   cours modèle d'abord (Pliage licence + Pliage 1re), les autres après validation.
+   Gabarit : 1 La pièce du jour · 2 Ce qu'il faut savoir (chaque notion suivie d'un « Essayez ») · 3 Méthode pas à pas ·
+   4 À l'atelier (étapes minutées, outils, exercices, étude de cas) · 5 Les pièges · 6 Évaluation (QCM du module, inchangé).
+   re467 réorganise le HTML produit par c.html : figures, vues 3D, outils et cases « Enregistrer » des exercices sont déplacés,
+   pas refaits. Retirés : « L'essentiel », « Pour commencer » (question à discuter), « Pour finir : le bilan » (même texte dans les
+   89 cours), paragraphes en double. Durée : théorie mesurée (mots ÷ 60 + 3 min par figure ou tableau + 2 min par « Essayez »),
+   atelier = somme des étapes. Les valeurs des « Essayez » et de la pièce du jour sont calculées par le moteur (vStd62, dlAt172,
+   REF175.kPli, REF175.presse) : jamais écrites à la main. */
+const V467N = 'V467';
+const G467 = { off: 0, last: {} };
+const nb467 = x => String(Math.round(x * 100) / 100).replace('.', ',');
+/* pièce pliée à 90° sur la presse de l'atelier : vé, Ri, ΔL, débit, butée du 1er pli, force sur la longueur pliée */
+function d467(e, ailes, Lmm) {
+  const V = vStd62(e), dl = dlAt172(e, V, 90).v, n = ailes.length - 1, S = ailes.reduce((a, b) => a + b, 0), rm = REF175.presse.s235.rm;
+  return { e, V, Ri: V / REF175.riV, dl, n, S, deb: S + n * dl, but: ailes[0] + dl / 2, F: REF175.kPli * rm * e * e * Lmm / V / 1000, Lmm, ailes, rm };
+}
+const ey467 = (q, ans, unit, tol) => `<div class="ey467" data-ey467="${ans}" data-tol="${tol}"><b>Essayez.</b> ${q}<span class="eyf467"><input type="text" inputmode="decimal" aria-label="Votre réponse">${unit ? ' ' + unit : ''}<button type="button" class="btn sm" data-a467="ey">Vérifier</button><span class="eyr467" role="status"></span></span></div>`;
+const dom467 = h => { const d = document.createElement('div'); d.innerHTML = h; return d; };
+const oh467 = a => (a || []).filter(Boolean).map(x => x.outerHTML).join('');
+/* retire le h3 de premier niveau trouvé et les éléments qui le suivent jusqu'au h3 suivant (ou un bloc qui en contient un) */
+function sec467(d, re) {
+  const h = [...d.children].find(x => x.tagName === 'H3' && re.test(x.textContent.trim())); if (!h) return null;
+  const els = []; let n = h.nextElementSibling;
+  while (n && n.tagName !== 'H3' && !n.querySelector('h3')) { const m = n.nextElementSibling; n.remove(); els.push(n); n = m; }
+  const t = h.textContent.trim(); h.remove(); els.h = t; return els;
+}
+const take467 = (d, sel) => { const x = d.querySelector(sel); if (x) x.remove(); return x; };
+const pk467 = (a, sel) => (a || []).find(x => x.matches(sel)) || null;
+const et467 = (n, t, min, body) => `<h4 class="et467"><span>Étape ${n}</span> ${t} <em>${min} min</em></h4>${body}`;
+/* assemble les 6 rubriques ; mesure la théorie */
+function page467(id, o) {
+  const T = dom467(o.savoir); T.querySelectorAll('svg, .cvctl, .anbtn, .eyf467, .leg3, details').forEach(x => x.remove());
+  const mots = T.textContent.split(/\s+/).filter(Boolean).length, F = dom467(o.savoir);
+  const figs = F.querySelectorAll('.cvbox, figure').length + [...F.querySelectorAll('table')].filter(t => !t.closest('.cvbox')).length;
+  const ess = (o.savoir.match(/class="ey467"/g) || []).length, th = Math.round(mots / 60 + 3 * figs + 2 * ess);
+  const at = o.etapes.reduce((s, x) => s + x, 0);
+  G467.last[id] = { mots, figs, ess, th, at };
+  const R = (n, t, b) => `<section class="r467" data-r467="${n}"><h3 class="h467"><span>${n}</span>${t}</h3>${b}</section>`;
+  return R(1, 'La pièce du jour', o.pj + `<p class="tm467">Séance : théorie ≈ ${th} min, atelier ≈ ${at} min.</p>` + (o.pj2 || ''))
+    + R(2, 'Ce qu\'il faut savoir', o.savoir)
+    + R(3, 'Méthode pas à pas', o.methode)
+    + R(4, 'À l\'atelier', o.atelier)
+    + R(5, 'Les pièges', o.pieges)
+    + (o.src ? `<details class="src467"><summary>Sources et références</summary>${o.src}</details>` : '')
+    + (o.reste ? `<details class="rst467"><summary>Compléments</summary>${o.reste}</details>` : '');
+}
+
+/* ---------- Licence : Pliage ---------- */
+function lp467(h) {
+  const d = dom467(h), P = d467(3, [60, 100, 40], 1000), q2 = d467(2, [60, 40], 1000), q3 = d467(3, [60, 40], 1000);
+  const sl = take467(d, 'details.sl47'); take467(d, '.ess');
+  const pc = sec467(d, /^Pour commencer$/), voc = pk467(pc, '.voc48');
+  sec467(d, /^1\. Le pliage en l'air/);
+  const s2 = sec467(d, /^2\. Où se trouve/), fig1 = pk467(s2, '.cvbox');
+  const an = sec467(d, /^Allongement et restreinte/), anim = pk467(an, '.cvbox'), v3d = pk467(an, '#v3d'), ctl3 = pk467(an, '#cv3ctl');
+  const sa = sec467(d, /^La longueur développée à l'atelier/), forms = (sa || []).filter(x => x.matches('.form')), tw = pk467(sa, '.tw'), twh = pk467(sa, 'p.hint');
+  const s3 = sec467(d, /^3\. Le retour/);
+  const s4 = sec467(d, /^4\. Préparer le programme/), prog = pk467(s4, '.cvbox');
+  if (prog) { const pv = prog.querySelector('#v3d'); if (pv) pv.remove(); } /* une seule zone 3D : celle de la séquence du cours */
+  if (prog) { const hp = prog.querySelector(':scope > p.hint'); if (hp) hp.outerHTML = '<p class="hint">Pour l\'export vers la presse (.prn, .dls, .edi sur clé USB), ouvrez l\'outil « Programme de pliage ».</p>'; }
+  const s5 = sec467(d, /^5\. Les limites/);
+  const s6 = sec467(d, /^6\. Aller plus loin/) || [], ps6 = s6.filter(x => x.tagName === 'P'), exMes = pk467(s6, '.cvnote:not(.warn)'), tF = pk467(s6, 'table');
+  const ord = sec467(d, /dans l'ordre$/), def = sec467(d, /^Les défauts fréquents/), secu = sec467(d, /^Rappel de sécurité/);
+  const ex = sec467(d, /^Exemple résolu/), td = sec467(d, /^À vous de jouer$/);
+  sec467(d, /^À l'atelier$/); const cas = sec467(d, /^Étude de cas$/);
+  const ol = sec467(d, /^Outils liés et sources$/), out = pk467(ol, '.out48'), src = pk467(ol, '.src48');
+  sec467(d, /^Pour finir/);
+  const reste = d.innerHTML.trim();
+  const savoir =
+    `<h4>1. Le vé fixe le rayon</h4><p>En pliage en l'air, le poinçon enfonce la tôle dans le vé sans l'écraser : l'angle dépend de la profondeur. Le rayon intérieur ne se choisit pas, il vient du vé : Ri ≈ V ÷ ${REF175.riV}. À l'atelier, on prend le premier vé à partir de ${REF175.veK} × e (${REF175.ves.join(', ')} mm), sans dépasser la charge des outils.</p>`
+    + oh467([fig1])
+    + ey467(`Tôle de 2 mm : quel rayon intérieur Ri obtenez-vous avec le vé de l'atelier ?`, Math.round(q2.Ri * 100) / 100, 'mm', 0.05)
+    + `<h4>2. La longueur à débiter : Σ cotes extérieures + ΔL</h4><p>Dans le pli, l'extérieur s'allonge et l'intérieur se tasse ; la fibre neutre garde sa longueur. À la presse, on ne la calcule pas à chaque pièce : on additionne les cotes extérieures du plan et on ajoute un ΔL par pli, négatif, lu dans le calculateur de l'atelier. La butée d'un pli se règle à la cote extérieure + ΔL ÷ 2.</p>`
+    + oh467([forms[0], anim, tw]) + `<details class="nt467"><summary>Notes du tableau et formule du ΔL</summary>${oh467([twh, forms[1]])}</details>`
+    + ey467(`Équerre 60 × 40 en 3 mm sur le vé de ${q3.V} : quelle longueur à débiter ?`, Math.round(q3.deb * 100) / 100, 'mm', 0.05)
+    + `<h4>3. Le retour élastique</h4>` + oh467(s3)
+    + ey467(`Le pli sort à 92° pour 90° demandés : de combien de degrés fermez-vous le pli sur la commande ?`, 2, '°', 0)
+    + `<h4>4. La force et la capacité de la presse</h4><p>F ≈ 1,33 × Rm × e² × L ÷ V (en newtons, Rm en MPa, longueurs en mm). On vérifie deux limites : la charge des outils en tonnes par mètre, et la capacité de la presse sur la longueur pliée.</p>`
+    + oh467([tF])
+    + `<p>Lecture : la presse 60 t (600 kN, 2 100 mm de pliage) plie 2 m d'acier de 4 mm, mais en 5 mm pas plus de 1,40 m. La 40 t (392 kN) ne plie que 1 250 mm. Rm = ${P.rm} MPa correspond au réglage « 45 » de la commande ESA. En S355, faites le calcul avec 550 puis 630 MPa : le certificat matière tranche.</p>`
+    + ey467(`Force pour 1 m de tôle de 2 mm (Rm ${P.rm} MPa) sur le vé de ${q2.V} ?`, Math.round(q2.F * 10) / 10, 'kN', 1.5);
+  const methode = oh467(ord) + (ex ? `<h4>${ex.h}</h4>` + oh467(ex) : '');
+  const atelier = `<p>En binôme, sur la pièce du jour. Chaque étape se termine par un contrôle avant de passer à la suivante.</p>`
+    + et467(1, 'Calculer', 10, `<p>Sur la fiche de réglage : vé, débit, butée du premier pli (aile de ${P.ailes[0]}), force pour ${P.Lmm.toLocaleString('fr-FR')} mm.</p>`
+      + ey467('Débit de la pièce du jour ?', Math.round(P.deb * 100) / 100, 'mm', 0.05) + ey467(`Butée du premier pli (aile de ${P.ailes[0]}) ?`, Math.round(P.but * 100) / 100, 'mm', 0.05))
+    + et467(2, 'Préparer le programme et l\'ordre des plis', 15, `<p>Saisissez la pièce comme sur la commande de la presse, puis vérifiez l'ordre des plis sur la vue 3D : la pièce se tient côté opérateur et ne touche ni le poinçon ni la butée. Contrôle : le débit de l'outil tombe sur le vôtre.</p>` + oh467([prog, v3d, ctl3, out]))
+    + et467(3, 'Pli d\'essai et ΔL réel', 20, `<p>Pliez une chute du même lot, même sens de laminage, mesurez les ailes, puis recalez : ΔL réel = (flanc − Σ cotes mesurées) ÷ nombre de plis.</p>` + oh467([exMes, ps6[1]]))
+    + et467(4, 'Plier la pièce', 25, `<p>Réglez la butée avec le ΔL recalé, pliez, contrôlez l'angle et les cotes. Un pli à 92° se ferme de 2° sur la commande ; recontrôlez après chaque correction.</p>` + oh467(secu))
+    + et467(5, 'Rendre', 5, `<p>La fiche de réglage (vé, débit, butée, force, ordre des plis, ΔL relevé, cotes mesurées) et la pièce. Notez le ΔL relevé : il sert aux pièces suivantes.</p>`)
+    + (td ? `<h4>Exercices</h4>` + oh467(td) : '') + (cas ? `<h4>Étude de cas</h4>` + oh467(cas) : '');
+  const pj = `<div class="pj467"><p><b>Un U ${P.ailes.join(' × ')} en S235 de ${P.e} mm, long de ${P.Lmm.toLocaleString('fr-FR')} mm</b>, à plier sur la presse 60 t de l'atelier (commande ESA S530).</p><p>À la fin de la séance, vous rendez la fiche de réglage (vé, débit, butée, force, ordre des plis) et une pièce pliée dans la tolérance du plan.</p></div>`;
+  return page467('pliage', { pj: oh467([sl]) + pj, pj2: voc ? `<details class="voc467"><summary>Les mots du cours</summary>${voc.outerHTML}</details>` : '', savoir, methode, atelier, etapes: [10, 15, 20, 25, 5], pieges: oh467(s5) + oh467(def), src: src ? src.outerHTML : '', reste });
+}
+
+/* ---------- Bac pro 1re : Pliage ---------- */
+function bac467(h) {
+  const d = dom467(h), P = d467(2, [30, 80, 30], 300), q3 = d467(3, [60, 40], 1000), q2 = d467(2, [60, 40], 500);
+  const sl = take467(d, 'details.sl47'); take467(d, '.ess');
+  const pc = sec467(d, /^Pour commencer$/), sea = pk467(pc, '.sea99'), hero = pk467(pc, 'figure');
+  const dv = sec467(d, /^1\. Le développé/), anim = pk467(dv, '.cvbox'), bfig = pk467(dv, 'figure'), arc = pk467(dv, '.cvnote');
+  const ve = sec467(d, /^2\. Choisir le vé/), tw = pk467(ve, '.tw');
+  const ef = sec467(d, /^3\. L'effort/), favs = pk467(ef, '.favs');
+  const sq = sec467(d, /^La séquence de pliage/), rg = sec467(d, /^Bien régler/), cq = sec467(d, /^Le croquage/);
+  const atw = d.querySelector('.at426'); let atB = null;
+  if (atw) { atB = atw.parentElement && atw.parentElement.parentElement === d ? atw.parentElement : atw; atB.remove(); const fv = atB.querySelector('.favs'); if (fv) fv.remove(); atB.querySelectorAll('h3').forEach(x => x.remove()); }
+  const er = sec467(d, /^Les erreurs fréquentes$/), pf = sec467(d, /^En entreprise/), si = sec467(d, /^Une situation d'atelier$/);
+  sec467(d, /^Activité guidée/);
+  const ex = sec467(d, /^Exemple résolu/), td = sec467(d, /^À vous de jouer$/);
+  sec467(d, /^À l'atelier$/); const cas = sec467(d, /^Étude de cas$/);
+  const src = take467(d, '.src96'); if (src) { const h3 = src.querySelector('h3'); if (h3) h3.remove(); }
+  sec467(d, /^Pour finir/);
+  const reste = d.innerHTML.trim();
+  const savoir =
+    `<h4>1. Le développé</h4><p>Dans le pli, l'extérieur s'allonge et l'intérieur se tasse ; la fibre neutre garde sa longueur. Le développé se calcule sur elle : parties droites + arcs. Sa place dans l'épaisseur est donnée par le coefficient K (0,32 à 0,38 aux vés de l'atelier, d'après la DIN 6935).</p>`
+    + oh467([anim, bfig, arc])
+    + `<p>À la presse, on va plus vite : débit = somme des cotes extérieures + ΔL par pli. Le ΔL est négatif : ${nb467(P.dl)} mm pour ${P.e} mm sur le vé de ${P.V}, ${nb467(q3.dl)} mm pour ${q3.e} mm sur le vé de ${q3.V}.</p>`
+    + ey467(`Équerre 60 × 40 en 3 mm sur le vé de ${q3.V} : quelle longueur à débiter ?`, Math.round(q3.deb * 100) / 100, 'mm', 0.05)
+    + `<h4>2. Choisir le vé</h4><p>On prend le premier vé de l'atelier à partir de ${REF175.veK} × e. Il fixe le rayon (Ri ≈ V ÷ ${REF175.riV}) et l'aile minimale (≈ 0,7 × V).</p>`
+    + oh467([tw])
+    + ey467('Tôle de 4 mm : quel vé de l\'atelier prenez-vous ?', vStd62(4), 'mm', 0)
+    + `<h4>3. L'effort</h4><p>F ≈ 1,33 × Rm × e² × L ÷ V, en newtons (Rm en MPa, longueurs en mm). Pour l'acier, Rm = ${P.rm} MPa (réglage « 45 » de la commande ESA). On garde une marge sur la presse et on ne concentre pas l'effort sur un petit bout du tablier.</p>`
+    + ey467(`Effort pour 500 mm de tôle de 2 mm sur le vé de ${q2.V} ?`, Math.round(q2.F * 10) / 10, 'kN', 1)
+    + `<h4>4. L'ordre des plis</h4>` + oh467(sq);
+  const methode = oh467(rg) + (ex ? `<h4>${ex.h}</h4>` + oh467(ex) : '');
+  const atelier = `<p>En binôme, sur la pièce du jour. Lisez la fiche de sécurité du poste (FSP 003) avant de commencer.</p>`
+    + et467(1, 'Calculer', 10, `<p>Sur la fiche de réglage : vé, débit, butée du premier pli (aile de ${P.ailes[0]}), effort pour ${P.Lmm} mm. Choisissez la presse.</p>`
+      + ey467('Débit de la pièce du jour ?', Math.round(P.deb * 100) / 100, 'mm', 0.05) + ey467(`Butée du premier pli (aile de ${P.ailes[0]}) ?`, Math.round(P.but * 100) / 100, 'mm', 0.05))
+    + et467(2, 'Préparer le programme', 15, oh467([atB, favs]))
+    + et467(3, 'Pli d\'essai', 25, `<p>Pliez une chute de ${P.e} mm du même lot, mesurez les ailes et l'angle. Corrigez : ΔL réel = (flanc − somme des cotes mesurées) ÷ nombre de plis ; un pli à 92° se ferme de 2° sur la commande.</p>`)
+    + et467(4, 'Plier la pièce', 25, `<p>Pliez dans l'ordre préparé, la pièce tenue côté opérateur. Contrôlez au début, au milieu et à la fin de la série.</p>`)
+    + et467(5, 'Rendre', 5, `<p>La fiche de réglage avec les valeurs prévues et mesurées, et la pièce.</p>`)
+    + (si ? `<h4>Situation à régler</h4>` + oh467(si) : '') + (pf ? `<h4>En PFMP</h4>` + oh467(pf) : '')
+    + (td ? `<h4>Exercices</h4>` + oh467(td) : '') + (cas ? `<h4>Étude de cas</h4>` + oh467(cas) : '');
+  const pj = `<div class="pj467"><p><b>Un U ${P.ailes.join(' × ')} en S235 de ${P.e} mm, long de ${P.Lmm.toLocaleString('fr-FR')} mm</b>, à plier sur la presse 40 t de l'atelier (commande ESA S630).</p><p>À la fin de la séance, vous rendez la fiche de réglage (vé, débit, butée, effort) et la pièce pliée.</p></div>`;
+  return page467('b1_pliage', { pj: oh467([sl, sea]) + pj, pj2: oh467([hero]), savoir, methode, atelier, etapes: [10, 15, 25, 25, 5], pieges: oh467(er) + oh467(cq), src: src ? src.outerHTML : '', reste });
+}
+
+/* rubrique 6 : l'« Évaluation du module » ajoutée par la page de cours reçoit le numéro 6 (pas de doublon dans c.html) */
+function n467() { const m = document.getElementById('main'); if (!m || !m.querySelector('section.r467')) return; [...m.querySelectorAll('h3')].forEach(h => { if (!h.classList.contains('h467') && /^Évaluation du module/.test(h.textContent.trim())) { h.classList.add('h467'); h.insertAdjacentHTML('afterbegin', '<span>6</span>'); } }); }
+try { new MutationObserver(() => n467()).observe(document.getElementById('main') || document.body, { childList: true, subtree: true }); } catch (e) { }const B467 = { pliage: lp467, b1_pliage: bac467 };
+Object.keys(B467).forEach(id => {
+  const c = COURS.find(x => x.id === id); if (!c || typeof c.html !== 'function') return; const h0 = c.html;
+  c.html = function () { const s = h0.apply(this, arguments); if (G467.off || typeof s !== 'string') return s; try { return B467[id](s); } catch (e) { console.error('V467', id, e); return s; } };
+});
+(() => {
+  if (document.getElementById('st467')) return; const st = document.createElement('style'); st.id = 'st467';
+  st.textContent = `.r467{margin:1.6em 0 1.2em}.h467{display:flex;align-items:center;gap:.5em}.h467>span{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--blue,#005677);color:#fff;font-size:.82em;flex:none}
+.pj467{border-left:4px solid var(--blue,#005677);padding:.5em .9em;border-radius:4px;background:color-mix(in srgb,var(--blue,#005677) 7%,transparent)}.pj467 p{margin:.3em 0}.tm467{opacity:.85;font-size:.93em}
+.ey467{border:1px dashed var(--line,#9aa);border-radius:6px;padding:.5em .7em;margin:.8em 0}.eyf467{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.4em;margin-left:.4em}.eyf467 input{width:6.5em}
+:root .eyr467.ok{color:color-mix(in srgb,var(--ok) 74%,var(--ink))}:root .eyr467.ko{color:var(--alert330,#b3261e)}
+.et467{margin:1.1em 0 .3em}.et467>span{font-weight:700;color:var(--blue,#005677)}.et467>em{font-style:normal;font-weight:400;opacity:.8;font-size:.9em;margin-left:.3em}
+.src467,.rst467,.voc467,.nt467{margin:.8em 0}.src467>summary,.rst467>summary,.voc467>summary,.nt467>summary{cursor:pointer;font-weight:600}
+@media print{.eyf467 button,.eyr467{display:none}.src467,.voc467{display:block}}`;
+  document.head.appendChild(st);
+})();
+/* « Essayez » : vérifie sans donner la réponse (écouteur en capture : la page de cours arrête la propagation des clics) */
+function ey467Check(b) {
+  const box = b.closest('.ey467'); if (!box) return; const inp = box.querySelector('input'), r = box.querySelector('.eyr467');
+  const v = parseFloat(String(inp.value || '').replace(/\s/g, '').replace(',', '.')), a = +box.dataset.ey467, t = +box.dataset.tol;
+  if (!isFinite(v)) { r.textContent = 'Écrivez un nombre.'; r.className = 'eyr467'; return; }
+  const j = Math.abs(v - a) <= t + 1e-9; r.textContent = j ? 'Juste.' : 'Pas encore : relisez la notion juste au-dessus et refaites le calcul.'; r.className = 'eyr467 ' + (j ? 'ok' : 'ko');
+}
+window.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('[data-a467="ey"]'); if (b) { ev.preventDefault(); ey467Check(b); } }, true);
+window.addEventListener('keydown', ev => { if (ev.key !== 'Enter') return; const i = ev.target && ev.target.closest && ev.target.closest('.eyf467 input'); if (i) { ev.preventDefault(); ey467Check(i.parentElement.querySelector('[data-a467="ey"]')); } }, true);
+
+CHG94.unshift([V467N, '06/12/2026', 'Cours au nouveau gabarit : Pliage (licence) et Pliage (1re), cours modèles', [
+  ['Nouveau gabarit des cours en 6 rubriques : la pièce du jour, ce qu\'il faut savoir (chaque notion suivie d\'un « Essayez » qui vérifie votre réponse), méthode pas à pas, à l\'atelier (étapes minutées, outils, exercices, étude de cas), les pièges, évaluation. Rubriques répétées et paragraphes en double retirés ; la séance affiche le temps de théorie et le temps d\'atelier.', 'Cours › Pliage (licence) et Cours › Pliage, développé, vé, effort, séquence (1re) : ordre des rubriques, longueur de la théorie, étapes de l\'atelier et réponses des « Essayez ».', ['cours', 'pliage']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  let R0; G467.off = 1; try { R0 = au(); } finally { G467.off = 0; } /* les contrôles d'avant lisent les cours d'origine ; la forme neuve est contrôlée ici */
+  const ok = (l, c, x = '') => R0.push({ grp: 'Version 467', lib: l, ok: !!c, det: c ? '' : x });
+  ok('Numéro de version V467 en tête des nouveautés', APP_VER === V467N && CHG94[0][0] === V467N, APP_VER + ' / ' + CHG94[0][0]);
+  try {
+    const P = d467(3, [60, 100, 40], 1000), Q = d467(2, [30, 80, 30], 300), dl3 = dlAt172(3, 25, 90).v, dl2 = dlAt172(2, 16, 90).v;
+    ok('Pièces du jour calculées par le moteur : U 60 × 100 × 40 en 3 mm (vé 25, débit 200 + 2 ΔL, butée 60 + ΔL ÷ 2, force 1 m) ; U 30 × 80 × 30 en 2 mm (vé 16)',
+      P.V === 25 && Math.abs(P.deb - (200 + 2 * dl3)) < 1e-9 && Math.abs(P.but - (60 + dl3 / 2)) < 1e-9 && Math.abs(P.F - REF175.kPli * 450 * 9 * 1000 / 25 / 1000) < 1e-9
+      && Q.V === 16 && Math.abs(Q.deb - (140 + 2 * dl2)) < 1e-9 && Math.abs(Q.but - (30 + dl2 / 2)) < 1e-9, [P.deb, P.but, Q.deb, Q.but].join(' / '));
+  } catch (e) { ok('Pièces du jour V467', false, String(e)); }
+  const parc = S.parc, bad = [];
+  try {
+    [['pliage', 'lp'], ['b1_pliage', 'bac']].forEach(([id, p]) => {
+      if (S.parc !== p && window.V11 && V11.parcApply) V11.parcApply(p, true);
+      const c = COURS.find(x => x.id === id), d = dom467(c.html()), r = [...d.querySelectorAll('section.r467')].map(x => +x.dataset.r467).join(''), L = G467.last[id] || {};
+      if (r !== '12345') bad.push(id + ' : rubriques ' + r);
+      const txt = d.textContent;
+      if (/Pour finir|Question à discuter|L'essentiel, en quelques lignes/.test(txt)) bad.push(id + ' : rubrique répétée encore là');
+      if (L.th < 15 || L.th > 40) bad.push(id + ' : théorie ' + L.th + ' min');
+      if (L.at < 2 * L.th) bad.push(id + ' : atelier ' + L.at + ' min pour ' + L.th + ' min de théorie');
+      if (Math.abs(L.th + L.at - 105) > 15) bad.push(id + ' : séance ' + (L.th + L.at) + ' min');
+      if (d.querySelector('.rst467')) bad.push(id + ' : contenu non rangé');
+      const sav = d.querySelector('section[data-r467="2"]'), ey = sav ? sav.querySelectorAll('.ey467').length : 0, nh = sav ? sav.querySelectorAll('h4').length : 0;
+      if (ey < 3 || ey < nh - 1) bad.push(id + ' : ' + ey + ' « Essayez » pour ' + nh + ' notions');
+      if (!d.querySelector('section[data-r467="4"] .rp174')) bad.push(id + ' : exercices à enregistrer absents de l\'atelier');
+      if (!d.querySelector('section[data-r467="2"] .cvbox')) bad.push(id + ' : figure animée absente');
+      if (/sl47|class="sline"|class="sbar"/.test(d.innerHTML)) bad.push(id + ' : déroulé visible de l\'apprenti');
+      { const ce = store.canEdit; let f = ''; try { store.canEdit = true; f = c.html(); } finally { store.canEdit = ce; } if (!/<details class="sl47">/.test(f)) bad.push(id + ' : déroulé du formateur absent'); }
+      if (!d.querySelector(p === 'lp' ? '.src467 .src48' : '.src467 .src96')) bad.push(id + ' : sources absentes');
+      if (p === 'lp' && !d.querySelector('.voc467 .voc48')) bad.push(id + ' : mots du cours absents');
+      if (p === 'bac' && !/data-v426=/.test(d.innerHTML)) bad.push(id + ' : bloc « À l\'atelier » V426 absent');
+      if (d.querySelectorAll('#v3d').length > 1) bad.push(id + ' : deux zones 3D');
+      [...d.querySelectorAll('.ey467')].forEach(x => { if (!isFinite(+x.dataset.ey467)) bad.push(id + ' : réponse d\'un « Essayez » illisible'); });
+    });
+    ok('Cours modèles : 6 rubriques dans l\'ordre, rubriques répétées retirées, théorie 15 à 40 min, atelier au moins le double, séance ≈ 1 h 45, un « Essayez » par notion, exercices et figures gardés', !bad.length, bad.join(' ; '));
+  } catch (e) { ok('Cours modèles V467', false, String(e && e.stack || e)); }
+  finally { if (S.parc !== parc && window.V11 && V11.parcApply) V11.parcApply(parc, true); }
+  try {
+    const box = dom467(ey467('test', 94, 'mm', 0.05)).firstElementChild; document.body.appendChild(box); const i = box.querySelector('input'), b = box.querySelector('button'), r = box.querySelector('.eyr467');
+    i.value = '94,0'; ey467Check(b); const a1 = r.classList.contains('ok'); i.value = '95'; ey467Check(b); const a2 = r.classList.contains('ko') && !/94/.test(r.textContent); box.remove();
+    ok('« Essayez » : 94,0 accepté pour 94, 95 refusé sans donner la réponse', a1 && a2);
+  } catch (e) { ok('« Essayez » V467', false, String(e)); }
+  return R0;
+});
+window.V467 = { v: V467N, d467, re: B467, G467 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
