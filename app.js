@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V486';
+const APP_VER = 'V487';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -44130,6 +44130,38 @@ AUDIT_ETAPES.push(au => function () {
     ok('Support tenseur : 7 repères en 3D, 264 de large (pattes en plus), dessus du tenseur à 429 + 132, sortie à 234', s && Math.abs(s.max.y - 561) < 1 && Math.abs(s.max.z - 237) < 1, s && `${f(s.max.y)} ; z ${f(s.max.z)}`);
     ok('Pièces d\'alternance : les 7 pièces de Première et les 5 de Terminale ont une 3D', ['et', 'rt', 'so', 'rb', 'tc', 'pl', 'st', 'dc', 'cdc', 'te', 'ce'].every(id => P3D478[id]) && PIE418.filter(P => P.y === 1).every(P => P3D478[P.id]), PIE418.filter(P => !P3D478[P.id]).map(P => P.id).join(', '));
   } catch (x) { ok('Version 486 : exception', false, String(x)); }
+  return R0;
+});
+
+/* ===== V487 — « Implantation économique » (Bac pro 1re) : rubrique « Exercices » réduite aux exercices guidés =====
+   Demande de Pep (06/12/2026, capture) : « enlève ces exercices et laisse seulement les exercices guidés ».
+   À l'écran (mode Élève et mode Formateur), la liste des 7 exercices à saisie libre (div.td de SEANCE.b1_implant.td,
+   cases « Ma réponse » de la V174) qui suivait le bouton « Faire les exercices guidés » est retirée.
+   Les données (SEANCE.b1_implant.td) ne changent pas : l'impression du cours (PR47) garde la liste, car les exercices
+   guidés ne s'impriment pas. */
+{ const c = COURS.find(x => x.id === 'b1_implant');
+  if (c && !c._v487) { const h0 = c.html; c._v487 = 1;
+    c.html = function () { const s = h0.apply(this, arguments), pr = typeof PR47 !== 'undefined' && PR47;
+      if (pr || typeof s !== 'string') return s;
+      const i = s.indexOf('class="cb164"'); if (i < 0) return s;
+      const j = s.indexOf('<div class="td">', i); if (j < 0) return s;
+      const re = /<div\b|<\/div>/g; re.lastIndex = j; let n = 0, m;
+      while ((m = re.exec(s))) { n += m[0] === '</div>' ? -1 : 1; if (!n) return s.slice(0, j) + s.slice(re.lastIndex); }
+      return s; }; } }
+window.V487 = { v: 'V487' };
+
+CHG94.unshift(['V487', '06/12/2026', '« Implantation économique » : seulement les exercices guidés', [
+  ['Bac pro 1re, cours « Implantation économique » : la rubrique « Exercices » ne garde que le bouton « Faire les exercices guidés » ; la liste des 7 exercices à saisie libre (« Ma réponse », « Enregistrer ») est retirée de l\'écran. Le cours imprimé garde la liste.', 'Formation › Bac pro › 1re › « Implantation économique », rubrique 4 « À l\'atelier » › « Exercices ».', ['cours', 'b1_implant']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 487', lib, ok: !!c, det: det || '' });
+  try {
+    const c = COURS.find(x => x.id === 'b1_implant'), off = typeof G467 !== 'undefined' ? G467.off : 0; let s = '';
+    try { if (off) G467.off = 0; s = c ? c.html() : ''; } finally { if (off) G467.off = off; }
+    const i = s.indexOf('class="cb164"'), mid = i >= 0 ? s.slice(i) : '';
+    ok('« Implantation économique » : bouton des exercices guidés présent, plus de liste d\'exercices à saisie libre à l\'écran, la suite du cours (étude de cas, sources) gardée', i >= 0 && !/class="td"/.test(mid) && !/data-c174="b1_implant"/.test(mid) && mid.includes('<h4>Étude de cas</h4>') && s.includes('src96'), `bouton ${i >= 0} ; td ${/class="td"/.test(mid)}`);
+    ok('« Implantation économique » : les 8 exercices guidés et les 7 exercices des données restent', typeof EXO164 !== 'undefined' && EXO164.length === 8 && SEANCE.b1_implant.td.length === 7, `${typeof EXO164 !== 'undefined' && EXO164.length} ; ${SEANCE.b1_implant.td.length}`);
+  } catch (x) { ok('Version 487 : exception', false, String(x)); }
   return R0;
 });
 
