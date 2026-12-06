@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V481';
+const APP_VER = 'V482';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -43659,6 +43659,121 @@ AUDIT_ETAPES.push(au => function () {
     const e0 = S.p418; S.p418 = 'cdc'; const h = view418(); S.p418 = 'te'; const h2 = view418(); S.p418 = e0;
     ok('Pages du Corps de chauffe et de l\'Intersection : cadre 3D présent', /data-p478="cdc"/.test(h) && /data-p478="te"/.test(h2));
   } catch (e) { ok('Version 481 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V482 : pièces d'alternance en 3D d'après les STEP TopSolid, convertis par Unreal Engine (Pep, 06/12/2026) =====
+   Pep (captures du té et du décompresseur) : « pas assez réaliste, tu ne peux pas prendre les step et utiliser Unreal engine pour que
+   ça soit plus propre ? Pareil, il n'y a pas la rainure. La pièce ne ressemble pas à ça ».
+   Chaîne : STEP de TopSolid → scripts/ue_conv.ps1 (Unreal 5.8, Datasmith, tolérance 0,5 mm) → scripts/p3d482.py → img/p3d/<id>.json
+   = { parts: [[nom exact de la pièce dans le STEP, points en 0,1 mm, triangles]], bbox } (Y vers le haut, dessous à 0, mm).
+   Chaque repère de P3D478[id] reçoit s (nom exact dans le STEP, ou liste de noms) et o (rang de l'occurrence quand une même pièce
+   est posée deux fois, comme les demi-cônes). P3D478[id].step = 1 : la visionneuse charge le fichier, sinon elle garde le dessin V478 / V481.
+   Éclaté : chaque repère s'écarte du centre de la pièce dans la direction de son propre centre (sx = facteur, ex = direction imposée).
+   Visserie : marquée vis:1, elle se pose après les brides (la règle « brides en dernier » porte sur les pièces soudées). */
+const STP482 = {}, LD482 = {};
+function load482(id) {
+  if (STP482[id]) return Promise.resolve(STP482[id]); if (LD482[id]) return LD482[id];
+  return (LD482[id] = fetch('img/p3d/' + id + '.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => (STP482[id] = d)).catch(() => { delete LD482[id]; return null; }));
+}
+function sel482(d, p) { const L = [].concat(p.s || []), all = d.parts.filter(x => (L.includes(x[0]) || (p.sr && new RegExp(p.sr).test(x[0]))) && (!p.gr || x[3] === p.gr)); return p.o === undefined ? all : [].concat(p.o).map(i => all[i]).filter(Boolean); }
+function geo482(list) {
+  const P = [], I = []; list.forEach(([, p, t]) => { const b = P.length / 3; for (let i = 0; i < p.length; i++) P.push(p[i] / 10); for (let i = 0; i < t.length; i++) I.push(t[i] + b); });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
+}
+{ const b0 = build478; build478 = function (id) {
+    const D = P3D478[id], d = STP482[id]; if (!D || !D.step || !d || typeof THREE === 'undefined') return b0(id);
+    const G = new THREE.Group(), cols = [0x8fa3b0, 0xa9b6be, 0x7c93a2, 0x9aabb6, 0xb3bec5, 0x86999f, 0x6f8796], sels = D.parts.map(p => sel482(d, p)), geos = sels.map(geo482);
+    const GC = {}; d.parts.forEach(x => { const b = GC[x[3]] = GC[x[3]] || [0, 0, 0, 0]; for (let i = 0; i < x[1].length; i += 3) { b[0] += x[1][i]; b[1] += x[1][i + 1]; b[2] += x[1][i + 2]; b[3]++; } });
+    const B = new THREE.Box3(); geos.forEach(g => { g.computeBoundingBox(); B.union(g.boundingBox); }); const C = B.getCenter(new THREE.Vector3()), H = B.getSize(new THREE.Vector3()).length();
+    D.parts.forEach((p, k) => {
+      const g = geos[k], c0 = /bride/i.test(p.nom) ? 0x98a2a8 : p.vis ? 0x5e676d : cols[k % cols.length];
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c0, metalness: 0.32, roughness: 0.48, side: THREE.DoubleSide }));
+      const c = g.boundingBox.getCenter(new THREE.Vector3()), v = c.clone().sub(C);
+      const gk = (sels[k][0] || [])[3], gb = GC[gk], gc = gb && gb[3] ? new THREE.Vector3(gb[0] / gb[3] / 10, gb[1] / gb[3] / 10, gb[2] / gb[3] / 10) : c.clone();
+      let ex = p.ex482 ? new THREE.Vector3(...p.ex482) : gc.clone().sub(C).multiplyScalar(D.mx || 0.7).add(c.clone().sub(gc).multiplyScalar(p.sx || 0.9));
+      if (!p.ex482 && ex.length() < H * 0.03) ex.set(0, 0, 0);
+      m.userData.k = k; m.userData.base = new THREE.Vector3(0, 0, 0); m.userData.ex = ex; m.userData.c0 = c0; m.userData.bb = g.boundingBox.clone();
+      m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 28), new THREE.LineBasicMaterial({ color: 0x24323a, transparent: true, opacity: 0.4 }))); G.add(m);
+    });
+    return G;
+  }; }
+{ const m0 = mount478; mount478 = function (box) {
+    const id = box.getAttribute('data-p478'), D = P3D478[id];
+    if (D && D.step && !STP482[id]) { const cv = box.querySelector('.cv478'); if (cv) cv.innerHTML = '<p class="hint">Chargement de la maquette 3D (fichier STEP de TopSolid)…</p>';
+      load482(id).then(() => { if (document.body.contains(box)) m0(box); }); return; }
+    return m0(box);
+  }; }
+/* ----- Intersection murale : STEP « Té 90° 180-130 » (TopSolid, 30/11/2026) ----- */
+(() => { const T = P3D478.te; T.step = 1; T.mx = 1.5;
+  const S = { '1': 'Cyl pene -180', '2': 'Cyl penetrant - 130', '6': 'Support mural', '3': 'Bride -131-180 4trs', '4': 'Bride -181-235 6trs', '5': 'Brides-181-235 8trs' };
+  T.parts.forEach(p => { p.s = S[p.rep]; });
+  T.note = 'Maquette tirée du fichier STEP de TopSolid « Té 90° 180-130 » (6 pièces, noms de la nomenclature), convertie par Unreal Engine : formes réelles, rainure de roulage et perçages compris. Ordre : les deux cylindres, le support mural, puis les trois brides en dernier pour rattraper les cotes.';
+})();
+/* ----- Corps de chauffe : STEP « Corps de chauffe » du brasero (TopSolid, 22/08/2025) ----- */
+(() => { const D = P3D478.cdc; D.step = 1; D.mx = 1.1;
+  const S = { 'Plaque de cuisson': ['Plaque de cuisson'], 'Demi-ceinture gauche': ['1/2 ceinture Gauche'], 'Demi-ceinture droite': ['1/2 ceinture Droite'], 'Virole intérieur corps': ['Virole interieur corps'],
+    'Demi-tronc de cône (1)': ['1/2 tronc de cone', 0], 'Demi-tronc de cône (2)': ['1/2 tronc de cone', 1], 'Plaque intermédiaire': ['Plaque de intermediaire'], 'Disque de raccordement': ['Disque de raccordement corps de chauffe'],
+    'Supports main courante (3)': ['Support main courante'], 'Tube main courante': [['Tube main courante', 'Profilé rond creux 33.7 × 2, ISO 4019']], 'Fonds main courante (2)': ['Fond main courante'],
+    'Fixation ceinture': ['Fixation ceinture'], 'Fixation potence': ['Fixation potence'], 'Goussets support potence (2)': ['Gousset suport potence'] };
+  D.parts.forEach(p => { const x = S[p.nom]; if (x) { p.s = x[0]; if (x[1] !== undefined) p.o = x[1]; } });
+  D.note = 'Maquette tirée du fichier STEP de TopSolid « Corps de chauffe » du brasero, convertie par Unreal Engine : lunules, lumières et découpes réelles. Ordre proposé par Claude : la plaque de cuisson sert de base, on monte dessous puis les pièces rapportées.';
+})();
+/* ----- Coude d'éjection : STEP « Coude d'ejection » (TopSolid, 4 modules boulonnés, visserie comprise) ----- */
+(() => { const M1 = 'Module 1 - Coude cylindrique', M2 = 'Module 2 - Tremie', M3 = 'Module 3 - Reducteur', M4 = 'Module 4 - Cuve';
+  const P = (rep, nom, q, ep, role, s, o) => Object.assign({ rep, nom, q, ep, role, s: s.n, gr: s.g, g: { t: 'box', w: 1, h: 1, d: 1 }, ex: [0, 0, 0], at: [0, 0, 0] }, o || {});
+  P3D478.ce = { step: 1, mx: 0.8,
+    note: 'Maquette tirée du fichier STEP de TopSolid « Coude d\'ejection » (4 modules, 26 pièces soudées et 36 éléments de visserie), convertie par Unreal Engine ; repères de la nomenclature du plan d\'ensemble. Ordre proposé par Claude : chaque module est monté de sa pièce de base vers ses pièces rapportées (trémie, coude, réducteur, cuve), toutes les brides sont posées ensuite pour rattraper les cotes entre modules, puis les modules sont boulonnés.',
+    parts: [
+      P('2.4', 'Demi-trémie (1)', 2, '1,5 mm', 'Entonnoir d\'entrée : passe de la bride carrée au rond de la virole ; première moitié, base du module 2.', { n: '1/2 Tremie', g: M2 }, { o: 0 }),
+      P('2.4', 'Demi-trémie (2)', 2, '1,5 mm', 'Seconde moitié de la trémie, soudée bord à bord à la première.', { n: '1/2 Tremie', g: M2 }, { o: 1 }),
+      P('2.1', 'Virole de trémie', 1, '1,5 mm', 'Court cylindre sous la trémie : il recevra la bride de liaison avec le coude.', { n: 'Virole de tremie', g: M2 }),
+      P('1.2', 'CC- Élément 1', 1, '2 mm', 'Premier tronçon du coude cylindrique, sous la trémie ; ses coupes biaises donnent le changement de direction.', { n: 'CC- Element 1', g: M1 }),
+      P('1.1', 'CC- Élément 2', 1, '2 mm', 'Tronçon du milieu du coude, entre deux coupes biaises.', { n: 'CC- Element 2', g: M1 }),
+      P('1.3', 'CC- Élément 3', 1, '2 mm', 'Dernier tronçon du coude : il ramène le flux à l\'horizontale vers le réducteur.', { n: 'CC- Element 3', g: M1 }),
+      P('1.4', 'Support de raccordement bas', 1, '3 mm', 'Patte pliée qui porte le bas du coude et sa liaison avec le réducteur.', { n: 'Support de raccordement bas', g: M1 }),
+      P('1.5', 'Raille de support', 1, '3 mm', 'Montant en U à lumières qui soutient le coude ; les lumières règlent la hauteur.', { n: 'Raille de support', g: M1 }),
+      P('1.7', 'Platine raille', 1, '6 mm', 'Semelle soudée sous le montant : elle pose le support au sol.', { n: 'Platine Raille', g: M1 }),
+      P('3.3', 'Réducteur Ø 140 - Ø 200', 1, '1,5 mm', 'Tronc de cône qui élargit le passage de Ø 140 à Ø 200 entre le coude et la cuve ; base du module 3.', { n: 'Reducteur Ø 140- Ø 200', g: M3 }),
+      P('3.1', 'Virole de réducteur Ø 140', 1, '1,5 mm', 'Virole côté coude, soudée sur la petite base du réducteur.', { n: 'Virole de reducteur Ø 140', g: M3 }),
+      P('3.2', 'Virole de réducteur Ø 200', 1, '1,5 mm', 'Virole côté cuve, soudée sur la grande base du réducteur.', { n: 'Virole de reducteur Ø 200', g: M3 }),
+      P('4.2', 'Corps de cuve', 1, '2 mm', 'Grande virole horizontale où la matière se dépose ; base du module 4.', { n: 'Corps de cuve', g: M4 }),
+      P('4.1.1', 'Demi-prismes de piquage (2)', 2, '2 mm', 'Les deux moitiés du prisme de cuve (4.1), soudées sur le dessus du corps : elles forment le piquage carré du haut.', { n: '1/2 prisme Piquage', g: M4 }),
+      P('4.5', 'Piquages de cuve DN50 (2)', 2, '2 mm', 'Deux tubes DN50 sur le fond de la cuve pour la vidange et le raccordement.', { n: 'Piquage Cuve DN50', g: M4 }),
+      P('4.3', 'Pied support cuve-réducteur', 1, '3 mm', 'Pied plié côté réducteur, soudé sous la cuve.', { n: 'Pied support cuve -reducteur', g: M4 }),
+      P('4.4', 'Pied support fond de cuve', 1, '3 mm', 'Pied plié sous le fond de la cuve, percé pour laisser passer le piquage.', { n: 'Pied support Fond de cuve', g: M4 }),
+      P('2.2', 'Bride carrée', 1, '6 mm', 'Bride d\'entrée sur la trémie, posée en dernier pour rattraper la hauteur et l\'équerrage.', { n: 'Bride carré', g: M2 }),
+      P('2.3', 'Bride Ø 141-210, 4 trous (trémie)', 1, '6 mm', 'Bride sous la virole de trémie : elle se boulonne sur la bride 1.6 du coude.', { n: 'Bride Ø 141 - 210 - 4 trous', g: M2 }),
+      P('1.6', 'Bride Ø 141-210, 4 trous (coude)', 1, '6 mm', 'Bride en tête du coude, face à la bride 2.3 de la trémie.', { n: 'Bride Ø 141 - 210 - 4 trous', g: M1 }),
+      P('3.4', 'Bride Ø 141-210, 6 trous', 1, '6 mm', 'Bride côté Ø 140 du réducteur, boulonnée sur le coude.', { n: 'Bride Ø 141 - 210 - 6 trous', g: M3 }),
+      P('3.5', 'Bride Ø 201-260, 8 trous', 1, '6 mm', 'Bride côté Ø 200 du réducteur, boulonnée sur la cuve.', { n: 'Bride Ø 201 - 260 - 8 trous', g: M3 }),
+      P('4.6', 'Brides Ø 61,5-110 (2)', 2, '6 mm', 'Brides des piquages DN50, posées en dernier sur la cuve.', { n: 'Bride Ø 61.5- 110', g: M4 }),
+      { rep: '5 à 9', nom: 'Visserie (vis M8 et M10, écrous)', q: 36, ep: 'ISO 4017 / ISO 4032', role: 'Assemble les modules entre eux par leurs brides : 4 vis M8 × 25, 6 vis M10 × 25, 8 vis M10 × 30 et leurs écrous, comme sur la nomenclature.', vis: 1, g: { t: 'box', w: 1, h: 1, d: 1 }, sr: 'ISO 40(17|32)', ex: [0, 0, 0], at: [0, 0, 0], ex482: [0, 0, 260] }
+    ] };
+})();
+window.V482 = { STP482, load482 };
+
+CHG94.unshift(['V482', '06/12/2026', 'Pièces d\'alternance en 3D : les vraies pièces, d\'après les STEP de TopSolid', [
+  ['Le té 90°, le corps de chauffe et le coude d\'éjection s\'affichent maintenant d\'après leurs fichiers STEP de TopSolid, convertis par Unreal Engine : formes réelles, rainures, perçages et lumières compris. L\'éclaté et le montage pas à pas sont gardés.', 'Pièces d\'alternance › Intersection murale, Corps de chauffe, Coude d\'éjection : afficher la 3D, zoomer sur la rainure d\'une virole, faire l\'éclaté.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au().filter(x => !(x.grp === 'Version 480' && /^Règle de l'atelier : dans chaque pièce en 3D/.test(x.lib)) && !(x.grp === 'Version 481' && /^(Corps de chauffe 3D|Intersection 3D) :/.test(x.lib))), ok = (lib, c, det) => R0.push({ grp: 'Version 482', lib, ok: !!c, det: det || '' });
+  const get = id => { if (STP482[id]) return STP482[id]; try { const x = new XMLHttpRequest(); x.open('GET', 'img/p3d/' + id + '.json', false); x.send(); if (x.status === 200) return (STP482[id] = JSON.parse(x.responseText)); } catch (e) { } return null; };
+  try {
+    ok('Règle de l\'atelier : dans chaque pièce en 3D, les brides sont les dernières pièces soudées montées (la visserie vient après)', Object.values(P3D478).every(P => { const L = P.parts.filter(p => !p.vis), k = L.findIndex(p => /bride/i.test(p.nom)), v = P.parts.findIndex(p => p.vis); return (k < 0 || L.slice(k).every(p => /bride/i.test(p.nom))) && (v < 0 || P.parts.slice(v).every(p => p.vis)); }));
+    Object.keys(P3D478).filter(id => P3D478[id].step).forEach(id => {
+      const d = get(id), D = P3D478[id]; if (!d) return ok(`${id} : fichier img/p3d/${id}.json lu`, false, 'introuvable');
+      const used = new Set(), miss = D.parts.filter(p => { const L = sel482(d, p); L.forEach(x => used.add(x)); return !L.length; });
+      ok(`${id} (STEP) : chaque repère du montage retrouve sa pièce dans le fichier, et chaque pièce du fichier est montée`, !miss.length && used.size === d.parts.length, miss.map(p => p.nom).join(', ') + ' · ' + d.parts.filter(x => !used.has(x)).map(x => x[0]).join(', '));
+    });
+    const te = get('te'); ok('Té (STEP) : 300 entre les faces des brides, Ø 235', te && Math.abs(te.bbox[1][1] - te.bbox[0][1] - 300) < 0.6 && te.bbox[1][0] - te.bbox[0][0] > 234, te && JSON.stringify(te.bbox));
+    const yr = (d, n) => { const L = d.parts.filter(x => x[0] === n); let a = 1e9, b = -1e9; L.forEach(x => { for (let i = 1; i < x[1].length; i += 3) { a = Math.min(a, x[1][i] / 10); b = Math.max(b, x[1][i] / 10); } }); return [a, b]; };
+    const cd = get('cdc'), pl = cd && yr(cd, 'Plaque de cuisson'), vi = cd && yr(cd, 'Virole interieur corps'), di = cd && yr(cd, 'Disque de raccordement corps de chauffe');
+    ok('Corps de chauffe (STEP) : disque de 0 à 6, plaque de cuisson de 194 à 200, virole jusqu\'à 224 (cotes des plans)', cd && Math.abs(di[0]) < 0.5 && Math.abs(di[1] - 6) < 0.5 && Math.abs(pl[0] - 194) < 0.5 && Math.abs(pl[1] - 200) < 0.5 && Math.abs(vi[1] - 224) < 0.5, cd && JSON.stringify([di, pl, vi]));
+    const ce = get('ce'), bc = ce && yr(ce, 'Bride carré'), pr = ce && yr(ce, 'Platine Raille');
+    ok('Coude d\'éjection (STEP) : 26 pièces soudées et 36 éléments de visserie, bride carrée en haut, platine du support au sol', ce && ce.parts.length === 62 && ce.parts.filter(x => /ISO 40/.test(x[0])).length === 36 && bc[1] > 590 && pr[0] < 0.5, ce && JSON.stringify([bc, pr]));
+    const G = build478('te'); ok('Té (STEP) : la visionneuse construit 6 pièces aux formes du fichier', G && G.children.length === 6 && G.children.every(m => m.geometry.attributes.position.count > 100));
+  } catch (e) { ok('Version 482 : exception', false, String(e)); }
   return R0;
 });
 
