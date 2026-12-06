@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V499';
+const APP_VER = 'V500';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -45659,6 +45659,45 @@ AUDIT_ETAPES.push(au => function () {
     const e0 = S.p418, Hh = {}; ['so', 'pl', 'st'].forEach(id => { S.p418 = id; Hh[id] = view418(); }); S.p418 = e0;
     ok('Les 12 pièces d\'alternance (7 de Première, 5 de Terminale) ont leur mode « Fonctionnement (écorché) »', ['so', 'pl', 'st'].every(id => /data-a491="fn"/.test(Hh[id])) && PIE418.every(Pi => FN491[Pi.id] || FN490[Pi.id]), PIE418.filter(Pi => !FN491[Pi.id] && !FN490[Pi.id]).map(Pi => Pi.id).join(', '));
   } catch (e) { ok('Version 499 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V500 : Plancha, la plaque de cuisson avancée de 95 mm dans la 3D (Pep, 06/12/2026) =====
+   Pep : « Avancer la plaque » (réponse à : la lèvre de la plaque était 95 mm en retrait du bac à graisse dans la maquette relevée à
+   l'échelle ; sur la vraie plancha, la lèvre avant déborde au-dessus du support bac et la graisse tombe droit dans le bac).
+   La plaque (repère 5) est avancée de 95 mm selon Z dans P3D478.pl : le bout de sa lèvre (z 232,5) est au-dessus de l'intérieur du bac
+   (z 215 à 265) et son bord repose sur le rebord du support bac. Le fonctionnement (V499) ne la déplace plus (F.move retiré).
+   Bac à graisse, côtés et poignée posés au fond du support bac (−14 mm) : la lèvre ne touche plus le bac. Trajets de montage de la plancha
+   recontrôlés par plan495 (contrôle de la V495) : tous droits, 0 traversée ; PATH500 reste vide (prêt si une retouche en demande). */
+const DZ500 = 95;
+(() => { const D = P3D478.pl, p = D.parts.find(x => x.nom === 'Plaque de cuisson'); if (!p || p.dz500) return;
+  p.g.items.forEach(it => { const a = it.at || [0, 0, 0]; it.at = [a[0], a[1], a[2] + DZ500]; }); p.dz500 = 1;
+  p.role = p.role.replace('elle repose sur le retour du corps.', 'avancée jusqu\'au support bac, sa lèvre déborde au-dessus du bac à graisse.');
+  D.note = D.note.replace('plis à angle vif.', 'plis à angle vif ; plaque de cuisson avancée de 95 mm (Pep, 06/12/2026) pour que sa lèvre avant soit au-dessus du bac à graisse.');
+})();
+/* le bac à graisse, ses côtés et sa poignée posés au fond du support bac (ils flottaient 15 mm au-dessus) : la lèvre ne touche plus le bac */
+const DY500 = -14;
+(() => { const D = P3D478.pl; ['Bac à graisse', 'Côtés de bac (2)', 'Poignée'].forEach(n => { const p = D.parts.find(x => x.nom === n); if (!p || p.dy500) return; p.g.items.forEach(it => { const a = it.at || [0, 0, 0]; it.at = [a[0], a[1] + DY500, a[2]]; }); p.dy500 = 1; });
+  D.note = D.note.replace('bac à graisse.', 'bac à graisse, posé au fond du support bac.'); })();
+delete FN491.pl.move;
+{ const s0 = String(FN491.pl.step).replace(/^step/, 'function step'), s1 = s0.replace('yb = Y0 + 117', 'yb = Y0 + 103'); if (s1 !== s0) FN491.pl.step = Function('return ' + s1)(); FN491.pl.yb500 = s1 !== s0; }
+FN491.pl.hint = function () { return 'Plancha : brûleur sous le support et graisse vers le bac, donnés par Pep ; la plaque est avancée de 95 mm dans la 3D pour que sa lèvre soit au-dessus du bac (Pep, 06/12/2026). Rampe du brûleur (Ø 25) dessinée pour l\'explication ; rôle des trous Ø 25 (arrivée d\'air) supposé ; couleurs de chaleur qualitatives, sans température. Demi-coupe, animation ralentie.'; };
+const PATH500 = /*DATA500*/{};
+Object.keys(PATH500).forEach(id => { PATH494[id] = { se: Object.assign({}, (PATH494[id] || {}).se, PATH500[id].se), part: Object.assign({}, (PATH494[id] || {}).part, PATH500[id].part) }; });
+window.V500 = { DZ500, PATH500 };
+
+CHG94.unshift(['V500', '06/12/2026', 'Plancha : la plaque de cuisson avancée jusqu\'au bac à graisse', [
+  ['Dans la 3D de la Plancha, la plaque de cuisson est avancée de 95 mm : sa lèvre avant déborde au-dessus du bac à graisse, comme sur la vraie plancha. Le bac à graisse est posé au fond du support bac (il flottait 15 mm au-dessus) ; la graisse tombe de la lèvre droit dans le bac ; le montage pas à pas reste sans traversée.', 'Pièces d\'alternance › Première › Plancha › La pièce en 3D : vue normale, éclaté, montage pas à pas (le bac à graisse en dernier) et Fonctionnement.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au().filter(x => !(x.grp === 'Version 499' && /^Plancha : la plaque avancée/.test(x.lib))), ok = (lib, c, det) => R0.push({ grp: 'Version 500', lib, ok: !!c, det: det || '' });
+  try {
+    const G = build478('pl'), k = P3D478.pl.parts.findIndex(p => p.nom === 'Plaque de cuisson'), kb = P3D478.pl.parts.findIndex(p => p.nom === 'Bac à graisse');
+    const bp = new THREE.Box3().setFromObject(G.children[k]), bb = new THREE.Box3().setFromObject(G.children[kb]);
+    ok('Plancha : plaque avancée de 95 mm, le bout de sa lèvre (z ' + F2(bp.max.z, 1) + ') au-dessus de l\'intérieur du bac (z ' + F2(bb.min.z, 0) + ' à ' + F2(bb.max.z, 0) + ')', Math.abs(bp.max.z - 232.5) < 0.6 && bp.max.z > bb.min.z && bp.max.z < bb.max.z && Math.abs(bp.min.z - (-201.5 + 95)) < 0.6, `${F2(bp.min.z, 1)} … ${F2(bp.max.z, 1)}`);
+    ok('Plancha : le fonctionnement ne déplace plus la plaque (elle est à sa place dans la 3D)', !FN491.pl.move && FN491.pl.DZ === DZ500);
+    const kc = P3D478.pl.parts.findIndex(p => p.nom === 'Support bac'), bs = new THREE.Box3().setFromObject(G.children[kc]); ok('Plancha : bac à graisse posé au fond du support bac, sous le bout de la lèvre (le montage ne le fait pas passer à travers)', Math.abs(bb.min.y - bs.min.y - 1) < 0.6 && bb.max.y < bp.min.y - 5 && FN491.pl.yb500, `bac ${F2(bb.min.y, 1)} … ${F2(bb.max.y, 1)} ; support ${F2(bs.min.y, 1)}`);
+  } catch (e) { ok('Version 500 : exception', false, String(e)); }
   return R0;
 });
 
