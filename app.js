@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V487';
+const APP_VER = 'V488';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -42238,7 +42238,7 @@ AUDIT_ETAPES.push(au => function () {
       if (d.querySelector('.rst467')) bad.push(id + ' : contenu non rangé');
       const sav = d.querySelector('section[data-r467="2"]'), ey = sav ? sav.querySelectorAll('.ey467').length : 0, nh = sav ? sav.querySelectorAll('h4').length : 0;
       if (ey < 3 || ey < nh - 1) bad.push(id + ' : ' + ey + ' « Essayez » pour ' + nh + ' notions');
-      if (!d.querySelector('section[data-r467="4"] .rp174')) bad.push(id + ' : exercices à enregistrer absents de l\'atelier');
+      if (!d.querySelector('section[data-r467="4"] .rp174, section[data-r467="4"] .cb488')) bad.push(id + ' : exercices à enregistrer absents de l\'atelier');
       if (!d.querySelector('section[data-r467="2"] .cvbox')) bad.push(id + ' : figure animée absente');
       if (/sl47|class="sline"|class="sbar"/.test(d.innerHTML)) bad.push(id + ' : déroulé visible de l\'apprenti');
       { const ce = store.canEdit; let f = ''; try { store.canEdit = true; f = c.html(); } finally { store.canEdit = ce; } if (!/<details class="sl47">/.test(f)) bad.push(id + ' : déroulé du formateur absent'); }
@@ -44162,6 +44162,112 @@ AUDIT_ETAPES.push(au => function () {
     ok('« Implantation économique » : bouton des exercices guidés présent, plus de liste d\'exercices à saisie libre à l\'écran, la suite du cours (étude de cas, sources) gardée', i >= 0 && !/class="td"/.test(mid) && !/data-c174="b1_implant"/.test(mid) && mid.includes('<h4>Étude de cas</h4>') && s.includes('src96'), `bouton ${i >= 0} ; td ${/class="td"/.test(mid)}`);
     ok('« Implantation économique » : les 8 exercices guidés et les 7 exercices des données restent', typeof EXO164 !== 'undefined' && EXO164.length === 8 && SEANCE.b1_implant.td.length === 7, `${typeof EXO164 !== 'undefined' && EXO164.length} ; ${SEANCE.b1_implant.td.length}`);
   } catch (x) { ok('Version 487 : exception', false, String(x)); }
+  return R0;
+});
+
+/* ===== V488 — Exercices de tous les cours dans une fenêtre, un exercice à la fois =====
+   Demande de Pep (06/12/2026), après la V487 : « Fait la même chose pour tout les cours » ; choix « Fenêtre guidée pour tous ».
+   À l'écran (mode Élève et mode Formateur), dans chaque cours, la liste des exercices (div.td, cases « Ma réponse » de la V174)
+   est remplacée par un bouton « Faire les exercices (n exercices) » qui ouvre la fenêtre #exw488 : un exercice à la fois,
+   numéros (✓ = réponse enregistrée), précédent / suivant, Échap pour fermer. Les réponses passent par l'enregistrement de la
+   V174 (data-a174="avj", saveAvj174) : rien ne change dans les données ; le corrigé suit la règle de la V174 (formateur :
+   corrigé visible ; élève : affiché quand le formateur l'ouvre pour le cours). Un brouillon non enregistré est gardé quand on
+   change d'exercice (mémoire de la page seulement).
+   Cours qui ont déjà des exercices guidés (Démarche de conception, Implantation économique) : la liste est seulement retirée.
+   Impression (PR47) et mesures de durée (G174.raw) : la liste reste, inchangée.
+   Correction sur place (V488_apply.py) : le contrôle V467 « exercices à enregistrer dans l'atelier » accepte aussi .cb488. */
+const G488 = { raw: 0, id: '', k: 0, dr: {} };
+function tdCut488(s) { /* [début, fin] de la div.td (comptage des balises div) */
+  const j = s.indexOf('<div class="td">'); if (j < 0) return null;
+  const re = /<div\b|<\/div>/g; re.lastIndex = j; let n = 0, m;
+  while ((m = re.exec(s))) { n += m[0] === '</div>' ? -1 : 1; if (!n) return [j, re.lastIndex]; }
+  return null; }
+function tdItems488(td) { /* exercices d'une div.td : morceaux qui commencent par « <p><b>Exercice n.</b> » */
+  const inner = td.replace(/^<div class="td">/, '').replace(/<\/div>$/, '');
+  return inner.split(/(?=<p><b>Exercice \d+\.<\/b>)/).filter(x => /^<p><b>Exercice \d+\.<\/b>/.test(x)); }
+function btn488(id, n) { const pf = isProf173(), op = !pf && open174(id);
+  const hint = pf ? 'Énoncés et corrigés, un exercice à la fois.' : op ? 'Un exercice à la fois : vos réponses et les corrigés ouverts par votre formateur.' : 'Un exercice à la fois : votre réponse est enregistrée, le corrigé s\'affiche quand votre formateur l\'ouvre pour ce cours.';
+  return `<div class="cb488" data-c488="${esc(id)}" data-n488="${n}"><button type="button" class="btn pri sm" data-a488="go">Faire les exercices (${n} exercice${n > 1 ? 's' : ''})</button> <small class="hint">${hint}</small></div>`; }
+function wrap488(id, s) {
+  if (G488.raw || typeof s !== 'string' || G174.raw || (typeof PR47 !== 'undefined' && PR47)) return s;
+  const c = tdCut488(s); if (!c) return s;
+  if (/data-a1(53|64)="go"/.test(s)) return s.slice(0, c[0]) + s.slice(c[1]);
+  const n = tdItems488(s.slice(c[0], c[1])).length; if (!n) return s;
+  return s.slice(0, c[0]) + btn488(id, n) + s.slice(c[1]); }
+COURS.forEach(c => { if (!c || c._v488 || typeof c.html !== 'function') return; const h = c.html, id = c.id; c._v488 = 1;
+  c.html = function () { const s = h.apply(this, arguments); try { return wrap488(id, s); } catch (e) { return s; } }; });
+function items488(id) { const c = COURS.find(x => x.id === id); if (!c) return []; let s = '';
+  G488.raw++; try { s = c.html(); } finally { G488.raw--; }
+  const t = tdCut488(s); return t ? tdItems488(s.slice(t[0], t[1])) : []; }
+function exw488Render() {
+  const L = items488(G488.id), n = L.length; if (!n) { exw488Close(); return; }
+  G488.k = Math.max(0, Math.min(n - 1, G488.k)); const k = G488.k, id = G488.id, pf = isProf173();
+  const done = i => { try { return recs174('avj', id + '#' + i).length > 0; } catch (e) { return false; } };
+  const nums = L.map((_, i) => `<button type="button" class="btn sm${i === k ? ' pri' : ''}" data-a488="n" data-k="${i}"${i === k ? ' aria-current="step"' : ''} aria-label="Exercice ${i + 1}${done(i) ? ', réponse enregistrée' : ''}">${i + 1}${done(i) ? ' ✓' : ''}</button>`).join('');
+  let o = document.getElementById('exw488'); const top = o ? o.scrollTop : 0;
+  if (!o) { o = document.createElement('div'); o.id = 'exw488'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'exw488t'); document.body.appendChild(o); }
+  o.innerHTML = `<div class="in92"><div class="hd92"><div><small class="mono">Exercices · ${esc(modLib(id))}${pf ? ' · mode Formateur' : ''}</small><h2 id="exw488t">Exercice ${k + 1} sur ${n}</h2></div><button type="button" class="btn sm" data-a488="close">Fermer</button></div>
+    <nav class="nb488" aria-label="Choisir un exercice">${nums}</nav>
+    <div class="q174 bd488">${L[k]}</div>
+    <div class="row85 nv488"><button type="button" class="btn sm" data-a488="prev"${k ? '' : ' disabled'}>← Exercice précédent</button><button type="button" class="btn sm${k < n - 1 ? ' pri' : ''}" data-a488="next"${k < n - 1 ? '' : ' disabled'}>Exercice suivant →</button></div></div>`;
+  const ta = o.querySelector('.bd488 textarea'), dk = id + '#' + k;
+  if (ta) { if (G488.dr[dk] != null && G488.dr[dk] !== ta.value) ta.value = G488.dr[dk]; ta.addEventListener('input', () => { G488.dr[dk] = ta.value; }); }
+  if (window.capNum) try { window.capNum(o); } catch (e) { }
+  o.scrollTop = top; }
+function exw488Open(id, k) { G488.id = id; G488.k = k || 0; exw488Render(); const o = document.getElementById('exw488'); if (o) { o.scrollTop = 0; const b = o.querySelector('[data-a488="close"]'); if (b) b.focus(); } }
+function exw488Close() { const o = document.getElementById('exw488'); if (o) o.remove(); const b = document.querySelector(`.cb488[data-c488="${CSS.escape(G488.id)}"] [data-a488="go"]`); if (b) b.focus(); }
+window.addEventListener('click', ev => {
+  const s = ev.target && ev.target.closest && ev.target.closest('#exw488 [data-a174="avj"]');
+  if (s) { const b = s.closest('.rp174'), t = b && b.querySelector('textarea'); if (t && t.value.trim()) { delete G488.dr[G488.id + '#' + G488.k]; setTimeout(() => { if (document.getElementById('exw488')) exw488Render(); }, 80); } return; }
+  const z = ev.target && ev.target.closest && ev.target.closest('[data-a488]'); if (!z) return; ev.preventDefault(); ev.stopPropagation();
+  const a = z.dataset.a488;
+  if (a === 'go') { const c = z.closest('.cb488'); if (c) exw488Open(c.dataset.c488, 0); return; }
+  if (a === 'close') { exw488Close(); return; }
+  if (a === 'n') { G488.k = +z.dataset.k; exw488Render(); return; }
+  if (a === 'prev' || a === 'next') { G488.k += a === 'next' ? 1 : -1; exw488Render(); const o = document.getElementById('exw488'); if (o) o.scrollTop = 0; } }, true);
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && document.getElementById('exw488')) { ev.preventDefault(); exw488Close(); } }, true);
+{ const s0 = document.getElementById('st174'), st = document.createElement('style'); st.id = 'st488';
+  st.textContent = (s0 ? s0.textContent.replace(/#ex174v?/g, m => m === '#ex174' ? '#exw488' : m) : '') +
+    '\n#exw488 .nb488{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}#exw488 .nb488 .btn{min-width:2.6em}#exw488 .bd488 .xfw{overflow-x:auto}#exw488 .bd488 svg{max-width:100%;height:auto}#exw488 .nv488{justify-content:space-between;margin-top:8px}.cb488{margin:6px 0 10px}@media print{#exw488{display:none!important}}';
+  document.head.appendChild(st); }
+/* Guide du Cours, bulle « À vous de jouer » (t-c-exo) : texte du bouton « Faire les exercices » (même méthode que la V174) */
+const TXT488 = { t: 'Des exercices du même type. Touchez « Faire les exercices » : un exercice à la fois, écrivez votre réponse puis « Enregistrer ». Le corrigé s\'affiche quand votre formateur l\'ouvre pour la classe.', g: 'Premier geste : touchez « Faire les exercices ».' };
+const gd488 = () => { try { if (S.view !== 'cours' || isProf173() || !CV.mod || !window.V174.lk174(CV.mod)) return null; return document.querySelector('#main .cb488') ? TXT488 : null; } catch (e) { return null; } };
+{ const e = GUIDE_ETAPES.find(x => x.id === 't-c-exo');
+  if (e) { const d1 = Object.getOwnPropertyDescriptor(e, 'texte'), d2 = Object.getOwnPropertyDescriptor(e, 'geste'), rd = d => d && d.get ? d.get() : d && d.value, wr = (d, v) => { if (d && d.set) d.set(v); else if (d) d.value = v; };
+    Object.defineProperty(e, 'texte', { configurable: true, enumerable: true, get: () => { const x = gd488(); return x ? x.t : rd(d1); }, set: v => wr(d1, v) });
+    Object.defineProperty(e, 'geste', { configurable: true, enumerable: true, get: () => { const x = gd488(); return x ? x.g : rd(d2); }, set: v => wr(d2, v) }); } }
+window.V488 = { v: 'V488', G488, items488, exw488Open, wrap488, gd488 };
+
+CHG94.unshift(['V488', '06/12/2026', 'Exercices de tous les cours dans une fenêtre, un exercice à la fois', [
+  ['Dans chaque cours, la rubrique des exercices montre un bouton « Faire les exercices (n exercices) » au lieu de la longue liste : la fenêtre présente un exercice à la fois, avec ses numéros (✓ = réponse enregistrée), précédent et suivant. Les réponses sont enregistrées comme avant ; le corrigé s\'affiche quand le formateur l\'ouvre pour le cours. Le cours imprimé garde la liste.', 'Un cours de licence et un cours de Bac pro : rubrique 4 « À l\'atelier » › « Exercices », bouton « Faire les exercices », répondre, Enregistrer, passer à l\'exercice suivant.', ['cours', 'b1_pliage']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  /* les contrôles des versions précédentes lisent la liste d'exercices d'origine (cases V174, schémas, exemples) */
+  let R0; G488.raw++; try { R0 = au(); } finally { G488.raw--; }
+  const ok = (lib, c, det) => R0.push({ grp: 'Version 488', lib, ok: !!c, det: det || '' });
+  const parc = S.parc, ce = store.canEdit;
+  try {
+    const bad = []; let nc = 0, ne = 0;
+    ['lp', 'bac'].forEach(p => { V11.parcApply(p, true);
+      coursOrd().map(x => typeof x === 'string' ? COURS.find(c => c.id === x) : x).filter(Boolean).forEach(c => {
+        store.canEdit = false; const h = c.html(); store.canEdit = ce; nc++;
+        let raw = ''; G488.raw++; store.canEdit = false; try { raw = c.html(); } finally { G488.raw--; store.canEdit = ce; }
+        const t = tdCut488(raw), L = t ? tdItems488(raw.slice(t[0], t[1])) : [], nb = (t ? raw.slice(t[0], t[1]).match(/class="rp174"/g) || [] : []).length;
+        const g = /data-a1(53|64)="go"/.test(h), m = h.match(/data-n488="(\d+)"/);
+        if (/class="td"/.test(h)) bad.push(c.id + ' : liste encore affichée');
+        if (t && !g && (!m || +m[1] !== L.length)) bad.push(c.id + ' : bouton absent ou mauvais compte');
+        if (t && !g && L.length !== nb) bad.push(c.id + ' : ' + L.length + ' exercices pour ' + nb + ' cases');
+        if (!t && !g) bad.push(c.id + ' : aucun exercice');
+        ne += L.length; }); });
+    ok(`Tous les cours (${nc}) : liste d'exercices remplacée par le bouton « Faire les exercices » (ou par les exercices guidés), un morceau par exercice et une case de réponse par morceau (${ne} exercices)`, nc >= 89 && !bad.length, bad.slice(0, 10).join(' ; '));
+    V11.parcApply('bac', true); const c = COURS.find(x => x.id === 'b1_pliage'); store.canEdit = false;
+    exw488Open('b1_pliage', 1); const o = document.getElementById('exw488'), okw = o && /Exercice 2 sur \d+/.test(o.textContent) && o.querySelector('.bd488 .rp174 textarea') && o.querySelectorAll('.nb488 .btn').length === items488('b1_pliage').length;
+    exw488Close(); store.canEdit = ce;
+    ok('Fenêtre des exercices : exercice 2 affiché avec sa case de réponse, un numéro par exercice, fermeture', okw && !document.getElementById('exw488') && !!c);
+    const PR = typeof PR47 !== 'undefined'; if (PR) { const p0 = PR47; PR47 = true; let hp = ''; try { hp = c.html(); } finally { PR47 = p0; } ok('Impression du cours : la liste des exercices reste', /class="td"/.test(hp)); }
+  } catch (x) { ok('Version 488 : exception', false, String(x && x.stack || x)); }
+  finally { store.canEdit = ce; if (S.parc !== parc) V11.parcApply(parc, true); }
   return R0;
 });
 
