@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V498';
+const APP_VER = 'V499';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -45484,6 +45484,181 @@ AUDIT_ETAPES.push(au => function () {
     const e0 = S.p418, H = {}; ['et', 'rt', 'rb', 'tc'].forEach(k => { S.p418 = k; H[k] = view418(); }); S.p418 = e0;
     ok('Pages des 4 pièces : bouton « Fonctionnement (écorché) » dans la vue 3D', ['et', 'rt', 'rb', 'tc'].every(k => /data-a491="fn"/.test(H[k])));
   } catch (e) { ok('Version 498 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V499 : fonctionnement dans la vue 3D, lot Première 2 : support d'outillage du robot, plancha, support tenseur (Pep, 06/12/2026) =====
+   Réponses de Pep : Support d'outillage = rangement (tôles perforées) + résidus du nettoyage de la torche qui tombent dans le bac et
+   sortent par le tube ; Plancha = brûleur gaz SOUS le support brûleur (le support renvoie la chaleur vers la plaque), graisse qui tombe
+   par la lèvre avant dans le bac (« lèvre au-dessus du bac » : dans la maquette relevée à l'échelle la lèvre est 95 mm en retrait, la
+   plaque est donc avancée de 95 mm pendant le fonctionnement et c'est signalé) ; Support tenseur évacuation = produit qui arrive par le
+   grand trou (Ø 124) de la flasque sortie produit, tombe dans l'évacuateur et sort par le cadre (les godets ne sont pas dessinés : sous
+   le tenseur, le dos cintré ferme l'évacuateur). Même moteur que les V491 et V498. Pièces du client ou du commerce (torche, buses,
+   tubes contact, brûleur, axe, conduit d'arrivée) dessinées pour l'explication et dites comme telles. */
+const len499 = P => { const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1], P[i][2] - P[i - 1][2])); return L; };
+function at499(P, L, s) { let i = 1; while (i < L.length - 1 && L[i] < s) i++; const t = Math.min(1, Math.max(0, (s - L[i - 1]) / (L[i] - L[i - 1] || 1))), a = P[i - 1], b = P[i]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, i]; }
+const mesh499 = (G, geo, m, x, y, z) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z); G.add(me); return me; };
+const Y499 = 83.5, YP499 = 169.5;                                     // base du support d'outillage (V484) ; dessus du socle de la plancha (V486)
+
+Object.assign(FN491, {
+  /* ----- Support d'outillage du robot : 16 places (2 tôles × 8 trous Ø 16,5), bac 178 × 118 × 35, trou Ø 35 + tube Ø 33,4 × 2,3 ----- */
+  so: {
+    titre: 'Ranger les buses et les tubes contact, vider les résidus du nettoyage',
+    HOLES: (() => { const H = []; [-198.5, 198.5].forEach(x0 => { const sg = x0 < 0 ? 1 : -1; [-75, -25, 25, 75].forEach(z => [20, 65].forEach(o => H.push([x0 + sg * o, z]))); }); return H; })(),
+    planes() { return []; },
+    view: [0.35, 0.95, 1],
+    slider: { min: 0, max: 16, step: 1, val: 10, lab: 'Places occupées', unit: 'sur 16' },
+    deco(S) {
+      const G = new THREE.Group(), Y = Y499, dark = mat491(S, 0x2e3338), cu = mat491(S, 0xb8733a, { metalness: 0.6, roughness: 0.35 });
+      mesh499(G, new THREE.CylinderGeometry(15, 15, 120, 32), dark, -20, Y + 260, 10);                   // torche (schématique)
+      mesh499(G, new THREE.CylinderGeometry(10.4, 8, 45, 32, 1, true), cu, -20, Y + 177.5, 10);           // buse Ø 20,8 de la torche
+      S.tools = new THREE.Group(); G.add(S.tools); S.cu = cu; this.tools(S); return G;
+    },
+    tools(S) {
+      const T = S.tools, Y = Y499, br = mat491(S, 0xc8963e, { metalness: 0.6, roughness: 0.35 }); while (T.children.length) T.remove(T.children[0]);
+      this.HOLES.slice(0, S.val).forEach(([x, z], i) => {
+        if (i % 2 === 0) mesh499(T, new THREE.CylinderGeometry(10.4, 7.5, 60, 32, 1, true), S.cu, x, Y + 33.5 + 22, z);   // buse posée pointe en bas dans le trou
+        else mesh499(T, new THREE.CylinderGeometry(5, 5, 38, 16), br, x, Y + 33.5 + 4, z);                             // tube contact
+      });
+    },
+    onVal(S) { this.tools(S); },
+    init(S) {
+      S.r = pts491(S, 40, 16, 0x4a4f55, 1); S.R = Array.from({ length: 40 }, (_, i) => ({ t: -i * 0.18, x: 0, z: 0 }));
+    },
+    step(S, dt) {
+      const Y = Y499, yb = Y + 1.5 - 35 + 1.5, top = Y + 155, hx = 49, hz = -19;
+      S.R.forEach((q, i) => {
+        q.t += dt; if (q.t < 0) { S.r.hide(i); return; }
+        if (q.t === dt || q.ph === undefined) { q.ph = 0; q.x = -20 + (S.rnd() - 0.5) * 16; q.z = 10 + (S.rnd() - 0.5) * 16; q.y = top; q.v = 0; q.k = S.rnd(); }
+        if (q.ph === 0) { q.v += 900 * dt; q.y -= q.v * dt; q.x += (q.k - 0.5) * 60 * dt; if (q.y <= yb) { q.y = yb; q.ph = 1; } }
+        else if (q.ph === 1) { const dx = hx - q.x, dz = hz - q.z, d = Math.hypot(dx, dz); if (d < 6) q.ph = 2; else { q.x += dx / d * 70 * dt; q.z += dz / d * 70 * dt; } }
+        else { q.v = Math.max(q.v, 200); q.v += 900 * dt; q.y -= q.v * dt; if (q.y < -90) { q.ph = undefined; q.t = -S.rnd() * 1.2; } }
+        S.r.set(i, [q.x, q.y, q.z]);
+      });
+      S.r.up();
+    },
+    text(v) {
+      const nb = Math.ceil(v / 2), nt = Math.floor(v / 2);
+      return `<b>${v} places occupées sur 16</b> (${nb} buse${nb > 1 ? 's' : ''}, ${nt} tube${nt > 1 ? 's' : ''} contact) : les 2 tôles perforées ont chacune 8 trous Ø 16,5, en 2 rangées de 4 (entraxe 50). Les résidus <span class="c499r">●</span> du nettoyage de la torche tombent dans le bac (178 × 118, 35 de profondeur) et sortent par le trou Ø 35 du fond et le tube Ø 33,4 × 2,3 soudé dessous (Ø intérieur ${F2(33.4 - 2 * 2.3, 1)}).`;
+    },
+    hint() { return 'Support d\'outillage du robot : rôle donné par Pep (rangement et vidange des résidus). Torche, buses (Ø 20,8 du catalogue Fronius MTB 500i, posées pointe en bas) et tubes contact (Ø 10, estimé) dessinés pour l\'explication ; récipient sous le tube non dessiné. Animation ralentie.'; }
+  },
+  /* ----- Plancha : brûleur sous le support brûleur, chaleur renvoyée vers la plaque, graisse par la lèvre avant dans le bac ----- */
+  pl: {
+    titre: 'Le brûleur chauffe la plaque, la graisse part dans le bac',
+    DZ: 95, XB: 190, ZB: -30,                                          // avance de la plaque en fonctionnement ; rampe du brûleur (demi-longueur, z)
+    move: { 'Plaque de cuisson': [0, 0, 95] },
+    planes() { return [PL491(-1, 0, 0, 0)]; },                       // demi-coupe : la moitié x > 0 est retirée
+    view: [0.75, 0.6, 1],
+    slider: { min: 1, max: 3, step: 1, val: 2, lab: 'Allure du brûleur', unit: '', names: ['', 'douce', 'moyenne', 'forte'] },
+    deco(S) {
+      const F = this, G = new THREE.Group(), Y0 = YP499;
+      const r = mesh499(G, new THREE.CylinderGeometry(12.5, 12.5, 2 * F.XB, 24), mat491(S, 0x5b6167), 0, Y0 + 55, F.ZB); r.rotation.z = Math.PI / 2;   // rampe Ø 25 (schématique)
+      const g = new THREE.PlaneGeometry(401, 329, 50, 40); g.rotateX(-Math.PI / 2); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85, side: THREE.DoubleSide, clippingPlanes: S.planes, clipIntersection: true, depthWrite: false }));
+      m.position.set(0, Y0 + 159.8, -37 + F.DZ); G.add(m); S.heat = g; return G;
+    },
+    heat(S) {
+      const F = this, g = S.heat, p = g.attributes.position, c = g.attributes.color, a = [0, 0.55, 0.8, 1][S.val];
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i) - 37 + F.DZ, wx = Math.abs(x) < F.XB ? 1 : Math.exp(-(Math.abs(x) - F.XB) / 25), w = a * wx * Math.exp(-(((z - F.ZB) / 170) ** 2));
+        c.setXYZ(i, 0.74 + 0.22 * w, 0.76 - 0.4 * w, 0.78 - 0.7 * w); }
+      c.needsUpdate = true;
+    },
+    init(S) {
+      const F = this, Y0 = YP499;
+      S.fl = pts491(S, 180, 34, 0xffffff, 0.9, true); S.FL = Array.from({ length: 180 }, () => ({ life: -S.rnd() * 1.2 }));
+      S.ai = pts491(S, 48, 22, 0x3f7fc0, 0.85); const H = []; for (let i = 0; i < 6; i++) { const dz = -114 + 45.6 * i; H.push([-28 + dz, -303 + Math.sqrt(435 * 435 - dz * dz) + Y0]); }
+      S.AI = Array.from({ length: 48 }, (_, i) => { const h = H[i % 6]; return { s: i / 48, P: [[-330, h[1], h[0]], [-226.5, h[1], h[0]], [-120 - S.rnd() * 60, Y0 + 50, F.ZB]] }; }); S.AI.forEach(q => { q.L = len499(q.P); });
+      S.gr = pts491(S, 26, 18, 0xd9a521, 1); S.GR = Array.from({ length: 26 }, (_, i) => ({ t: -i * 0.5 }));
+      F.heat(S);
+    },
+    step(S, dt) {
+      const F = this, Y0 = YP499, a = [0, 0.7, 1, 1.35][S.val], H = 0.55;
+      S.FL.forEach((q, i) => {
+        q.life += dt; if (q.life < 0) { S.fl.hide(i); return; }
+        if (q.y === undefined || q.life > H) { q.x = -F.XB + S.rnd() * F.XB; q.z = F.ZB + (S.rnd() - 0.5) * 20; q.y = Y0 + 67; q.vy = (110 + S.rnd() * 60) * a; q.life = 0; }
+        q.y = Math.min(Y0 + 138, q.y + q.vy * dt); if (q.y > Y0 + 130) q.z += (S.rnd() - 0.5) * 300 * dt;
+        const u = Math.min(1, q.life / H); if (u > 0.95) { S.fl.hide(i); return; } S.fl.set(i, [q.x, q.y, q.z]); S.fl.col(i, [1 - 0.2 * u, 0.85 - 0.55 * u, 0.3 - 0.25 * u]);
+      });
+      S.AI.forEach((q, i) => { q.s += 0.25 * a * dt; if (q.s > 1) q.s -= 1; const p = at499(q.P, q.L, q.s * q.L[q.L.length - 1]); S.ai.set(i, p); });
+      const ye = Y0 + 159.5 + 2, zl = 127.5 + F.DZ, ze = 137.5 + F.DZ, yl = Y0 + 142, yb = Y0 + 117;
+      S.GR.forEach((q, i) => {
+        q.t += dt; if (q.t < 0) { S.gr.hide(i); return; }
+        if (q.ph === undefined) { q.ph = 0; q.x = -190 + S.rnd() * 180; q.z = -60 + S.rnd() * 200; q.y = ye; q.v = 0; }
+        if (q.ph === 0) { q.z += 45 * dt; if (q.z >= zl) q.ph = 1; }
+        else if (q.ph === 1) { q.z += 30 * dt; q.y = ye - (q.z - zl) / (ze - zl) * (ye - yl); if (q.z >= ze) { q.ph = 2; q.z = ze; } }
+        else if (q.ph === 2) { q.v += 800 * dt; q.y -= q.v * dt; if (q.y <= yb) { q.y = yb; q.ph = 3; q.r = 0; } }
+        else { q.r += dt; if (q.r > 2) { q.ph = undefined; q.t = -S.rnd() * 1.5; } }
+        S.gr.set(i, [q.x, q.y, q.z]);
+      });
+      S.fl.up(); S.ai.up(); S.gr.up();
+    },
+    onVal(S) { this.heat(S); },
+    text(v) {
+      return `Allure du brûleur : <b>${this.slider.names[v]}</b>. Le brûleur gaz <span class="c499f">●</span> est sous le support brûleur (tôle pliée 450 × 348,5, épaisseur 1,5) : les flammes chauffent cette tôle, qui renvoie la chaleur vers la plaque de cuisson (401 × 329, épaisseur 3). La plaque est plus chaude au-dessus du brûleur. La graisse <span class="c499g">●</span> glisse vers l'avant, passe la lèvre (20 à 120°) et tombe dans le bac à graisse (50 × 30 × 450) posé dans le support bac ; on le sort par la poignée pour le vider. L'air <span class="c491a">●</span> entre par les 6 trous Ø 25 de chaque flanc du corps.`;
+    },
+    hint() { return 'Plancha : brûleur sous le support et graisse vers le bac, donnés par Pep. Dans cette vue, la plaque est avancée de 95 mm pour que sa lèvre soit au-dessus du bac ; dans la maquette relevée à l\'échelle elle est en retrait : la 3D est à corriger. Rampe du brûleur (Ø 25) dessinée pour l\'explication ; rôle des trous Ø 25 (arrivée d\'air) supposé ; couleurs de chaleur qualitatives, sans température. Demi-coupe, animation ralentie.'; }
+  },
+  /* ----- Support tenseur évacuation : produit par le trou Ø 124 de la flasque sortie produit (z 150, axe à 429), chute, sortie 264 × 160 (z 234) ----- */
+  st: {
+    titre: 'Le produit entre par la flasque, tombe et sort par le cadre',
+    planes() { return [PL491(-1, 0, 0, 0)]; },                       // demi-coupe : la moitié x > 0 est retirée
+    view: [0.8, 0.45, 1],
+    slider: { min: 1, max: 3, step: 1, val: 2, lab: 'Débit de produit', unit: '', names: ['', 'faible', 'moyen', 'fort'] },
+    deco(S) {
+      const G = new THREE.Group(), st = mat491(S, 0x9aa7af);
+      const t = mesh499(G, new THREE.CylinderGeometry(62.5, 62.5, 170, 48, 1, true), st, 0, 429, 238); t.rotation.x = Math.PI / 2;            // conduit d'arrivée (explication)
+      S.ax = new THREE.Group(); S.ax.position.set(0, 429, 75); G.add(S.ax);
+      const a = new THREE.Mesh(new THREE.CylinderGeometry(20, 20, 165, 24), mat491(S, 0x5b6167)); a.rotation.x = Math.PI / 2; S.ax.add(a);          // axe du tenseur (Ø estimé)
+      const k = new THREE.Mesh(new THREE.BoxGeometry(8, 30, 160), mat491(S, 0xd1495b)); k.position.y = 22; S.ax.add(k);                              // repère de rotation
+      return G;
+    },
+    init(S) {
+      const cz = a => [200 - 185 * Math.cos(a * Math.PI / 180), 247 - 232 * Math.sin(a * Math.PI / 180)];
+      const curve = []; for (let a = 41; a <= 90; a += 7) curve.push(cz(a));
+      S.P2 = [[330, 429], [150, 429], [95, 418], [70, 300], [62, 120], ...curve, [200, 15], [236, 15], [300, -10], [340, -90]];
+      S.n = 120; S.p = pts491(S, S.n, 20, 0xb8862b, 1);
+      S.Q = Array.from({ length: S.n }, (_, i) => ({ s: i / S.n, x: -125 + S.rnd() * 120, o: S.rnd() * 26, k: S.rnd() }));
+      S.P3 = S.P2.map(([z, y]) => [0, y, z]); S.L3 = len499(S.P3); S.T = S.L3[S.L3.length - 1];
+    },
+    step(S, dt) {
+      S.ax.rotation.z -= 1.2 * dt;
+      const on = S.val / 3;
+      S.Q.forEach((q, i) => {
+        if (q.k > on) { S.p.hide(i); return; }
+        const p = at499(S.P3, S.L3, q.s * S.T), seg = p[3], sp = seg <= 1 ? 0.35 : seg <= 3 ? 1.2 : seg <= 4 ? 2.6 : 1.6;
+        const inner = seg >= 5 && seg <= 12 ? q.o : q.o * 0.4;
+        S.p.set(i, [q.x * (seg <= 2 ? 0.45 : 1), p[1] + inner * (seg >= 5 && seg <= 12 ? 0.7 : 0.3), p[2] + inner * 0.3]);
+        q.s += sp * SC491 * 2 * dt / S.T; if (q.s > 1) q.s -= 1;
+      });
+      S.p.up();
+    },
+    text(v) {
+      const Ae = Math.PI * 62 * 62, As = 264 * 160;
+      return `Débit de produit : <b>${this.slider.names[v]}</b>. Le produit <span class="c499p">●</span> arrive par le grand trou Ø 124 de la flasque sortie produit (${F2(Ae / 100, 0)} cm²), tombe dans l'évacuateur, glisse sur le dos cintré et sort par le cadre de sortie : passage 264 × 160 (${F2(As / 100, 0)} cm²), ${F2(As / Ae, 1)} fois la section d'entrée, pour que le produit ne bourre pas dans le coude. L'axe du tenseur tourne au centre, dans le trou.`;
+    },
+    hint() { return 'Support tenseur évacuation : produit qui entre par le grand trou de la flasque sortie produit, donné par Pep (élévateur à godets ; les godets ne sont pas dessinés : sous le tenseur, le dos cintré ferme l\'évacuateur). Nature du produit non dite ; conduit d\'arrivée et axe (Ø 40, estimé) dessinés pour l\'explication. Demi-coupe, animation ralentie.'; }
+  }
+});
+/* pièces déplacées pendant le fonctionnement (plaque de la plancha avancée au-dessus du bac) */
+{ const p0 = pos478; pos478 = function (V) { p0(V); const S = V.f491; if (!S || !S.F.move) return; const D = P3D478[V.id]; V.G.children.forEach(m => { const d = S.F.move[D.parts[m.userData.k].nom]; if (d) m.position.set(m.userData.base.x + d[0], m.userData.base.y + d[1], m.userData.base.z + d[2]); }); }; }
+(() => { const st = document.createElement('style'); st.id = 'st499'; st.textContent = '.c499r{color:#4a4f55}.c499f{color:#e0702c}.c499g{color:#b88a12}.c499p{color:#b8862b}'; document.head.appendChild(st); })();
+window.V499 = { len499, at499 };
+
+CHG94.unshift(['V499', '06/12/2026', 'Pièces de Première : le fonctionnement dans la vue 3D (support du robot, plancha, support tenseur) — les 12 pièces l\'ont', [
+  ['Support d\'outillage du robot : « Fonctionnement » range buses et tubes contact dans les 16 trous des tôles perforées (curseur des places occupées) et montre les résidus du nettoyage de la torche qui tombent dans le bac et sortent par le tube.', 'Pièces d\'alternance › Première › Support d\'outillage du robot › La pièce en 3D : « Fonctionnement (écorché) ».', ['parcours']],
+  ['Plancha : le brûleur sous le support brûleur, la plaque plus chaude au-dessus du brûleur, l\'air par les trous des flancs, la graisse qui passe la lèvre et tombe dans le bac (curseur « Allure du brûleur »). La plaque est avancée de 95 mm dans cette vue : dans la maquette, sa lèvre est en retrait du bac.', 'Plancha › Fonctionnement : dire si la plaque doit être avancée dans la 3D, ou le bac reculé.', ['parcours']],
+  ['Support tenseur évacuation : le produit arrive par le grand trou de la flasque sortie produit, tombe dans l\'évacuateur, glisse sur le dos cintré et sort par le cadre (section de sortie 3,5 fois celle d\'entrée).', 'Support tenseur › Fonctionnement : vérifier le sens du produit.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 499', lib, ok: !!c, det: det || '' });
+  try {
+    const H = FN491.so.HOLES; ok('Support d\'outillage : 16 places aux trous des tôles perforées (V484), tube Ø 33,4 × 2,3 → Ø intérieur 28,8', H.length === 16 && H.every(([x]) => Math.abs(Math.abs(x) - 178.5) < 0.01 || Math.abs(Math.abs(x) - 133.5) < 0.01) && FN491.so.text(10).includes('28,8') && FN491.so.text(10).includes('10 places'));
+    const P = FN491.pl, lip = 137.5 + P.DZ; ok('Plancha : la plaque avancée de 95 met le bout de la lèvre (z ' + F2(lip, 1) + ') au-dessus de l\'intérieur du bac (z 215 à 265)', lip > 215 && lip < 265 && P.move['Plaque de cuisson'][2] === P.DZ && P3D478.pl.parts.some(p => p.nom === 'Plaque de cuisson') && P.hint().includes('95 mm'));
+    const k = 264 * 160 / (Math.PI * 62 * 62); ok('Support tenseur : sortie 264 × 160 = ' + F2(k, 1) + ' fois l\'entrée Ø 124', Math.abs(k - 3.5) < 0.05 && FN491.st.text(2).includes(F2(k, 1) + ' fois'));
+    const e0 = S.p418, Hh = {}; ['so', 'pl', 'st'].forEach(id => { S.p418 = id; Hh[id] = view418(); }); S.p418 = e0;
+    ok('Les 12 pièces d\'alternance (7 de Première, 5 de Terminale) ont leur mode « Fonctionnement (écorché) »', ['so', 'pl', 'st'].every(id => /data-a491="fn"/.test(Hh[id])) && PIE418.every(Pi => FN491[Pi.id] || FN490[Pi.id]), PIE418.filter(Pi => !FN491[Pi.id] && !FN490[Pi.id]).map(Pi => Pi.id).join(', '));
+  } catch (e) { ok('Version 499 : exception', false, String(e)); }
   return R0;
 });
 
