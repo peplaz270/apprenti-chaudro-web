@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V500';
+const APP_VER = 'V501';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -45698,6 +45698,98 @@ AUDIT_ETAPES.push(au => function () {
     ok('Plancha : le fonctionnement ne déplace plus la plaque (elle est à sa place dans la 3D)', !FN491.pl.move && FN491.pl.DZ === DZ500);
     const kc = P3D478.pl.parts.findIndex(p => p.nom === 'Support bac'), bs = new THREE.Box3().setFromObject(G.children[kc]); ok('Plancha : bac à graisse posé au fond du support bac, sous le bout de la lèvre (le montage ne le fait pas passer à travers)', Math.abs(bb.min.y - bs.min.y - 1) < 0.6 && bb.max.y < bp.min.y - 5 && FN491.pl.yb500, `bac ${F2(bb.min.y, 1)} … ${F2(bb.max.y, 1)} ; support ${F2(bs.min.y, 1)}`);
   } catch (e) { ok('Version 500 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V501 : Plancha, corps posé sur le socle comme sur le plan d'ensemble ; plaque remise à sa place, bac dans le corps (Pep, 06/12/2026) =====
+   Pep (capture de la 3D) : « le visuel ne colle pas », puis « Corps mal posé sur le socle ». Relecture des plans (_outils/out/v455) :
+   - Socle : la cote 295,13 de la vue de côté est l'écartement des pieds (arche R 200), pas le dessus. Dessus = 348,5 (vue de dessus :
+     348,5 + 96,5 = 445) ; face avant inclinée de 96,5 sur 113 (139,5°). Socle reculé de 18,5 : son arrière est aligné sur celui du corps.
+   - Corps : la cote 477 est la hauteur du centre de l'arche, pas la profondeur. Bas du flanc 348,5 (= dessus du socle), avant incliné
+     à 120° sur 100,46 (58 de recul), haut 406,5 ; arche R 335 centrée à 176 de l'arrière et 477 sous le dessus ; découpe 51 × 31
+     (à 337 de l'arrière ; hauteur relevée à l'échelle vers 24 à 31 sous le dessus, calée en V501 à 1 mm sous le bout de la lèvre de la plaque pour que le bac glisse sur le côté sans la toucher : à vérifier sur la plancha) : c'est par elle que le bac à graisse glisse sur le côté.
+   - Support brûleur : dessus de 406 (= haut du corps), retour de 100, bord à 60° qui suit l'avant du corps (V486 l'avait mis à 140, il traversait le bac) ; le brûleur est dessous.
+   - Bac à graisse (50 × 30 × 450) et support bac (U 73 × 58,5, rebord de 25 et retour de 15 à 135°, lèvre de 20) : DANS le corps, à
+     l'avant, sous la lèvre de la plaque ; le rebord du support bac est sous le dessus du corps. La plaque de cuisson reprend sa place
+     d'origine (V486) : la V500 l'avait avancée de 95 mm à tort (le bac était mal placé, pas la plaque). Poignée au bout du bac, côté
+     droit, qui sort par la découpe (dimensions estimées). Forme ajoutée : pl3r (pl3 avec découpes rectangulaires). */
+geo478.pl3r = function (g) {
+  const s = new THREE.Shape(); g.pts.forEach(([a, b], i) => i ? s.lineTo(a, b) : s.moveTo(a, b));
+  (g.holes || []).forEach(([a, b, r]) => { const p = new THREE.Path(); p.absarc(a, b, r, 0, Math.PI * 2, true); s.holes.push(p); });
+  (g.rh || []).forEach(([a0, b0, a1, b1]) => { const p = new THREE.Path(); p.moveTo(a0, b0); p.lineTo(a0, b1); p.lineTo(a1, b1); p.lineTo(a1, b0); p.lineTo(a0, b0); s.holes.push(p); });
+  const sg = new THREE.ShapeGeometry(s, 24), p = sg.attributes.position, E = [], M = (a, b) => [g.c0 + (b - (g.y0 || 0)) * (g.k || 0), b, a];
+  for (let i = 0; i < p.count; i++) { const [x, y, z] = M(p.getX(i), p.getY(i)); p.setXYZ(i, x, y, z); }
+  [s, ...s.holes].forEach(c => { const q = c.getPoints(24); for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; E.push(...M(a.x, a.y), ...M(b.x, b.y)); } });
+  sg.computeVertexNormals(); sg.userData.edges483 = E; return sg;
+};
+const PL501 = { Y0: 169.5, DZ: 18.5, top: 348.5, run: 96.5, zc: -28, yc: 169.5 + 175 - 477, R: 335, cut: [133, 169.5 + 110.5, 184, 169.5 + 141.5] };
+(() => {
+  const D = P3D478.pl, Y0 = PL501.Y0, part = n => D.parts.find(x => x.nom === n), ks = PL501.run / 113, kx = 51.5 / 113, zf = 222.5 - PL501.run;
+  const arc = (zc, yc, R, z0, z1, n) => { const o = []; for (let i = 0; i <= n; i++) { const z = z0 + (z1 - z0) * i / n; o.push([z, yc + Math.sqrt(Math.max(0, R * R - (z - zc) ** 2))]); } return o; };
+  /* socle : V486 refait avec le dessus de 348,5 et la face avant de 96,5, puis reculé de 18,5 (arrière à -204, comme le corps) */
+  const half = sg => { const m = a => a * sg, X = pts => pts.map(([a, b]) => [m(a), b]), it = [];
+    it.push(box486(226.5, 1.5, PL501.top, m(113.25), 167.25, -222.5 + PL501.top / 2));
+    it.push({ g: { t: 'pl3', ax: 'xy', c0: -222.5, pts: X([[0, 115], [111, 115], [166.75, 55], [278, 55], [226.5, 168], [0, 168]]) } });
+    it.push({ g: { t: 'pl3', ax: 'xy', c0: -222.5, pts: X([[166.75, 0], [278, 0], [278, 55], [166.75, 55]]) } });
+    it.push({ g: { t: 'pl3', ax: 'xy', c0: 222.5, y0: 55, k: -ks, pts: X([[0, 115], [111, 115], [166.75, 55], [278, 55], [226.5, 168], [0, 168]]) } });
+    it.push({ g: { t: 'pl3', ax: 'xy', c0: 222.5, pts: X([[166.75, 0], [278, 0], [278, 55], [166.75, 55]]) } });
+    it.push({ g: { t: 'pl3', ax: 'zy', c0: m(278), y0: 55, k: -kx * sg, pts: [[-222.5, 55], [-147.56, 55], ...arc(0, -80, 200, -147.56, 147.56, 24).slice(1, -1), [147.56, 55], [222.5, 55], [zf, 168], [-222.5, 168]] } });
+    it.push({ g: { t: 'pl3', ax: 'zy', c0: m(278), pts: [[-222.5, 0], [-147.56, 0], [-147.56, 55], [-222.5, 55]] } }, { g: { t: 'pl3', ax: 'zy', c0: m(278), pts: [[147.56, 0], [222.5, 0], [222.5, 55], [147.56, 55]] } });
+    it.forEach(o => { const a = o.at || [0, 0, 0]; o.at = [a[0], a[1], a[2] + PL501.DZ]; });
+    return it; };
+  part('Socle (moitié gauche)').g.items = half(-1); part('Socle (moitié droite)').g.items = half(1);
+  part('Socle (moitié gauche)').role = 'Moitié du socle évasé 453 → 556 sur 168 (dessus 348,5, face avant inclinée de 96,5), pieds de 55 et arches R 200 ; plié au vé de 12, base du montage.';
+  /* corps : flancs aux cotes du plan, avec la découpe 51 × 31 du bac */
+  const holes = []; for (let i = 0; i < 6; i++) { const dz = -114 + 45.6 * i; holes.push([-28 + dz, -303 + Math.sqrt(435 * 435 - dz * dz) + Y0, 12.5]); }
+  const h = Math.sqrt(PL501.R ** 2 - (Y0 - PL501.yc) ** 2), zA = PL501.zc - h, zB = PL501.zc + h, zb = -204 + PL501.top, zt = zb + 100.46 * Math.tan(Math.PI / 6);
+  const side = x => ({ g: { t: 'pl3r', ax: 'zy', c0: x, pts: [[-204, Y0], [zA, Y0], ...arc(PL501.zc, PL501.yc, PL501.R, zA, zB, 24).slice(1, -1), [zB, Y0], [zb, Y0], [zt, Y0 + 100.46], [zt, Y0 + 150], [zt - 20, Y0 + 150], [zt - 20, Y0 + 175], [-204, Y0 + 175]], holes, rh: [PL501.cut] } });
+  const C = part('Corps'); C.g.items = [side(-226.5), side(226.5), box486(453, 175, 1.5, 0, Y0 + 87.5, -204.75)];
+  C.role = 'Corps en U 453 × 406,5 × 175 posé sur le socle (bas des flancs 348,5, avant incliné à 120°) : flancs à arche R 335, 6 trous Ø 25 d\'arrivée d\'air, découpe de 51 × 31 par où le bac à graisse glisse.';
+  PL501.zt = zt;
+  /* plaque : retour à la place de la V486 (la V500 l'avait avancée de 95) */
+  const P = part('Plaque de cuisson'); if (P.dz500 && !P.dz501) { P.g.items.forEach(it => { const a = it.at || [0, 0, 0]; it.at = [a[0], a[1], a[2] - 95]; }); P.dz501 = 1; }
+  P.role = 'Plaque 401 × 329 à bords relevés de 18 et lèvre avant de 20 à 120° : elle repose sur le retour du corps, sa lèvre déborde dans le bac à graisse.';
+  /* support bac et bac à graisse dans le corps, à l'avant, sous la lèvre de la plaque */
+  const prof = (pts, w, fold) => ({ g: { t: 'band', ax: 'x', pts, w, fold }, at: [0, 0, 0] });
+  const SB = part('Support bac'); SB.g.items = [prof([[zt - 25 - 15 * Math.SQRT1_2, Y0 + 168 - 15 * Math.SQRT1_2], [zt - 25, Y0 + 168], [zt, Y0 + 168], [zt, Y0 + 109.5], [zt - 73, Y0 + 109.5], [zt - 73, Y0 + 129.5]], 450, [1, 2, 3, 4])];
+  SB.role = 'Profil plié 73 × 58,5 de 450 à l\'avant du corps : son rebord de 25 (retour de 15 à 135°) ferme l\'avant du dessus du corps, devant la plaque, et le bac à graisse glisse dedans.';
+  /* support brûleur : dessus de 406 (= haut du corps), retour de 100 à l'arrière, bord à 60° qui suit l'avant incliné du corps ; le brûleur est dessous */
+  const SBr = part('Support brûleur'); SBr.g.items = [prof([[-204, Y0], [-204, Y0 + 100], [zt, Y0 + 100], [zb, Y0]], 450, [1, 2])];
+  SBr.role = 'Tôle pliée de 450 (dessus de 406, retour de 100, bord à 60° qui suit l\'avant du corps) : elle ferme le bas du corps, le brûleur est dessous et elle renvoie sa chaleur vers la plaque ; trou Ø 40 pour l\'arrivée de gaz.';
+  const z0 = PL501.cut[0] + 0.5, z1 = z0 + 50, yb = Y0 + 111, zc = (z0 + z1) / 2;
+  part('Bac à graisse').g.items = [prof([[z0, yb + 30], [z0, yb], [z1, yb], [z1, yb + 30]], 450, [1, 2])];
+  part('Bac à graisse').role = 'Gouttière en U 50 × 30 de 450 pliée au vé de 25, posée dans le support bac sous la lèvre de la plaque : elle recueille la graisse ; on la sort par le côté, par la découpe du flanc.';
+  part('Côtés de bac (2)').g.items = [box486(1.5, 28.5, 47, -224.25, yb + 15.75, zc), box486(1.5, 28.5, 47, 224.25, yb + 15.75, zc)];
+  part('Côtés de bac (2)').role = 'Deux embouts 47 × 28,5 (coins R 3,5) soudés dans les bouts de la gouttière.';
+  part('Poignée').g.items = [{ g: { t: 'band', ax: 'x', pts: [[zc - 15, yb + 4], [zc - 15, yb + 15.5], [zc - 5, yb + 25.5], [zc + 5, yb + 25.5], [zc + 15, yb + 15.5], [zc + 15, yb + 4]], w: 13.5, fold: [1, 2, 3, 4] }, at: [231.75, 0, 0] }];
+  part('Poignée').role = 'Poignée en boucle 30 × 21,5 (R 10), bande de 13,5, soudée sur le côté droit du bac : elle dépasse par la découpe du flanc, on tire le bac sur le côté pour le vider.';
+  D.note = 'Dessinée par Claude d\'après les plans « Plancha » (ensemble et 10 feuilles A3, 03/11/2021) ; aucun fichier STEP. Corrigée en V501 (Pep : « Corps mal posé sur le socle ») : dessus du socle 348,5 et face avant de 96,5, corps de 348,5 en bas (avant incliné à 120°, 406,5 en haut), arche R 335 et découpe 51 × 31 aux cotes du plan, bac à graisse et support bac dans le corps sous la lèvre de la plaque. Arcs, perçages Ø 25 et place des supports relevés à l\'échelle, plis à angle vif ; poignée estimée. Ordre proposé : le socle (deux moitiés), le corps posé dessus, les supports, la plaque de cuisson, la protection, puis le bac à graisse glissé sur le côté.';
+})();
+/* fonctionnement : plaque à sa place (DZ 0), graisse qui tombe au fond du bac (dessus du fond à Y0 + 112,5) */
+FN491.pl.DZ = 0;
+{ const s0 = String(FN491.pl.step).replace(/^step/, 'function step'), s1 = s0.replace(/yb = Y0 \+ 1\d\d(\.5)?/, 'yb = Y0 + 112.5').replace('Math.min(Y0 + 138,', 'Math.min(Y0 + 97,').replace('if (q.y > Y0 + 130)', 'if (q.y > Y0 + 90)'); if (s1 !== s0) FN491.pl.step = Function('return ' + s1)(); FN491.pl.yb501 = /yb = Y0 \+ 112\.5/.test(String(FN491.pl.step)) && String(FN491.pl.step).includes('Y0 + 97'); }
+FN491.pl.hint = function () { return 'Plancha : brûleur sous le support et graisse vers le bac, donnés par Pep ; le bac à graisse est dans le corps, sous la lèvre de la plaque, et se sort par le côté (découpe 51 × 31 des flancs). Rampe du brûleur (Ø 25) dessinée pour l\'explication ; rôle des trous Ø 25 (arrivée d\'air) supposé ; couleurs de chaleur qualitatives, sans température. Demi-coupe, animation ralentie.'; };
+/* trajets de montage de la plancha trouvés par plan495 (V495) : le bac glisse par le côté (découpe du flanc), ses côtés entrent par le haut ; données dans scripts/v501_data.json */
+const PATH501 = /*DATA501*/{"pl":{"se":{"Bac à graisse":{"path":[[23.85,169,497.36],[528,169,0],[528,0,0]]}},"part":{"Côtés de bac (2)":[[0,53.5,0]]}}};
+Object.keys(PATH501).forEach(id => { PATH494[id] = { se: Object.assign({}, (PATH494[id] || {}).se, PATH501[id].se), part: Object.assign({}, (PATH494[id] || {}).part, PATH501[id].part) }; });
+window.V501 = { PL501, PATH501 };
+
+CHG94.unshift(['V501', '06/12/2026', 'Plancha : le corps posé sur le socle comme sur le plan ; le bac à graisse dans le corps', [
+  ['La 3D de la Plancha est corrigée : dessus du socle de 348,5 (et non 295, qui est l\'écartement des pieds), corps de 348,5 en bas posé exactement sur le socle, avant incliné à 120°, arche R 335 et découpe 51 × 31 des flancs aux cotes du plan.', 'Pièces d\'alternance › Première › Plancha › La pièce en 3D : vérifier que le corps repose sur le socle.', ['parcours']],
+  ['Le bac à graisse et son support sont dans le corps, à l\'avant, sous la lèvre de la plaque ; la plaque reprend sa place (la V500 l\'avait avancée à tort) ; le bac se sort par le côté, par la découpe du flanc.', 'Plancha › Montage pas à pas (le bac glisse par le côté) et Fonctionnement (la graisse tombe de la lèvre dans le bac).', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au().filter(x => x.grp !== 'Version 500'), ok = (lib, c, det) => R0.push({ grp: 'Version 501', lib, ok: !!c, det: det || '' });
+  try {
+    const G = build478('pl'), D = P3D478.pl, B = n => new THREE.Box3().setFromObject(G.children[D.parts.findIndex(p => p.nom === n)]), f = v => F2(v, 1), Y0 = PL501.Y0;
+    const s = B('Socle (moitié droite)'), c = B('Corps'), p = B('Plaque de cuisson'), b = B('Bac à graisse'), sb = B('Support bac');
+    ok('Plancha : socle 445 au sol, dessus de 348,5 (arrière à −204, comme le corps), face avant de 96,5', Math.abs(s.min.z + 204) < 0.6 && Math.abs(s.max.z - (-204 + 445)) < 0.6 && Math.abs(PL501.top + PL501.run - 445) < 1e-9, `${f(s.min.z)} … ${f(s.max.z)}`);
+    ok('Plancha : corps posé sur le socle (bas des flancs = dessus du socle, 348,5), haut 406,5 avec l\'avant incliné à 120°', Math.abs(c.min.y - Y0) < 0.6 && Math.abs(c.max.z - (-204 + 348.5 + 100.46 * Math.tan(Math.PI / 6))) < 0.6 && Math.abs(PL501.zt + 204 - 406.5) < 0.6, `corps z ${f(c.min.z)} … ${f(c.max.z)}`);
+    ok('Plancha : plaque à sa place (lèvre à z 137,5), bout de la lèvre dans le bac (z ' + f(b.min.z) + ' à ' + f(b.max.z) + '), plus haut que le fond et plus bas que le bord', Math.abs(p.max.z - 137.5) < 0.6 && p.max.z > b.min.z && p.max.z < b.max.z && p.min.y > b.min.y && Math.abs(p.min.y - (Y0 + 142)) < 0.6, `lèvre z ${f(p.max.z)}, y ${f(p.min.y)}`);
+    const br = B('Support brûleur'); ok('Plancha : support brûleur sous le bac (dessus à 100, bord à 60° de 348,5 à 406,5 comme l\'avant du corps), flammes sous son dessus', Math.abs(br.max.y - (Y0 + 100)) < 0.6 && br.max.y < b.min.y && Math.abs(br.max.z - PL501.zt) < 0.6 && Math.abs(br.min.y - Y0) < 0.6, `dessus y ${f(br.max.y)}, z ${f(br.min.z)} … ${f(br.max.z)}`);
+    const k = PL501.cut; ok('Plancha : bac (50 × 30) dans la découpe 51 × 31 des flancs, posé dans le support bac, son bord sous le bout de la lèvre (il glisse sur le côté sans la toucher)', b.min.z >= k[0] && b.max.z <= k[2] && b.min.y >= k[1] && b.max.y <= k[3] && b.min.z > sb.min.z && b.max.z < sb.max.z && b.max.y <= p.min.y && Math.abs(b.min.y - sb.min.y - 1.5) < 0.6, `bac z ${f(b.min.z)}…${f(b.max.z)}, y ${f(b.min.y)}…${f(b.max.y)}`);
+    ok('Plancha : le fonctionnement garde la plaque à sa place et fait tomber la graisse au fond du bac', FN491.pl.DZ === 0 && !FN491.pl.move && FN491.pl.yb501);
+  } catch (e) { ok('Version 501 : exception', false, String(e)); }
   return R0;
 });
 
