@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V475';
+const APP_VER = 'V476';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -43170,6 +43170,125 @@ AUDIT_ETAPES.push(au => function () {
     unapply475(); ok('Bac pro : nouveau module dans l\'année choisie, retiré proprement', inB && !pb.ans[1][2].includes('u475_bac'));
     ok('Questions proposées : celles des cours sources', qc475(d).length === PEDA.b1_roulage.q.length && qsel475(Object.assign({}, d, { qs: undefined })).length === Math.min(10, PEDA.b1_roulage.q.length));
   } catch (e) { ok('Version 475 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V476 : Atelier de cours, étape 3 : vos images et « Envoyer à Claude » (Pep, 06/12/2026) =====
+   Images : fichier de l'appareil, réduit à 1 600 px (JPEG 0,85), envoyé dans le stock de l'artifact (store.assets.upload →
+   adresse « /_blob/<id> », comme les photos des affaires) ; sans stock, gardé dans le cours (1 000 px, cet appareil seulement).
+   Bibliothèque « Vos images » : localStorage « ac476 » et, avec la base partagée, document « config/c476 » = { imgs } ;
+   elles entrent dans l'index de la V474 (k 'photo', cours « Vos images ») pour être reprises dans d'autres cours.
+   Envoyer à Claude : fiche JSON du brouillon (morceaux repris désignés par leur source « cours|rubrique|groupe », textes du
+   formateur en clair, questions par « cours:rang ») + une consigne ; copie dans le presse-papiers ou téléchargement. */
+const P476 = { imgs: [], msg: '', busy: false };
+const W476 = { ed: '' };
+function img476(i) { return `<figure class="bfig phreal f472"><img src="${esc(i.src)}" alt="${esc(i.cap || 'Image du formateur')}" loading="lazy"${i.w ? ` width="${+i.w}" height="${+i.h}"` : ''}><figcaption>${esc(i.cap || '')}</figcaption></figure>`; }
+const lib476 = () => { try { return JSON.parse(localStorage.getItem('ac476') || '[]') || []; } catch (e) { return []; } };
+async function saveLib476() {
+  try { localStorage.setItem('ac476', JSON.stringify(P476.imgs.filter(x => !/^data:/.test(x.src)).concat(P476.imgs.filter(x => /^data:/.test(x.src)).slice(-6)))); } catch (e) { }
+  if (canDb475()) { try { await store.db.doc('config/c476').set({ imgs: P476.imgs.filter(x => !/^data:/.test(x.src)), maj: new Date().toISOString() }); } catch (e) { } }
+}
+async function shrink476(f, max, q) {
+  const url0 = URL.createObjectURL(f);
+  const im = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url0; }).catch(() => null);
+  URL.revokeObjectURL(url0); if (!im) throw new Error('Image illisible : utilisez une photo JPEG ou PNG.');
+  const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0, w, h);
+  return { cv, w, h, blob: await new Promise(ok => cv.toBlob(ok, 'image/jpeg', q)) };
+}
+async function upload476(f, cap) {
+  if (!f || !/^image\//.test(f.type || 'image/')) throw new Error('Choisissez un fichier image (JPEG ou PNG).');
+  let i;
+  if (store.assets) { const s = await shrink476(f, 1600, 0.85), up = await store.assets.upload(s.blob, { type: 'image/jpeg' }); i = { src: '/_blob/' + up.id, id: up.id, w: s.w, h: s.h }; }
+  else { const s = await shrink476(f, 1000, 0.8); i = { src: s.cv.toDataURL('image/jpeg', 0.8), w: s.w, h: s.h }; }
+  i.cap = String(cap || '').trim() || f.name.replace(/\.[^.]+$/, ''); i.d = new Date().toISOString().slice(0, 10);
+  P476.imgs.push(i); await saveLib476(); I474.ok = false; return i;
+}
+/* les images du formateur entrent dans l'index de la V474 */
+{ const b0 = build474; build474 = function (force) { const r = b0(force); if (!I474.u.some(u => /^vis\|i\|/.test(u.id))) P476.imgs.forEach((im, n) => add474({ id: `vis|i|${n}`, c: '', ct: 'Vos images', f: '', r: 0, k: 'photo', t: im.cap || 'Image', h: img476(im), x: (im.cap || '') + ' image formateur', n: 0, fg: 1, ey: 0, min: 3 })); return r; }; }
+/* ----- fiche pour Claude ----- */
+function fiche476(d) {
+  d = d || draft474(); const R = {};
+  [1, 2, 3, 4, 5].forEach(r => { R[r] = d.r[r].map(it => { if (it.k === 'own') { const o = JSON.parse(JSON.stringify(it.o || {})); if (o.img && /^data:/.test(o.img.src)) o.img.src = '(image gardée sur l\'appareil)'; return { texte_du_formateur: o }; } const m = inert474(it.h).querySelector('h4.et467 em'); return Object.assign({ source: it.u, titre: it.t, cours: it.c }, m ? { minutes: parseInt(m.textContent, 10) } : {}); }); });
+  const e = est474(d), sel = d.mode === 'repl' ? [] : qsel475(d);
+  const J = { atelier_de_cours: 476, date: new Date().toISOString().slice(0, 10), titre: d.t || '', formation: d.f === 'bac' ? 'Bac pro TCI' : 'Licence pro CACI', usage: (d.mode || (d.base ? 'repl' : 'new')) === 'repl' ? 'nouvelle version du cours ' + (d.rb || d.base) : 'nouveau module', cours_de_depart: d.base || null, periode: d.f === 'bac' ? null : (d.per || 'P1'), annee: d.f === 'bac' ? YL475[+d.y || 0] : null, matiere: d.m || null, en_ligne: d.id ? { id: d.id, document: 'config/c475_' + d.id } : null, theorie_min: e.th, atelier_min: e.at, rubriques: R, questions: sel };
+  const T = `Pour Claude : cours préparé dans l'Atelier de cours de L'Apprenti Chaudro (V476).
+Intègre-le proprement dans une nouvelle version de l'appli, en suivant le skill « apprenti-chaudro-session » :
+- ${J.usage === 'nouveau module' ? `nouveau module ${J.formation}${J.periode ? ', période ' + J.periode : ', ' + J.annee}, matière ${J.matiere}` : J.usage} ;
+- les morceaux « source » sont des morceaux des cours actuels (« cours|rubrique|groupe[|n] ») : retrouve-les dans le banc avec V474.build474() puis I474.by['…'] ou V474.search474('mots') ;
+- les « texte_du_formateur » sont à reprendre tels quels (relire l'orthographe, le « vous », sans tiret long) ;
+- vérifie les chiffres des « Essayez » et l'ordre logique, garde le gabarit à 6 rubriques (théorie ${J.theorie_min} min, atelier ${J.atelier_min} min) ;
+- ${J.en_ligne ? `le cours est déjà en ligne dans la base partagée (document ${J.en_ligne.document}) : la version de l'appli doit le remplacer, puis le retirer de l'Atelier` : 'le cours n\'est pas encore en ligne'}.
+Fiche :
+` + JSON.stringify(J, null, 1);
+  return { J, T };
+}
+/* ----- écran ----- */
+const ui474v475 = ui474;
+ui474 = function () { /* étend l'écran de la V475 (data-a474, data-a475) */
+  const d = draft474(), D = inert474(ui474v475());
+  D.querySelectorAll('.rb474').forEach((rb, ri) => { const r = ri + 1, ad = rb.querySelector('.ad475'); if (!ad) return;
+    const b = IDOC474.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.setAttribute('data-a476', 'new'); b.dataset.r = r; b.textContent = '+ Image'; ad.appendChild(IDOC474.createTextNode(' ')); ad.appendChild(b);
+    if (W476.ed === String(r)) { const f = IDOC474.createElement('div'); f.innerHTML = `<div class="fm475 fi476" data-r="${r}"><label>Image (JPEG ou PNG, de l'appareil) <input type="file" accept="image/*" data-f476="file"></label><label>Légende <input type="text" data-f476="cap" placeholder="Ce que montre l'image, en une phrase"></label>${P476.imgs.length ? `<p class="hint">Ou reprenez une de vos images : cherchez « image » dans la recherche (rubrique « Visuels de l'appli »).</p>` : ''}<p class="er475" role="status">${esc(P476.msg || '')}</p><div class="ft474"><button type="button" class="btn pri sm" data-a476="ok"${P476.busy ? ' disabled' : ''}>${P476.busy ? 'Envoi…' : 'Ajouter l\'image'}</button><button type="button" class="btn sm" data-a476="no">Annuler</button></div><p class="hint">${store.assets ? 'L\'image est réduite à 1 600 px puis rangée dans le stock de l\'appli : vos apprentis la voient.' : 'Pas de stock de fichiers ici : l\'image reste dans ce cours, sur cet appareil.'}</p></div>`; ad.after(f.firstElementChild); }
+  });
+  const pb = D.querySelector('.pb475'); if (pb) { const w = IDOC474.createElement('div'); w.className = 'cl476'; const F = fiche476(d);
+    w.innerHTML = `<h4>Envoyer à Claude</h4><p class="hint">Pour faire de ce cours une vraie version de l'appli (vérifiée par l'audit) : copiez la fiche et collez-la dans votre conversation avec Claude.</p><div class="ft474"><button type="button" class="btn sm pri" data-a476="copy">Copier pour Claude</button><button type="button" class="btn sm" data-a476="dl">Télécharger la fiche</button></div><p class="ms475" role="status">${esc(W476.cmsg || '')}</p>${W476.show ? `<textarea class="tx476" rows="8" readonly aria-label="Fiche pour Claude">${esc(F.T)}</textarea>` : ''}`;
+    pb.appendChild(w); }
+  return D.innerHTML;
+};
+(() => {
+  const draw = () => render474();
+  document.addEventListener('click', async e => {
+    const el = e.target.closest && e.target.closest('#ac474 [data-a476]'); if (!el) return; const a = el.getAttribute('data-a476'), d = draft474();
+    if (a === 'new') { W476.ed = el.dataset.r; P476.msg = ''; return draw(); }
+    if (a === 'no') { W476.ed = ''; P476.msg = ''; return draw(); }
+    if (a === 'ok') { const f = el.closest('.fi476'), inp = f.querySelector('[data-f476="file"]'), cap = f.querySelector('[data-f476="cap"]').value, file = inp.files && inp.files[0], r = +f.dataset.r;
+      if (!file) { f.querySelector('.er475').textContent = 'Choisissez d\'abord une image.'; return; }
+      P476.busy = true; P476.msg = ''; draw();
+      try { const im = await upload476(file, cap); d.r[r].push({ u: 'own|' + Date.now().toString(36), t: im.cap, c: 'Image du formateur', k: 'own', o: { img: im }, h: img476(im) }); save474(); W476.ed = ''; }
+      catch (x) { P476.msg = String(x && x.message || x); }
+      P476.busy = false; return draw(); }
+    if (a === 'copy') { const T = fiche476(d).T; let ok = false; try { await navigator.clipboard.writeText(T); ok = true; } catch (x) { ok = false; }
+      W476.show = !ok; W476.cmsg = ok ? 'Fiche copiée : collez-la dans la conversation avec Claude.' : 'Copie automatique refusée par le navigateur : sélectionnez le texte ci-dessous puis Ctrl + C.'; draw();
+      if (!ok) { const t = document.querySelector('#ac474 .tx476'); if (t) { t.focus(); t.select(); } } return; }
+    if (a === 'dl') { const T = fiche476(d).T, n = 'atelier-de-cours_' + String(d.t || 'cours').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) + '.txt';
+      try { exportFile(n, T); W476.cmsg = 'Fiche téléchargée : ' + n; } catch (x) { W476.show = true; W476.cmsg = 'Téléchargement impossible ici : copiez le texte ci-dessous.'; } return draw(); }
+  });
+  /* le formulaire d'une notion du formateur garde son image si elle en a une */
+  { const o0 = own475; own475 = function (r, o) { if (!(o && o.img)) return o0(r, o); const im = Object.assign({}, o.img, { cap: o.t || o.img.cap }); return img476(im) + (o.x || (o.ey && o.ey.q) ? o0(r, { x: o.x, ey: o.ey }) : ''); }; }
+  /* ✎ sur une image : le titre devient la légende, l'image est gardée */
+  { const f0 = form475; form475 = function (r, o, i) { return f0(r, o && o.img ? Object.assign({}, o, { t: o.t || o.img.cap }) : o, i); }; }
+  { const r0 = read475; read475 = function (f) { const d = draft474(), it = d.r[+f.dataset.r] && d.r[+f.dataset.r][+f.dataset.i]; let R = r0(f); if (it && it.o && it.o.img) { if (R.err && !/Essayez/.test(R.err)) { const t = f.querySelector('[data-f475="t"]'); R = { o: { t: t ? t.value.trim() : '', x: '', min: '' } }; } if (R.o) R.o.img = it.o.img; } return R; }; }
+  const st = document.createElement('style'); st.id = 'st476'; st.textContent = `
+#ac474 .cl476{border-top:1px solid var(--line, #ccc);margin-top:10px;padding-top:6px}
+#ac474 .cl476 h4{margin:0 0 4px}
+#ac474 .tx476{width:100%;box-sizing:border-box;font:12px/1.4 var(--f-mono, monospace);padding:6px;border:1px solid var(--line, #bbb);border-radius:6px;background:var(--paper);color:var(--ink)}
+#ac474 .fi476 input[type=file]{padding:4px}
+`; document.head.appendChild(st);
+  try { P476.imgs = lib476(); } catch (e) { }
+  let n = 0; const t = setInterval(() => { n++; if (store.mode === 'db' && store.db) { clearInterval(t); store.db.doc('config/c476').get().then(s => { const B = s && s.exists && s.data() ? (s.data().imgs || []) : []; P476.imgs = B.concat(P476.imgs.filter(x => !B.some(b => b.src === x.src))); I474.ok = false; }).catch(() => { }); } else if (n > 60) clearInterval(t); }, 500);
+})();
+window.V476 = { fiche476, upload476, P476 };
+
+CHG94.unshift(['V476', '06/12/2026', 'Atelier de cours : vos images et « Envoyer à Claude »', [
+  ['« + Image » dans chaque rubrique : une photo ou un schéma de l\'appareil, avec sa légende, réduit puis rangé dans le stock de l\'appli (vos apprentis le voient) ; vos images se retrouvent dans la recherche (« Vos images ») pour d\'autres cours.', 'Ajouter une photo de l\'atelier à la pièce du jour, puis la chercher par sa légende.', ['classe']],
+  ['« Envoyer à Claude » : la fiche du cours (morceaux repris désignés par leur source, vos textes, questions, durées) et une consigne, copiées ou téléchargées, pour en faire une vraie version de l\'appli.', 'Copier la fiche et la coller dans une conversation avec Claude.', ['classe']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 476', lib, ok: !!c, det: det || '' });
+  try {
+    const im = { src: 'data:image/jpeg;base64,AAAA', cap: 'Virole à l\'atelier', w: 400, h: 300 }, h = img476(im), dd = inert474(h);
+    ok('Image du formateur : figure avec légende, comptée comme figure (3 min)', dd.querySelector('figure img') && dd.querySelector('figcaption').textContent === im.cap && meas474(dd).fg === 1);
+    const oi = inert474(own475(2, { img: im, t: 'Nouvelle légende', x: 'Texte' }));
+    ok('Image modifiée (✎) : le titre devient la légende, le texte suit l\'image', oi.querySelector('figcaption').textContent === 'Nouvelle légende' && oi.querySelector('figure + p'));
+    const keep = P476.imgs; P476.imgs = [im]; I474.ok = false; build474(true);
+    const s = search474('virole', { r: 'vis', max: 200 }); P476.imgs = keep; I474.ok = false;
+    ok('Vos images entrent dans la recherche (rubrique Visuels)', s.res.some(r => r.u.ct === 'Vos images'));
+    const d = from474('b1_roulage'); d.t = 'Essai fiche'; d.mode = 'new'; d.r[2].push({ u: 'own|x', t: 'Ma notion', c: '', k: 'own', o: { t: 'Ma notion', x: 'Texte', ey: { type: 'num', q: 'q', val: 3 } }, h: own475(2, { t: 'Ma notion', x: 'Texte' }) });
+    const F = fiche476(d), J = JSON.parse(F.T.slice(F.T.indexOf('{')));
+    ok('Fiche pour Claude : consigne, sources des morceaux repris, textes du formateur, questions, durées', /Pour Claude/.test(F.T) && J.rubriques[2].some(x => x.source === 'b1_roulage|2|0') && J.rubriques[2].some(x => x.texte_du_formateur && x.texte_du_formateur.t === 'Ma notion') && J.questions.length > 0 && J.atelier_min === 75 && J.rubriques[4].some(x => x.minutes));
+    ok('Fiche : les morceaux désignés se retrouvent dans l\'index', J.rubriques[2].filter(x => x.source).every(x => I474.by[x.source] || build474().by[x.source]));
+  } catch (e) { ok('Version 476 : exception', false, String(e)); }
   return R0;
 });
 
