@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V517';
+const APP_VER = 'V518';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -47169,6 +47169,37 @@ AUDIT_ETAPES.push(au => function () {
     const k0 = ST517.rb; let h = ''; try { delete ST517.rb; h = blk517(P); } finally { if (k0) ST517.rb = k0; }
     add(/machines\/plasma\/machine\.html#nestfig&fig517&k=rb2/.test(h) && /data-g517="rb\|sc"/.test(h), 'Bloc « fabrication pas à pas » du Réducteur : plasma affiché, onglet scie présent');
   } catch (e) { add(false, 'Contrôles V517', String(e)); }
+  return R;
+});
+
+/* ===== V518 : la rouleuse Durma pilotée par la pièce (mode figure #fig518&d=…&e=…&w=…) ; Réducteur : virole de transfert roulée =====
+   Pep (07/12/2026) : « La rouleuse ». Page machines/rouleuse/machine.html : virole réglable (Ø extérieur, épaisseur, largeur) en mode figure
+   (scripts/fig518_rouleuse.js, monté par scripts/edit518_rouleuse.py) ; pincement relâché, la virole descend sur le rouleau tiré pour sortir.
+   Contrôle de collision de la page (col, colMach) : 0 contact pour la virole de transfert Ø 220 × 2 × 130.
+   Virole d'éjection Ø 140 : la maquette ne la laisse pas sortir (le palier du rouleau supérieur, qui pivote avec lui dans la maquette, est plus
+   gros que son alésage) : à confirmer par Pep sur la vraie machine avant de l'ajouter. Réducteur conique : à faire. */
+const V518N = 'V518';
+const RO518 = { d: 220, e: 2, w: 130 };   /* virole de transfert : Ø 220 extérieur × 2 (plan, question 2 de la pièce), largeur 130 (mise en tôle V513) */
+{ const g0 = GAM517.rb; GAM517.rb = function () { const L = g0.apply(this, arguments), i = L.findIndex(s => s.k === 'ro'); if (i < 0) return L;
+    const v = RO518, Lm = Math.PI * (v.d - v.e);
+    L[i] = { k: 'ro', ab: 'Rouleuse', task: 'rou', mac: 'Rouleuse manuelle Durma RB 1003', tit: `Roulage de la virole de transfert Ø ${v.d} × ${v.e}`, src: `machines/rouleuse/machine.html#fig518&d=${v.d}&e=${v.e}&w=${v.w}`,
+      txt: `Flanc de ${n184(Math.round(Lm * 10) / 10)} × ${v.w} mm (longueur développée sur la fibre moyenne Ø ${v.d - v.e}), découpé au plasma. Croquage des deux bouts par l'arrière, puis deux passes entières ; pour sortir la virole, on ouvre le capot et on tire le rouleau supérieur. La virole d'éjection (Ø 140) et le réducteur (cône) suivent la même rouleuse : leurs animations sont en préparation.` };
+    return L; }; }
+window.V518 = { RO518 };
+
+CHG94.unshift([V518N, '07/12/2026', 'Réducteur : la virole de transfert roulée sur la rouleuse Durma en 3D', [
+  ['Page de la pièce « Réducteur sur bride », bloc « La fabrication pas à pas », onglet « Rouleuse » : la rouleuse manuelle Durma roule la vraie virole de la pièce (Ø 220 × 2, flanc de 684,9 × 130 mm) : croquage des deux bouts, deux passes, sortie de la virole.', 'Pièces d\'alternance › Première › Réducteur sur bride › La fabrication pas à pas › Rouleuse', ['parcours']],
+  ['La page de la rouleuse accepte une autre virole que celle de démonstration (mode figure) ; sa démonstration Ø 300 × 2 × 800 est inchangée.', null, null]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), add = (ok, lib, det) => (Array.isArray(R) ? R : R.res || []).push({ grp: 'Version 518', ok: !!ok, lib, det: det || '' });
+  try {
+    const s = GAM517.rb().find(x => x.k === 'ro'); add(s && !s.prep && s.src === 'machines/rouleuse/machine.html#fig518&d=220&e=2&w=130', 'Gamme du Réducteur : étape « Rouleuse » jouée sur la maquette avec la virole de la pièce');
+    const Lt = RB513.Lt, Lm = Math.PI * (RO518.d - RO518.e); add(Math.abs(Lt - Lm) < 1e-9, 'Virole de transfert : même longueur développée que la mise en tôle plasma (fibre moyenne, sans jeu)', `${Lm.toFixed(2)} mm`);
+    if (!G516.r518) { G516.r518 = 'wait'; fetch('machines/rouleuse/machine.html', { cache: 'no-store' }).then(r => r.text()).then(t => { G516.r518 = t; }).catch(() => { G516.r518 = ''; }); }
+    const t = typeof G516.r518 === 'string' && G516.r518 !== 'wait' ? G516.r518 : null;
+    add(t !== null && /const E = n518\('e', 2,/.test(t) && /DEXT = n518\('d', 300,/.test(t) && /Q518 \? -0\.02\*c\.yaw\*c\.yaw : 0/.test(t), 'Page de la rouleuse : virole réglable en mode figure, démonstration par défaut inchangée', t === null ? 'vérification en cours : relancer l\'audit dans quelques secondes' : '');
+  } catch (e) { add(false, 'Contrôles V518', String(e)); }
   return R;
 });
 
