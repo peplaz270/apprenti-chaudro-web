@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V502';
+const APP_VER = 'V503';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -45857,6 +45857,71 @@ AUDIT_ETAPES.push(au => function () {
     ok('Conduit : trous du corps aux cotes intérieures du piquage (Ø 135 − 2 × 1,5) et du carré (160 − 2 × 1,5)', C.pq.r * 2 === 135 - 3 && C.pr.h * 2 === 160 - 3);
     const G = build478('tc'), k = P3D478.tc.parts.findIndex(x => x.nom === 'Corps'); ok('Conduit : la maquette normale montre le corps percé et le fonctionnement le reprend (plus de corps caché)', G.children[k] && P3D478.tc.parts[k].g.items[0].g.t === 'cps502' && !FN491.tc.hide && FN491.tc.deco().children.length === 0);
   } catch (e) { ok('Version 502 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V503 : Support tenseur évacuation, les flasques du tenseur percées comme sur le plan (Pep, 07/12/2026 : « Fait comme sur le plan ») =====
+   Plan « Éléments du SE 200 : tenseur » (folio 6/7, 03/09/2021) :
+   - Flasque sortie produit, rep. 201 (face arrière de la maquette, z 0) : trou central Ø 40 à l'axe du tenseur (y 429), 6 trous Ø 18 sur R 80
+     (un tous les 60°, deux sur l'horizontale de l'axe), fenêtre 180 × 60 centrée, à 30 du bas de la flasque (bas de la flasque à 429 − 200 = 229,
+     soit la fenêtre de y 259 à 319). La maquette V486 la dessinait pleine.
+   - Flasque support tenseur, rep. 202 (face avant, z 150, côté sortie) : un seul trou Ø 120 à l'axe (la V486 le faisait Ø 124).
+   Forme des flasques inchangée (V486 : 264 de large, bas à 247, sans le recouvrement de 18 ; plan : 260 et 229) ; rivets Ø 4,2 non dessinés.
+   Fonctionnement (V499) : le produit entre par ce trou Ø 120, qui est celui de la flasque support tenseur sur le plan ; texte, conduit d'arrivée et
+   rapport des sections recalés (264 × 160 = 3,7 fois l'entrée). */
+const FL503 = { yA: 429, s201: { c: 20, n: 6, R: 80, r: 9, win: [-90, 259, 90, 319] }, s202: { r: 60 } };
+geo478.fl503 = function (g) {                                   // tôle plane ax 'xy' (X = a, Y = b, Z = c0) avec trous ronds [a, b, r] et rectangulaires rh [a0, b0, a1, b1]
+  const s = new THREE.Shape(); g.pts.forEach(([a, b], i) => i ? s.lineTo(a, b) : s.moveTo(a, b));
+  (g.holes || []).forEach(([a, b, r]) => { const p = new THREE.Path(); p.absarc(a, b, r, 0, Math.PI * 2, true); s.holes.push(p); });
+  (g.rh || []).forEach(([a0, b0, a1, b1]) => { const p = new THREE.Path(); p.moveTo(a0, b0); p.lineTo(a0, b1); p.lineTo(a1, b1); p.lineTo(a1, b0); p.lineTo(a0, b0); s.holes.push(p); });
+  const sg = new THREE.ShapeGeometry(s, 24), p = sg.attributes.position, E = [], M = (a, b) => [a, b, g.c0];
+  for (let i = 0; i < p.count; i++) { const [x, y, z] = M(p.getX(i), p.getY(i)); p.setXYZ(i, x, y, z); }
+  [s, ...s.holes].forEach(c => { const q = c.getPoints(24); for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; E.push(...M(a.x, a.y), ...M(b.x, b.y)); } });
+  sg.computeVertexNormals(); sg.userData.edges483 = E; return sg;
+};
+function holes503() {                                            // trous de la flasque sortie produit (rep. 201)
+  const F = FL503, A = F.s201, h = [[0, F.yA, A.c]];
+  for (let i = 0; i < A.n; i++) { const a = Math.PI * 2 * i / A.n; h.push([A.R * Math.cos(a), F.yA + A.R * Math.sin(a), A.r]); }
+  return h;
+}
+(() => {
+  const p = P3D478.st && P3D478.st.parts.find(x => x.nom === 'Tenseur : faces avant et arrière'); if (!p || p.v503) return;
+  const [f201, f202] = p.g.items, env = f201.g.pts;
+  f201.g = { t: 'fl503', c0: f201.g.c0, pts: env, holes: holes503(), rh: [FL503.s201.win] };
+  f202.g = { t: 'fl503', c0: f202.g.c0, pts: env, holes: [[0, FL503.yA, FL503.s202.r]] };
+  p.role = 'Deux flasques à dessus demi-rond. À l\'arrière, la flasque sortie produit (rep. 201) : trou Ø 40 à l\'axe du tenseur, 6 trous Ø 18 sur R 80 et fenêtre 180 × 60 en bas. À l\'avant, côté sortie, la flasque support tenseur (rep. 202) : un trou Ø 120 à l\'axe.';
+  p.v503 = 1;
+})();
+(() => {
+  const F = FN491.st; if (!F || F.v503) return; F.v503 = 1;
+  const d0 = F.deco; F.deco = function (S) { const G = d0.call(this, S); G.children.forEach(m => { if (m.geometry && m.geometry.type === 'CylinderGeometry' && m.geometry.parameters.radiusTop === 62.5) { m.geometry.dispose(); m.geometry = new THREE.CylinderGeometry(60.5, 60.5, 170, 48, 1, true); } }); return G; };
+  F.text = function (v) {
+    const Ae = Math.PI * 60 * 60, As = 264 * 160;
+    return `Débit de produit : <b>${this.slider.names[v]}</b>. Le produit <span class="c499p">●</span> arrive par le grand trou Ø 120 de la flasque support tenseur (${F2(Ae / 100, 0)} cm²), tombe dans l'évacuateur, glisse sur le dos cintré et sort par le cadre de sortie : passage 264 × 160 (${F2(As / 100, 0)} cm²), ${F2(As / Ae, 1)} fois la section d'entrée, pour que le produit ne bourre pas dans le coude. L'axe du tenseur tourne au centre, dans le trou.`;
+  };
+  F.hint = function () { return 'Support tenseur évacuation : produit qui entre par le grand trou Ø 120 de la flasque support tenseur (rep. 202 du plan), donné par Pep (élévateur à godets ; les godets ne sont pas dessinés : sous le tenseur, le dos cintré ferme l\'évacuateur). Nature du produit non dite ; conduit d\'arrivée et axe (Ø 40, estimé) dessinés pour l\'explication. Demi-coupe, animation ralentie.'; };
+})();
+window.V503 = { FL503, holes503 };
+
+CHG94.unshift(['V503', '07/12/2026', 'Support tenseur : flasques du tenseur percées comme sur le plan', [
+  ['Dans la 3D du Support tenseur évacuation, la flasque sortie produit (à l\'arrière) a maintenant ses trous du plan : Ø 40 au centre, 6 trous Ø 18 sur R 80 et la fenêtre 180 × 60 en bas. Le grand trou de la flasque support tenseur (à l\'avant) passe à Ø 120, comme sur le plan (il était à Ø 124).', 'Pièces d\'alternance › Première › Support tenseur évacuation › La pièce en 3D : regarder la flasque arrière (éclaté ou vue de l\'arrière).', ['parcours']],
+  ['Fonctionnement du Support tenseur : le produit entre par le trou Ø 120 de la flasque support tenseur ; la sortie 264 × 160 fait 3,7 fois cette section.', 'Support tenseur › Fonctionnement : vérifier le nom de la flasque d\'entrée.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au().filter(x => !(x.grp === 'Version 499' && /Support tenseur : sortie 264/.test(x.lib))), ok = (lib, c, det) => R0.push({ grp: 'Version 503', lib, ok: !!c, det: det || '' });
+  try {
+    const p = P3D478.st.parts.find(x => x.nom === 'Tenseur : faces avant et arrière'), [a, b] = p.g.items, H = a.g.holes;
+    const ang = H.slice(1).map(([x, y]) => Math.round(Math.atan2(y - 429, x) * 180 / Math.PI + 360) % 360).sort((u, v) => u - v);
+    ok('Support tenseur : flasque sortie produit (rep. 201) percée Ø 40 à l\'axe (y 429) et de 6 trous Ø 18 sur R 80, un tous les 60°',
+      a.g.t === 'fl503' && a.g.c0 === 0 && H.length === 7 && H[0][0] === 0 && H[0][1] === 429 && H[0][2] * 2 === 40 && H.slice(1).every(([x, y, r]) => r * 2 === 18 && Math.abs(Math.hypot(x, y - 429) - 80) < 1e-9) && ang.join() === '0,60,120,180,240,300', ang.join());
+    const w = a.g.rh && a.g.rh[0]; ok('Support tenseur : fenêtre 180 × 60 centrée, à 30 du bas de la flasque (429 − 200 = 229)', w && w[2] - w[0] === 180 && w[0] === -90 && w[3] - w[1] === 60 && w[1] === 429 - 200 + 30);
+    ok('Support tenseur : flasque support tenseur (rep. 202, avant, z 150) percée d\'un seul trou Ø 120 à l\'axe', b.g.t === 'fl503' && b.g.c0 === 150 && b.g.holes.length === 1 && b.g.holes[0][2] * 2 === 120 && b.g.holes[0][1] === 429 && !b.g.rh);
+    const g = geo478.fl503(a.g), q = g.attributes.position.array; let nin = 0;
+    for (let i = 0; i < q.length; i += 3) { const x = q[i], y = q[i + 1]; if (H.some(([u, v, r]) => Math.hypot(x - u, y - v) < r - 0.3) || (x > w[0] + 0.3 && x < w[2] - 0.3 && y > w[1] + 0.3 && y < w[3] - 0.3)) nin++; }
+    ok('Support tenseur : aucun point de la tôle 201 dans ses trous ni dans sa fenêtre, et tous dans l\'enveloppe (dessus R 132 à l\'axe)', nin === 0 && H.every(([x, y, r]) => Math.hypot(x, y - 429) + r < 132) && w[1] > 247, `dans les trous ${nin}`);
+    const k = 264 * 160 / (Math.PI * 60 * 60); ok('Support tenseur : Fonctionnement, entrée par le trou Ø 120 de la flasque support tenseur, sortie 264 × 160 = ' + F2(k, 1) + ' fois l\'entrée', Math.abs(k - 3.7) < 0.05 && FN491.st.text(2).includes(F2(k, 1) + ' fois') && FN491.st.text(2).includes('Ø 120 de la flasque support tenseur'));
+    const G = build478('st'); ok('Support tenseur : la maquette se construit avec ses 7 repères', G && G.children.length === P3D478.st.parts.length && P3D478.st.parts.length === 7);
+  } catch (e) { ok('Version 503 : exception', false, String(e)); }
   return R0;
 });
 
