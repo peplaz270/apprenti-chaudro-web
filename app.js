@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V504';
+const APP_VER = 'V505';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -45987,6 +45987,56 @@ AUDIT_ETAPES.push(au => function () {
     const G = build478('st'), s = new THREE.Box3().setFromObject(G);
     ok('Support tenseur : maquette de 7 repères, dessus à 429 + 128, sortie à 234 (cadre 237), supports à 209 de l\'axe', G.children.length === 7 && Math.abs(s.max.y - 557) < 1 && Math.abs(s.max.z - 237) < 1 && Math.abs(s.max.x - 209) < 1, `${F2(s.max.y, 1)} ; z ${F2(s.max.z, 1)} ; x ${F2(s.max.x, 1)}`);
   } catch (e) { ok('Version 504 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V505 : Fonctionnement des pièces de Première, réponses de Pep (07/12/2026, questions à choix) =====
+   - Raccordement de transfert : les 4 trous du bouchon = entrée d'air (appoint).
+   - Réducteur sur bride : le piquage DN50 = prise de mesure (pression, vitesse de l'air).
+   - Coude d'éjection : l'air ressort bien par le piquage carré ; les deux piquages DN50 = raccordement d'autres conduits.
+   - Plancha : trous Ø 25 du support brûleur = arrivée d'air ; bac à graisse et découpe 51 × 31 à 1 mm sous la lèvre : gardés.
+   - Écorchés « Fonctionnement » des 7 pièces de Première : regardés et jugés justes par Pep.
+   Seuls les textes changent (aucune forme 3D, aucune animation). */
+const ANS505 = {
+  rt: 'les 4 trous du bouchon sont une entrée d\'air d\'appoint (donné par Pep)',
+  rb: 'le piquage DN50 est une prise de mesure : pression ou vitesse de l\'air (donné par Pep)',
+  ce: 'les deux piquages DN50 raccordent d\'autres conduits (donné par Pep)',
+  pl: 'trous Ø 25 du support : arrivée d\'air du brûleur (donné par Pep)'
+};
+(() => {
+  const F = FN491; if (!F || F.v505) return; F.v505 = 1;
+  /* Raccordement de transfert */
+  const rtT = F.rt.text;
+  F.rt.text = function (v) {
+    return rtT.call(this, v).replace('Le bouchon ferme l\'autre bout de la virole Ø 160 : tout l\'air part du même côté.',
+      'Le bouchon ferme l\'autre bout de la virole Ø 160 ; ses 4 trous laissent entrer un peu d\'air d\'appoint (non compté dans le débit ci-dessus) : l\'air part vers l\'aspiration.');
+  };
+  F.rt.hint = function () { return 'Raccordement de transfert : sens donné par Pep (air aspiré de la bride vers la virole Ø 160) ; ' + ANS505.rt + '. Conduit d\'aspiration emboîté dessiné pour l\'explication ; l\'air des trous du bouchon n\'est pas animé. Demi-coupe, animation ralentie.'; };
+  /* Réducteur sur bride */
+  const rbT = F.rb.text;
+  F.rb.text = function (v) { return rbT.call(this, v) + ' Le piquage DN50 sert de prise de mesure : on y branche un manomètre ou un tube de Pitot pour contrôler la pression ou la vitesse de l\'air.'; };
+  F.rb.hint = function () { return 'Réducteur sur bride : sens donné par Pep (air refoulé par un ventilateur sous la bride carrée, éjecté par la coupe à 60°) ; ' + ANS505.rb + '. Gaine du ventilateur dessinée pour l\'explication. Demi-coupe sur l\'axe du piquage, animation ralentie.'; };
+  /* Coude d'éjection */
+  const ceT = F.ce.text;
+  F.ce.text = function (v) { return ceT.call(this, v) + ' Les deux piquages DN50 raccordent d\'autres conduits (non animés ici).'; };
+  F.ce.hint = function () { const k = fr491((this.rV / this.rC) ** 2); return `Coude d'éjection : la cuve (Ø intérieur 196) a une section ${k} fois celle du coude (Ø intérieur 137) : le débit se conserve (Q = v × S), donc l'air y va ${k} fois moins vite et laisse tomber les copeaux. Sortie de l'air par le piquage carré et rôle des piquages DN50 donnés par Pep : ${ANS505.ce}. Demi-coupe, animation ralentie.`; };
+  /* Plancha */
+  F.pl.hint = function () { return 'Plancha : brûleur sous le support et graisse vers le bac, donnés par Pep ; le bac à graisse est dans le corps, sous la lèvre de la plaque, et se sort par le côté (découpe 51 × 31 des flancs). Rampe du brûleur (Ø 25) dessinée pour l\'explication ; ' + ANS505.pl + ' ; couleurs de chaleur qualitatives, sans température. Demi-coupe, animation ralentie.'; };
+})();
+window.V505 = { ANS505 };
+
+CHG94.unshift(['V505', '07/12/2026', 'Fonctionnement des pièces de Première : vos réponses dans les textes', [
+  ['Raccordement de transfert : les 4 trous du bouchon sont une entrée d\'air d\'appoint. Réducteur sur bride : le piquage DN50 est une prise de mesure. Coude d\'éjection : l\'air ressort par le piquage carré, les deux piquages DN50 raccordent d\'autres conduits. Plancha : les trous Ø 25 du support sont l\'arrivée d\'air du brûleur. Les mentions « supposé » et « à confirmer » sont retirées.', null, ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 505', lib, ok: !!c, det: det || '' });
+  try {
+    const F = FN491, bad = s => /à confirmer|supposé|non dit sur les plans/.test(s);
+    ok('Raccordement : 4 trous du bouchon = entrée d\'air, dans le texte et la note', F.rt.text(15).includes('4 trous laissent entrer') && F.rt.hint().includes('entrée d\'air') && !bad(F.rt.hint()));
+    ok('Réducteur : piquage DN50 = prise de mesure, dans le texte et la note', F.rb.text(10).includes('prise de mesure') && F.rb.hint().includes('prise de mesure') && !bad(F.rb.hint()));
+    const kE = (98 / 68.5) ** 2; ok('Coude d\'éjection : sortie par le piquage carré et DN50 de raccordement confirmés, rapport des sections gardé', F.ce.text(18).includes('piquage carré') && F.ce.text(18).includes('DN50 raccordent') && F.ce.hint().includes(F2(kE, 1) + ' fois') && !bad(F.ce.hint()));
+    ok('Plancha : trous Ø 25 = arrivée d\'air du brûleur, plus « supposé »', F.pl.hint().includes('arrivée d\'air du brûleur') && !bad(F.pl.hint()));
+  } catch (e) { ok('Version 505 : exception', false, String(e)); }
   return R0;
 });
 
