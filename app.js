@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V505';
+const APP_VER = 'V506';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -46037,6 +46037,70 @@ AUDIT_ETAPES.push(au => function () {
     const kE = (98 / 68.5) ** 2; ok('Coude d\'éjection : sortie par le piquage carré et DN50 de raccordement confirmés, rapport des sections gardé', F.ce.text(18).includes('piquage carré') && F.ce.text(18).includes('DN50 raccordent') && F.ce.hint().includes(F2(kE, 1) + ' fois') && !bad(F.ce.hint()));
     ok('Plancha : trous Ø 25 = arrivée d\'air du brûleur, plus « supposé »', F.pl.hint().includes('arrivée d\'air du brûleur') && !bad(F.pl.hint()));
   } catch (e) { ok('Version 505 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V506 : pièces de Première, réponses courtes de Pep (07/12/2026, page « Points à trancher », questions à choix) =====
+   - Plasma : l'apprenti lance lui-même la découpe, sous la surveillance du formateur (les 7 pièces de Première).
+   - Tubes et viroles : un Ø qui correspond à un DN se prend en tube du commerce ; sinon rouleuse, Ø mini de roulage 120
+     (en dessous : essayer le croquage à la presse plieuse). Piquage du Réducteur sur bride = tube DN50 Ø 60,3 × 2 (le plan dit Ø 61 × 2).
+   - Support d'outillage du robot : toutes les soudures en TIG 141 (acier non allié gardé partout).
+   - Raccordement de transfert : bride en cornière 20 × 20 × 3.
+   - Support tenseur évacuation : rivets aveugles (pop) acier Ø 4,2 × 10.
+   - Réducteur sur bride : les temps du plan (2 h, 1 h 30, 1 h 30) sont ceux de l'apprenti : 5 h d'atelier (et non 13 h 45), projet de 17 h 15.
+   - Coquille du passage au « vous » corrigée : « je les tiens à la pince » (Support d'outillage, Sécurité et QCM).
+   Le travail en binôme (rôles A / B) et les corrigés des questions de technologie viennent en V507 et V508. */
+const P506 = ['et', 'rt', 'so', 'rb', 'tc', 'pl', 'st'];
+const PLA506 = 'Découpe plasma : vous lancez vous-même la découpe, sous la surveillance du formateur.';
+const ROU506 = 'Roulage : un Ø qui correspond à un DN se prend en <b>tube du commerce</b> ; sinon il est roulé, <b>Ø mini de roulage 120 mm</b> (en dessous, on essaie le croquage à la presse plieuse).';
+const RB506 = { bes: 1, tar: 2, cqt: 2, trm: 3, rou: 3, pqg: 3, mod3: 2, ens: 2, sde: 1, cnf: 1 };   // quarts d'heure : module 1 = 8 (2 h), module 2 = 6 (1 h 30), module 3 + assemblage = 6 (1 h 30)
+const LOG506 = [];
+(() => {
+  if (window.V506) return;
+  const P = id => pie418(id), F = id => FICHE419[id], sec = (id, k) => F(id).find(f => f[0] === k);
+  const task = (id, tid) => P(id).parts.flatMap(p => p.k).find(t => t.id === tid);
+  const rep = (lab, o, key, a, b) => { const s = o && o[key]; const ok = typeof s === 'string' && s.includes(a); if (ok) o[key] = s.split(a).join(b); LOG506.push([lab, ok]); };
+  const repF = (id, k, a, b) => { const S = sec(id, k); const i = S ? S[2].findIndex(x => x.includes(a)) : -1; LOG506.push([id + ' ' + k + ' : ' + a.slice(0, 30), i >= 0]); if (i >= 0) S[2][i] = S[2][i].split(a).join(b); };
+  /* plasma et roulage : une ligne de plus dans « À l'atelier » */
+  P506.forEach(id => { const A = sec(id, 'ate'); if (A) { A[2].push(PLA506); if (['et', 'rt', 'rb', 'tc', 'st'].includes(id)) A[2].push(ROU506); } LOG506.push([id + ' ate', !!A]); });
+  rep('et bes', task('et', 'bes'), 't', 'pièces découpées au plasma avec les programmes fournis', 'découpe plasma lancée par vous (sous surveillance) avec les programmes fournis');
+  rep('so dec', task('so', 'dec'), 't', 'Ma tôle découpée au plasma', 'Ma découpe plasma lancée (sous surveillance)');
+  rep('rb bes', task('rb', 'bes'), 't', 'pièces débitées au plasma reçues,', 'découpe plasma lancée (sous surveillance), pièces');
+  repF('rb', 'fou', 'Les pièces sont <b>débitées au plasma</b> (machine à commande numérique) : vous les nettoyez', 'Les pièces sont <b>débitées au plasma</b> (machine à commande numérique) : vous lancez vous-même la découpe, sous la surveillance du formateur, puis vous les nettoyez');
+  /* Réducteur : piquage en tube DN50, 5 h d'atelier */
+  rep('rb pqg', task('rb', 'pqg'), 't', 'Mon piquage DN50 mis en forme', 'Mon piquage DN50 (tube du commerce Ø 60,3 × 2, débité à la scie)');
+  sec('rb', 'ate')[2].push('Le piquage DN50 est un <b>tube du commerce Ø 60,3 × 2</b> (le plan écrit Ø 61 × 2) : il n\'est pas roulé, il est débité à la scie puis découpé à la forme de la virole.');
+  Object.keys(RB506).forEach(k => { const t = task('rb', k); LOG506.push(['rb d ' + k, !!t]); if (t) t.d = RB506[k]; });
+  repF('rb', 'par', '4 · Atelier : votre réducteur fabriqué et contrôlé (<b>13 h 45</b>).', '4 · Atelier : votre réducteur fabriqué et contrôlé (<b>5 h</b> : 2 h pour le module 1, 1 h 30 pour le module 2, 1 h 30 pour le module 3, temps du plan).');
+  repF('rb', 'par', 'environ 26 heures', 'environ 17 h 15');
+  /* Support d'outillage : TIG 141 ; coquille « je les vôtres » */
+  rep('so sbac', task('so', 'sbac'), 't', 'Soudures de mon bac terminées (coins et tube)', 'Soudures de mon bac terminées en TIG 141 (coins et tube)');
+  rep('so sou', task('so', 'sou'), 't', 'Soudures de mon support terminées', 'Soudures de mon support terminées (TIG 141)');
+  sec('so', 'ate')[2].push('Procédé retenu à l\'atelier : <b>TIG (141)</b> pour toutes les soudures du support, en acier non allié de 1,5 mm.');
+  repF('so', 'sec', 'je les vôtres à la pince', 'je les tiens à la pince');
+  P('so').app.forEach(q => { if (q.kw && q.kw.includes('je les vôtres')) q.kw = q.kw.replace('je les vôtres', 'je les tiens'); });
+  /* Raccordement : cornière 20 × 20 × 3 */
+  repF('rt', 'mis', 'cornière 20 × 20,', 'cornière 20 × 20 × 3,');
+  /* Support tenseur : rivets pop acier Ø 4,2 × 10 */
+  repF('st', 'fou', 'seuls leurs trous le sont.', 'seuls leurs trous le sont. Rivets retenus : <b>rivets aveugles (pop) en acier Ø 4,2 × 10</b>.');
+  rep('st riv', task('st', 'riv'), 't', '(rivets Ø 4,2)', '(rivets pop acier Ø 4,2 × 10)');
+})();
+window.V506 = { P506, RB506, LOG506 };
+
+CHG94.unshift(['V506', '07/12/2026', 'Pièces de Première : vos réponses aux points à trancher', [
+  ['Sur les 7 pièces de Première, vous lancez vous-même la découpe plasma, sous la surveillance du formateur ; une règle de roulage est ajoutée : tube du commerce si le Ø est celui d\'un DN, sinon rouleuse (Ø mini 120, en dessous croquage à la presse).', 'Pièces d\'alternance › Première › une pièce › fiche du dossier, rubrique « À l\'atelier ».', ['parcours']],
+  ['Réducteur sur bride : piquage en tube DN50 Ø 60,3 × 2, atelier de 5 h (temps du plan), projet de 17 h 15. Support d\'outillage : soudures en TIG 141. Raccordement : cornière 20 × 20 × 3. Support tenseur : rivets pop acier Ø 4,2 × 10.', 'Pièces d\'alternance › Première › Réducteur sur bride : durée des tâches d\'atelier.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au().filter(x => !(x.grp === 'Version 425' && /^Réducteur sur bride : durée totale/.test(x.lib))), ok = (lib, c, det) => R0.push({ grp: 'Version 506', lib, ok: !!c, det: det || '' });
+  try {
+    ok('Toutes les retouches de la V506 ont trouvé leur texte', LOG506.length > 20 && LOG506.every(x => x[1]), LOG506.filter(x => !x[1]).map(x => x[0]).join(' | '));
+    ok('Plasma lancé par l\'apprenti écrit dans la fiche des 7 pièces de Première', P506.every(id => FICHE419[id].find(f => f[0] === 'ate')[2].includes(PLA506)));
+    const rb = pie418('rb'), at = rb.parts.find(p => /Atelier/.test(p.t)).k.reduce((s, t) => s + t.d, 0);
+    ok('Réducteur sur bride : 5 h d\'atelier (20 quarts d\'heure), 69 points en tout, piquage en tube Ø 60,3', at === 20 && tot418(rb) === 69 && /Ø 60,3/.test(rb.parts.flatMap(p => p.k).find(t => t.id === 'pqg').t), at + ' ; ' + tot418(rb));
+    ok('Support d\'outillage : TIG 141, plus de « vôtres à la pince »', /TIG 141/.test(pie418('so').parts.flatMap(p => p.k).find(t => t.id === 'sou').t) && !JSON.stringify(FICHE419.so).includes('vôtres à la pince') && !pie418('so').app.some(q => /vôtres à la pince/.test(q.kw)));
+    ok('Raccordement : cornière 20 × 20 × 3 ; Support tenseur : rivets pop Ø 4,2 × 10', JSON.stringify(FICHE419.rt).includes('20 × 20 × 3') && JSON.stringify(FICHE419.st).includes('Ø 4,2 × 10'));
+  } catch (e) { ok('Version 506 : exception', false, String(e)); }
   return R0;
 });
 
