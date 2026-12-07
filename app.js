@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V521';
+const APP_VER = 'V522';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -47316,6 +47316,43 @@ AUDIT_ETAPES.push(au => function () {
     const t = typeof G516.p521 === 'string' && G516.p521 !== 'wait' ? G516.p521 : null;
     add(t !== null && /if\(\/fig521\/\.test\(location\.hash\)\)/.test(t) && /function poseFor\(T, k, al\)/.test(t) && /window\.__presse = \{/.test(t), 'Page de la presse : mode croquage monté', t === null ? 'vérification en cours : relancer l\'audit dans quelques secondes' : '');
   } catch (e) { add(false, 'Contrôles V521', String(e)); }
+  return R;
+});
+
+/* ===== V522 : perceuse à colonne, perçage et taraudage de la bride du Réducteur =====
+   Pep (07/12/2026) : « Percage » ; choix : bride tenue par serre-joints, taraudage M12 à la main au tourne-à-gauche (bride serrée à l'étau
+   d'établi). Page machines/perceuse/machine.html, mode figure #fig522 (scripts/fig522_perceuse.js, monté par scripts/edit522_perceuse.py) :
+   bride 220 × 220 × 6 tracée et pointée sur cale martyre, deux serre-joints au bord avant de la table, foret Ø 10,2, bride tournée d'un quart
+   de tour entre les rangées (4 positions pour 8 trous) ; puis étau d'établi, taraud M12 × 1,75 (1 tour avant, ¼ de tour arrière), bride
+   retournée pour la rangée du bas. */
+const V522N = 'V522';
+const H522 = [[-92.5, -92.5], [0, -92.5], [92.5, -92.5], [-92.5, 0], [92.5, 0], [-92.5, 92.5], [0, 92.5], [92.5, 92.5]];
+/* même ordre que la page : 4 quarts de tour, trous de la rangée arrière (z tourné = − 92,5) */
+function ord522() { const done = new Set(), L = [];
+  for (let k = 0; k < 4; k++) { const th = k * Math.PI / 2, rt = h => [h[0] * Math.cos(th) + h[1] * Math.sin(th), -h[0] * Math.sin(th) + h[1] * Math.cos(th)];
+    H522.map((h, i) => ({ i, r: rt(h) })).filter(o => !done.has(o.i) && Math.abs(o.r[1] + 92.5) < 1e-6).sort((a, b) => a.r[0] - b.r[0]).forEach(o => { done.add(o.i); L.push({ i: o.i, k, cx: -o.r[0] }); }); }
+  return L; }
+{ const g0 = GAM517.rb; GAM517.rb = function () { const L = g0.apply(this, arguments), i = L.findIndex(s => s.k === 'pe'); if (i < 0) return L;
+    const N = Math.round(1000 * 25 / (Math.PI * 10.2));
+    L[i] = { k: 'pe', ab: 'Perçage', task: 'tar', mac: 'Perceuse à colonne Optimum DH 32 GSV, puis étau d\'établi', tit: 'Bride : 8 trous percés Ø 10,2 et taraudés M12', src: 'machines/perceuse/machine.html#fig522',
+      txt: `Bride de raccordement 220 × 220 × 6, 8 trous à l'entraxe 185, tracés et pointés. Elle est posée sur une cale martyre et serrée sur la table par deux serre-joints ; comme ils prennent sur le bord avant, on tourne la bride d'un quart de tour entre les rangées. Foret Ø 10,2 (avant-trou du M12), N = 1 000 × 25 ÷ (π × 10,2) ≈ ${N} tr/min, broche arrêtée pour chaque déplacement. Puis taraudage M12 × 1,75 à la main : bride serrée debout à l'étau d'établi, taraud au tourne-à-gauche, 1 tour en avant, ¼ de tour en arrière, huile de coupe ; la bride est retournée pour la rangée du bas. Ébavurage et passage du taraud finisseur : non montrés.` };
+    return L; }; }
+window.V522 = { H522, ord522 };
+
+CHG94.unshift([V522N, '07/12/2026', 'Perceuse : perçage et taraudage de la bride du Réducteur en 3D', [
+  ['Page du Réducteur sur bride, « La fabrication pas à pas », onglet « Perçage » : la perceuse Optimum perce les 8 trous Ø 10,2 de la bride (serre-joints, quart de tour entre les rangées), puis le taraudage M12 se fait à la main, à l\'étau d\'établi.', 'Pièces d\'alternance › Première › Réducteur sur bride › La fabrication pas à pas › Perçage', ['parcours']],
+  ['La page de la perceuse garde sa démonstration (trou Ø 14 dans un plat de 15) ; l\'établi et l\'étau d\'établi sont dessinés de façon générique.', null, null]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), add = (ok, lib, det) => (Array.isArray(R) ? R : R.res || []).push({ grp: 'Version 522', ok: !!ok, lib, det: det || '' });
+  try {
+    const O = ord522(), ids = O.map(o => o.i);
+    add(O.length === 8 && new Set(ids).size === 8 && [0, 1, 2, 3].every(k => O.some(o => o.k === k)), 'Bride : les 8 trous percés en 4 positions (quart de tour), toujours sur la rangée arrière', ids.map(i => i + 1).join(', '));
+    const s = GAM517.rb().find(x => x.k === 'pe'); add(s && !s.prep && s.src === 'machines/perceuse/machine.html#fig522' && /≈ 780 tr\/min/.test(s.txt), 'Gamme du Réducteur : étape « Perçage » jouée sur la maquette (Ø 10,2, 780 tr/min)');
+    if (!G516.p522) { G516.p522 = 'wait'; fetch('machines/perceuse/machine.html', { cache: 'no-store' }).then(r => r.text()).then(t => { G516.p522 = t; }).catch(() => { G516.p522 = ''; }); }
+    const t = typeof G516.p522 === 'string' && G516.p522 !== 'wait' ? G516.p522 : null;
+    add(t !== null && /if\(\/fig522\/\.test\(location\.hash\)\)/.test(t) && /function clampX\(cx\)/.test(t) && /window\.__drill = \{/.test(t) && /\[-92\.5, -92\.5\], \[0, -92\.5\]/.test(t), 'Page de la perceuse : mode perçage de la bride monté', t === null ? 'vérification en cours : relancer l\'audit dans quelques secondes' : '');
+  } catch (e) { add(false, 'Contrôles V522', String(e)); }
   return R;
 });
 
