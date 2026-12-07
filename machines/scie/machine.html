@@ -278,7 +278,8 @@ let CH = [];           /* copeaux */
    · l'échelle graduée est devant, à droite (elle était posée à l'arrière, sous le moteur, en V374).
    Repère « barre » BARG inchangé (z le long de la barre, x monde = −z, z monde = x) ; la barre y est décalée d'une demi-largeur. */
 const ZP = -0.35, YP = 0.065, XP = 0, AL = 32*D2R, YBL = 0.0105, RH = 0.033, TB = 0.09;   /* charnière, inclinaison, axe de lame, entraxe des volants */
-const KERF = 0.0015, RBU = 0.009, ZBU = 0.010, XV = 0.20, OUV = 0.045, TMIN = 20*D2R;               /* trait de scie, tige de butée, étau, levée mini */
+let KERF = 0.0015;   /* V516 : réglable par le mode figure (saignée de l'appli) */
+const RBU = 0.009, ZBU = 0.010, XV = 0.20, OUV = 0.045, TMIN = 20*D2R;               /* trait de scie, tige de butée, étau, levée mini */
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), tg = (o, t) => { o.userData.x = t; return o; };
 function decorTex(k){ return cvTex(512, 256, (g, w, h) => { if(k !== 'fmb'){ g.fillStyle = '#3a3e42'; g.fillRect(0, 0, w, h); return; }
   g.fillStyle = '#2b2d30'; g.fillRect(0, 0, w, h); g.fillStyle = '#f2c51c';
@@ -989,9 +990,10 @@ function verin(){ const P = S.P; root.updateMatrixWorld(true);   /* vérin (corp
     l.c.scale.y = l.Lc; l.c.position.copy(vA).addScaledVector(d, l.Lc/2/L); l.c.quaternion.copy(q);
     l.t.scale.y = Math.max(0.01, L - l.Lc + 0.02); l.t.position.copy(vA).addScaledVector(d, (l.Lc - 0.02 + L)/2/L); l.t.quaternion.copy(q); }); }
 function frame(now){ const dt = Math.min(0.05, (now - (last || now))/1000); last = now;
+  if(window.__off516){ requestAnimationFrame(frame); return; }   /* V516 : figure hors de l'écran : rien n'est calculé */
   if(anim){ const k = Math.min(1, (now - anim.s) / (window.A11d ? A11d(900) : 900)), e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3)/2; camera.position.lerpVectors(anim.p0, anim.p1, e); controls.target.lerpVectors(anim.t0, anim.t1, e); if(k >= 1) anim = null; }
   if(A.on) stepA(dt*(window.__speed || 1)); if(CH.length) chipsMove(dt); verin();
-  tick++; controls.update(); renderer.render(scene, camera);
+  tick++; controls.update(); renderer.render(scene, camera); if(window.__fig516) window.__fig516(dt);
   if(showTags){ const w = canvas.clientWidth, h = canvas.clientHeight;
     for(const t of tags){ v.copy(t.p).project(camera); let vis = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
       if(vis && tick % 6 === 0){ const dir = t.p.clone().sub(camera.position), dist = dir.length(); ray.set(camera.position, dir.normalize()); ray.far = dist - 0.05; t.hid = ray.intersectObject(root, true).some(x => x.object.visible && !(x.object.material && x.object.material.transparent)); }
@@ -1002,6 +1004,76 @@ catLoad(); matUI(); choose(/mk/.test(location.hash) ? 'mk' : 'fmb');
 document.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', linear));
 requestAnimationFrame(frame);
 if(/debit/.test(location.hash)) setTimeout(() => { panneau('deb'); debUI(); debit(0); }, 500);
+/* ---------- V516 : mode figure pour les cours (#fig516&bar=4000&p=3x1200&k=2&prof=SHS&h=60&b=60&t=3) ----------
+   Interface masquée, débit lu dans l'adresse (même règle que barres97 de l'appli : une saignée par pièce), saignée réelle (KERF = k),
+   caméra qui suit le cycle (vue d'ensemble, lame, palette), gros plan permanent sur la lame, texte d'état calculé, boucle.
+   La page qui contient la figure envoie {t:'vis516', on} : hors de l'écran, plus rien n'est calculé. */
+if(/fig516/.test(location.hash)) (function(){
+  const Q = new URLSearchParams(location.hash.slice(1)), nb = (k, d) => { const v = parseFloat(String(Q.get(k) || '').replace(',', '.')); return isFinite(v) && v > 0 ? v : d; };
+  const bar = nb('bar', 4000), k = nb('k', 2), h = nb('h', 60), b = nb('b', h), t = nb('t', 3), fam = (Q.get('prof') || 'SHS').toUpperCase();
+  const PP = []; String(Q.get('p') || '3x1200').split(/[;,+ ]+/).forEach(s => { const m = s.match(/^(\d+)x(\d+(?:\.\d+)?)$/); if(m) for(let i = 0; i < +m[1]; i++) PP.push(+m[2]); else if(+s > 0) PP.push(+s); });
+  const C = []; let used = 0; for(const L of PP){ if(used + L + k > bar + 1e-9) break; used += L + k; C.push(L); }
+  const rest = bar - used, fr = v => (Math.round(v*10)/10).toLocaleString('fr-FR').replace(/ /g, ' ');
+  window.FIG516 = {bar, k, C, rest, used};
+  KERF = k/1000;
+  JIMP = {prof:{type:fam, fam, name:`${fam === 'SHS' ? 'Tube carré' : fam === 'RHS' ? 'Tube rectangulaire' : 'Barre'} ${h} × ${b} × ${t}`, h, b, t}, side:'h', k, df:0,
+    bars:[{L:bar, rest:Math.round(rest), c:C.map(L => ({tip:L, oL:0, oR:0, al:90, ar:90, pl:'h', pr:'h', gain:0, flip:false}))}]};
+  const de = document.documentElement; de.classList.add('fig516');
+  const st = document.createElement('style'); st.textContent = `
+html.fig516,html.fig516 body{margin:0;height:100%;overflow:hidden;background:#b9bcbd}
+html.fig516 header,html.fig516 aside,html.fig516 .views,html.fig516 .pan,html.fig516 #step,html.fig516 .hint,html.fig516 #labels,html.fig516 #a11b,html.fig516 [class*="a11"]{display:none!important}
+html.fig516 main{display:block!important;position:fixed!important;inset:0!important;margin:0!important;padding:0!important;grid-template-columns:none!important}
+html.fig516 #stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;margin:0!important;border:0!important;border-radius:0!important}
+html.fig516 #stage canvas{width:100%!important;height:100%!important;display:block}
+#ro516{position:fixed;left:10px;right:10px;top:8px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between;pointer-events:none;font:600 13px/1.3 system-ui,"Segoe UI",sans-serif;color:#15181b}
+#ro516 b{background:rgba(250,250,247,.92);padding:5px 9px;border-radius:7px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+#ro516 span{background:rgba(250,250,247,.92);padding:5px 9px;border-radius:7px;font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.18);text-align:right}
+#zm516{position:fixed;left:10px;bottom:10px;border:2px solid #fafaf7;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none}
+#zm516 i{position:absolute;left:0;right:0;bottom:-1px;font:600 11px/1.25 system-ui,sans-serif;font-style:normal;color:#fff;background:rgba(20,22,24,.72);padding:3px 6px;border-radius:0 0 6px 6px}
+#zm516 em{position:absolute;left:6px;top:4px;font:700 12px system-ui,sans-serif;font-style:normal;color:#e5484d;background:rgba(250,250,247,.9);padding:1px 5px;border-radius:5px}
+#hl516{position:fixed;right:10px;bottom:10px;font:500 11px system-ui,sans-serif;color:#15181b;background:rgba(250,250,247,.85);padding:3px 7px;border-radius:6px;pointer-events:none}
+@media (max-width:520px){#ro516{font-size:10.5px}#ro516 b,#ro516 span{padding:3px 6px}#hl516,#zm516 i{display:none}#zm516 em{font-size:10px}}`;
+  document.head.appendChild(st);
+  const ro = document.createElement('div'); ro.id = 'ro516'; ro.innerHTML = '<b></b><span></span>'; document.body.appendChild(ro);
+  const zm = document.createElement('div'); zm.id = 'zm516'; zm.innerHTML = `<em>saignée ${fr(k)} mm</em><i>Gros plan : la lame (0,9 mm) et ses dents avoyées ouvrent la saignée</i>`; document.body.appendChild(zm);
+  const hl = document.createElement('div'); hl.id = 'hl516'; hl.textContent = 'Glisser : tourner · molette : zoom'; document.body.appendChild(hl);
+  showTags = false; labels.hidden = true; window.__speed = 1.35;
+  const clair = () => { try { M.barre.color.setHex(0xa3abb3).convertSRGBToLinear(); M.barre.metalness = 0.55; M.barre.roughness = 0.42; } catch(e) {} };
+  const roB = ro.querySelector('b'), roS = ro.querySelector('span');
+  /* gros plan : caméra fixe sur le coin avant-haut de la barre, au plan de coupe */
+  const cam2 = new THREE.PerspectiveCamera(20, 4/3, 0.004, 6);
+  function aim2(){ const H = S.m.H, p = (BAR && BAR.p) || {w:h, h:b}, w = p.w/1000, hh = p.h/1000;
+    const o = window.__z516 || [0.16, 0.07, 0.24, 0, -0.03, 1]; cam2.position.set(o[0], H + hh + o[1], w*o[5] + o[2]); cam2.lookAt(o[3], H + hh + o[4], w*o[5]); }
+  /* caméra qui suit le cycle ; un geste de l'élève la laisse libre 10 s */
+  let manual = 0, lastPh = '';
+  controls.addEventListener('start', () => { manual = performance.now(); });
+  const PAL = () => [new THREE.Vector3(4.1, 2.2, 3.4), new THREE.Vector3(2.4, 0.7, 0.9)];
+  function camFor(ph){ if(performance.now() - manual < 10000) return; const H = S.m.H, C0 = new THREE.Vector3(0, H - 0.1, 0);
+    if(ph === 'feed' || ph === 'fin') flyTo(new THREE.Vector3(2.3, H + 1.25, 3.0), new THREE.Vector3(0.35, H - 0.15, 0.1));
+    else if(ph === 'clamp' || ph === 'down') flyTo(new THREE.Vector3(0.85, H + 0.45, 1.25), new THREE.Vector3(0, H + 0.05, 0.05));
+    else if(ph === 'evac'){ const [p, q] = PAL(); flyTo(p, q); } }
+  const LAB = {feed:'trait de longueur amené sous la lame', turn:'archet à 0°', clamp:'serrage de l\'étau', down:'la lame descend : elle enlève la saignée', up:'remontée de l\'archet', open:'desserrage', evac:'pièce posée sur la palette'};
+  function texte(){ const n = C.length;
+    if(!A.on){ roB.textContent = `${n} × ${fr(C[0] || 0)} + ${n} saignées de ${fr(k)} = ${fr(used)} mm`; roS.textContent = `barre de ${fr(bar)} : chute ${fr(rest)} mm`; return 'fin'; }
+    const c = A.q[A.i] || {}, [ph] = PH[A.ph], i = Math.min(n, A.i + 1), coupee = ['up', 'open', 'evac'].includes(ph) || (ph === 'down' && A.t > PH[3][1]*0.98);
+    roB.textContent = `Pièce ${i} / ${n} · ${c.flip && (ph === 'feed' || ph === 'turn') ? 'barre retournée bout pour bout (le reste est plus court que la pièce)' : LAB[ph] || ''}`;
+    roS.textContent = `utilisé ${fr((A.i + (coupee ? 1 : 0)) * (C[0] + k))} mm`; return ph; }  function lancer(){ ['pal', 'rack', 'ben'].forEach(vider); J = readJob(); JB = 0; const J0 = job378(J); PROFS.job = Object.assign({fam:'demo'}, J0.p); ST.prof = 'job'; ST.rot = J0.r0; ST.mir = false;
+    SEUIL = CHUTE; newBar(Math.min(12, bar/1000), false); palPlan(J); DEBN = 0; setVice(0); setTheta(thetaUp());
+    let cuts = cuts378(J, 0); if(cuts[0] && cuts[0].chute) cuts = cuts.slice(1);   /* pas d'affranchissement dans la figure : même compte que le cours */
+    const F = flips382(J, 0); let pi = 0; cuts.forEach(c => { c.job = true; if(!c.chute) c.ret = F[pi++]; }); cuts[cuts.length - 1].last = true; cuts[cuts.length - 1].restMm = rest;
+    run(cuts, () => { camFor('fin'); setTimeout(() => { if(!A.on) lancer(); }, 4500); }); }
+  window.__fig516 = () => { const ph = texte(); if(ph !== lastPh){ lastPh = ph; camFor(ph); }
+    /* gros plan dans le coin bas gauche */
+    const W = canvas.clientWidth, Hc = canvas.clientHeight, w = Math.round(W < 480 ? W*0.36 : Math.max(150, Math.min(340, W*0.34))), hz = Math.round(w*0.72);
+    zm.style.width = w + 'px'; zm.style.height = hz + 'px'; aim2(); cam2.aspect = w/hz; cam2.updateProjectionMatrix();
+    renderer.setScissorTest(true); renderer.setViewport(12, 12, w - 4, hz - 4); renderer.setScissor(12, 12, w - 4, hz - 4);
+    renderer.render(scene, cam2); renderer.setScissorTest(false); renderer.setViewport(0, 0, W, Hc); };
+  addEventListener('message', e => { const d = e.data; if(d && d.t === 'vis516') window.__off516 = !d.on; });
+  canvas.addEventListener('dblclick', () => { stop(''); lancer(); });
+  setTimeout(() => { clair(); lancer(); }, 400);
+  window.__fig516api = {lancer, texte, cam2};
+})();
+
 /* crochet de test (contrôles hors page) : pas(dt, n) fait avancer l'animation volet masqué */
 /* V386 : point d'accès de l'atelier 3D (atelier.html, liste machines/maquettes.js). objet(k) rend {root, skip} : la maquette
    telle qu'elle est dessinée ici (mètres, Y vers le haut, sol à y = 0) ; skip(o) écarte ce qui n'est pas la machine. */
