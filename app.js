@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V518';
+const APP_VER = 'V519';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -47200,6 +47200,38 @@ AUDIT_ETAPES.push(au => function () {
     const t = typeof G516.r518 === 'string' && G516.r518 !== 'wait' ? G516.r518 : null;
     add(t !== null && /const E = n518\('e', 2,/.test(t) && /DEXT = n518\('d', 300,/.test(t) && /Q518 \? -0\.02\*c\.yaw\*c\.yaw : 0/.test(t), 'Page de la rouleuse : virole réglable en mode figure, démonstration par défaut inchangée', t === null ? 'vérification en cours : relancer l\'audit dans quelques secondes' : '');
   } catch (e) { add(false, 'Contrôles V518', String(e)); }
+  return R;
+});
+
+/* ===== V519 : rouleuse Durma, palier droit du rouleau supérieur fixe ; Réducteur : virole d'éjection roulée =====
+   Pep (07/12/2026) : le palier droit du rouleau supérieur « reste dans le flasque » quand on tire le rouleau (la V390 le faisait sortir avec lui).
+   Maquette corrigée par scripts/edit519_rouleuse.py ; contrôle de collision de la page : 0 contact pour la démonstration Ø 300 × 2 × 800,
+   la virole de transfert Ø 220 × 2 × 130 et la virole d'éjection Ø 140 × 2 × 165. */
+const V519N = 'V519';
+/* virole d'éjection : Ø 140 extérieur × 2 (fibre moyenne Ø 138, mise en tôle V513 : Le = π × 138), coupe à 60° : hauteur de 125 ± 39,8 mm ; la maquette roule
+   un flanc rectangulaire à la plus grande hauteur (165 mm) */
+const EJ519 = { d: 140, e: 2, h0: 125, dh: RB513.dh };
+{ const g0 = GAM517.rb; GAM517.rb = function () { const L = g0.apply(this, arguments), i = L.findIndex(s => s.k === 'ro'); if (i < 0) return L;
+    L[i] = Object.assign({}, L[i], { ab: 'Rouleuse : transfert', txt: L[i].txt.replace(/ La virole d'éjection \(Ø 140\) et le réducteur \(cône\) suivent la même rouleuse : leurs animations sont en préparation\./, ' Le réducteur (cône) suit la même rouleuse : son animation est en préparation.') });
+    const v = EJ519, hmax = Math.ceil(v.h0 + v.dh), hmin = Math.round(v.h0 - v.dh), Lm = Math.PI * (v.d - v.e);
+    L.splice(i + 1, 0, { k: 'ro2', ab: 'Rouleuse : éjection', task: 'rou', mac: 'Rouleuse manuelle Durma RB 1003', tit: `Roulage de la virole d'éjection Ø ${v.d} × ${v.e}`, src: `machines/rouleuse/machine.html#fig518&d=${v.d}&e=${v.e}&w=${hmax}`,
+      txt: `Flanc de ${n184(Math.round(Lm * 10) / 10)} mm de long (fibre moyenne Ø ${v.d - v.e}) ; son bord haut est déjà découpé au plasma pour la coupe à 60° (hauteur de ${hmin} à ${hmax} mm) : la maquette roule un flanc rectangulaire de ${hmax} mm, la plus grande hauteur. Même déroulé que la virole de transfert ; pour la sortir, le rouleau supérieur est tiré, son palier droit reste dans le flasque.` });
+    return L; }; }
+window.V519 = { EJ519 };
+
+CHG94.unshift([V519N, '07/12/2026', 'Rouleuse Durma : palier fixe ; Réducteur : virole d\'éjection roulée', [
+  ['Rouleuse Durma en 3D : quand on tire le rouleau supérieur pour sortir la virole, son palier droit reste dans le flasque (comme sur la machine de l\'atelier) ; une petite virole peut ainsi sortir.', 'Outils › Machines de l\'atelier en 3D › Rouleuse Durma', null],
+  ['Page du Réducteur sur bride, « La fabrication pas à pas » : nouvel onglet « Rouleuse : éjection », la virole d\'éjection Ø 140 × 2 roulée sur la Durma.', 'Pièces d\'alternance › Première › Réducteur sur bride › La fabrication pas à pas', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), add = (ok, lib, det) => (Array.isArray(R) ? R : R.res || []).push({ grp: 'Version 519', ok: !!ok, lib, det: det || '' });
+  try {
+    const L = GAM517.rb(), s = L.find(x => x.k === 'ro2'), i = L.findIndex(x => x.k === 'ro');
+    add(s && L[i + 1] === s && s.src === 'machines/rouleuse/machine.html#fig518&d=140&e=2&w=165', 'Gamme du Réducteur : virole d\'éjection après la virole de transfert, à la plus grande hauteur du flanc', s ? s.src : '');
+    add(Math.abs(Math.PI * (EJ519.d - EJ519.e) - RB513.Le) < 1e-9, 'Virole d\'éjection : même développé que la mise en tôle plasma');
+    const t = typeof G516.r518 === 'string' && G516.r518 !== 'wait' ? G516.r518 : null;
+    add(t !== null && /PAL\.position\.set\(0, YU, 0\); root\.add\(PAL\);/.test(t) && !/UPG\.add\(PAL\)/.test(t), 'Rouleuse : le palier droit du rouleau supérieur reste dans le flasque', t === null ? 'vérification en cours : relancer l\'audit dans quelques secondes' : '');
+  } catch (e) { add(false, 'Contrôles V519', String(e)); }
   return R;
 });
 

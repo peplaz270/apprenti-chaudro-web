@@ -288,7 +288,7 @@ function roll(r, y, z, grooves, jL, jR, name, parent){
     cylX(0.026, Math.min(b, j), Math.max(b, j), M.axe, g, 24); });
   const o = {g, r, segs, name}; ROLLS.push(o); return o;
 }
-// le rouleau supérieur et son palier droit sont portés par UPG, qui pivote autour du bout gauche (vertical) pour sortir la virole
+// le rouleau supérieur est porté par UPG, qui pivote autour du bout gauche (vertical) pour sortir la virole ; son palier droit reste dans le flasque (V519)
 const UPG = new THREE.Group(); UPG.position.set(PIVX, YU, 0); root.add(UPG);
 const RUp = roll(RU, 0, 0, false, -0.62, 0.72, 'sup', UPG); RUp.g.position.set(-PIVX, 0, 0);
 const RLo = roll(RL, YL, 0, true, -0.62, 0.66, 'inf');
@@ -297,8 +297,8 @@ const RRe = roll(RR, r0[1], r0[0], true, -XF1 - 0.03, XF1 + 0.03, 'arr');
 for(let k = 0; k < 5; k++) cylX(0.0255, 0.655 + k*0.012, 0.659 + k*0.012, M.gorge, RUp.g, 24);  // rainures du bout droit (photo)
 cylX(0.042, XF1 + 0.040, XF1 + 0.052, M.axe, RUp.g, 36);                                       // rondelle d'appui
 box(0.035, 0.035, 0.035, 0.6775, 0, 0, M.axe, RLo.g);                                           // carré du rouleau inférieur
-// palier du rouleau supérieur (bloc bleu dans l'encoche du flasque droit, coiffe au-dessus du collet) : il sort avec le rouleau
-const PAL = new THREE.Group(); PAL.position.set(-PIVX, 0, 0); UPG.add(PAL);
+// palier du rouleau supérieur (bloc bleu dans l'encoche du flasque droit, coiffe au-dessus du collet) : il reste dans le flasque quand on tire le rouleau (Pep, 07/12/2026 ; V390 le faisait sortir avec le rouleau)
+const PAL = new THREE.Group(); PAL.position.set(0, YU, 0); root.add(PAL);   /* V519 : fixe, dans le flasque */
 box(XF1 - XF0 - 0.002, 2*SLT - 0.006, 0.08, (XF0 + XF1)/2, 0, 0, M.bleu, PAL).userData.palier = 1;
 box(0.03, 0.03, 0.08, XF0 - 0.015, 0.054, 0, M.bleu, PAL).userData.palier = 1;
 box(0.012, 0.006, 0.085, XF0 - 0.006, 0.036, 0, M.graisse, PAL);
