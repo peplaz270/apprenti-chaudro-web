@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V514';
+const APP_VER = 'V515';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -46980,6 +46980,80 @@ AUDIT_ETAPES.push(au => function () {
     ok('Simulation : tôle 1,5 mm du Conduit envoyée à la table plasma avec les vraies formes', (() => { const j = job513(shs514('tc')[0]); return j.shapes.length === shs514('tc')[0].parts.length && fitTable213(j.W, j.H); })());
   } catch (e) { ok('Version 514 : exception', false, String(e && e.stack || e).slice(0, 300)); }
   return R0;
+});
+
+/* ===== V515 : figures animées « réalistes » (kit anatomy, isométrique) — cours modèle « Nomenclature et feuille de débit » =====
+   Demande de Pep (07/12/2026) : plus de figures plates « qui font IA », les animer avec les ressources 3D de l'appli.
+   Choix : style mixte (isométrique animé + machines 3D de l'appli), cours modèle Débit d'abord.
+   Page de figure : anat/debit.html#bar=…&p=NxL&k=…&sec=…  (scripts/anat515/build.mjs ; kit anatomy MIT dans scripts/anatomy)
+   À l'écran : la figure plate est remplacée par l'animation ; à l'impression et dans les PDF (PR47), la figure plate reste. */
+const V515N = 'V515';
+const G515 = { off: 0, src: 'anat/debit.html' };
+function theme515() { try { const c = getComputedStyle(document.body).backgroundColor.match(/\d+(\.\d+)?/g).map(Number); return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] < 110 ? 'dark' : 'light'; } catch (e) { return 'light'; } }
+/* même règle que barres97 : une saignée par pièce coupée */
+function rule515(bar, n, L, k) { let u = 0, c = 0; for (let i = 0; i < n; i++) { if (u + L + k > bar + 1e-9) break; u += L + k; c++; } return { c, used: u, chute: bar - u }; }
+function hash515(o) { return `bar=${o.bar}&p=${o.n}x${o.L}&k=${o.k}&sec=${o.sec}&ep=${o.ep}&az=64&el=28&fig=${encodeURIComponent(o.fig || 'Animation')}&ti=${encodeURIComponent(o.ti)}`; }
+function an515(o) {
+  const h = hash515(o), r = rule515(o.bar, o.n, o.L, o.k), j = JSON.stringify({ bar: o.bar, n: r.c, L: o.L, k: o.k, sec: o.sec, ep: o.ep }).replace(/"/g, '&quot;');
+  return `<div class="an515" data-an515="${o.id}"><iframe loading="lazy" title="${o.ti.replace(/"/g, '&quot;')} (animation)" src="${G515.src}#${h}&t=${theme515()}"></iframe>` +
+    `<div class="an515b"><button type="button" class="btn sm" data-a515="scie" data-j515="${j}">Voir sur la vraie scie (3D)</button><span>Cliquez sur l'animation pour la rejouer ; flèches ← → : pas à pas ; espace : pause.</span></div></div>`;
+}
+const NOTE515 = o => { const r = rule515(o.bar, o.n, o.L, o.k); return `Animation sur la scie à ruban FMB de l'atelier : ${r.c} pièce${r.c > 1 ? 's' : ''} de ${n184(o.L)} mm dans une barre de ${n184(o.bar)} mm, une saignée de ${String(o.k).replace('.', ',')} mm par coupe (valeur de l'outil de mise en barre), chute ${n184(r.chute)} mm. Tube ${o.sec} × ${o.sec} × ${o.ep} pris pour le dessin ; loupe : la lame de 0,9 mm et ses dents avoyées ouvrent la saignée.`; };
+const FIG515 = {
+  saignee: () => ({ id: 'saignee', bar: 4000, n: 3, L: 1200, k: SAI97, sec: 60, ep: 3, ti: 'La saignée à la scie à ruban' }),
+  ubar: () => ({ id: 'ubar', bar: BAR97, n: Math.floor(BAR97 / (400 + SAI97)) + 1, L: 400, k: SAI97, sec: 40, ep: 3, ti: 'Débiter une barre de 6 m' })
+};
+/* remplace le dessin (premier <svg>) d'une boîte de figure par l'animation, garde la légende et la note */
+function swap515(h, o) {
+  if (PR47 || G515.off || typeof h !== 'string') return h;
+  const i = h.indexOf('<svg'), e = h.indexOf('</svg>', i);
+  if (i < 0 || e < 0) return h;
+  let out = h.slice(0, i) + an515(o) + h.slice(e + 6);
+  const nt = `<div class="cvnote">${NOTE515(o)}</div>`;
+  out = /class="cvnote"/.test(out) ? out.replace(/<div class="cvnote">[\s\S]*?<\/div>/, nt) : out.replace(/<\/div>\s*$/, nt + '</div>');
+  return out;
+}
+{ const o98 = window.v98Saignee; if (typeof o98 === 'function') window.v98Saignee = function () { return swap515(o98.apply(this, arguments), FIG515.saignee()); }; }
+{ const ob = FIG184.ubar; if (typeof ob === 'function') FIG184.ubar = function () { return swap515(ob.apply(this, arguments), FIG515.ubar()); }; }
+/* hauteur du cadre donnée par la page de figure */
+addEventListener('message', e => { const d = e.data; if (!d || d.t !== 'h515' || !(d.h > 100)) return; document.querySelectorAll('.an515 iframe').forEach(f => { if (f.contentWindow === e.source) f.style.height = Math.min(900, d.h) + 'px'; }); });
+/* bouton « Voir sur la vraie scie » : même débit envoyé à la scie 3D (format de scie373) */
+function scie515(o) {
+  const L = (typeof PROFILS !== 'undefined' && PROFILS.SHS) || [], p = L.find(x => x.name === `SHS ${o.sec}x${o.ep}`) || L.find(x => +x.h === o.sec) || L[0];
+  if (!p) { toast('Catalogue des profilés introuvable.'); return; }
+  const r = rule515(o.bar, o.n, o.L, o.k), c = []; for (let i = 0; i < r.c; i++) c.push({ tip: o.L, oL: 0, oR: 0, al: 0, ar: 0, pl: 'h', pr: 'h', gain: 0, flip: false });
+  const job = { prof: { type: p.type, fam: p.fam, name: p.name, h: p.h, b: p.b, t: p.t, D: p.D, tw: p.tw, tf: p.tf }, side: 'h', k: o.k, df: 0, bars: [{ L: o.bar, rest: Math.round(r.chute), c }] };
+  window.SCIE373 = job; try { localStorage.setItem('ac_scie373', JSON.stringify(job)); } catch (e) { }
+  ST148.cur = 'scie'; const b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.dataset.act = 'tool'; b.dataset.id = 'machines3d'; (document.getElementById('main') || document.body).appendChild(b); try { b.click(); } finally { b.remove(); }
+  const src = 'machines/scie/machine.html', go = () => { const box = document.querySelector('#mbox148'); if (!box) return false; box.querySelectorAll(`[data-src="${src}"]`).forEach(x => { x.dataset.src = src + '#debit'; }); const l = box.querySelector('[data-act="frameload"]'); if (l) l.click(); const s = document.getElementById('msel148'); if (s) s.value = 'scie'; box.scrollIntoView({ block: 'start' }); return true; };
+  setTimeout(() => { if (!go()) setTimeout(go, 300); }, 0);
+  try { toast(`Débit envoyé à la scie : ${r.c} pièce(s) de ${n184(o.L)} mm.`); } catch (e) { }
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a515="scie"]'); if (!b) return; e.preventDefault(); try { scie515(JSON.parse(b.dataset.j515)); } catch (x) { toast('Débit illisible.'); } }, true);
+{ const s = document.createElement('style'); s.id = 'st515'; s.textContent = '.an515{margin:.2rem 0 .4rem}.an515 iframe{display:block;width:100%;height:470px;border:0;border-radius:10px;background:transparent}.an515b{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;margin-top:.35rem;font-size:.85rem;color:var(--mute)}@media print{.an515{display:none}}'; document.head.appendChild(s); }
+/* l'audit tourne sur les figures d'origine (les contrôles des versions précédentes lisent leur dessin) */
+{ const a0 = auditApp; auditApp = function () { G515.off = 1; try { return a0.apply(this, arguments); } finally { G515.off = 0; } }; }
+window.V515 = { G515, FIG515, rule515, an515, swap515, scie515 };
+
+CHG94.unshift([V515N, '07/12/2026', 'Figures animées : la saignée à la scie à ruban (cours modèle)', [
+  ['Seconde › Nomenclature et feuille de débit : la figure « Trois pièces de 1 200 dans une barre de 4 000 » devient une animation isométrique sur la scie FMB de l\'atelier (barre amenée, étau serré, archet qui descend, loupe sur la lame et la saignée de 2 mm, pièces posées sur la palette, chute de 394 mm).', 'Cours › Nomenclature et feuille de débit › « Calculer une longueur totale »', ['cours', 'b2_feuille']],
+  ['Seconde › Les outils et l\'usinage : « Débiter une barre de 6 m » animée de la même façon (14 pièces de 400 mm, chute 372 mm).', 'Cours › b2_usinage', ['cours', 'b2_usinage']],
+  ['Bouton « Voir sur la vraie scie (3D) » : le même débit joué sur la maquette 3D de la scie. À l\'impression et dans les PDF, la figure plate reste.', null, null]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), add = (ok, lib, det) => (Array.isArray(R) ? R : R.res || []).push({ grp: 'Version 515', ok: !!ok, lib, det: det || '' });
+  try {
+    const s = FIG515.saignee(), r1 = rule515(s.bar, s.n, s.L, s.k), b1 = barres97([[1, s.n, s.L]], s.bar, SAI97).ent[0];
+    add(r1.c === s.n && Math.abs(r1.chute - b1.ch) < 1e-6 && r1.chute === 394, 'Saignée : animation et calcul de l\'appli donnent la même chute', `${r1.chute} / ${b1.ch}`);
+    const u = FIG515.ubar(), r2 = rule515(u.bar, u.n, u.L, u.k), n2 = Math.floor(BAR97 / (400 + SAI97));
+    add(r2.c === n2 && Math.abs(r2.chute - (BAR97 - n2 * (400 + SAI97))) < 1e-6, 'Barre de 6 m : même nombre de pièces et même chute que la figure', `${r2.c} pièces, chute ${r2.chute}`);
+    const o0 = G515.off; G515.off = 0; let h = ''; try { h = window.v98Saignee(); } finally { G515.off = o0; }
+    add(/<iframe[^>]+anat\/debit\.html#bar=4000&p=3x1200&k=2/.test(h) && !/<svg/.test(h) && /data-a515="scie"/.test(h), 'À l\'écran : la figure plate est remplacée par l\'animation et son bouton vers la scie 3D');
+    const p0 = PR47; PR47 = true; let hp = ''; try { G515.off = 0; hp = window.v98Saignee(); } finally { PR47 = p0; G515.off = o0; }
+    add(/<svg/.test(hp) && !/<iframe/.test(hp), 'À l\'impression : la figure plate reste');
+    add(typeof PROFILS === 'object' && PROFILS.SHS && PROFILS.SHS.some(x => x.name === 'SHS 60x3' && +x.h === 60), 'Profilé de l\'animation présent au catalogue (tube carré 60)');
+  } catch (e) { add(false, 'Contrôles V515', String(e)); }
+  return R;
 });
 
 /* ===== INTERFACE ===== */
