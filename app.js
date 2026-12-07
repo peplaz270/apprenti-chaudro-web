@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V501';
+const APP_VER = 'V502';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -45790,6 +45790,73 @@ AUDIT_ETAPES.push(au => function () {
     const k = PL501.cut; ok('Plancha : bac (50 × 30) dans la découpe 51 × 31 des flancs, posé dans le support bac, son bord sous le bout de la lèvre (il glisse sur le côté sans la toucher)', b.min.z >= k[0] && b.max.z <= k[2] && b.min.y >= k[1] && b.max.y <= k[3] && b.min.z > sb.min.z && b.max.z < sb.max.z && b.max.y <= p.min.y && Math.abs(b.min.y - sb.min.y - 1.5) < 0.6, `bac z ${f(b.min.z)}…${f(b.max.z)}, y ${f(b.min.y)}…${f(b.max.y)}`);
     ok('Plancha : le fonctionnement garde la plaque à sa place et fait tomber la graisse au fond du bac', FN491.pl.DZ === 0 && !FN491.pl.move && FN491.pl.yb501);
   } catch (e) { ok('Version 501 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V502 : Conduit en 4 modules, le corps percé dans la 3D (Pep, 06/12/2026 : « Oui, percer ») =====
+   La maquette du Conduit (V485) dessinait le corps (repère 2.3, virole Ø 220 × 294, ép. 1,5) sans ses ouvertures ; seule la vue
+   Fonctionnement (V498) montrait un corps percé dessiné à part. Le corps de la maquette a maintenant ses deux ouvertures :
+   Ø 132 sous le piquage posé (axe vertical en x 370, z 30 = intérieur du piquage Ø 135 × 1,5) et □ 157 au-dessus du départ carré du prisme
+   (x 425, = intérieur du carré 160 × 1,5). Parois des trous à la verticale (le long du piquage et du prisme), bouts du corps fermés,
+   rainure de 0,2 mm sur la génératrice du dessous comme le tube d'avant (V484, sa = 0). Le fonctionnement reprend ce corps (plus de corps à part). */
+const CP502 = { x0: 263, x1: 557, y: 250, Ro: 110, Ri: 108.5, gap: 0.2, pq: { x: 370, z: 30, r: 66 }, pr: { x: 425, h: 78.5 } };
+function hole502(x, y, z) {                                    // vrai si le point (repère de la pièce) est dans une des deux ouvertures
+  const C = CP502; return (y > C.y && (x - C.pq.x) ** 2 + (z - C.pq.z) ** 2 < C.pq.r ** 2) || (y < C.y && Math.abs(x - C.pr.x) < C.pr.h && Math.abs(z) < C.pr.h);
+}
+geo478.cps502 = function () {
+  const C = CP502, P = [], I = [], E = [], na = 120, nl = 24, DEP = 5, d = C.gap / 2 / C.Ro, a0 = Math.PI + d, A = 2 * Math.PI - 2 * d;
+  const yz = (R, a) => [C.y + R * Math.cos(a), R * Math.sin(a)], pt = (R, x, a) => { const q = yz(R, a); return [x, q[0], q[1]]; };
+  const ins = (R, x, a) => { const q = yz(R, a); return hole502(x, q[0], q[1]); };
+  const quad = (p1, p2, p3, p4) => { const k = P.length / 3; P.push(...p1, ...p2, ...p3, ...p4); I.push(k, k + 1, k + 2, k, k + 2, k + 3); };
+  const cell = (R, xa, xb, aa, ab, lv) => {                    // cellule (x, angle) : gardée, retirée ou redécoupée près du bord d'un trou
+    let n = 0; for (let u = 0; u <= 2; u++) for (let v = 0; v <= 2; v++) n += ins(R, xa + (xb - xa) * u / 2, aa + (ab - aa) * v / 2) ? 1 : 0;
+    if (n === 9) return; if (n === 0 || lv >= DEP) { if (n > 4) return; const o = R === C.Ro;
+      const p = [pt(R, xa, aa), pt(R, xb, aa), pt(R, xb, ab), pt(R, xa, ab)]; return o ? quad(p[0], p[3], p[2], p[1]) : quad(p[0], p[1], p[2], p[3]); }
+    const xm = (xa + xb) / 2, am = (aa + ab) / 2; cell(R, xa, xm, aa, am, lv + 1); cell(R, xm, xb, aa, am, lv + 1); cell(R, xa, xm, am, ab, lv + 1); cell(R, xm, xb, am, ab, lv + 1);
+  };
+  [C.Ro, C.Ri].forEach(R => { for (let i = 0; i < na; i++) for (let j = 0; j < nl; j++) cell(R, C.x0 + (C.x1 - C.x0) * j / nl, C.x0 + (C.x1 - C.x0) * (j + 1) / nl, a0 + A * i / na, a0 + A * (i + 1) / na, 0); });
+  const ln = pts => { for (let i = 0; i < pts.length - 1; i++) E.push(...pts[i], ...pts[i + 1]); };
+  /* bouts du corps (couronnes) et bords de la rainure */
+  const M = 240; [C.x0, C.x1].forEach(x => { for (let i = 0; i < M; i++) { const s = a0 + A * i / M, t = a0 + A * (i + 1) / M; quad(pt(C.Ro, x, s), pt(C.Ri, x, s), pt(C.Ri, x, t), pt(C.Ro, x, t)); }
+    [C.Ro, C.Ri].forEach(R => ln(Array.from({ length: M + 1 }, (_, i) => pt(R, x, a0 + A * i / M)))); });
+  const sx = Array.from({ length: 49 }, (_, i) => C.x0 + (C.x1 - C.x0) * i / 48).filter(x => !(x > C.pr.x - C.pr.h && x < C.pr.x + C.pr.h));
+  [a0, a0 + A].forEach(a => { const xs = [...sx]; for (let i = 0; i < xs.length - 1; i++) { if (xs[i + 1] - xs[i] > 10) continue; quad(pt(C.Ro, xs[i], a), pt(C.Ro, xs[i + 1], a), pt(C.Ri, xs[i + 1], a), pt(C.Ri, xs[i], a)); ln([pt(C.Ro, xs[i], a), pt(C.Ro, xs[i + 1], a)]); ln([pt(C.Ri, xs[i], a), pt(C.Ri, xs[i + 1], a)]); } });
+  /* paroi du trou du piquage : cylindre vertical r 66 entre la face intérieure et la face extérieure du corps */
+  const Q = 144, yq = (R, z) => C.y + Math.sqrt(R * R - z * z), cq = t => [C.pq.x + C.pq.r * Math.cos(t), C.pq.z + C.pq.r * Math.sin(t)];
+  for (let i = 0; i < Q; i++) { const [xa, za] = cq(2 * Math.PI * i / Q), [xb, zb] = cq(2 * Math.PI * (i + 1) / Q); quad([xa, yq(C.Ri, za), za], [xa, yq(C.Ro, za), za], [xb, yq(C.Ro, zb), zb], [xb, yq(C.Ri, zb), zb]); }
+  [C.Ro, C.Ri].forEach(R => ln(Array.from({ length: Q + 1 }, (_, i) => { const [x, z] = cq(2 * Math.PI * i / Q); return [x, yq(R, z), z]; })));
+  /* paroi du trou carré du prisme : quatre faces verticales */
+  const h = C.pr.h, yb = (R, z) => C.y - Math.sqrt(R * R - z * z), zs = Array.from({ length: 41 }, (_, i) => -h + 2 * h * i / 40);
+  [C.pr.x - h, C.pr.x + h].forEach(x => { for (let i = 0; i < 40; i++) quad([x, yb(C.Ri, zs[i]), zs[i]], [x, yb(C.Ri, zs[i + 1]), zs[i + 1]], [x, yb(C.Ro, zs[i + 1]), zs[i + 1]], [x, yb(C.Ro, zs[i]), zs[i]]);
+    [C.Ro, C.Ri].forEach(R => ln(zs.map(z => [x, yb(R, z), z]))); });
+  [-h, h].forEach(z => { quad([C.pr.x - h, yb(C.Ri, z), z], [C.pr.x + h, yb(C.Ri, z), z], [C.pr.x + h, yb(C.Ro, z), z], [C.pr.x - h, yb(C.Ro, z), z]);
+    [C.Ro, C.Ri].forEach(R => ln([[C.pr.x - h, yb(R, z), z], [C.pr.x + h, yb(R, z), z]])); });
+  const G = bg478(P, I); G.userData.edges483 = E; return G;
+};
+(() => { const p = P3D478.tc.parts.find(x => x.nom === 'Corps'); if (!p || p.v502) return; p.g.items = [{ g: { t: 'cps502' } }]; p.v502 = 1;
+  p.role = p.role.replace('elle reçoit le prisme dessous et le piquage dessus.', 'elle reçoit le prisme dessous et le piquage dessus ; percée de Ø 132 sous le piquage et de □ 157 sur le prisme.'); })();
+delete FN491.tc.hide;
+FN491.tc.deco = function () { return new THREE.Group(); };
+FN491.tc.hint = function () { return 'Conduit en 4 modules : sens donné par Pep (aspiration par le cadre 270, le piquage et le départ carré, sortie par le coude). Même vitesse supposée à chaque entrée : le partage réel dépend des pertes de charge. Sections intérieures : □ 217, Ø 132, □ 157, corps Ø 217, coude Ø 147. Le corps est percé sous le piquage et sur le prisme. Coupe sur l\'axe du piquage, animation ralentie.'; };
+window.V502 = { CP502, hole502 };
+
+CHG94.unshift(['V502', '06/12/2026', 'Conduit en 4 modules : le corps percé dans la 3D', [
+  ['Dans la 3D du Conduit, le corps (virole Ø 220) a maintenant ses deux ouvertures : Ø 132 sous le piquage et □ 157 au-dessus du départ carré du prisme. On voit l\'intérieur par les trous dans la vue normale, l\'éclaté et le montage ; le Fonctionnement montre le même corps.', 'Pièces d\'alternance › Première › Conduit en 4 modules › La pièce en 3D : regarder le corps par le dessus (trou du piquage) et par le dessous (trou carré), puis Fonctionnement.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au().filter(x => !(x.grp === 'Version 498' && /cache bien le corps non percé/.test(x.lib))), ok = (lib, c, det) => R0.push({ grp: 'Version 502', lib, ok: !!c, det: det || '' });
+  try {
+    const g = geo478.cps502(), p = g.attributes.position.array, C = CP502; let nin = 0, rmin = 1e9, rmax = 0, top = 0, bot = 0;
+    for (let i = 0; i < p.length; i += 3) { const x = p[i], y = p[i + 1], z = p[i + 2], r = Math.hypot(y - C.y, z);
+      if (x > C.x0 + 0.01 && x < C.x1 - 0.01 && r > C.Ri + 0.01 && r < C.Ro - 0.01) continue;                    // sommets des parois et des bouts
+      rmin = Math.min(rmin, r); rmax = Math.max(rmax, r);
+      const dq = Math.hypot(x - C.pq.x, z - C.pq.z), inq = y > C.y && dq < C.pq.r - 0.6, inp = y < C.y && Math.abs(x - C.pr.x) < C.pr.h - 0.6 && Math.abs(z) < C.pr.h - 0.6;
+      if (inq || inp) nin++; if (y > C.y && Math.abs(dq - C.pq.r) < 0.6) top++; if (y < C.y && Math.abs(Math.abs(x - C.pr.x) - C.pr.h) < 0.6 && Math.abs(z) < C.pr.h) bot++; }
+    ok('Conduit : corps percé, aucun point de la tôle dans le trou Ø 132 du piquage ni dans le trou □ 157 du prisme', nin === 0 && top > 50 && bot > 20, `dans les trous ${nin} ; bords ${top} / ${bot}`);
+    ok('Conduit : corps Ø 220 × 1,5 (rayons 110 et 108,5) et 294 mm de long', Math.abs(rmin - 108.5) < 0.05 && Math.abs(rmax - 110) < 0.05 && Math.abs(C.x1 - C.x0 - 294) < 1e-9, `${F2(rmin, 2)} … ${F2(rmax, 2)}`);
+    ok('Conduit : trous du corps aux cotes intérieures du piquage (Ø 135 − 2 × 1,5) et du carré (160 − 2 × 1,5)', C.pq.r * 2 === 135 - 3 && C.pr.h * 2 === 160 - 3);
+    const G = build478('tc'), k = P3D478.tc.parts.findIndex(x => x.nom === 'Corps'); ok('Conduit : la maquette normale montre le corps percé et le fonctionnement le reprend (plus de corps caché)', G.children[k] && P3D478.tc.parts[k].g.items[0].g.t === 'cps502' && !FN491.tc.hide && FN491.tc.deco().children.length === 0);
+  } catch (e) { ok('Version 502 : exception', false, String(e)); }
   return R0;
 });
 
