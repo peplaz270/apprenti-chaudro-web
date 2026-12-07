@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V523';
+const APP_VER = 'V524';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -47460,7 +47460,7 @@ function mount523(box) {
   const glowT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(190,215,255,0.9)'); gr.addColorStop(1, 'rgba(120,160,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); S3.add(glow);
   const V = { R, stop: false, S, PL, G, box, off: false, hold: null }; W523.v = V; window.__w523 = V;
-  const size = () => { const w = box.clientWidth || 640, h = Math.round(w / (w < 560 ? 4 / 3 : 1.6)); R.setSize(w, h, false); R.domElement.style.width = '100%'; R.domElement.style.height = h + 'px'; C.aspect = w / h; C.updateProjectionMatrix(); };
+  const size = () => { const w = box.clientWidth || 640, h = box.closest && box.closest('#film524') && box.clientHeight ? box.clientHeight : Math.round(w / (w < 560 ? 4 / 3 : 1.6)); R.setSize(w, h, false); R.domElement.style.width = '100%'; R.domElement.style.height = h + 'px'; C.aspect = w / h; C.updateProjectionMatrix(); };
   size(); try { new ResizeObserver(size).observe(box); } catch (e) { }
   try { new IntersectionObserver(es => es.forEach(e => { V.off = !e.isIntersecting; })).observe(box); } catch (e) { }
   const ease = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u), Y = new THREE.Vector3(0, 1, 0);
@@ -47547,6 +47547,122 @@ AUDIT_ETAPES.push(au => function () {
     const s = GAM517.rb().find(x => x.k === 'so'), prep = GAM517.rb().filter(x => x.prep).map(x => x.k);
     add(s && s.w523 === 'rb' && !prep.length, 'Gamme du Réducteur : étape « Soudage » jouée, plus aucune étape en préparation', prep.join(', '));
   } catch (e) { add(false, 'Contrôles V523', String(e)); }
+  return R;
+});
+
+/* ===== V524 : film de fabrication du Réducteur (enchaînement condensé des vraies machines 3D, ≈ 3 min) =====
+   Pep (07/12/2026) : « Maintenant fait le film de fabrication » ; choix : enchaînement des étapes, condensé (~3 min).
+   Bouton dans « La fabrication pas à pas » → écran plein #film524 : carton titre (2,4 s, la page de la machine se charge derrière), puis la
+   vraie maquette, pilotée pour ne garder que les moments clés : plasma accéléré après la prise d'origine (__simSpeed), scie accélérée
+   (__speed), perceuse et soudage par arrêt sur image (__fig522.hold, W523.v.hold), rouleuses placées dans le temps (__rouleuse.apply), presse
+   jouée depuis le début. Barre de chapitres cliquable, pause, étape précédente / suivante, plein écran, Échap. */
+const V524N = 'V524';
+const DUR524 = { pl2: 22, pl6: 14, sc: 14, pe: 20, pr: 16, ro: 14, ro2: 12, ro3: 14, so: 24 }, CARD524 = 2.4, IN524 = 3.2, OUT524 = 5;
+const RES524 = {
+  pl2: 'Les 5 pièces de 2 mm : prise d\'origine sur la tôle (coins A et B), buse conseillée par l\'abaque, puis découpe (accélérée).',
+  pl6: 'Les deux brides en 6 mm, même méthode ; l\'abaque conseille une autre buse.',
+  sc: 'Le piquage débité dans un tube DN50 (accéléré).',
+  pe: 'Montré : le 1er des 8 trous Ø 10,2, puis le 1er taraudage M12 au tourne-à-gauche ; les autres trous se font de la même façon.',
+  pr: 'Les premiers plis : la tôle est tournée pour chaque ligne ; les 10 plis se font ainsi, de l\'extérieur vers l\'intérieur.',
+  ro: 'Croquage des deux bouts par l\'arrière, passes entières, sortie de la virole (accéléré).',
+  ro2: 'Même méthode pour la virole Ø 140 (accéléré).',
+  ro3: 'Le flanc du réducteur roulé en tronc de cône, petite base freinée (accéléré).',
+  so: 'Montré : pointage et soudure des demi-trémies, deux cordons sur la bride, un cordon du piquage, deux cordons d\'assemblage ; chaque cordon est soudé à plat (PA).'
+};
+function shots524(id) { const L = GAM517[id] ? GAM517[id]() : []; const A = L.filter(s => !s.prep && (s.src || s.w523) && DUR524[s.k]);
+  return A.map((s, i) => ({ k: s.k, n: i + 1, N: A.length, tit: s.tit, mac: s.mac, src: s.src || null, w523: s.w523 || null, D: DUR524[s.k], res: RES524[s.k] || '' })); }
+function film524(id) { const S = shots524(id); let T = IN524; const seg = S.map(s => { const o = { s, t0: T, tc: T + CARD524, t1: T + CARD524 + s.D }; T = o.t1; return o; }); return { S, seg, T: T + OUT524, tEnd: T }; }
+/* soudage : fenêtres de la chronologie V523 jouées l'une après l'autre [début, fin, vitesse] */
+function soWin524(V) { const E = V.PL.E, S = V.S, gi = g => S.findIndex(s => s.g === g), ev = (type, si, n) => E.filter(x => x.type === type && x.si === si)[n || 0];
+  const tr = gi('tr'), tb = gi('tb'), pv = gi('pv'), a1 = gi('a1'), fin = E[E.length - 1];
+  return [[ev('tmove', tr).t0, ev('weld', tr).t1, 1.5], [ev('appr', tb).t0, ev('lift', tb, 1).t1, 1.1], [ev('appr', pv).t0, ev('lift', pv).t1, 1], [ev('appr', a1).t0, ev('lift', a1, 1).t1, 1.1], [fin.t0, fin.t1, 1]]; }
+function soT524(W, x) { let r = Math.max(0, x); for (const [a, b, k] of W) { const d = (b - a) / k; if (r <= d) return a + r * k; r -= d; } return W[W.length - 1][1] - 0.01; }
+const F524 = { st: null };
+function drive524(sg, tl, tau, w, on) {
+  const k = sg.s.k; if (!w && k !== 'so') return;
+  try {
+    if (k === 'pl2' || k === 'pl6') w.__simSpeed = tl < 13 ? 6 : 30;
+    else if (k === 'sc') w.__speed = 3;
+    else if (k === 'pe' && w.__fig522) w.__fig522.hold = tau < 0 ? 0 : tau < 12 ? tau : tau < 20 ? 73.8 + (tau - 12) * 1.3 : 106;
+    else if (/^ro/.test(k) && w.__rouleuse && on) w.__rouleuse.apply(Math.max(0, Math.min(55.6, tau * 55.6 / sg.s.D)));
+    else if (k === 'so' && W523.v && W523.v.PL) { const V = W523.v; if (!V.w524) V.w524 = soWin524(V); V.hold = soT524(V.w524, tau); }
+  } catch (e) { }
+}
+function open524(id) {
+  close524(); const F = film524(id); if (!F.S.length) return;
+  const el = document.createElement('div'); el.id = 'film524'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Film de la fabrication');
+  const bar = F.seg.map((g, i) => `<button type="button" class="f524g" data-a524="go" data-i="${i}" style="flex:${g.t1 - g.t0}" title="${esc(g.s.n + '. ' + g.s.tit)}"><i></i></button>`).join('');
+  el.innerHTML = `<div class="f524w"><div class="f524s"><div class="f524v"></div><div class="f524k"><small></small><b></b><span></span><em></em></div><div class="f524c"></div></div>
+    <div class="f524ctl"><button type="button" class="btn sm" data-a524="prev" aria-label="Étape précédente">⏮</button><button type="button" class="btn sm pri" data-a524="play" aria-label="Pause">⏸</button><button type="button" class="btn sm" data-a524="next" aria-label="Étape suivante">⏭</button>
+    <div class="f524bar">${bar}</div><span class="f524tm"></span><button type="button" class="btn sm" data-a524="fs" aria-label="Plein écran">⛶</button><button type="button" class="btn sm" data-a524="close" aria-label="Fermer">✕</button></div></div>`;
+  document.body.appendChild(el);
+  const st = { id, F, el, t: 0, play: true, cur: -2, last: performance.now(), stop: false, paused: false, view: el.querySelector('.f524v'), card: el.querySelector('.f524k'), cap: el.querySelector('.f524c'), tm: el.querySelector('.f524tm'), segs: [...el.querySelectorAll('.f524g i')], pb: el.querySelector('[data-a524="play"]') };
+  F524.st = st; document.querySelectorAll('.gm517 iframe').forEach(x => { try { x.contentWindow.postMessage({ t: 'vis516', on: false }, '*'); } catch (e) { } }); requestAnimationFrame(loop524);
+}
+function mount524(st, i) {
+  const v = st.view; v.innerHTML = ''; if (i < 0) return; const s = st.F.seg[i].s;
+  if (s.w523) { if (W523.v) { try { W523.v.stop = true; } catch (e) { } } v.innerHTML = `<div class="w523" data-w523="${esc(s.w523)}"></div>`; }
+  else v.innerHTML = `<iframe title="${esc(s.tit)} — ${esc(s.mac)}" src="${s.src}"></iframe>`;
+}
+function fmt524(x) { x = Math.max(0, Math.round(x)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); }
+function loop524(ts) {
+  const st = F524.st; if (!st || st.stop || !st.el.isConnected) return; requestAnimationFrame(loop524);
+  const dt = Math.min(0.1, (ts - st.last) / 1000); st.last = ts; if (st.play) st.t = Math.min(st.F.T, st.t + dt);
+  const F = st.F, i = F.seg.findIndex(g => st.t >= g.t0 && st.t < g.t1), end = st.t >= F.tEnd;
+  const want = i >= 0 ? i : end ? F.seg.length - 1 : -1;
+  if (want !== st.cur) { if (!(end && st.cur === F.seg.length - 1)) mount524(st, want); st.cur = want; st.paused = false; }
+  const fr = st.view.querySelector('iframe'), w = fr && fr.contentWindow;
+  if (i >= 0) { const g = F.seg[i]; drive524(g, st.t - g.t0, st.t - g.tc, w, st.play); }
+  else if (end && F.seg.length && F.seg[F.seg.length - 1].s.k === 'so' && W523.v && W523.v.w524) W523.v.hold = soT524(W523.v.w524, 1e9);
+  /* pause des pages qui tournent seules */
+  if (w && st.play === st.paused) { try { w.postMessage({ t: 'vis516', on: st.play }, '*'); } catch (e) { } st.paused = !st.play; }
+  /* carton titre */
+  let card = null; const N = F.S.length;
+  if (st.t < IN524) card = ['Film de fabrication', 'Réducteur sur bride', `${N} étapes sur les machines de l’atelier, dans l’ordre de la gamme`, 'Version condensée : les gestes répétés sont résumés.'];
+  else if (end) card = ['Fin', 'Réducteur terminé', 'Assemblage des trois modules, hauteurs contrôlées, nettoyage, contrôle des cordons et des taraudages, puis fiche de conformité.', 'Le montage pas à pas est dans la maquette 3D, plus bas dans la page.'];
+  else if (i >= 0 && st.t < F.seg[i].tc) { const s = F.seg[i].s; card = [`Étape ${s.n} / ${N}`, s.tit, s.mac, s.res]; }
+  st.card.classList.toggle('on', !!card);
+  if (card) { const c = st.card.children; if (c[1].textContent !== card[1] || c[0].textContent !== card[0]) { c[0].textContent = card[0]; c[1].textContent = card[1]; c[2].textContent = card[2]; c[3].textContent = card[3]; } }
+  st.cap.textContent = i >= 0 && !card ? `${F.seg[i].s.n} / ${N} · ${F.seg[i].s.tit}` : '';
+  st.cap.style.display = st.cap.textContent ? '' : 'none';
+  st.segs.forEach((b, k) => { const g = F.seg[k]; b.style.width = (st.t >= g.t1 ? 100 : st.t <= g.t0 ? 0 : (st.t - g.t0) / (g.t1 - g.t0) * 100) + '%'; });
+  st.tm.textContent = `${fmt524(st.t)} / ${fmt524(F.T)}`;
+  if (st.t >= F.T && st.play) { st.play = false; st.pb.textContent = '↺'; st.pb.setAttribute('aria-label', 'Rejouer'); }
+}
+function close524() { const st = F524.st; if (!st) return; st.stop = true; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { } st.el.remove(); F524.st = null;
+  if (W523.v && !W523.v.box.isConnected) W523.v.stop = true;
+  document.querySelectorAll('.gm517 iframe').forEach(x => { try { x.contentWindow.postMessage({ t: 'vis516', on: true }, '*'); } catch (e) { } });
+  document.querySelectorAll('.gm517 .w523[data-on]').forEach(b => { if (!W523.v || W523.v.box !== b) { b.removeAttribute('data-on'); b.innerHTML = ''; } }); }
+function seek524(st, t) { st.t = Math.max(0, Math.min(st.F.T - 0.01, t)); st.cur = -2; if (!st.play) { st.play = true; st.pb.textContent = '⏸'; } }
+document.addEventListener('click', e => {
+  const o = e.target.closest && e.target.closest('[data-f524]'); if (o) { e.preventDefault(); open524(o.dataset.f524); return; }
+  const b = e.target.closest && e.target.closest('[data-a524]'), st = F524.st; if (!b || !st) return; e.preventDefault(); const a = b.dataset.a524, F = st.F;
+  const ci = F.seg.findIndex(g => st.t >= g.t0 && st.t < g.t1);
+  if (a === 'close') close524();
+  else if (a === 'play') { if (st.t >= F.T) { seek524(st, 0); return; } st.play = !st.play; b.textContent = st.play ? '⏸' : '▶'; b.setAttribute('aria-label', st.play ? 'Pause' : 'Lecture'); }
+  else if (a === 'next') seek524(st, ci < 0 ? (st.t < IN524 ? F.seg[0].t0 : F.tEnd) : ci + 1 < F.seg.length ? F.seg[ci + 1].t0 : F.tEnd);
+  else if (a === 'prev') seek524(st, ci <= 0 ? 0 : st.t - F.seg[ci].t0 > 3 ? F.seg[ci].t0 : F.seg[ci - 1].t0);
+  else if (a === 'go') seek524(st, F.seg[+b.dataset.i].t0);
+  else if (a === 'fs') { try { document.fullscreenElement ? document.exitFullscreen() : st.el.requestFullscreen(); } catch (er) { } }
+}, true);
+document.addEventListener('keydown', e => { const st = F524.st; if (!st) return; if (e.key === 'Escape') { e.preventDefault(); close524(); } else if (e.key === ' ' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test((e.target.tagName || ''))) { e.preventDefault(); st.el.querySelector('[data-a524="play"]').click(); } }, true);
+{ const b0 = blk517; blk517 = function (P) { const h = b0.apply(this, arguments); if (!h || !shots524(P.id).length) return h; const F = film524(P.id);
+    return h.replace('</h3>', `</h3><p class="f524p"><button type="button" class="btn sm pri" data-f524="${esc(P.id)}">▶ Film de la fabrication (≈ ${Math.round(F.T / 60)} min)</button> <small>toutes les étapes à la suite, gestes répétés résumés</small></p>`); }; }
+{ const s = document.createElement('style'); s.id = 'st524'; s.textContent = '#film524{position:fixed;inset:0;z-index:2000;background:#111417;display:flex;align-items:center;justify-content:center}#film524 .f524w{width:min(100vw,calc((100vh - 56px) * 16 / 9));display:flex;flex-direction:column}#film524 .f524s{position:relative;width:100%;aspect-ratio:16/9;background:#2f3438;overflow:hidden}#film524 .f524v,#film524 .f524v iframe,#film524 .f524v .w523{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}#film524 .f524v .w523 canvas{width:100%!important;height:100%!important}#film524 .f524k{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;text-align:center;padding:1.5rem;background:rgba(17,20,23,.94);color:#f2f0ea;opacity:0;pointer-events:none;transition:opacity .35s}#film524 .f524k.on{opacity:1}#film524 .f524k small{font:600 .85rem/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#e8a33d}#film524 .f524k b{font:700 clamp(1.1rem,3vw,2rem)/1.2 system-ui,sans-serif}#film524 .f524k span{font:500 clamp(.9rem,1.8vw,1.15rem)/1.35 system-ui,sans-serif;color:#cfd4d8}#film524 .f524k em{font:400 clamp(.8rem,1.5vw,1rem)/1.4 system-ui,sans-serif;color:#aab1b7;max-width:46rem;font-style:normal}#film524 .f524c{position:absolute;right:8px;bottom:8px;background:rgba(17,20,23,.72);color:#f2f0ea;padding:4px 8px;border-radius:6px;font:600 12px/1.3 system-ui,sans-serif;max-width:60%;pointer-events:none}#film524 .f524ctl{display:flex;align-items:center;gap:6px;padding:8px;background:#1b1f23;color:#e6e3dc}#film524 .f524ctl .btn{min-width:2.4rem;min-height:2rem;background:#2b3136;color:#f2f0ea;border:1px solid #59616a;font-size:15px;line-height:1}#film524 .f524ctl .btn.pri{background:#e8a33d;color:#111417;border-color:#e8a33d}#film524 .f524ctl .btn:focus-visible{outline:2px solid #e8a33d;outline-offset:2px}#film524 .f524bar{flex:1;display:flex;gap:2px;height:14px}#film524 .f524g{position:relative;border:0;padding:0;background:#3a4046;border-radius:3px;cursor:pointer;overflow:hidden}#film524 .f524g i{position:absolute;left:0;top:0;bottom:0;background:#e8a33d}#film524 .f524tm{font:500 12px/1 system-ui,sans-serif;min-width:6.5em;text-align:center}.f524p{margin:.3rem 0 .5rem}.f524p small{color:var(--mute)}@media (max-width:560px){#film524 .f524k em{display:none}#film524 .f524tm{display:none}}'; document.head.appendChild(s); }
+window.V524 = { shots524, film524, open524, close524, soWin524, soT524 };
+
+CHG94.unshift([V524N, '07/12/2026', 'Film de fabrication du Réducteur (≈ 3 min)', [
+  ['Page du Réducteur sur bride, « La fabrication pas à pas » : bouton « Film de la fabrication » ; les étapes défilent seules sur les vraies machines 3D (plasma, scie, perceuse, presse, rouleuses, soudage), avec un carton titre entre chaque, une barre de chapitres, pause et plein écran. Les gestes répétés sont résumés.', 'Pièces d\'alternance › Première › Réducteur sur bride › La fabrication pas à pas › Film de la fabrication', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), add = (ok, lib, det) => (Array.isArray(R) ? R : R.res || []).push({ grp: 'Version 524', ok: !!ok, lib, det: det || '' });
+  try {
+    const L = GAM517.rb().filter(s => !s.prep && (s.src || s.w523)).map(s => s.k), S = shots524('rb'), F = film524('rb');
+    add(S.length === L.length && S.map(s => s.k).join() === L.join() && S.length === 9, 'Film du Réducteur : toutes les étapes jouées de la gamme, dans son ordre', S.map(s => s.k).join(' → '));
+    add(F.T >= 150 && F.T <= 210, 'Film du Réducteur : version condensée d\'environ 3 minutes', `${Math.round(F.T)} s`);
+    const W = [[10, 20, 2], [30, 34, 1]]; add(Math.abs(soT524(W, 2.5) - 15) < 1e-9 && Math.abs(soT524(W, 6) - 31) < 1e-9 && soT524(W, 99) < 34, 'Film : les fenêtres du soudage se suivent (5 s à vitesse 2, puis 4 s)');
+    const h = blk517(pie418('rb')); add(/data-f524="rb"/.test(h) && /Film de la fabrication/.test(h), 'Bloc « La fabrication pas à pas » : bouton du film');
+  } catch (e) { add(false, 'Contrôles V524', String(e)); }
   return R;
 });
 
