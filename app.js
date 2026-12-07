@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V513';
+const APP_VER = 'V514';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -46787,6 +46787,198 @@ AUDIT_ETAPES.push(au => function () {
     ok('Bloc du Réducteur et ressource « programme plasma » reliée', /data-a513="sim"/.test(blk510(pie418('rb'))) && !/data-a513/.test(blk510(pie418('so'))) && LOG513.length >= 1 && RES421.rb.every(r => !/Programme plasma/i.test(r[5] || '')), LOG513.map(x => x.join(' ')).join(', '));
     ok('Simulation : tôle 2 mm envoyée à la table plasma avec les vraies formes', (() => { const j = job513(RB513.t2); return j.shapes.length === 5 && j.W === 2000 && j.shapes[1].h.length === 1 && fitTable213(j.W, j.H); })());
   } catch (e) { ok('Version 513 : exception', false, String(e && e.stack || e).slice(0, 300)); }
+  return R0;
+});
+
+/* ===== V514 : programmes plasma fabriqués par l'appli — moteur commun, Raccordement de transfert et Conduit (Pep, 07/12/2026) =====
+   « Programmes plasma » (suite de la V513) ; visibilité choisie par Pep : « Apprenti après visa » (formateur toujours ; l'apprenti voit la mise
+   en tôle, la simulation et le programme quand sa tâche « mises en tôle » est visée : rb p33, rt p35, tc p36).
+   Développés sur la fibre moyenne (viroles roulées), piquages posés (intérieur du piquage sur l'extérieur du collecteur, règle de piqGeo265),
+   demi-trémies et demi-transformations par make217 (outil Trémie, fibre neutre K), pliés : longueurs extérieures + ΔL de l'abaque (dlAt172).
+   Cotes relues sur les plans (img/pie510) : Raccordement WS 11/09/2022 feuilles 2 à 5 ; Conduit 2023 feuilles 2 à 18. Mise en tôle automatique
+   (étagères, 10 mm entre pièces et au bord, quart de tour si besoin), tôle 1 000 ou 2 000 de large, longueur au plus juste (pas de 50 mm). */
+const pi514 = Math.PI;
+const circ514 = (cx, cy, r, n) => { n = n || Math.max(24, Math.ceil(2 * pi514 * r / 1.5)); return Array.from({ length: n }, (_, i) => [cx + r * Math.cos(2 * pi514 * i / n), cy + r * Math.sin(2 * pi514 * i / n)]); };
+const rect514 = (w, h) => [[0, 0], [w, 0], [w, h], [0, h]];
+const ccw514 = P => area513(P) < 0 ? P.slice().reverse() : P;
+/* bride : disque Ø D, alésage Ø d, n trous Ø t sur Ø p, premier trou à a0 degrés */
+const bride514 = (D, d, n, t, p, a0) => ({ o: circ514(0, 0, D / 2), h: [circ514(0, 0, d / 2)].concat(Array.from({ length: n }, (_, i) => { const a = (a0 + 360 * i / n) * pi514 / 180; return circ514(p / 2 * Math.cos(a), p / 2 * Math.sin(a), t / 2); })) });
+/* trou d'un piquage posé dans un collecteur (rayon extérieur Rc, fibre moyenne Rm) : x = arc sur la fibre moyenne, y = le long de l'axe */
+const trouCyl514 = (Rc, Rm, rho, ecc, x0, y0) => Array.from({ length: 96 }, (_, i) => { const f = 2 * pi514 * i / 96, u = ecc + rho * Math.sin(f); return [x0 + Rm * Math.asin(u / Rc), y0 + rho * Math.cos(f)]; });
+/* piquage posé : bout droit en y = 0, bout coupé par le collecteur ; H = du bout droit à l'axe du collecteur ; génératrice du joint à th0 */
+function piq514(rext, e, H, Rc, ecc, th0) {
+  const rm = rext - e / 2, rho = rext - e, L = 2 * pi514 * rm, n = 96, top = [];
+  for (let i = 0; i <= n; i++) { const x = L * i / n, th = th0 + x / rm, u = ecc + rho * Math.sin(th); top.push([x, H - Math.sqrt(Rc * Rc - u * u)]); }
+  return { o: [[0, 0], [L, 0]].concat(top.reverse()), L };
+}
+/* tronçon de coude : génératrice du joint à l'intrados ; L0 = longueur sur l'axe ; c0 / c1 = coupe en bas / en haut (demi-angle, 0 = droit) */
+function coude514(rext, e, L0, c0, c1) {
+  const rm = rext - e / 2, L = 2 * pi514 * rm, n = 96, b = [], t = [], t0 = Math.tan(c0 * pi514 / 180), t1 = Math.tan(c1 * pi514 / 180);
+  for (let i = 0; i <= n; i++) { const x = L * i / n, c = Math.cos(pi514 + x / rm); b.push([x, -rm * t0 * c]); t.push([x, L0 + rm * t1 * c]); }
+  const m = Math.min(...b.map(q => q[1])); return { o: b.concat(t.reverse()).map(q => [q[0], q[1] - m]), L };
+}
+/* tronc de cône (diamètres extérieurs, hauteur) sur la fibre moyenne, joint suivant une génératrice */
+function cone514(D1, D2, H, e) {
+  const r1 = D1 / 2 - e / 2, r2 = D2 / 2 - e / 2, g = Math.hypot(H, r1 - r2), G1 = g * r1 / (r1 - r2), G2 = G1 - g, a = 2 * pi514 * r1 / G1, n = 96, P = [];
+  for (let i = 0; i <= n; i++) { const t = -a / 2 + a * i / n; P.push([G1 * Math.sin(t), -G1 * Math.cos(t)]); }
+  for (let i = n; i >= 0; i--) { const t = -a / 2 + a * i / n; P.push([G2 * Math.sin(t), -G2 * Math.cos(t)]); }
+  return { o: P, G1, G2, a: a * 180 / pi514 };
+}
+/* demi-trémie / demi-transformation (outil Trémie) ; bande droite de c mm sous les côtés droits (faces verticales : simple prolongement) */
+function demi514(p, c) {
+  const T = make217(p); if (!T || !T.h216) throw new Error('make217 : ' + (T && T.msg));
+  const h = T.h216.h1, cont = h.cont.map(q => q.slice());
+  if (!c) return { o: cont, T };
+  /* le contour = bord du haut (TT, rond) puis bord du bas (BB, côtés droits) parcouru à l'envers ; les côtés droits sont dans des faces
+     verticales : la bande droite les prolonge de c mm, perpendiculairement ; aux angles, la bande s'arrête au coin (encoche en V) */
+  const nT = h.TT.length, top = cont.slice(0, nT), bot = cont.slice(nT), gx = top.reduce((s, q) => s + q[0], 0) / nT, gy = top.reduce((s, q) => s + q[1], 0) / nT;
+  const seg = {}; for (let i = 0; i + 1 < bot.length; i++) { const a = bot[i], b = bot[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > 5) { let nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if (Math.hypot(mx + nx - gx, my + ny - gy) < Math.hypot(mx - gx, my - gy)) { nx = -nx; ny = -ny; } seg[i] = [nx, ny]; } }
+  const res = top.slice(), m = bot.length;
+  for (let i = 0; i < m; i++) {
+    const sIn = seg[i - 1], sOut = seg[i], p = bot[i];
+    if (sIn) res.push([p[0] + sIn[0] * c, p[1] + sIn[1] * c]);
+    if (!(i === 0 && sOut) && !(i === m - 1 && sIn)) res.push(p.slice());
+    if (sOut) res.push([p[0] + sOut[0] * c, p[1] + sOut[1] * c]);
+  }
+  return { o: res.filter((q, i, a) => !i || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > 1e-6), T };
+}
+/* corps du Conduit : virole Ø 220 × 294 (1,5), joint en A ; trou du piquage Ø 132 (excentré de 30, à 107 du bout) en haut (D) ; fenêtre 157 × 157 du prisme en bas (B) */
+function corps514() {
+  const Rc = 110, Rm = 109.25, L = 2 * pi514 * Rm, ac = u => Rm * Math.acos(u / Rc);
+  const hp = Array.from({ length: 96 }, (_, i) => { const f = 2 * pi514 * i / 96, u = -30 + 66 * Math.sin(f); return [107 + 66 * Math.cos(f), ac(u)]; });
+  const xb0 = 2 * pi514 * Rm - ac(78.5), xb1 = 2 * pi514 * Rm - ac(-78.5);
+  const hb = [[83.5, xb0], [240.5, xb0], [240.5, xb1], [83.5, xb1]];
+  return { o: rect514(294, L), h: [hp, hb], L };
+}
+/* prisme du Conduit (demi, U 80 / 160 / 80 extérieur, vé 12) : hauteur 240 sous l'axe, haut coupé par le corps Ø 220 (posé) */
+function prisme514() {
+  const dl = Math.abs(dlAt172(1.5, 12, 90).v), f1 = 80 - dl / 2, f2 = f1 + 160 - dl, Lt = f2 + f1, uin = x => Math.min(78.5, x * 78.5 / f1), hz = u => 240 - Math.sqrt(110 * 110 - u * u), top = [];
+  for (let i = 0; i <= 24; i++) { const x = f1 * i / 24; top.push([x, hz(uin(x))]); }
+  top.push([f2, hz(78.5)]);
+  for (let i = 24; i >= 0; i--) { const x = f1 * i / 24; top.push([Lt - x, hz(uin(x))]); }
+  return { o: [[0, 0], [Lt, 0]].concat(top.reverse()), L: Lt, dl, plis: [f1, f2] };
+}
+/* ---------- pièces ---------- */
+const PCS514 = {
+  rt: () => {
+    const dl = Math.abs(dlAt172(2, 16, 90).v), Lv = pi514 * 158;
+    const tr = demi514({ hs: 'rond', A: 125, bs: 'rect', a: 180, b: 150, H: 125, ep: 2, ct: 'ext', npd: 10, rn: 0.2, sd: 'p' }, 0);
+    return [
+      { rep: '3', n: 'Virole d\'arrivée Ø 160 × 248, trou Ø 121', e: 2, o: rect514(Lv, 248), h: [trouCyl514(80, 79, 60.5, 0, Lv / 2, 123)] },
+      Object.assign({ rep: '4', n: 'Virole de raccordement Ø 125 (posée sur Ø 160)', e: 2, h: [] }, piq514(62.5, 2, 150, 80, 0, pi514 / 2)),
+      { rep: '2', n: 'Demi-transformation (1)', e: 2, o: tr.o, h: [] },
+      { rep: '2', n: 'Demi-transformation (2)', e: 2, o: tr.o, h: [] },
+      { rep: '6', n: 'Prisme de transfert (1), 50 + 180 + 100 ext.', e: 2, o: rect514(330 - 2 * dl, 55), h: [] },
+      { rep: '6', n: 'Prisme de transfert (2), 50 + 180 + 100 ext.', e: 2, o: rect514(330 - 2 * dl, 55), h: [] },
+      Object.assign({ rep: '5', n: 'Bouchon Ø 158, 4 trous Ø 10', e: 2 }, (() => { const b = bride514(158, 0, 4, 10, 100, 45); b.h = b.h.slice(1); return b; })())];
+  },
+  tc: () => {
+    const tm = demi514({ hs: 'rond', A: 220, bs: 'carre', a: 220, H: 175, ep: 1.5, ct: 'ext', npd: 10, rn: 0.2, sd: 'g' }, 15), C = corps514(), pr = prisme514(), co = cone514(220, 150, 125, 1.5);
+    const V220 = pi514 * 218.5, V150 = pi514 * 148.5, b290 = () => bride514(290, 221, 6, 13, 256, 0), b200 = () => bride514(200, 151, 6, 10, 175, 0);
+    return [
+      { rep: '1.3', n: 'Demi-trémie (1), bande droite de 15', e: 1.5, o: tm.o, h: [] }, { rep: '1.3', n: 'Demi-trémie (2), bande droite de 15', e: 1.5, o: tm.o, h: [] },
+      { rep: '1.2', n: 'Virole de trémie Ø 220 × 57', e: 1.5, o: rect514(V220, 57), h: [] },
+      { rep: '2.3', n: 'Corps Ø 220 × 294 (trous Ø 132 et 157 × 157)', e: 1.5, o: C.o, h: C.h },
+      { rep: '2.1', n: 'Prisme (1), U 80 + 160 + 80 ext.', e: 1.5, o: pr.o, h: [] }, { rep: '2.1', n: 'Prisme (2), U 80 + 160 + 80 ext.', e: 1.5, o: pr.o, h: [] },
+      Object.assign({ rep: '2.4', n: 'Piquage Ø 135 excentré de 30', e: 1.5, h: [] }, piq514(67.5, 1.5, 197, 110, 30, 0)),
+      { rep: '3.2', n: 'Virole Ø 220 × 57 (module 3)', e: 1.5, o: rect514(V220, 57), h: [] },
+      { rep: '3.3', n: 'Réducteur Ø 220 → Ø 150, H 125', e: 1.5, o: co.o, h: [] },
+      { rep: '3.4', n: 'Virole Ø 150 × 57', e: 1.5, o: rect514(V150, 57), h: [] },
+      Object.assign({ rep: '4.1', n: 'Coude : demi-élément 1', e: 1.5, h: [] }, coude514(75, 1.5, 100.55, 0, 22.5)),
+      Object.assign({ rep: '4.2', n: 'Coude : élément entier', e: 1.5, h: [] }, coude514(75, 1.5, 207.11, 22.5, 22.5)),
+      Object.assign({ rep: '4.3', n: 'Coude : demi-élément 2', e: 1.5, h: [] }, coude514(75, 1.5, 100.55, 0, 22.5)),
+      ...[1, 2, 3, 4].map(i => Object.assign({ rep: i === 1 ? '1.4' : i < 4 ? '2.6' : '3.1', n: 'Bride 221-290 (' + i + '/4)', e: 6 }, b290())),
+      Object.assign({ rep: '2.5', n: 'Bride 136-180 du piquage', e: 6 }, bride514(180, 136, 6, 10, 155, 0)),
+      ...[1, 2, 3].map(i => Object.assign({ rep: i === 1 ? '3.1' : '4.4', n: 'Bride 151-200 (' + i + '/3)', e: 6 }, b200()))];
+  }
+};
+const NOM514 = { rt: 'RT', tc: 'TC' };
+/* mise en tôle par étagères : pièces ramenées à l'origine, quart de tour si plus haute que large (ou si trop large), plus haute d'abord */
+function pack514(parts, W, gap) {
+  const norm = p => { const b = bb513(p.o), f = q => [q[0] - b[0], q[1] - b[1]]; return Object.assign({}, p, { o: p.o.map(f), h: (p.h || []).map(r => r.map(f)), w: b[2] - b[0], ht: b[3] - b[1] }); };
+  const rot = p => { const f = q => [-q[1], q[0]]; return norm(Object.assign({}, p, { o: p.o.map(f), h: (p.h || []).map(r => r.map(f)) })); };
+  const Q = parts.map(p => { let q = norm(p); if ((q.ht > q.w && q.ht <= W - 2 * gap) || q.w > W - 2 * gap) q = rot(q); return q; }).sort((a, b) => b.ht - a.ht || b.w - a.w);
+  const out = []; let x = gap, y = gap, rowH = 0;
+  Q.forEach(q => { if (x + q.w > W - gap + 1e-6) { x = gap; y += rowH + gap; rowH = 0; } const f = r => [r[0] + x, r[1] + y]; out.push({ rep: q.rep, n: q.n, o: ccw514(q.o.map(f)), h: (q.h || []).map(r => r.map(f)) }); x += q.w + gap; rowH = Math.max(rowH, q.ht); });
+  return { parts: out, H: y + rowH + gap, ok: Q.every(q => q.w <= W - 2 * gap + 1e-6) };
+}
+function sheets514(id) {
+  if (id === 'rb') return [RB513.t2, RB513.t6];
+  const P = PCS514[id](), E = [...new Set(P.map(p => p.e))].sort((a, b) => a - b), S = [];
+  E.forEach(e => {
+    let best = null; [1000, 1500, 2000].forEach(W => { const k = pack514(P.filter(p => p.e === e), W, 10); const H = Math.ceil(k.H / 50) * 50; if (k.ok && H <= 1000 && (!best || W * H < best.W * best.H)) best = { W, H, parts: k.parts }; });
+    if (!best) throw new Error('mise en tôle impossible (' + id + ', ' + e + ' mm)');
+    S.push({ W: best.W, H: best.H, e, nom: NOM514[id] + '-EP' + String(e).replace('.', '_') + 'MM', parts: best.parts });
+  });
+  return S;
+}
+const SH514 = {}; const shs514 = id => SH514[id] || (SH514[id] = sheets514(id));
+const PRG514 = { rb: { task: 'p33', lab: 'Réducteur sur bride' }, rt: { task: 'p35', lab: 'Raccordement de transfert' }, tc: { task: 'p36', lab: 'Conduit en 4 modules' } };
+function ok514(id) { if (!PRG514[id]) return false; if (teach417()) return true; try { return !!(visas418(key418(), id) || {})[PRG514[id].task]; } catch (e) { return false; } }
+function taskLab514(id) { const t = tasks418(pie418(id)).find(x => x.id === PRG514[id].task); return t ? t.t.replace(/,? validation du formateur/i, '') : PRG514[id].task; }
+const mmss514 = s => Math.floor(s / 60) + ' min ' + String(Math.round(s % 60)).padStart(2, '0') + ' s';
+function files514(id) { const F = {}; shs514(id).forEach(t => { F[t.nom + '.iso'] = iso513(t).txt; F[t.nom + '.dxf'] = dxf513(t); }); F['LISEZMOI_programme.txt'] = readme514(id); return F; }
+function readme514(id) {
+  const L = [`Programme plasma — ${PRG514[id].lab} — fabriqué par L'Apprenti Chaudro ${APP_VER}`, ''];
+  shs514(id).forEach(t => { const r = iso513(t); L.push(`${t.nom} : tôle ${t.W} × ${t.H} × ${String(t.e).replace('.', ',')} mm, ${t.parts.length} pièces, ${r.ob.length} objets, ${r.F} mm/min, environ ${mmss514(r.sec)}.`); t.parts.forEach(p => L.push(`   repère ${p.rep} : ${p.n}`)); });
+  L.push('', 'Format des programmes TopSolid de l\'atelier (Thunder Cut TC-3150P), G40 : trajectoire déjà décalée d\'une demi-saignée.', 'Trous avant contours, amorçage dans la chute. Viroles sur la fibre moyenne ; pièces pliées : cotes extérieures + ΔL de l\'abaque ; demi-trémies et transformations : outil Trémie de l\'appli.', 'À VÉRIFIER : simulation dans l\'application, marche à blanc sur la machine, première pièce contrôlée avant la série.');
+  return L.join('\r\n') + '\r\n';
+}
+function sim514(id, k) {
+  const t = shs514(id)[k], job = job513(t); job.lab = PRG514[id].lab + ' ' + String(t.e).replace('.', ',') + ' mm'; job.suite = [job];
+  window.NEST213 = job; try { localStorage.setItem('ac_nest213', JSON.stringify(job)); } catch (x) { }
+  ST148.cur = 'plasma'; const b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.dataset.act = 'tool'; b.dataset.id = 'machines3d'; (document.getElementById('main') || document.body).appendChild(b); try { b.click(); } finally { b.remove(); }
+  const src = 'machines/plasma/machine.html', go = () => { const box = document.querySelector('#mbox148'); if (!box) return false; box.querySelectorAll(`[data-src="${src}"]`).forEach(x => { x.dataset.src = src + '#nest'; }); const l = box.querySelector('[data-act="frameload"]'); if (l) l.click(); const s = document.getElementById('msel148'); if (s) s.value = 'plasma'; box.scrollIntoView({ block: 'start' }); return true; };
+  setTimeout(() => { if (!go()) setTimeout(go, 300); }, 0); toast(`Tôle ${String(t.e).replace('.', ',')} mm envoyée à la table plasma : ${t.parts.length} pièces.`);
+  return job;
+}
+async function dl514(id) { await exportFile('Programme_plasma_' + PRG514[id].lab.replace(/[^\wéèêàâôîûç]+/gi, '_') + '.zip', zip22(files514(id))); }
+function blk514(id) {
+  if (!PRG514[id]) return '';
+  if (!ok514(id)) return `<h4 style="margin:10px 14px 4px">Programme plasma (fabriqué par l'appli)</h4><p class="hint" style="margin:0 14px 8px">Il s'ouvre quand votre tâche « ${esc(taskLab514(id))} » est visée par le formateur : faites d'abord vos propres mises en tôle.</p>`;
+  const S = shs514(id);
+  return `<h4 style="margin:10px 14px 4px">Programme plasma (fabriqué par l'appli)${teach417() ? ' <small>· l\'apprenti le voit quand sa tâche « mises en tôle » est visée</small>' : ''}</h4><div style="margin:0 14px">${S.map((t, k) => { const r = iso513(t); return `${svg513(t, t.W >= 2000 ? 640 : t.W >= 1500 ? 520 : 400)}<p class="hint" style="margin:2px 0 4px">Tôle ${t.W} × ${t.H} × ${String(t.e).replace('.', ',')} mm : ${t.parts.length} pièces, ${r.ob.length} objets, ${r.F} mm/min, environ ${mmss514(r.sec)}. <button type="button" class="btn sm" data-a514="sim" data-p="${id}" data-k="${k}">Simuler sur la table plasma</button></p><details style="margin:0 0 8px"><summary>Pièces de la tôle ${String(t.e).replace('.', ',')} mm</summary><ul style="margin:4px 0 0 18px">${t.parts.map(p => `<li>Repère ${esc(p.rep)} : ${esc(p.n)}</li>`).join('')}</ul></details>`; }).join('')}</div><div class="row" style="margin:4px 14px 8px;flex-wrap:wrap;gap:6px"><button type="button" class="btn sm pri" data-a514="dl" data-p="${id}">Télécharger le programme (ISO + DXF)</button></div><p class="hint" style="margin:0 14px 8px">À vérifier à blanc sur la machine avant la première découpe ; première pièce contrôlée avant la série.</p>`;
+}
+/* le bloc remplace celui de la V513 (Réducteur) et s'ajoute aux pièces qui ont un programme */
+blk510 = (b0 => function (P) {
+  let h = b0.apply(this, arguments); const i = h.indexOf('<h4 style="margin:10px 14px 4px">Programme plasma du réducteur'), endM = 'data-a513="dl">Télécharger le programme (ISO + DXF)</button></div>';
+  if (i >= 0) { const j = h.indexOf(endM, i); if (j > i) h = h.slice(0, i) + h.slice(j + endM.length); }
+  if (!PRG514[P.id]) return h;
+  return h.replace('<p class="hint" style="margin:4px 14px 12px">', blk514(P.id) + '<p class="hint" style="margin:4px 14px 12px">');
+})(blk510);
+chip421 = (c0 => function (l) { if (l && l.p513) return ok514('rb') ? `<button type="button" class="chipb" data-a514="dl" data-p="rb" title="Programme plasma fabriqué par l'appli">💾 Programme plasma (ISO, DXF)</button>` : `<span class="chipb" title="S'ouvre quand la tâche « mises en tôle » est visée">🔒 Programme plasma (après visa)</span>`; return c0.apply(this, arguments); })(chip421);
+zip510 = (z0 => async function (P) {
+  if (!PRG514[P.id]) return z0.apply(this, arguments);
+  const zz = zip22; let F0 = null;
+  zip22 = F => { Object.keys(F).filter(k => /^Programmes_plasma\/RB-EP/.test(k)).forEach(k => delete F[k]); if (ok514(P.id)) { const add = files514(P.id); Object.keys(add).forEach(k => { F['Programmes_plasma/' + k] = add[k]; }); } F0 = F; return zz(F); };
+  try { const r = await z0.apply(this, arguments); return { blob: r.blob, files: F0 ? Object.keys(F0) : r.files }; } finally { zip22 = zz; }
+})(zip510);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a514]'); if (!b) return; const id = b.dataset.p; if (!ok514(id)) { toast('Le programme s\'ouvre quand la tâche « mises en tôle » est visée.'); return; } if (b.dataset.a514 === 'sim') sim514(id, +b.dataset.k); else dl514(id); });
+window.V514 = { PCS514, PRG514, sheets514, shs514, pack514, ok514, files514, demi514, corps514, prisme514, piq514, coude514, cone514 };
+
+CHG94.unshift(['V514', '07/12/2026', 'Programmes plasma : Raccordement de transfert et Conduit ; visibles par l\'apprenti après visa', [
+  ['Le Raccordement de transfert (tôle 2 mm) et le Conduit en 4 modules (1,5 mm et brides de 6 mm) ont leur programme plasma fabriqué par l\'appli : mise en tôle, simulation sur la table plasma 3D, ISO au format de l\'atelier et DXF, dans « Dossier de la pièce » et dans le ZIP.', 'Pièces d\'alternance › Première › Conduit en 4 modules › Dossier de la pièce : simuler la tôle 1,5 mm.', ['parcours']],
+  ['Ces programmes (et celui du Réducteur) ne s\'ouvrent à l\'apprenti que quand sa tâche « mises en tôle » est visée ; le formateur les voit toujours.', 'Mode Élève sur une pièce : message « s\'ouvre quand votre tâche… est visée » ; viser la tâche dans Ma classe puis revenir.', ['classe']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au().filter(x => !(x.grp === 'Version 513' && /^Bloc du Réducteur/.test(x.lib))), ok = (lib, c, det) => R0.push({ grp: 'Version 514', lib, ok: !!c, det: det || '' });
+  try {
+    const all = ['rb', 'rt', 'tc'].map(id => [id, shs514(id)]);
+    ok('Mises en tôle : chaque pièce dans sa tôle (marge 5 mm), aucune pièce qui en chevauche une autre, tôles ≤ 2 000 × 1 000', all.every(([id, S]) => S.every(t => { const b = t.parts.map(p => bb513(off513(p.o, 1))); return t.W <= 2000 && t.H <= 1000 && b.every(q => q[0] >= 5 && q[1] >= 5 && q[2] <= t.W - 5 && q[3] <= t.H - 5) && b.every((q, i) => b.every((r, j) => j <= i || q[2] < r[0] || r[2] < q[0] || q[3] < r[1] || r[3] < q[1])); })));
+    const rt = PCS514.rt(), tc = PCS514.tc(), B = p => bb513(p.o), W = p => B(p)[2] - B(p)[0], Hh = p => B(p)[3] - B(p)[1];
+    ok('Raccordement : virole Ø 160 → 496,4 × 248, raccordement Ø 125 → 386,4 (hauteurs 70 à 97,6), prismes 330 − 2 × 4 = 322 × 55 (ΔL de l\'abaque, vé 16)', Math.abs(W(rt[0]) - 496.37) < 0.05 && Math.abs(Hh(rt[0]) - 248) < 0.01 && Math.abs(W(rt[1]) - 386.42) < 0.05 && Math.abs(Hh(rt[1]) - 97.65) < 0.1 && Math.abs(W(rt[4]) - 322) < 0.01 && Math.abs(Hh(rt[4]) - 55) < 0.01);
+    const pg = piqGeo265({ D: 160, d: 125, ec: 2, ep: 2, m: 'pose', be: 90, e: 0 });
+    ok('Piquage posé : mêmes génératrices que l\'outil Gabarit de piquage (Ø 125 sur Ø 160)', pg.gen.every(g => { const th = g.th, u = 60.5 * Math.sin(th); return Math.abs((80 - Math.sqrt(6400 - u * u)) - (80 - g.s)) < 0.01; }));
+    const tr = make217({ hs: 'rond', A: 125, bs: 'rect', a: 180, b: 150, H: 125, ep: 2, ct: 'ext', npd: 10, rn: 0.2, sd: 'p' });
+    ok('Demi-transformation : outil Trémie (180 × 150 → Ø 125, 10 plis, joints au milieu des côtés de 150)', tr.chk !== false && tr.h216.h1.bends.length === 10 && tr.h216.same);
+    ok('Conduit : viroles Ø 220 → 686,4 et Ø 150 → 466,5, corps 294 avec 2 trous, réducteur (génératrices 405,2 / 275,4), coude R 250 (élément entier 207,1 sur l\'axe)', Math.abs(Hh(tc[3]) - 686.42) < 0.05 && tc[3].h.length === 2 && Math.abs(W(tc[2]) - 686.42) < 0.05 && Math.abs(W(tc[9]) - 466.53) < 0.05 && (() => { const c = cone514(220, 150, 125, 1.5); return Math.abs(c.G1 - 405.2) < 0.5 && Math.abs(c.G2 - 275.4) < 0.5; })() && Math.abs(Math.tan(22.5 * pi514 / 180) * 500 - 207.11) < 0.01);
+    ok('Conduit : demi-trémie avec bande droite de 15, prisme en U (ΔL de l\'abaque, vé 12), piquage excentré de 30', Hh(tc[0]) > 15 && tc[0].o.length > 25 && Math.abs(W(tc[4]) - (320 - 2 * Math.abs(dlAt172(1.5, 12, 90).v))) < 0.01 && Math.abs(Hh(tc[6]) - (197 - Math.sqrt(110 * 110 - 96 * 96))) < 0.5);
+    ok('Brides du Conduit : 4 × 221-290 (6 trous Ø 13 sur Ø 256), 136-180, 3 × 151-200 (6 trous Ø 10 sur Ø 175)', tc.filter(p => p.e === 6).length === 8 && tc.filter(p => /221-290/.test(p.n)).every(p => p.h.length === 7));
+    ok('Programmes ISO et DXF de chaque tôle au format de l\'atelier, aucun ARC', all.every(([id, S]) => S.every(t => { const r = iso513(t), d = dxf513(t); return /^%1\r\n/.test(r.txt) && /M02\r\n%\r\n$/.test(r.txt) && (r.txt.match(/Object #/g) || []).length === r.ob.length && !/\nARC\r/.test(d) && r.F === REF175.e2s233.av[t.e]; })), all.map(([id, S]) => id + ' : ' + S.map(t => t.nom + ' ' + t.W + '×' + t.H).join(', ')).join(' | '));
+    ok('Visibilité : formateur toujours ; apprenti seulement après visa de la tâche « mises en tôle » (rb p33, rt p35, tc p36)', (() => { S.evcfg = S.evcfg || {}; const e0 = S.el417, v0 = S.evcfg._v418; try { S.el417 = 1; S.evcfg._v418 = {}; const a = !teach417() && !ok514('tc') && /s'ouvre quand votre tâche/.test(blk514('tc')); S.evcfg._v418 = { [key418()]: { tc: { p36: '2026-12-07' } } }; const b = ok514('tc') && /data-a514="sim"/.test(blk514('tc')) && !ok514('rt'); return a && b; } finally { S.el417 = e0; if (v0 === undefined) delete S.evcfg._v418; else S.evcfg._v418 = v0; } })() && Object.keys(PRG514).every(id => tasks418(pie418(id)).some(t => t.id === PRG514[id].task)));
+    ok('Bloc « Dossier de la pièce » : un seul bloc programme (celui de la V513 remplacé), aucun sur les pièces sans programme', (() => { const h = blk510(pie418('rb')); return /data-a514="sim"/.test(h) && !/data-a513="sim"/.test(h) && !/data-a514/.test(blk510(pie418('so'))) && /data-a514="sim"/.test(blk510(pie418('tc'))); })());
+    ok('Simulation : tôle 1,5 mm du Conduit envoyée à la table plasma avec les vraies formes', (() => { const j = job513(shs514('tc')[0]); return j.shapes.length === shs514('tc')[0].parts.length && fitTable213(j.W, j.H); })());
+  } catch (e) { ok('Version 514 : exception', false, String(e && e.stack || e).slice(0, 300)); }
   return R0;
 });
 
