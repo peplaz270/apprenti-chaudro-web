@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V506';
+const APP_VER = 'V507';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -46101,6 +46101,136 @@ AUDIT_ETAPES.push(au => function () {
     ok('Support d\'outillage : TIG 141, plus de « vôtres à la pince »', /TIG 141/.test(pie418('so').parts.flatMap(p => p.k).find(t => t.id === 'sou').t) && !JSON.stringify(FICHE419.so).includes('vôtres à la pince') && !pie418('so').app.some(q => /vôtres à la pince/.test(q.kw)));
     ok('Raccordement : cornière 20 × 20 × 3 ; Support tenseur : rivets pop Ø 4,2 × 10', JSON.stringify(FICHE419.rt).includes('20 × 20 × 3') && JSON.stringify(FICHE419.st).includes('Ø 4,2 × 10'));
   } catch (e) { ok('Version 506 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V507 : pièces de Première en binôme, rôles A / B (Pep, 07/12/2026 : « En binôme », « Rôles A / B ») =====
+   Modèle : Coude d'éjection (V423). Le binôme fabrique UNE pièce : chaque rôle fait sa partie (tâches t.ab = 'A' | 'B', chacun son PA 1),
+   la découpe, l'assemblage, les soudures d'assemblage, les finitions et le contrôle se font à deux (m 'deux'). Parties 1 à 3 inchangées.
+   Le rôle d'un apprenti est le même pour toutes les pièces en binôme (S.evcfg._r423, donné dans Ma classe) ; ce que fait A ou B est écrit
+   sur la page de chaque pièce. Le moteur V423 ne connaissait que les tâches du Coude (ALL423) : cx418 (visas du binôme), st418 (message
+   « Après : … ») et cl418 (Ma classe, liste « Rôle ») sont repris pour toute pièce à rôles (FULL507 = toutes les tâches de la pièce). */
+const ROLE507 = {
+  et: { roles: { A: 'coude', B: 'transformation' }, A: ['vir', 'sct'], B: ['trf', 'sctb'], pa: { sct: 'PA 1' }, com: ['bes', 'ass', 'sou', 'fns', 'cnf'] },
+  rt: { roles: { A: 'bride, viroles et bouchon', B: 'transformation et prismes' }, A: ['brd', 'vir', 'dec'], B: ['tra', 'pri', 'sst'], pa: { vir: 'PA 1' }, com: ['bes', 'ass', 'sou', 'fns', 'cnf'] },
+  so: { roles: { A: 'bac', B: 'coins, tube, support, attache et tôles perforées' }, A: ['pbac', 'pbac2', 'sbac'], B: ['coi', 'pli'], pa: { pli: 'PA 1' }, com: ['bes', 'dec', 'ass', 'sou', 'fns', 'cnf'] },
+  rb: { roles: { A: 'module 1 : bride taraudée et trémie', B: 'modules 2 et 3 : viroles, réducteur et piquage' }, A: ['tar', 'cqt', 'trm'], B: ['rou', 'pqg', 'mod3'], pa: { rou: 'PA 1' }, com: ['bes', 'ens', 'sde', 'cnf'] },
+  tc: { roles: { A: 'cadres, modules 1 et 3', B: 'modules 2 et 4' }, A: ['cad', 'm1', 'm3'], B: ['m2', 'm4'], pa: { m2: 'PA 1' }, com: ['bes', 'ass', 'sou', 'fns', 'cnf'] },
+  pl: { roles: { A: 'corps et socle', B: 'plaque, protection, bac et supports' }, A: ['cor', 'soc'], B: ['pla', 'pro', 'bac', 'sup'], pa: { bac: 'PA 1' }, com: ['bes', 'ass', 'sou', 'fns', 'cnf'] },
+  st: { roles: { A: 'évacuateur SE100', B: 'tenseur SE200' }, A: ['cad', 'evp', 'ev2'], B: ['tep', 'te2'], pa: { te2: 'PA 1' }, com: ['bes', 'riv', 'fns', 'cnf'] }
+};
+/* textes : mission, fiche (« Votre mission ») et question du QCM qui disaient « chacun sa pièce » */
+const TXT507 = {
+  et: { mis: ['Chaque apprenant prépare puis fabrique <b>sa propre évacuation</b>, de la découpe au contrôle final.', 'Le binôme prépare puis fabrique <b>une seule évacuation à deux</b> : rôle A le coude, rôle B la transformation ; la découpe, l\'assemblage, les soudures d\'assemblage et le contrôle final se font à deux.'],
+    mission: ['Chaque apprenant prépare puis fabrique sa propre évacuation, de la découpe au contrôle final.', 'Le binôme prépare puis fabrique une seule évacuation à deux : rôle A le coude, rôle B la transformation, assemblage et contrôle à deux.'],
+    q: [1, 'D\'après « Votre mission », qui fabrique l\'évacuation ?', ['Le binôme, une seule évacuation à deux', 'Chaque apprenant la sienne, de la découpe au contrôle', 'Le formateur ; l\'apprenant la soude'], 'une seule évacuation à deux'] },
+  rt: { mis: ['puis chacun fabrique <b>son propre raccordement complet</b> à l\'atelier.', 'puis fabrique <b>un seul raccordement à deux</b> à l\'atelier : rôle A la bride, les viroles et le bouchon ; rôle B la transformation et les prismes ; l\'assemblage et le contrôle à deux.'],
+    mission: ['puis chaque apprenant fabrique son propre raccordement complet : bride, deux prismes, transformation, deux viroles et bouchon.', 'puis fabrique un seul raccordement à deux : rôle A la bride, les deux viroles et le bouchon, rôle B la transformation et les deux prismes.'],
+    q: [0, 'D\'après « Votre mission », qui fabrique le raccordement ?', ['Le binôme en fabrique un pour deux', 'Chaque apprenant fabrique le sien', 'Le formateur l\'assemble, l\'apprenant le soude'], 'un seul raccordement à deux'] },
+  so: { mis: ['Chaque apprenant fabrique <b>son support complet</b> : 10 pièces, repères 1.1 à 4 de la nomenclature.', 'Le binôme fabrique <b>un seul support à deux</b> : 10 pièces, repères 1.1 à 4 de la nomenclature ; rôle A le bac, rôle B les coins, le tube, le support, l\'attache et les tôles perforées ; la découpe, l\'assemblage et le contrôle à deux.'],
+    mission: ['Chaque apprenant prépare puis fabrique son support complet en tôle', 'Le binôme prépare puis fabrique un seul support à deux, en tôle'],
+    q: [0, 'D\'après « Votre mission », qui fabrique le support ?', ['Le binôme, un seul support à deux', 'Chaque apprenant son support complet', 'Le formateur ; l\'apprenant le soude'], 'un seul support à deux'] },
+  rb: { mis: ['<b>Chaque apprenant fabrique son propre réducteur</b> et il est évalué sur sa pièce.', '<b>Le binôme fabrique un seul réducteur à deux</b> : rôle A le module 1 (bride taraudée et trémie), rôle B les modules 2 et 3 ; l\'assemblage des modules et le contrôle se font à deux. Chacun est évalué sur sa partie et sur l\'assemblage.'],
+    mission: ['Chaque apprenant prépare puis fabrique son propre réducteur.', 'Le binôme prépare puis fabrique un seul réducteur à deux : rôle A le module 1, rôle B les modules 2 et 3.'],
+    q: [1, 'D\'après « Votre mission », qui fabrique le réducteur ?', ['Le binôme fabrique un seul réducteur à deux', 'Chaque apprenant fabrique son propre réducteur', 'Le formateur fabrique le module 1, l\'apprenant le reste'], 'fabrique un seul réducteur à deux'] },
+  tc: { mis: ['puis chacun fabrique <b>son propre conduit</b> à l\'atelier.', 'puis fabrique <b>un seul conduit à deux</b> à l\'atelier : rôle A les cadres, les modules 1 et 3 ; rôle B les modules 2 et 4 ; l\'assemblage et le contrôle à deux.'],
+    mission: ['puis chaque apprenant fabrique son propre conduit.', 'puis fabrique un seul conduit à deux : rôle A les cadres et les modules 1 et 3, rôle B les modules 2 et 4.'],
+    q: [2, 'D\'après « Votre mission », qui fabrique le conduit ?', ['Le binôme en fabrique un pour deux', 'Chaque apprenant fabrique le sien', 'Le formateur l\'assemble, l\'apprenant le soude'], 'un seul conduit à deux'] },
+  pl: { mis: ['puis chacun fabrique <b>sa propre plancha</b> à l\'atelier.', 'puis fabrique <b>une seule plancha à deux</b> à l\'atelier : rôle A le corps et le socle ; rôle B la plaque, la protection, le bac et les supports ; l\'assemblage et le contrôle à deux.'],
+    mission: ['puis chaque apprenant fabrique sa propre plancha.', 'puis fabrique une seule plancha à deux : rôle A le corps et le socle, rôle B la plaque, la protection, le bac et les supports.'],
+    q: [2, 'D\'après « Votre mission », qui fabrique la plancha ?', ['Le binôme en fabrique une pour deux', 'Chaque apprenant fabrique la sienne', 'L\'un plie, l\'autre soude'], 'une seule plancha à deux'] },
+  st: { mis: ['puis chacun fabrique <b>son propre support</b> à l\'atelier.', 'puis fabrique <b>un seul support à deux</b> à l\'atelier : rôle A l\'évacuateur (SE100), rôle B le tenseur (SE200) ; l\'emboîtement, le rivetage et le contrôle à deux.'],
+    mission: ['puis chaque apprenant fabrique son propre support.', 'puis fabrique un seul support à deux : rôle A l\'évacuateur, rôle B le tenseur.'],
+    q: [4, 'D\'après « Votre mission », qui fabrique le support ?', ['Le binôme en fabrique un pour deux', 'Chaque apprenant fabrique le sien', 'Le formateur l\'assemble, l\'apprenant le soude'], 'un seul support à deux'] }
+};
+const hq507 = q => { const h = Math.floor(q / 4), m = (q % 4) * 15; return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`; };
+const LOG507 = [], FULL507 = {};
+(() => {
+  if (window.V507) return;
+  const log = (l, c) => LOG507.push([l, !!c]);
+  const nous = s => s.replace(/\bMon\b/g, 'Notre').replace(/\bMa\b/g, 'Notre').replace(/\bMes\b/g, 'Nos').replace(/\bmon\b/g, 'notre').replace(/\bma\b/g, 'notre').replace(/\bmes\b/g, 'nos');
+  Object.keys(ROLE507).forEach(id => {
+    const P = pie418(id), R = ROLE507[id], X = TXT507[id], AT = P.parts.find(p => /Atelier/.test(p.t)), F = FICHE419[id], sec = k => F.find(f => f[0] === k);
+    const T = k => AT.k.find(t => t.id === k);
+    /* Évacuation : la fermeture (sct) est partagée en deux tâches, une par rôle */
+    if (id === 'et') {
+      const s = T('sct'); log('et sct', s);
+      if (s) {
+        const i = AT.k.indexOf(s), d = s.d / 2;
+        const b = Object.assign({}, s, { id: 'sctb', d, req: ['trf'], t: 'Ma transformation fermée : soudures longitudinales pointées puis soudées (141)' });
+        Object.assign(s, { d, req: ['vir'], t: 'Mon coude fermé : soudure longitudinale pointée puis soudée (141), diamètre contrôlé' });
+        AT.k.splice(i + 1, 0, b); const a = T('ass'); a.req = (a.req || []).filter(x => x !== 'sct').concat(['sct', 'sctb']);
+        (RES421.et || []).forEach(r => { if (r[3].includes('sct')) r[3].push('sctb'); });
+      }
+      const bs = T('bes'); if (bs) bs.t = 'Liste de besoins rédigée, pièces découpées au plasma avec les programmes fournis (découpe lancée par vous, sous surveillance), contrôlées et repérées';
+      const a0 = sec('ate'); const i0 = a0 ? a0[2].findIndex(x => x.includes('Vous fabriquez <b>seul</b> votre ensemble')) : -1; log('et ate seul', i0 >= 0);
+      if (i0 >= 0) a0[2][i0] = a0[2][i0].replace('Vous fabriquez <b>seul</b> votre ensemble', 'Le binôme fabrique <b>un seul</b> ensemble').replace('Seule la sortie des pièces du plasma se fait à deux.', 'Chacun fait sa partie (rôle A ou B) ; la découpe, l\'assemblage, le soudage d\'assemblage et le contrôle se font à deux.');
+    }
+    P.roles = R.roles;
+    ['A', 'B'].forEach(r => R[r].forEach(k => { const t = T(k); log(id + ' ' + r + ' ' + k, t); if (t) { t.ab = r; t.m = 'seul'; } }));
+    Object.keys(R.pa).forEach(k => { const t = T(k); log(id + ' pa ' + k, t); if (t) t.pa = R.pa[k]; });
+    R.com.forEach(k => { const t = T(k); log(id + ' com ' + k, t); if (t) { t.m = 'deux'; t.t = nous(t.t); } });
+    /* textes */
+    const mi = sec('mis'), j = mi ? mi[2].findIndex(x => x.includes(X.mis[0])) : -1; log(id + ' mis', j >= 0); if (j >= 0) mi[2][j] = mi[2][j].replace(X.mis[0], X.mis[1]);
+    log(id + ' mission', P.mission.includes(X.mission[0])); P.mission = P.mission.replace(X.mission[0], X.mission[1]);
+    const q = P.app[X.q[0]]; log(id + ' qcm', q && q.w === 'mis'); if (q) Object.assign(q, { q: X.q[1], o: X.q[2], r: 0, kw: X.q[3] });
+    FULL507[id] = tasks418(P);
+    const hr = r => hq507(AT.k.filter(t => !t.ab || t.ab === r).reduce((s, t) => s + t.d, 0)), tr = r => hq507(FULL507[id].filter(t => !t.ab || t.ab === r).reduce((s, t) => s + t.d, 0));
+    const pa = sec('par'); if (pa) pa[2] = pa[2].map(s => /^4 · Atelier/.test(s) ? s.replace(/\s*\([^()]*\)\.?\s*$/, '').replace(/\.$/, '') + ` (<b>${hq507(AT.k.reduce((s, t) => s + t.d, 0))}</b> de travail pour la pièce ; en binôme : rôle A ${hr('A')}, rôle B ${hr('B')}, travail à deux compris).` : s.replace(/environ [\d ,h]+?(?: heures)?(?: par apprenant)?(?=\.)/, `environ ${tr('A')} pour le rôle A et ${tr('B')} pour le rôle B`));
+    sec('ate')[2].push(`<b>Rôles du binôme</b> : A = ${R.roles.A} ; B = ${R.roles.B}. Votre formateur fixe votre rôle dans Ma classe. Chacun a son PA 1 sur sa partie ; la découpe, l'assemblage, les soudures d'assemblage, les finitions et le contrôle se font à deux.`);
+  });
+  FULL507.ce = ALL423;
+})();
+const ALLT507 = P => P && P.roles ? (FULL507[P.id] || ALL423) : tasks418(P);
+/* visas du binôme sur les tâches de l'autre rôle, et message « Après : … », pour toute pièce à rôles (le V423 ne lisait que le Coude) */
+{ const _cx507 = cx418; cx418 = function (k, P) {
+  const c = _cx507.apply(this, arguments); if (!P || !P.roles || P.id === 'ce' || !c.role) return c; const b = ev418('_b418')[k];
+  if (b) { const bv = visas418(b, P.id); c.vis = Object.assign({}, c.vis); ALLT507(P).forEach(t => { if (t.ab && t.ab !== c.role && bv[t.id]) c.vis[t.id] = bv[t.id]; }); }
+  return c;
+}; }
+{ const _st507 = st418; st418 = function (P, t, cx) {
+  const s = _st507.apply(this, arguments);
+  if (P && P.roles && P.id !== 'ce' && s.s === 'lock' && /^Après : /.test(s.why)) { const mq = (t.req || []).filter(id => !cx.vis[id]); s.why = 'Après : ' + mq.map(id => { const x = ALLT507(P).find(y => y.id === id); return x ? x.t + (x.ab && x.ab !== cx.role ? ' (votre binôme)' : '') : id; }).join(' ; ') + ' (visa).'; }
+  return s;
+}; }
+/* Ma classe : copie de cl418 (V423), rôle commun à toutes les pièces en binôme, tâches de la bonne pièce */
+cl418 = function (root) {
+  root.querySelectorAll('.hbar > span').forEach(s => { const m = /^app418_(\w+)$/.exec(s.textContent.trim()), P = m && pie418(m[1]); if (P) s.textContent = 'Appropriation du dossier : ' + P.titre; });
+  const t = root.querySelector('table.cltab'); if (!t || root.querySelector('.c418')) return;
+  let rows = []; try { rows = (S.clRows || []).filter(r => r.P && r.P.id === 'bac'); } catch (e) { }
+  const B = ev418('_b418'), O = ev418('_o418'), opts = (k0, v) => `<option value="">—</option>${rows.filter(r => r.key !== k0).map(r => `<option value="${esc(r.key)}" ${v === r.key ? 'selected' : ''}>${esc(r.nomc)}</option>`).join('')}`;
+  const rsel = k => { const r = role423(k); return `<br><select data-r423="${esc(k)}" aria-label="Rôle dans le binôme" style="margin-top:4px"><option value="">Rôle dans le binôme…</option>${['A', 'B'].map(x => `<option value="${x}" ${r === x ? 'selected' : ''}>Rôle ${x}</option>`).join('')}</select>`; };
+  const body = rows.map(r => { const k = r.key, cur = cur418(k, r.recs), P = cur && pie418(cur), vs = P ? visas418(k, P.id) : {}, T = P ? tasks423(P, k) : [], ask = P ? recs418(r.recs).filter(x => x.act === 'fait' && x.pie === P.id && !vs[x.t]) : [], seen = new Set(), pend = ask.filter(x => !seen.has(x.t) && seen.add(x.t)), n = T.filter(x => vs[x.id]).length;
+    return `<tr><td><b>${esc(r.nomc)}</b><br><small>${esc(r.classe || '')}</small></td><td><select data-b418="${esc(k)}" aria-label="Binôme de ${esc(r.nomc)}">${opts(k, B[k])}</select>${rsel(k)}</td><td>${P ? esc(P.titre) + (P.roles ? ' · rôle ' + (role423(k) || '?') + (role423(k) ? ' (' + esc(P.roles[role423(k)]) + ')' : '') : '') : '<small>aucune</small>'}<br><select data-o418="${esc(k)}" aria-label="Ouvrir une pièce"><option value="">Ouvrir une autre pièce…</option>${PIE418.filter(p => !p.stub).map(p => `<option value="${p.id}" ${(O[k] || []).includes(p.id) ? 'selected' : ''}>${esc(p.titre)}</option>`).join('')}</select></td><td class="n">${P ? n + ' / ' + T.length : '—'}<br><small>${pts418(k)} pts</small></td><td>${pend.map(x => { const tt = ALLT507(P).find(y => y.id === x.t); return tt ? `<div class="row" style="margin:2px 0"><button class="btn sm pri" type="button" data-a418="visa" data-k="${esc(k)}" data-p="${P.id}" data-t="${tt.id}">Viser</button> <small>${esc(tt.t)}${tt.pa ? ' · ' + tt.pa : ''}${tt.m === 'deux' ? ' · à deux' : ''}${tt.ab ? ' · rôle ' + tt.ab : ''}</small></div>` : ''; }).join('') || '<small>aucune demande</small>'}${P ? `<div class="row" style="margin-top:4px"><select data-vx418="${esc(k)}" data-p="${P.id}" aria-label="Viser une autre tâche"><option value="">Viser une autre tâche…</option>${T.filter(x => !vs[x.id]).map(x => `<option value="${x.id}">${esc(x.t)}</option>`).join('')}</select></div>` : ''}</td></tr>`; }).join('');
+  t.closest('.blk').insertAdjacentHTML('afterend', `<div class="blk c418"><h3><span class="tt">Pièces d'alternance (Bac pro)</span><span class="sub">visas, binômes, rôles, déblocage</span></h3>${rows.length ? `<div class="tw"><table class="t"><thead><tr><th>Apprenant</th><th>Binôme et rôle</th><th>Pièce en cours</th><th class="n">Tâches visées</th><th>Demandes de visa</th></tr></thead><tbody>${body}</tbody></table></div>` : '<p style="margin:12px 14px">Aucun apprenant de Bac pro pour l\'instant.</p>'}<p class="hint" style="margin:10px 14px">Un visa donne les points de la tâche (1 par quart d'heure). Une tâche « à deux » visée l'est aussi pour le binôme, sauf un point d'arrêt (visa par apprenti). Pièces en binôme (Coude d'éjection et les 7 pièces de Première) : le rôle A ou B se donne ici, le même pour toutes ces pièces ; le binôme reçoit l'autre. Ce que fait chaque rôle est écrit sur la page de la pièce. La pièce suivante s'ouvre quand le dernier point d'arrêt est visé ; « Ouvrir une autre pièce » la débloque tout de suite.</p></div>`);
+};
+window.V507 = { ROLE507, TXT507, LOG507, FULL507, ALLT507 };
+
+CHG94.unshift(['V507', '07/12/2026', 'Pièces de Première en binôme : rôles A / B', [
+  ['Les 7 pièces de Première se font en binôme, comme le Coude d\'éjection : une seule pièce pour deux, chaque rôle (A ou B) fait sa partie avec son PA 1 ; la découpe, l\'assemblage, les soudures d\'assemblage, les finitions et le contrôle se font à deux. Fiches, missions et QCM d\'appropriation sont réécrits.', 'Pièces d\'alternance › Première › une pièce : lire la répartition A / B dans « À l\'atelier » et dans « Votre mission ».', ['parcours']],
+  ['Dans Ma classe, la liste « Rôle dans le binôme » vaut pour toutes les pièces en binôme ; donner A à un apprenti donne B à son binôme.', 'Ma classe › Pièces d\'alternance : fixer un binôme et un rôle, ouvrir une pièce de Première.', ['classe']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au().filter(x => !(/^Version 45[456]$/.test(x.grp) && /3 points d'arrêt$/.test(x.lib))), ok = (lib, c, det) => R0.push({ grp: 'Version 507', lib, ok: !!c, det: det || '' });
+  try {
+    ok('Toutes les retouches de la V507 ont trouvé leur texte ou leur tâche', LOG507.length > 50 && LOG507.every(x => x[1]), LOG507.filter(x => !x[1]).map(x => x[0]).join(' | '));
+    Object.keys(ROLE507).forEach(id => {
+      const P = pie418(id), T = FULL507[id], ids = new Set(T.map(t => t.id)), AT = P.parts.find(p => /Atelier/.test(p.t)).k;
+      const fin = AT.find(t => t.last), reqAll = id0 => { const seen = new Set(), go = x => { const t = T.find(y => y.id === x); ((t && t.req) || []).forEach(y => { if (!seen.has(y)) { seen.add(y); go(y); } }); }; go(id0); return seen; };
+      const up = reqAll(fin.id);
+      ok(P.titre + ' : rôles A et B, chacun son PA 1, le contrôle final dépend des tâches des deux rôles, tâches communes à deux', P.roles && ['A', 'B'].every(r => AT.some(t => t.ab === r && t.pa) && AT.filter(t => t.ab === r).every(t => up.has(t.id))) && AT.filter(t => !t.ab).every(t => t.m === 'deux') && T.every(t => (t.req || []).every(x => ids.has(x))), id);
+      ok(P.titre + ' : 4 points d\'arrêt (PA 1 de chaque rôle, PA 2, PA 3), une seule fin, plan d\'action en tête', T.filter(t => t.pa).length === 4 && T.filter(t => t.last).length === 1 && T.find(t => t.last).pa && P.parts[0].k.some(t => t.id === 'plan') && ids.size === T.length, T.filter(t => t.pa).map(t => t.id + ' ' + t.pa).join(', '));
+      ok(P.titre + ' : la fiche et le QCM disent « une seule pièce à deux »', txt419(FICHE419[id].find(f => f[0] === 'mis')[2].join(' ')).includes(txt419(TXT507[id].q[3])) && !/fabrique (son|sa) propre/.test(P.mission));
+    });
+    const e0 = JSON.stringify(S.evcfg || {});
+    try {
+      const P = pie418('rb'); S.evcfg = { _b418: { u1: 'u2', u2: 'u1' }, _r423: { u1: 'A', u2: 'B' }, _v418: { u1: { rb: { plan: 'd', tar: 'd', cqt: 'd', trm: 'd', bes: 'd' } }, u2: { rb: { rou: 'd' } } } };
+      const cx = cx418('u1', P, [], new Set(V11.BACM.map(x => x.id).concat(['app418_rb']))), ens = FULL507.rb.find(t => t.id === 'ens'), s = st418(forRole423(P, 'A'), ens, cx);
+      ok('Réducteur, rôle A : l\'assemblage attend les tâches du rôle B (« votre binôme »), avec leur texte', s.s === 'lock' && /piquage DN50/.test(s.why) && /votre binôme/.test(s.why) && cx.vis.rou, s.why);
+      S.evcfg._v418.u2.rb = { rou: 'd', pqg: 'd', mod3: 'd' }; const s2 = st418(forRole423(P, 'A'), ens, cx418('u1', P, [], new Set(V11.BACM.map(x => x.id).concat(['app418_rb']))));
+      ok('Réducteur : modules du binôme visés, l\'assemblage s\'ouvre', s2.s !== 'lock', s2.why || '');
+    } finally { S.evcfg = JSON.parse(e0); }
+  } catch (e) { ok('Version 507 : exception', false, String(e && e.stack || e).slice(0, 300)); }
   return R0;
 });
 
