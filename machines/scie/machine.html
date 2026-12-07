@@ -1016,7 +1016,8 @@ if(/fig516/.test(location.hash)) (function(){
   const rest = bar - used, fr = v => (Math.round(v*10)/10).toLocaleString('fr-FR').replace(/ /g, ' ');
   window.FIG516 = {bar, k, C, rest, used};
   KERF = k/1000;
-  JIMP = {prof:{type:fam, fam, name:`${fam === 'SHS' ? 'Tube carré' : fam === 'RHS' ? 'Tube rectangulaire' : 'Barre'} ${h} × ${b} × ${t}`, h, b, t}, side:'h', k, df:0,
+  const dd = nb('d', h), prof = fam === 'CHS' ? {type:'CHS', fam:'CHS', name:`Tube rond Ø ${String(dd).replace('.', ',')} × ${t}`, D:dd, h:dd, b:dd, t} : null;
+  JIMP = {prof:prof || {type:fam, fam, name:`${fam === 'SHS' ? 'Tube carré' : fam === 'RHS' ? 'Tube rectangulaire' : 'Barre'} ${h} × ${b} × ${t}`, h, b, t}, side:'h', k, df:0,
     bars:[{L:bar, rest:Math.round(rest), c:C.map(L => ({tip:L, oL:0, oR:0, al:90, ar:90, pl:'h', pr:'h', gain:0, flip:false}))}]};
   const de = document.documentElement; de.classList.add('fig516');
   const st = document.createElement('style'); st.textContent = `

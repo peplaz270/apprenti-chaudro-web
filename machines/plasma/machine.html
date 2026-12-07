@@ -1096,6 +1096,50 @@ simEnd = function simEnd345(stopped){
 const simUpdate0 = simUpdate;
 simUpdate = function simUpdate345(dt){ jog345(dt); simUpdate0(dt); };
 document.getElementById('hud-close').addEventListener('click', () => { if(O345) simEnd(true); });
+/* ---------- V517 : mode figure (gamme animée d'une pièce, dans les cours) : #nestfig&fig517&k=<clé> ----------
+   Le travail (même format que NEST213 : W, H, e, parts, shapes) est lu dans window.parent.FIG517[clé].
+   Les gestes de l'opérateur sont joués seuls : prise d'origine A (coin sud-ouest) puis B (coin sud-est), départ cycle,
+   écran des paramètres (buse conseillée par l'abaque), buse montée, source prête, découpe. Puis la découpe recommence. */
+if(/fig517/.test(location.hash)) (function(){
+  const key = (location.hash.match(/[&#]k=([\w-]+)/) || [])[1]; let job = null;
+  try { job = window.parent && window.parent !== window && window.parent.FIG517 ? window.parent.FIG517[key] : null; } catch(e){}
+  if(!job) try { job = JSON.parse(localStorage.getItem('ac_fig517_' + key) || 'null'); } catch(e){}
+  document.documentElement.classList.add('fig517');
+  const st = document.createElement('style'); st.textContent = `
+html.fig517,html.fig517 body{margin:0;height:100%;overflow:hidden}
+html.fig517 header,html.fig517 aside,html.fig517 .views,html.fig517 #pad345,html.fig517 #labels,html.fig517 .hint,html.fig517 [class*="a11"]{display:none!important}
+html.fig517 main{display:block!important;position:fixed!important;inset:0!important;margin:0!important;padding:0!important;grid-template-columns:none!important}
+html.fig517 #stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;margin:0!important;border:0!important;border-radius:0!important}
+html.fig517 #stage canvas{width:100%!important;height:100%!important;display:block}
+html.fig517 #hud{max-width:min(440px,70vw)!important;font-size:12px!important}
+html.fig517 #hud button,html.fig517 #hud-txt{display:none!important}
+html.fig517 #ecr345 .card{transform:scale(.82);transform-origin:top center}
+html.fig517 #hud{width:auto!important;min-width:180px!important;max-width:calc(100vw - 16px)!important;left:8px!important;right:auto!important;top:auto!important;bottom:8px!important;writing-mode:horizontal-tb!important}
+@media (max-width:520px){html.fig517 #hud{font-size:10.5px!important;padding:5px 8px!important}html.fig517 #hud-xy{display:none!important}html.fig517 #ecr345 .card{transform:scale(.6)}}`;
+  document.head.appendChild(st);
+  window.__simSpeed = 6;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const glisse = async (to, ms) => { const a = pos.slice(), n = Math.max(8, Math.round(ms/30)); for(let i = 1; i <= n; i++){ const u = i/n, e = u*u*(3 - 2*u); setAxes(a[0] + (to[0] - a[0])*e, a[1] + (to[1] - a[1])*e); xy345(); await wait(ms/n); } };
+  let tour = 0;
+  async function cycle(){
+    const t0 = ++tour;
+    simStart(); await wait(900); if(t0 !== tour) return;
+    const C0 = coins345(); await glisse(C0.SO, 1600); pressA345(); await wait(1000);
+    await glisse(coins345().SE, 1800); pressB345(); await wait(1000);
+    depart345(); await wait(2600); if(!O345 || !O345.J) return;
+    const J = O345.J, r = J.rows.find(x => x.k === J.rec); if(!r) return;
+    O345.buse = O345.choix = J.rec; O345.amp = r.A; O345.src = true; O345.def = false; O345.ecr = 'source'; ecran345(); await wait(1800);
+    lancer345();
+    while(simSteps && t0 === tour) await wait(500);
+    await wait(5000); if(t0 === tour) cycle();
+  }
+  const err = !job ? 'travail non reçu' : !okFmt356(+job.W, +job.H) ? `tôle ${job.W} × ${job.H} mm hors de la table` : setJob213(job);
+  const go = n => { if(typeof pending !== 'undefined' && pending > 0 && n < 80) return setTimeout(() => go(n + 1), 250); ready();
+    if(err){ hud.hidden = false; hudPh.textContent = 'Figure : ' + err + '.'; return; } cycle(); };
+  setTimeout(() => go(0), 500);
+  window.__fig517 = {cycle, job: () => job};
+})();
+
 window.__plasma345 = {etat: () => O345 && {st:O345.st, A:O345.A, B:O345.B, tm:O345.tm, buse:O345.buse, amp:O345.amp, src:O345.src, def:O345.def, ecr:O345.ecr, dry:DRY345}, pose: () => TR345 && Object.assign({}, TR345, coins345()),
   aller: (X, Y) => { setAxes(X, Y); xy345(); }, A: pressA345, B: pressB345, depart: depart345, abaque: abaque345, job: job345, ecran: () => ecr.hidden ? null : ecr.innerText, entrees: () => entrees351(CONTOURS).map(c => ({n:c.name, R:Math.round((c.lead || 0)*10)/10, p:c.pierce})),
   pas: (dt, n) => { for(let i = 0; i < (n || 1); i++) simUpdate(dt); return simSteps ? simSteps[simI] && simSteps[simI].label : hudPh.textContent; },

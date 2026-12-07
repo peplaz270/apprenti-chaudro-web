@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V516';
+const APP_VER = 'V517';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -47103,6 +47103,72 @@ AUDIT_ETAPES.push(au => function () {
     add(t === null || (/let KERF = 0\.0015;/.test(t) && /fig516/.test(t) && /if\(used \+ L \+ k > bar \+ 1e-9\) break/.test(t) && /window\.__off516/.test(t)), 'Page de la scie : mode figure monté (saignée de l\'appli, même règle de débit, pause hors écran)', t === null ? 'vérification en cours : relancer l\'audit dans quelques secondes' : '');
     if (t === null) L[L.length - 1].ok = false;
   } catch (e) { add(false, 'Contrôles V516', String(e)); }
+  return R;
+});
+
+/* ===== V517 : fabrication pas à pas d'une pièce d'alternance, sur les vraies machines 3D de l'atelier (modèle : Réducteur sur bride) =====
+   Pep (07/12/2026) : « montre la réalisation des pièces des différents projets sur les différentes machines » ; choix : gamme pas à pas
+   (puis film continu), modèle Réducteur sur bride, rendu « 3D réaliste en direct ».
+   Chaque étape suit une tâche d'atelier de la pièce et ouvre la maquette de la machine en mode figure, avec les vraies pièces :
+   plasma (programme V513, #nestfig&fig517&k=…, travail lu dans window.FIG517), scie (#fig516, tube DN50), montage 3D de la pièce (V478).
+   Les étapes dont la maquette n'est pas encore pilotable sont affichées « en préparation » (perçage, presse, rouleuse, soudage). */
+const V517N = 'V517';
+window.FIG517 = window.FIG517 || {};
+try { window.FIG517.rb2 = job513(RB513.t2); window.FIG517.rb6 = job513(RB513.t6); } catch (e) { }
+/* piquage DN50 : longueur débitée = plus longue génératrice de la selle (x1 − √(Rc² − ro²)), arrondie au mm supérieur */
+function pq517() { try { const g = P3D478.rb.parts.find(p => p.nom === 'Piquage DN50').g.items[0].g; return { d: 2 * g.ro, t: g.ro - g.ri, L: Math.ceil(g.x1 - Math.sqrt(g.Rc * g.Rc - g.ro * g.ro)), Lmax: g.x1 - Math.sqrt(g.Rc * g.Rc - g.ro * g.ro), Lmin: g.x1 - g.Rc }; } catch (e) { return null; } }
+const GAM517 = {
+  rb: () => { const q = pq517(), t2 = RB513.t2, t6 = RB513.t6; return [
+    { k: 'pl2', ab: `Plasma ${t2.e} mm`, task: 'bes', mac: 'Table plasma ThunderCut + Powermax85', tit: `Découpe plasma : tôle ${t2.W} × ${t2.H} × ${t2.e}`, src: 'machines/plasma/machine.html#nestfig&fig517&k=rb2',
+      txt: `${t2.parts.length} pièces dans la tôle de ${t2.e} mm (réducteur, viroles de transfert et d'éjection, deux demi-trémies), programme de l'appli (V513). L'opérateur prend l'origine sur la tôle (coin sud-ouest A, coin sud-est B), lit l'écran des paramètres, monte la buse conseillée par l'abaque, puis lance la découpe sous surveillance.` },
+    { k: 'pl6', ab: `Plasma ${t6.e} mm`, task: 'bes', mac: 'Table plasma ThunderCut + Powermax85', tit: `Découpe plasma : chute ${t6.W} × ${t6.H} × ${t6.e}`, src: 'machines/plasma/machine.html#nestfig&fig517&k=rb6',
+      txt: `Les deux brides en ${t6.e} mm : bride de raccordement 220 × 220 (ouverture 146) et bride DN50. Même prise d'origine ; l'abaque conseille une autre buse pour cette épaisseur.` },
+    q ? { k: 'sc', ab: 'Scie : tube DN50', task: 'pqg', mac: 'Scie à ruban FMB Calipso', tit: `Débit du piquage : tube DN50 Ø ${String(q.d).replace('.', ',')} × ${q.t}`, src: `machines/scie/machine.html#fig516&bar=${BAR97}&p=1x${q.L}&k=${SAI97}&prof=CHS&d=${q.d}&t=${q.t}`,
+      txt: `Tube du commerce, débité à ${q.L} mm : la plus longue génératrice de la coupe en selle mesure ${String(Math.round(q.Lmax * 10) / 10).replace('.', ',')} mm (la plus courte ${n184(q.Lmin)} mm, calculées sur la maquette 3D). La selle est ajustée ensuite, puis le tube est soudé sur la bride DN50 et sur la virole.` } : null,
+    { k: 'pe', ab: 'Perçage', task: 'tar', mac: 'Perceuse à colonne', tit: 'Bride : 8 trous percés et taraudés M12', prep: 1, txt: 'Maquette de la perceuse pas encore pilotée par la pièce : en préparation.' },
+    { k: 'pr', ab: 'Presse', task: 'cqt', mac: 'Presse plieuse Jean Perrot', tit: 'Croquage des deux demi-trémies (10 plis)', prep: 1, txt: 'La presse 3D ne sait pas encore plier une demi-trémie (plis non parallèles) : en préparation.' },
+    { k: 'ro', ab: 'Rouleuse', task: 'rou', mac: 'Rouleuse', tit: 'Roulage des viroles et du réducteur', prep: 1, txt: 'La rouleuse 3D roule pour l\'instant sa virole de démonstration : réglage par la pièce en préparation.' },
+    { k: 'so', ab: 'Soudage', task: 'trm', mac: 'Postes TIG et MAG', tit: 'Soudage des modules (141 et 135)', prep: 1, txt: 'Soudage animé sur les postes de l\'atelier : en préparation.' },
+    { k: 'mt', ab: 'Assemblage', task: 'ens', mac: 'Établi', tit: 'Assemblage des trois modules', p3d: 1, txt: 'Montage pas à pas par sous-ensembles, brides en dernier : la maquette de la pièce, plus bas dans cette page (« Montage »).' }
+  ].filter(Boolean); }
+};
+const ST517 = {};
+function tabsHtml517(id, L, cur) { return L.map((s, i) => `<button type="button" class="${s.k === cur ? 'on' : ''}${s.prep ? ' prep' : ''}" data-g517="${esc(id)}|${s.k}" aria-pressed="${s.k === cur}"><b>${i + 1}</b> ${esc(s.ab || s.tit)}</button>`).join(''); }
+function stepHtml517(id, s, P) {
+  const task = (P.parts || []).flatMap(x => x.k).find(k => k.id === s.task);
+  const view = s.src ? `<iframe loading="lazy" title="${esc(s.tit)} — ${esc(s.mac)} en 3D" src="${s.src}"></iframe>` : `<div class="gm517v">${s.p3d ? `<button type="button" class="btn" data-g517m="${esc(id)}">Aller au montage en 3D</button>` : '<span>Maquette en préparation</span>'}</div>`;
+  return `<div class="gm517s">${view}</div><div class="gm517x"><p class="gm517h"><b>${esc(s.tit)}</b> · ${esc(s.mac)}</p><p>${esc(s.txt)}</p>${task ? `<p class="gm517k">Tâche de la pièce : « ${esc(task.t)} »</p>` : ''}</div>`;
+}
+function blk517(P) {
+  const G = GAM517[P.id]; if (!G) return '';
+  const L = G(), cur = ST517[P.id] && L.some(s => s.k === ST517[P.id]) ? ST517[P.id] : L[0].k, s = L.find(x => x.k === cur);
+  return `<div class="blk gm517" data-gm517="${esc(P.id)}"><h3><span class="tt">La fabrication pas à pas, sur les machines de l'atelier</span></h3>` +
+    `<p class="gm517i">Chaque étape suit la gamme de la pièce : la vraie machine de l'atelier en 3D, avec les vraies pièces. Glisser sur la vue pour tourner, molette pour zoomer.</p>` +
+    `<div class="gm517t" role="tablist">${tabsHtml517(P.id, L, cur)}</div><div class="gm517c">${stepHtml517(P.id, s, P)}</div></div>`;
+}
+{ const _v517 = view418; view418 = function () { const h = _v517.apply(this, arguments); try { const P = pie418(S.p418) || PIE418[0], b = blk517(P); if (!b) return h; const i = h.indexOf('<div class="blk p3d478"'); return i >= 0 ? h.slice(0, i) + b + h.slice(i) : h + b; } catch (e) { return h; } }; }
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-g517]'); if (t) { e.preventDefault(); const [id, k] = t.dataset.g517.split('|'), box = t.closest('.gm517'), P = pie418(id), L = GAM517[id] ? GAM517[id]() : []; const s = L.find(x => x.k === k); if (!box || !P || !s) return;
+    ST517[id] = k; box.querySelector('.gm517t').innerHTML = tabsHtml517(id, L, k); box.querySelector('.gm517c').innerHTML = stepHtml517(id, s, P); return; }
+  const m = e.target.closest && e.target.closest('[data-g517m]'); if (m) { e.preventDefault(); const b = document.querySelector('.p3d478'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+}, true);
+{ const s = document.createElement('style'); s.id = 'st517'; s.textContent = '.gm517t{display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0}.gm517t button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:.3rem .7rem;font-size:.86rem;cursor:pointer}.gm517t button b{display:inline-grid;place-items:center;width:1.3rem;height:1.3rem;border-radius:50%;background:var(--ink);color:var(--paper);font-size:.75rem;margin-right:.25rem}.gm517t button.on{background:var(--ink);color:var(--paper)}.gm517t button.on b{background:var(--paper);color:var(--ink)}.gm517t button.prep{opacity:.55}.gm517s iframe,.gm517v{display:block;width:100%;aspect-ratio:16/10;border:0;border-radius:10px;background:#b9bcbd}.gm517v{display:grid;place-items:center;color:#2b2f33;font-weight:600}.gm517x p{margin:.35rem 0}.gm517h{font-size:1rem}.gm517k{color:var(--mute);font-size:.88rem}.gm517i{color:var(--mute);font-size:.9rem}@media (max-width:560px){.gm517s iframe,.gm517v{aspect-ratio:4/3}}'; document.head.appendChild(s); }
+window.V517 = { GAM517, blk517, pq517 };
+
+CHG94.unshift([V517N, '07/12/2026', 'Fabrication pas à pas du Réducteur sur bride, sur les vraies machines 3D', [
+  ['Page de la pièce « Réducteur sur bride » : nouveau bloc « La fabrication pas à pas » ; les étapes suivent la gamme (tâches d\'atelier) : découpe plasma de la tôle de 2 mm et des brides de 6 mm (vrai programme, prise d\'origine A / B, buse de l\'abaque), débit du piquage DN50 à la scie, montage des modules.', 'Pièces d\'alternance › Première › Réducteur sur bride › « La fabrication pas à pas »', ['parcours']],
+  ['Perçage, croquage à la presse, roulage et soudage sont affichés « en préparation » : leurs maquettes ne sont pas encore pilotées par la pièce.', null, null]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), add = (ok, lib, det) => (Array.isArray(R) ? R : R.res || []).push({ grp: 'Version 517', ok: !!ok, lib, det: det || '' });
+  try {
+    const q = pq517(); add(q && q.d === 60.3 && q.t === 2 && q.L >= q.Lmax && q.L - q.Lmax < 1, 'Piquage DN50 : longueur de débit tirée de la maquette 3D', q ? `${q.L} mm (génératrices ${q.Lmin.toFixed(1)} à ${q.Lmax.toFixed(1)})` : '');
+    add(window.FIG517.rb2 && window.FIG517.rb2.shapes.length === RB513.t2.parts.length && window.FIG517.rb6 && window.FIG517.rb6.e === 6, 'Plasma : les deux tôles du programme V513 sont prêtes pour la figure');
+    const P = pie418('rb'), L = GAM517.rb(), tasks = P.parts.flatMap(x => x.k).map(k => k.id);
+    add(L.every(s => tasks.includes(s.task)), 'Chaque étape renvoie à une tâche d\'atelier de la pièce', L.map(s => s.task).join(', '));
+    const k0 = ST517.rb; let h = ''; try { delete ST517.rb; h = blk517(P); } finally { if (k0) ST517.rb = k0; }
+    add(/machines\/plasma\/machine\.html#nestfig&fig517&k=rb2/.test(h) && /data-g517="rb\|sc"/.test(h), 'Bloc « fabrication pas à pas » du Réducteur : plasma affiché, onglet scie présent');
+  } catch (e) { add(false, 'Contrôles V517', String(e)); }
   return R;
 });
 
