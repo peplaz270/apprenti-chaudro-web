@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V503';
+const APP_VER = 'V504';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -45922,6 +45922,71 @@ AUDIT_ETAPES.push(au => function () {
     const k = 264 * 160 / (Math.PI * 60 * 60); ok('Support tenseur : Fonctionnement, entrée par le trou Ø 120 de la flasque support tenseur, sortie 264 × 160 = ' + F2(k, 1) + ' fois l\'entrée', Math.abs(k - 3.7) < 0.05 && FN491.st.text(2).includes(F2(k, 1) + ' fois') && FN491.st.text(2).includes('Ø 120 de la flasque support tenseur'));
     const G = build478('st'); ok('Support tenseur : la maquette se construit avec ses 7 repères', G && G.children.length === P3D478.st.parts.length && P3D478.st.parts.length === 7);
   } catch (e) { ok('Version 503 : exception', false, String(e)); }
+  return R0;
+});
+
+/* ===== V504 : Support tenseur évacuation, le tenseur (SE 200) à la forme du plan (Pep, 07/12/2026 : « Go » sur la forme des flasques) =====
+   Plans « Tenseur SE200 » (folio 5/7) et « Éléments du SE 200 » (folios 6 et 7/7) ; « Évacuateur SE100 » (folio 2/7 : 260 × 150 intérieur).
+   - Flasques rep. 201 (arrière, z 0) et 202 (avant, z 150) pliées en U : face à dessus R 128 posée sur un rectangle de 260 (2 de plus de chaque
+     côté que l'arc, comme sur le développé), 200 de haut sous l'axe (bas à 429 − 200 = 229 : le tenseur entre de 18 dans l'évacuateur),
+     deux ailes de 75 (profils identiques) : les ailes de 201 et de 202 se rejoignent au milieu de la profondeur de 150 (soudure 141).
+     La V486 dessinait des faces de 264 posées sur l'évacuateur (bas à 247) et une enveloppe qui faisait aussi les côtés.
+   - Enveloppe supérieure rep. 203 : demi-virole R 128 intérieur, 146 de large, entre les deux flasques.
+   - Supports de fixation rep. 204 (3 mm) : cornière 44 × 79, 100 de long, l'aile de 44 rivetée sur l'aile de la flasque, l'aile de 79 à 126 du bas
+     (74 sous l'axe), 2 trous Ø 12 à 54 de la paroi (entraxe 368 d'un support à l'autre), entraxe 50.
+   Trous de la V503 inchangés ; rivets Ø 4,2 non dessinés. Tôles dessinées sans épaisseur : la face de la flasque 202 est posée à z 149,5 (0,5 en retrait)
+   pour ne pas se confondre avec l'avant de l'évacuateur sur les 18 de recouvrement ; l'enveloppe est dessinée à son rayon intérieur R 128, sur l'arc des flasques, et d'une face à l'autre (146 + 2 × 2 d'épaisseur des flasques). */
+const TS504 = { yA: 429, R: 128, Re: 130, W: 260, yb: 229, ail: 75, D: 150, zA: 149.5, env: 146, pat: { y: 355, h: 44, L: 79, l: 100, ep: 3, tr: 54, e: 50, r: 6 } };
+function face504(c0) {                                           // contour d'une face de flasque (repère : X largeur, Y hauteur)
+  const T = TS504, a = []; for (let i = 0; i <= 32; i++) { const t = Math.PI * i / 32; a.push([T.R * Math.cos(t), T.yA + T.R * Math.sin(t)]); }
+  return [[-T.W / 2, T.yb], [T.W / 2, T.yb], [T.W / 2, T.yA], ...a, [-T.W / 2, T.yA]];
+}
+(() => {
+  const P = P3D478.st; if (!P || P.v504) return; P.v504 = 1; const T = TS504, part = n => P.parts.find(x => x.nom === n);
+  const f = part('Tenseur : faces avant et arrière');
+  if (f) {
+    const [f201, f202] = f.g.items, ail = (x, z0) => ({ g: { t: 'pl3', ax: 'zy', c0: x, pts: [[z0, T.yb], [z0 + T.ail, T.yb], [z0 + T.ail, T.yA], [z0, T.yA]] } });
+    f201.g.pts = face504(); f202.g.pts = face504(); f202.g.c0 = T.zA;
+    f.g.items = [f201, f202, ail(-T.W / 2, 0), ail(T.W / 2, 0), ail(-T.W / 2, T.D - T.ail), ail(T.W / 2, T.D - T.ail)];
+    f.role = 'Deux flasques pliées en U (face à dessus R 128 et deux ailes de 75), dont les ailes se rejoignent au milieu : elles font les côtés du tenseur et entrent de 18 dans l\'évacuateur. À l\'arrière, la flasque sortie produit (rep. 201) : trou Ø 40 à l\'axe du tenseur, 6 trous Ø 18 sur R 80 et fenêtre 180 × 60 en bas. À l\'avant, côté sortie, la flasque support tenseur (rep. 202) : un trou Ø 120 à l\'axe.';
+  }
+  const e = part('Tenseur : enveloppe');
+  if (e) {
+    const a = []; for (let i = 0; i <= 32; i++) { const t = Math.PI * i / 32; a.push([T.R * Math.cos(t), T.yA + T.R * Math.sin(t)]); }
+    e.g.items = [{ g: { t: 'band', ax: 'z', pts: a, w: T.zA }, at: [0, 0, T.zA / 2] }];
+    e.role = 'Demi-virole roulée R 128 intérieur, 146 de large : le dessus du tenseur, posée entre les deux flasques et soudée par points sur leur arc.';
+  }
+  const p = part('Tenseur : pattes de fixation (2)');
+  if (p) {
+    const Q = T.pat, it = [];
+    [-1, 1].forEach(sg => {
+      const x0 = T.W / 2, x1 = x0 + Q.L, xt = x0 + Q.tr;
+      it.push({ g: { t: 'sht', pts: [[sg * x0, -Q.l / 2], [sg * x1, -Q.l / 2], [sg * x1, Q.l / 2], [sg * x0, Q.l / 2]], holes: [[sg * xt, -Q.e / 2, Q.r], [sg * xt, Q.e / 2, Q.r]], ep: Q.ep }, at: [0, Q.y, T.D / 2] });
+      it.push(box486(Q.ep, Q.h - Q.ep, Q.l, sg * (x0 + Q.ep / 2), Q.y + Q.ep + (Q.h - Q.ep) / 2, T.D / 2));
+    });
+    p.g.items = it;
+    p.role = 'Deux supports en cornière de 3 mm (ailes 44 et 79, 100 de long) rivetés sur les ailes des flasques ; chacun percé de 2 trous Ø 12 (entraxe 50, à 54 de la paroi, 368 d\'un support à l\'autre) pour fixer le support sur la machine.';
+  }
+})();
+window.V504 = { TS504, face504 };
+
+CHG94.unshift(['V504', '07/12/2026', 'Support tenseur : le tenseur à la forme du plan', [
+  ['Dans la 3D du Support tenseur évacuation, le tenseur suit le plan : flasques pliées en U de 260 (dessus R 128, ailes de 75 qui font les côtés), bas des flasques à 200 sous l\'axe pour entrer de 18 dans l\'évacuateur, enveloppe supérieure R 128 de 146 entre les flasques, supports de fixation en cornière 44 × 79 avec leurs trous Ø 12 (entraxe 368).', 'Pièces d\'alternance › Première › Support tenseur évacuation › La pièce en 3D : vue normale, éclaté et montage.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au().filter(x => !(x.grp === 'Version 486' && /Support tenseur : 7 repères/.test(x.lib)) && !(x.grp === 'Version 503' && /rep\. 202, avant, z 150/.test(x.lib))), ok = (lib, c, det) => R0.push({ grp: 'Version 504', lib, ok: !!c, det: det || '' });
+  try {
+    const T = TS504, part = n => P3D478.st.parts.find(x => x.nom === n), f = part('Tenseur : faces avant et arrière'), it = f.g.items;
+    const xs = it[0].g.pts.map(q => q[0]), ys = it[0].g.pts.map(q => q[1]);
+    ok('Support tenseur : faces des flasques de 260, bas à 429 − 200 = 229, dessus R 128 à l\'axe', Math.max(...xs) - Math.min(...xs) === 260 && Math.min(...ys) === 229 && Math.abs(Math.max(...ys) - 557) < 1e-9 && it[1].g.pts.length === it[0].g.pts.length, `${Math.max(...xs) - Math.min(...xs)} ; ${Math.min(...ys)} → ${F2(Math.max(...ys), 1)}`);
+    const ails = it.slice(2); ok('Support tenseur : 4 ailes de 75 × 200 (2 par flasque) aux côtés x ± 130, qui se rejoignent à z 75', ails.length === 4 && ails.every(a => Math.abs(Math.abs(a.g.c0) - 130) < 1e-9 && a.g.pts[1][0] - a.g.pts[0][0] === 75 && a.g.pts[2][1] - a.g.pts[1][1] === 200) && ails.filter(a => a.g.pts[1][0] === 75).length === 2 && ails.filter(a => a.g.pts[0][0] === 75).length === 2);
+    ok('Support tenseur : trous de la V503 gardés (rep. 201 à z 0 : 7 trous et la fenêtre ; rep. 202 à z 149,5 : un seul Ø 120 à l\'axe)', it[0].g.c0 === 0 && it[0].g.holes.length === 7 && it[0].g.rh.length === 1 && it[1].g.c0 === 149.5 && it[1].g.holes.length === 1 && it[1].g.holes[0][2] * 2 === 120 && it[1].g.holes[0][1] === 429 && !it[1].g.rh);
+    const e = part('Tenseur : enveloppe').g.items[0].g; ok('Support tenseur : enveloppe supérieure dessinée à R 128 intérieur (sur l\'arc des flasques), 146 + 2 × 2 d\'une face à l\'autre', e.w === T.zA && T.env + 2 * 2 === T.D && e.pts.every(([x, y]) => Math.abs(Math.hypot(x, y - 429) - 128) < 1e-9 && y >= 429 - 1e-9));
+    const pt = part('Tenseur : pattes de fixation (2)').g.items, hs = pt.filter(q => q.g.t === 'sht').flatMap(q => q.g.holes);
+    ok('Support tenseur : supports de fixation, trous Ø 12 à 54 de la paroi (entraxe 368), entraxe 50, aile de 79 à 126 du bas', hs.length === 4 && hs.every(([x, z, r]) => Math.abs(Math.abs(x) - 184) < 1e-9 && Math.abs(Math.abs(z) - 25) < 1e-9 && r * 2 === 12) && pt.filter(q => q.g.t === 'sht').every(q => q.at[1] - 229 === 126));
+    const G = build478('st'), s = new THREE.Box3().setFromObject(G);
+    ok('Support tenseur : maquette de 7 repères, dessus à 429 + 128, sortie à 234 (cadre 237), supports à 209 de l\'axe', G.children.length === 7 && Math.abs(s.max.y - 557) < 1 && Math.abs(s.max.z - 237) < 1 && Math.abs(s.max.x - 209) < 1, `${F2(s.max.y, 1)} ; z ${F2(s.max.z, 1)} ; x ${F2(s.max.x, 1)}`);
+  } catch (e) { ok('Version 504 : exception', false, String(e)); }
   return R0;
 });
 
