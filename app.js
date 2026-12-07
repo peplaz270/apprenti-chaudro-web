@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V509';
+const APP_VER = 'V510';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -46376,6 +46376,140 @@ AUDIT_ETAPES.push(au => function () {
     ok('Corrigés relus : 375,0 (enveloppe externe), 6° (Plancha), 145 (Support), selle R 80 (Raccordement), plus de « à vérifier sur le plan » sur ces 4 réponses', /375,0/.test(COR508.st[3]) && /6°/.test(COR508.pl[4]) && /145/.test(COR508.so[0]) && /R 80/.test(COR508.rt[4]) && ![COR508.st[3], COR508.pl[4], COR508.so[0], COR508.rt[4]].some(s => /à vérifier sur/.test(s)));
     const G = build478('rb'); ok('Réducteur : maquette 3D toujours construite', G && G.children.length > 0);
   } catch (e) { ok('Version 509 : exception', false, String(e && e.stack || e).slice(0, 300)); }
+  return R0;
+});
+
+/* ===== V510 : dossier de chaque pièce de Première dans l'appli : plans page par page + ZIP (Pep, 07/12/2026) =====
+   « Rajoute toutes les ressources associées à ces pièces pour que je puisse les exploiter avec les apprentis » ; choix : lecture dans l'appli
+   ET téléchargement ; barème du Réducteur en mode Formateur. Sources : ressources-pieces (rien d'autre sur le Drive ni dans
+   ressources-sujet examen pour ces pièces). Pages rendues par scripts/render510.ps1 (JPEG 2000 px, case « Auteur » des cartouches masquée :
+   jamais de nom de formateur), rangées par scripts/build510.py dans img/pie510/<id>.json = { docs:[{t, n}], pages:[[w, h, base64]],
+   prog:[[nom, base64]], prof:[[nom, base64]] } (un fichier par pièce : l'appli est limitée à 511 fichiers).
+   Page de la pièce : bloc « Dossier de la pièce » avant « Votre mission » ; visionneuse #pv510 (◀ ▶, zoom, clavier) ;
+   ZIP par zip22 : un PDF par document (pdfLib, A3 paysage ou A4 portrait), programmes plasma, LISEZMOI, + barème en mode Formateur.
+   Ressources reliées (RES421) : lignes « Plans PDF », « PDF de la mise en tôle », « Fichiers .gal / .iso » → lien { fi: 1, d510 } (chip421 enveloppée). */
+const DIR510 = 'img/pie510/', L510 = ['et', 'rt', 'so', 'rb', 'tc', 'pl', 'st'];
+const DOC510 = { et: [4, 1], rt: [5], so: [5, 2], rb: [5], tc: [19], pl: [10], st: [7] };          // pages par document (contrôlé contre le fichier)
+const TIT510 = { et: ['Plans de l\'évacuation transformée : ensemble, transformation, coude, bride et cadre', 'Transformation : ordre et angles de pliage'], rt: ['Plans du raccordement de transfert'], so: ['Plans du support d\'outillage', 'Mise en tôle PL-SOR-Ep1.5mm'], rb: ['Plans du réducteur sur bride (WS-2025)'], tc: ['Dossier Thème Conduit 2023 : plans et feuilles d\'exercices'], pl: ['Plans de la plancha'], st: ['Plans du support tenseur évacuation'] };
+const RES510 = { et: { pla: 0, pdp: 1, gal: 'prog' }, rt: { pla: 0 }, so: { pla: 0, mtl: 1, prg: 'prog' }, rb: { pla: 0 }, tc: { pla: 0 }, pl: { pla: 0 }, st: { pla: 0 } };
+const PROG510 = { et: ['MT-ET-Ep 1.5mm coude.gal', 'MT-ET-Ep1.5mm Tansfo.gal', 'MT-ET-Ep 6mm.gal'], so: ['PL-SOR-Ep1.5mm.iso', 'PL-SOR-Ep1.5mm.gal'] };
+const G510 = { J: {}, busy: false, cap: null, v: null, chk: null };
+async function load510(id) {
+  if (G510.J[id]) return G510.J[id];
+  const r = await fetch(DIR510 + id + '.json'); if (!r.ok) throw new Error('dossier introuvable (' + r.status + ')');
+  return (G510.J[id] = await r.json());
+}
+const docOf510 = (J, d) => { let a = 0; for (let i = 0; i < d; i++) a += J.docs[i].n; return [a, a + J.docs[d].n]; };
+function blk510(P) {
+  const id = P.id, nd = DOC510[id], pr = PROG510[id] || [];
+  const docs = nd.map((n, d) => `<li style="margin:0 0 6px"><button type="button" class="btn sm" data-a510="voir" data-p="${id}" data-d="${d}">Voir</button> <b>${esc(TIT510[id][d])}</b> <small>(${n} page${n > 1 ? 's' : ''})</small></li>`).join('');
+  return `<div class="blk d510" data-p510="${id}"><h3><span class="tt">Dossier de la pièce</span><span class="sub">plans et programmes de l'atelier</span></h3><ul style="margin:10px 14px 6px 30px">${docs}</ul>${pr.length ? `<p style="margin:4px 14px"><b>Programmes plasma</b> (dans le ZIP) : ${pr.map(esc).join(', ')}.</p>` : ''}<div class="row" style="margin:8px 14px"><button type="button" class="btn pri" data-a510="zip" data-p="${id}">Télécharger le dossier (ZIP)</button>${teach417() && id === 'rb' ? ' <small>En mode Formateur, le ZIP contient aussi le barème d\'évaluation 2023-2024.</small>' : ''}</div><p class="hint" style="margin:4px 14px 12px">Plans de l'atelier, nom d'auteur masqué dans les cartouches. Le ZIP contient un PDF par document${pr.length ? ', les programmes plasma' : ''} et un fichier LISEZMOI.</p></div>`;
+}
+{ const _v510 = view418; view418 = function () {
+  const h = _v510.apply(this, arguments), P = pie418(S.p418); if (!P || !L510.includes(P.id) || /pas encore ouverte/.test(h)) return h;
+  const m = '<div class="blk"><h3><span class="tt">Votre mission</span></h3>'; if (!h.includes(m)) return h + blk510(P);
+  return h.replace(m, blk510(P) + m);
+}; }
+/* visionneuse */
+function css510() {
+  if (document.getElementById('css510')) return;
+  const s = document.createElement('style'); s.id = 'css510';
+  s.textContent = '#pv510{position:fixed;inset:0;z-index:1500;background:#1d2228;display:flex;flex-direction:column}#pv510 .b510{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:#0f1317;color:#fff}#pv510 .b510 .tt{flex:1 1 200px;font-weight:600;min-width:0}#pv510 .b510 button{min-width:40px;min-height:36px;background:#2d353d;color:#fff;border:1px solid #6b7884;border-radius:6px;font-size:16px}#pv510 .b510 button:focus-visible{outline:2px solid #01A3DD}#pv510 .s510{flex:1;overflow:auto;text-align:center;-webkit-overflow-scrolling:touch}#pv510 img{display:block;margin:0 auto;background:#fff;max-width:none}';
+  document.head.appendChild(s);
+}
+function show510() {
+  const V = G510.v, w = document.getElementById('pv510'); if (!V || !w) return;
+  const [a, b] = docOf510(V.J, V.d), k = V.k, pg = V.J.pages[a + k], img = w.querySelector('img');
+  img.src = 'data:image/jpeg;base64,' + pg[2]; img.style.width = V.z + '%'; img.alt = V.J.docs[V.d].t + ', page ' + (k + 1);
+  w.querySelector('.n510').textContent = (k + 1) + ' / ' + (b - a); w.querySelector('.z510').textContent = V.z + ' %';
+}
+async function open510(id, d) {
+  css510(); let J; try { J = await load510(id); } catch (e) { toast('Plans impossibles à charger : ' + e.message); return; }
+  G510.v = { J, d, k: 0, z: 100 }; close510(true);
+  const w = document.createElement('div'); w.id = 'pv510'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', J.docs[d].t);
+  w.innerHTML = `<div class="b510"><span class="tt">${esc(J.docs[d].t)}</span><button type="button" class="btn sm" data-a510="prev" aria-label="Page précédente">◀</button><span class="n510"></span><button type="button" class="btn sm" data-a510="next" aria-label="Page suivante">▶</button><button type="button" class="btn sm" data-a510="zm" aria-label="Réduire">−</button><span class="z510"></span><button type="button" class="btn sm" data-a510="zp" aria-label="Agrandir">+</button><button type="button" class="btn sm" data-a510="close" aria-label="Fermer">✕</button></div><div class="s510"><img></div>`;
+  document.body.appendChild(w); show510(); w.querySelector('[data-a510="close"]').focus();
+}
+function close510(keep) { const w = document.getElementById('pv510'); if (w) w.remove(); if (!keep) G510.v = null; }
+function move510(s) { const V = G510.v; if (!V) return; const [a, b] = docOf510(V.J, V.d); V.k = Math.max(0, Math.min(b - a - 1, V.k + s)); show510(); const sc = document.querySelector('#pv510 .s510'); if (sc) sc.scrollTop = 0; }
+function zoom510(s) { const V = G510.v; if (!V) return; V.z = Math.max(50, Math.min(400, V.z + s * 25)); show510(); }
+/* dossier ZIP */
+const u8b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function pdf510(J, d) {
+  const JP = await pdfLib(), [a, b] = docOf510(J, d); let pdf = null;
+  for (let i = a; i < b; i++) {
+    const [w, h, s] = J.pages[i], land = w >= h, fmt = land ? 'a3' : 'a4', o = land ? 'landscape' : 'portrait';
+    if (!pdf) pdf = new JP({ orientation: o, unit: 'mm', format: fmt, compress: true }); else pdf.addPage(fmt, o);
+    const W = land ? 420 : 210, H = land ? 297 : 297, k = Math.min((W - 10) / w, (H - 10) / h);
+    pdf.addImage(u8b64(s), 'JPEG', (W - w * k) / 2, (H - h * k) / 2, w * k, h * k, 'p' + i, 'FAST');
+  }
+  try { pdf.setProperties({ title: J.docs[d].t, creator: 'L\'Apprenti Chaudro ' + APP_VER }); } catch (e) { }
+  return new Uint8Array(pdf.output('arraybuffer'));
+}
+const pdfName510 = (J, d) => String(d + 1).padStart(2, '0') + '_' + J.docs[d].t.replace(/[«»:()]/g, '').replace(/[^\w\-éèêàâôîûç' ]/gi, '').trim().replace(/\s+/g, '_').slice(0, 60) + '.pdf';
+function readme510(P, J, prof) {
+  const L = [`L'Apprenti Chaudro ${APP_VER} — Pièce d'alternance de Première : ${P.titre}`, '', 'Contenu :'];
+  J.docs.forEach((x, d) => L.push(`- ${pdfName510(J, d)} : ${x.t} (${x.n} page${x.n > 1 ? 's' : ''}).`));
+  if (J.prog.length) L.push('- Programmes_plasma : ' + J.prog.map(p => p[0]).join(', ') + ' (à charger sur le banc de découpe, sous surveillance).');
+  if (prof) L.push('- Formateur : ' + J.prof.map(p => p[0]).join(', ') + ' (ne pas distribuer aux apprentis).');
+  L.push('', 'Plans de l\'atelier ; la case « Auteur » des cartouches est masquée.', 'La pièce se fait en binôme (rôles A et B) : voir la page de la pièce dans l\'application.');
+  return L.join('\r\n') + '\r\n';
+}
+async function zip510(P) {
+  const J = await load510(P.id), prof = teach417() && J.prof.length > 0, F = { 'LISEZMOI.txt': readme510(P, J, prof) };
+  for (let d = 0; d < J.docs.length; d++) F[pdfName510(J, d)] = await pdf510(J, d);
+  J.prog.forEach(p => { F['Programmes_plasma/' + p[0]] = u8b64(p[1]); });
+  if (prof) J.prof.forEach(p => { F['Formateur/' + p[0]] = u8b64(p[1]); });
+  return { blob: zip22(F), files: Object.keys(F) };
+}
+async function dl510(id) {
+  const P = pie418(id); if (!P) return;
+  if (G510.busy) { toast('Un dossier est déjà en préparation…'); return; }
+  const fn = 'Dossier_' + P.titre.replace(/[^\wéèêàâôîûç]+/gi, '_').replace(/_+$/, '') + (teach417() && id === 'rb' ? '_formateur' : '') + '.zip';
+  G510.busy = true; const t0 = Date.now(); toast('Préparation du dossier « ' + fn + ' »…');
+  try {
+    const { blob, files } = await zip510(P); G510.last = { name: fn, size: blob.size, files };
+    if (G510.cap) { G510.cap.push({ name: fn, blob, files }); return; }
+    if (Date.now() - t0 > 3500 && !dlOff85()) { G279.blob = blob; G279.name = fn; dlg85('Votre dossier est prêt', `<p><b>${esc(fn)}</b> — ${(blob.size / 1048576).toFixed(1).replace('.', ',')} Mo : plans en PDF${files.some(f => /^Programmes/.test(f)) ? ' et programmes plasma' : ''}.</p><div class="row85"><button type="button" class="btn pri" data-a279="save">Enregistrer le dossier</button></div>`); }
+    else await exportFile(fn, blob);
+  } catch (e) { toast('Dossier impossible : ' + (e && e.message || e)); }
+  finally { G510.busy = false; }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-a510]'); if (!b) return; const a = b.dataset.a510;
+  if (a === 'voir') open510(b.dataset.p, +b.dataset.d || 0);
+  else if (a === 'zip') dl510(b.dataset.p);
+  else if (a === 'prev') move510(-1); else if (a === 'next') move510(1);
+  else if (a === 'zm') zoom510(-1); else if (a === 'zp') zoom510(1);
+  else if (a === 'close') close510();
+});
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('pv510')) return;
+  if (e.key === 'Escape') { close510(); e.preventDefault(); } else if (e.key === 'ArrowRight') { move510(1); e.preventDefault(); } else if (e.key === 'ArrowLeft') { move510(-1); e.preventDefault(); }
+}, true);
+/* ressources reliées : « Plans PDF », « PDF de la mise en tôle », programmes */
+chip421 = (c0 => function (l) {
+  if (l && l.d510) { const [id, d] = l.d510; return d === 'prog' ? `<button type="button" class="chipb" data-a510="zip" data-p="${id}" title="Dossier de la pièce (ZIP)">💾 Programmes plasma (ZIP)</button>` : `<button type="button" class="chipb" data-a510="voir" data-p="${id}" data-d="${d}" title="Plans de la pièce">📐 ${d ? 'Document ' + (d + 1) : 'Plans'} (voir)</button>`; }
+  return c0.apply(this, arguments);
+})(chip421);
+const LOG510 = [];
+(() => { Object.keys(RES510).forEach(id => { const R = RES421[id] || []; Object.keys(RES510[id]).forEach(k => { const r = R.find(x => x[0] === k); LOG510.push([id + ' ' + k, !!r]); if (r) { r[4] = [{ fi: 1, d510: [id, RES510[id][k]] }].concat(r[4]); r[5] = ''; } }); }); })();
+window.V510 = { L510, DOC510, G510, load510, zip510, blk510, open510, close510 };
+
+CHG94.unshift(['V510', '07/12/2026', 'Pièces de Première : le dossier de chaque pièce dans l\'appli', [
+  ['La page de chaque pièce de Première commence par « Dossier de la pièce » : les plans de l\'atelier se lisent page par page (◀ ▶, zoom), et « Télécharger le dossier (ZIP) » donne un PDF par document, les programmes plasma (Évacuation, Support d\'outillage) et un LISEZMOI. Le nom d\'auteur est masqué dans les cartouches. En mode Formateur, le ZIP du Réducteur contient aussi le barème d\'évaluation 2023-2024.', 'Pièces d\'alternance › Première › une pièce › « Dossier de la pièce » : voir les plans, télécharger le ZIP.', ['parcours']],
+  ['Dans « Ressources du projet », les lignes « Plans PDF », « PDF de la mise en tôle » et « programmes plasma » ne sont plus « à fournir » : elles ouvrent les plans ou le dossier.', null, ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 510', lib, ok: !!c, det: det || '' });
+  try {
+    ok('Ressources des pièces de Première reliées aux plans et programmes (plus « à fournir »)', LOG510.length === 11 &&LOG510.every(x => x[1]) && Object.keys(RES510).every(id => Object.keys(RES510[id]).every(k => { const r = RES421[id].find(x => x[0] === k); return r && !r[5] && r[4][0].d510 && r[4][0].fi; })), LOG510.filter(x => !x[1]).map(x => x[0]).join(' '));
+    ok('Puce de ressource : bouton « Plans (voir) » et « Programmes plasma (ZIP) »', /data-a510="voir"/.test(chip421({ fi: 1, d510: ['rt', 0] })) && /data-a510="zip"/.test(chip421({ fi: 1, d510: ['so', 'prog'] })) && /Fiche du dossier/.test(chip421({ fi: 1 })));
+    const p0 = S.p418; const hv = L510.map(id => { S.p418 = id; return view418(); }); S.p418 = p0;
+    ok('Page des 7 pièces : bloc « Dossier de la pièce » avant « Votre mission », un bouton « Voir » par document', hv.every((h, i) => { const j = h.indexOf('class="blk d510"'), k = h.indexOf('<span class="tt">Votre mission</span>'); return j > 0 && k > j && (h.match(/data-a510="voir"/g) || []).length >= DOC510[L510[i]].length; }));
+    if (!G510.chk) { G510.chk = 'run'; Promise.all(L510.map(id => fetch(DIR510 + id + '.json').then(r => r.ok ? r.json() : null).catch(() => null))).then(A => { G510.chk = A.map((J, i) => !!J && J.v === 510 && J.docs.map(d => d.n).join() === DOC510[L510[i]].join() && J.docs.every((d, k) => d.t === TIT510[L510[i]][k]) &&J.pages.length === DOC510[L510[i]].reduce((s, n) => s + n, 0) && J.prog.map(p => p[0]).join() === (PROG510[L510[i]] || []).join() && J.pages.every(p => p[2].startsWith('/9j/'))); }); }
+    ok('Fichiers img/pie510 : pages (JPEG) et programmes conformes au sommaire', Array.isArray(G510.chk) && G510.chk.every(Boolean), Array.isArray(G510.chk) ? L510.filter((id, i) => !G510.chk[i]).join(' ') : 'vérification en cours : relancer l\'audit dans quelques secondes');
+  } catch (e) { ok('Version 510 : exception', false, String(e && e.stack || e).slice(0, 300)); }
   return R0;
 });
 
