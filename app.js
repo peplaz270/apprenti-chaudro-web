@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V511';
+const APP_VER = 'V513';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -46609,6 +46609,184 @@ AUDIT_ETAPES.push(au => function () {
     ok('Liste de besoins : nomenclature de la maquette (repères)', P3D478.rb.parts.every(p => doc511('bes', 'rb').includes(esc(String(p.nom).replace(/\s*\(\d+\)$/, '')))));
     ok('Bloc « Dossier de la pièce » : boutons des fiches à imprimer', /data-a511="conf"/.test(blk510(pie418('st'))) && /data-a511="m_rivet"/.test(blk510(pie418('st'))));
   } catch (e) { ok('Version 511 : exception', false, String(e && e.stack || e).slice(0, 300)); }
+  return R0;
+});
+
+/* ===== V512 : tutoriels TopSolid reliés aux pièces de Première (Pep, 07/12/2026 : « ressources-tuto ts ») =====
+   37 vidéos « Tuto TS - 1 » (projet Intersection 1 : volume, assemblage, mise en plan, tôlerie, mise en tôle, fiches de débit) : trop lourdes pour
+   l'appli (16 à 450 Mo) ; elles sont sur le Drive de Pep (dossier « Tuto TS - 1 », 1oVD6WFH-_Wz34q_zVBYAuV3fBfvOuiTC) : liens directs.
+   Le dossier doit être partagé « tous les utilisateurs disposant du lien » pour que les apprentis les ouvrent (décision de Pep).
+   Les manuels TopSolid Steel (éditeur) et le document « Bloc d'étau » restent hors de l'appli publique. */
+const TUTF512 = '1oVD6WFH-_Wz34q_zVBYAuV3fBfvOuiTC';
+const TUT512 = [['01', 'Intersection', '19_uoMUyk5ZZwK_o6S2PsIqEvsdlFkMhA'], ['02', 'Corps : volume', '1MP6elUFkB5g1yG_rsAaEuP0COM1LYk3B'], ['03', 'Axes sur le corps', '1jgCzCBZ7NmDE2QoB_WqIdEGIsDkQJi7q'], ['04', 'Piquage 140', '1-mfid-wf8SsOOnSJBPnb4Eawt3JNemdj'], ['05', 'Couvercle 198', '1aavLTgo5rKncBtnOuybvMPEA5k6WB0od'], ['06', 'Embase 6 mm', '1IXO71X9eKOsmv2TGGpdMddGpqHmx1Ahy'], ['07', 'Support Pla-Sig', '1sVDy-M0VkMiJxNx9vjfyqC4l5fVFw9K_'],
+  ['08', 'Créer un assemblage', '1YUOcrKQNw-uHkzw4b5v8ls-E-pdPTYYK'], ['09', 'Assemblage piquage - corps', '1RAMsMEhksmOxZjqCfEIGHSmQNo6QnAtS'], ['10', 'Modifier le piquage pour l\'assemblage', '1GO_IYYOSq13BTWXExyucfKqi6dgBFB87'], ['11', 'Assemblage embase 6 mm', '1i20nfaWesobOyZWBm3LXZSzPcp5yQ9Q6'], ['12', 'Assemblage couvercle 198', '1FzcRYkwVm2HS6DExverFE388IbTpuVsX'], ['13', 'Assemblage support Pla-Sig', '1qF3E_UzUGT8v4W9Y-E5tRfa2lvXl1VqA'],
+  ['14', 'Éclaté', '13qAJIggH4F-akMaYXHgqNQyk9njjWibV'], ['15', 'Nomenclature', '1rP5wOfpMgQaRcUEMN4BeOh68bRm6fBQT'], ['16', 'Préparer la mise en plan', '1U8pjqy1FPey7QAi_NtgEra7D0MEtiG55'], ['17', '1re page : vue globale, éclaté, nomenclature', '1_253G-Zk3hytgmm2WNL9qL_0759ILTP9'], ['18', '3 vues de l\'ensemble', '1w5qkunxu57MSvZ5ydrkSYmtdN9tpvVMF'], ['19', 'Vue de détail', '1YvjkI_PcEQH1WRoFhCDlI5T22no4gXCD'],
+  ['20', 'Ajouter des cotes', '1nPiVO0_GBmy_5QK88tF5UHscRNfXvZri'], ['21', 'Tolérances de cotation', '17YJbO_lzfe-NB293EBYfZ92mqCWBh9DI'], ['22', 'Tolérances géométriques', '1oHUopLlJ1OY3QWmvvMd60ZJwQdkLQrvZ'], ['23', 'Soudures d\'assemblage', '1DYU96kW6TdBmlpDxpPKGttRDpQ2JjmjR'], ['24', 'Mises à plat de chaque élément', '1SdMRjBZ-Il9wR26db-aqlSQb3iWfMZiN'], ['25', 'Réorganiser l\'arbre de création', '1QA2FboCntHwEek1jPstw87pI6IoF0opr'],
+  ['26', 'Mise en plan du corps', '183mWuRLgOGzvwaQ_-H8wowjtZJ98l_YQ'], ['27', 'Mise en plan du piquage 140', '1g3hXDCPDw7g_xb2bv45UHQmwNVE1GkCO'], ['28', 'Mise en plan couvercle et embases', '1Th-5shF-KVSs5PWAKBQBUhQu_yIdetZZ'], ['29', 'Mise en plan support Pla-Sig', '1OwTUk9xvc2ehc8JsrPceILipsihQQ0IV'], ['30', 'Tôlerie et usinage des éléments', '1Z9nnjdAIORQfuuEgPBJmm87O8E4jcbNZ'],
+  ['31', 'Mise en tôle 6 mm', '1ctcLu3YnEPn88yp2DELSzygEg6iCz6Rx'], ['32', 'Mise en tôle 2 mm', '1CNFkscAGEdlrb1JWbmjeBFOPJOhEiHR8'], ['33', 'Fiches opérateurs de débit', '17T76oH0ImPpkqyZ8w07HjNLhW7a2_QPk'], ['34', 'Finaliser le projet', '1eIUTp2-6wtMJOF9yPTG5ZGb_TUNyqeM1'], ['35', 'Transférer le paquet sur clé USB', '1zo1O4xJA1ofgK0jehAdxsKpWyNZK9Cr4'], ['36', 'Convertir les plans en PDF', '1zDnEy18yt5WVh9tu4aS1IC0BxUjdrTUI'], ['37', 'Image à l\'ouverture des projets', '1pOAqNI7zl263HPtK0Yp8x4hNVGnYDTKr']];
+const GRP512 = [['Modéliser (volume, tôlerie)', 1, 7], ['Assembler', 8, 13], ['Éclaté et nomenclature', 14, 15], ['Mise en plan, cotes, tolérances, soudures', 16, 23], ['Mises à plat et arbre de création', 24, 25], ['Mises en plan des pièces', 26, 29], ['Tôlerie, mise en tôle, fiches de débit', 30, 33], ['Finaliser, transférer, PDF', 34, 37]];
+const url512 = id => 'https://drive.google.com/file/d/' + id + '/view';
+function list512() {
+  return `<p class="hint" style="margin:6px 14px">37 vidéos TopSolid sur le Drive du formateur (projet d'exemple « Intersection 1 »). Si une vidéo ne s'ouvre pas, le formateur doit partager le dossier par lien.</p>${GRP512.map(g => `<details style="margin:4px 14px"><summary><b>${esc(g[0])}</b> <small>(vidéos ${g[1]} à ${g[2]})</small></summary><ul style="margin:4px 0 6px 18px">${TUT512.filter(t => +t[0] >= g[1] && +t[0] <= g[2]).map(t => `<li><a href="${url512(t[2])}" target="_blank" rel="noopener">${t[0]} · ${esc(t[1])}</a></li>`).join('')}</ul></details>`).join('')}`;
+}
+function open512() {
+  if (typeof dlg85 === 'function') { dlg85('Tutoriels TopSolid (vidéos)', list512()); return; }
+  window.open('https://drive.google.com/drive/folders/' + TUTF512, '_blank', 'noopener');
+}
+/* ressources « Tutoriel vidéo » (TopSolid) des pièces de Première */
+const LOG512 = [];
+(() => { L510.forEach(id => (RES421[id] || []).forEach(r => { if (!/Tutoriel vidéo/i.test(r[5] || '')) return; r[4] = [{ fi: 1, t512: 1 }].concat(r[4]); r[5] = ''; LOG512.push([id, r[0]]); })); })();
+chip421 = (c0 => function (l) {
+  if (l && l.t512) return `<button type="button" class="chipb" data-a512="tuto" title="Vidéos TopSolid sur le Drive du formateur">🎬 Tutoriels TopSolid (vidéos)</button>`;
+  return c0.apply(this, arguments);
+})(chip421);
+blk510 = (b0 => function (P) {
+  const h = b0.apply(this, arguments);
+  return h.replace('<p class="hint" style="margin:4px 14px 12px">', `<div class="row" style="margin:6px 14px"><button type="button" class="chipb" data-a512="tuto">🎬 Tutoriels TopSolid (37 vidéos)</button></div><p class="hint" style="margin:4px 14px 12px">`);
+})(blk510);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a512]'); if (!b) return; open512(); });
+window.V512 = { TUT512, GRP512, LOG512, open512 };
+
+CHG94.unshift(['V512', '07/12/2026', 'Pièces de Première : les tutoriels TopSolid reliés', [
+  ['Les 37 vidéos « Tuto TS - 1 » (modéliser, assembler, mettre en plan, tôlerie, mise en tôle, fiches de débit) s\'ouvrent depuis le bloc « Dossier de la pièce » et depuis les ressources « Tutoriel vidéo » des pièces de Première. Elles restent sur le Drive du formateur : le dossier doit être partagé par lien.', 'Pièces d\'alternance › Première › une pièce › « Tutoriels TopSolid » : ouvrir une vidéo avec un compte apprenti.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 512', lib, ok: !!c, det: det || '' });
+  try {
+    ok('37 tutoriels TopSolid, numérotés 01 à 37, chacun dans un groupe, identifiants Drive', TUT512.length === 37 && TUT512.every((t, i) => +t[0] === i + 1 && /^[\w-]{25,}$/.test(t[2])) && TUT512.every(t => GRP512.some(g => +t[0] >= g[1] && +t[0] <= g[2])));
+    ok('Ressources « Tutoriel vidéo » des pièces de Première reliées (plus « à fournir »)', LOG512.length >= 5 && L510.every(id => RES421[id].every(r => !/Tutoriel vidéo/i.test(r[5] || ''))), LOG512.map(x => x.join(' ')).join(', '));
+    ok('Bloc « Dossier de la pièce » et puce : bouton des tutoriels', /data-a512="tuto"/.test(blk510(pie418('rb'))) && /data-a512/.test(chip421({ fi: 1, t512: 1 })) && list512().split('drive.google.com/file/d/').length === 38);
+  } catch (e) { ok('Version 512 : exception', false, String(e && e.stack || e).slice(0, 300)); }
+  return R0;
+});
+
+/* ===== V513 : programme plasma du Réducteur sur bride, fabriqué avec les moteurs de l'appli (Pep, 07/12/2026) =====
+   « je n'ai pas de programme plasma du réducteur mais tu as tous les outils pour le faire sur l'appli ». Cotes des plans WS-2025 (modules 1 à 3) :
+   tôle 2 mm (table 2 000 × 1 000) : réducteur (secteur R 423,16 / R 267,92 / 92,73°, cotes du plan), virole de transfert (π × 218 × 130,
+   trou du piquage Ø 61 à 60 du bas, à l'opposé du joint), virole d'éjection (π × 138, axe à 125, coupe à 60° : ± 69 × tan 30°),
+   2 demi-trémies (make217 : carré 150 ext. → Ø 220 ext., H 144 = 150 − bride 6, 10 plis, K de la fibre neutre) ;
+   tôle 6 mm (chute 400 × 250) : bride de raccordement 220 × 220 (angles R 10 relevés à l'échelle), ouverture 146 × 146 ; bride DN50 Ø 120,
+   alésage Ø 61, 4 trous Ø 12 sur Ø 90 à 45°. Les 8 trous M12 de la bride sont percés et taraudés à la perceuse (pas au plasma).
+   Programme ISO au format des programmes TopSolid de l'atelier (Thunder Cut TC-3150P : G21 G40 G54 / G80 G90 G94, T1 M06, M03 S1000, M07,
+   objets « (--------Object #n--------) », G00 X Y, G00 Z0.00, G01 F180 Z-0.25, G01 F… X Y, F3000 Z1, M05, M09, M02) ; G40 : trajectoire
+   décalée d'une demi-saignée (REF175.e2s233.kerf) vers la chute ; trous avant contours ; amorçage dans la chute (5 mm) ;
+   avances de l'atelier REF175.e2s233.av. DXF en lignes seulement (TROUS puis CONTOUR). Simulation : job V213/V220 envoyé à la table plasma. */
+const RB513 = (() => {
+  const pi = Math.PI, C = (cx, cy, r, n) => { n = n || Math.max(32, Math.ceil(2 * pi * r / 1.5)); return Array.from({ length: n }, (_, i) => [cx + r * Math.cos(2 * pi * i / n), cy + r * Math.sin(2 * pi * i / n)]); };
+  const RR = (x, y, w, h, r) => { const P = [], q = 8, arc = (cx, cy, a0) => { for (let i = 0; i <= q; i++) { const a = a0 + pi / 2 * i / q; P.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } }; arc(x + w - r, y + r, -pi / 2); arc(x + w - r, y + h - r, 0); arc(x + r, y + h - r, pi / 2); arc(x + r, y + r, pi); return P; };
+  const R = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+  /* tôle 2 mm */
+  const Ro = 423.16, Ri = 267.92, A = 92.73 * pi / 180, cxS = 10 + Ro * Math.sin(A / 2), cyS = 10 + Ro;
+  const sec = []; for (let i = 0; i <= 64; i++) { const a = -pi / 2 - A / 2 + A * i / 64; sec.push([cxS + Ro * Math.cos(a), cyS + Ro * Math.sin(a)]); } for (let i = 64; i >= 0; i--) { const a = -pi / 2 - A / 2 + A * i / 64; sec.push([cxS + Ri * Math.cos(a), cyS + Ri * Math.sin(a)]); }
+  const Lt = pi * 218, xT = 640, yT = 10, hole = Array.from({ length: 64 }, (_, i) => { const f = 2 * pi * i / 64, s = 109 * Math.asin(30.5 * Math.sin(f) / 110); return [xT + Lt / 2 + s, yT + 60 + 30.5 * Math.cos(f)]; });
+  const Le = pi * 138, dh = 69 * Math.tan(pi / 6), xE = 640, yE = 160, ej = [[xE, yE], [xE + Le, yE]]; for (let i = 64; i >= 0; i--) { const s = Le * i / 64; ej.push([xE + s, yE + 125 + dh * Math.sin(2 * pi * s / Le)]); }
+  const T = make217({ hs: 'rond', bs: 'carre', A: 220, a: 150, H: 144, ep: 2, ct: 'ext', npd: 10, rn: 0.2, sd: 'g' }), tc = (T.h216 ? T.h216.h1.cont : []).filter((q, i, a) => i === 0 || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > 1e-6);
+  const tr = (dx, dy) => tc.map(q => [q[0] + dx, q[1] + dy]);
+  const t2 = { W: 2000, H: 1000, e: 2, nom: 'RB-EP2MM', parts: [
+    { rep: '3.1', n: 'Réducteur', o: sec, h: [] },
+    { rep: '2.1', n: 'Virole de transfert', o: R(xT, yT, Lt, 130), h: [hole] },
+    { rep: '3.2', n: 'Virole d\'éjection (coupe à 60°)', o: ej, h: [] },
+    { rep: '1.2', n: 'Demi-trémie de transfert (1)', o: tr(1345, 10), h: [] },
+    { rep: '1.2', n: 'Demi-trémie de transfert (2)', o: tr(1345, 190), h: [] }] };
+  const t6 = { W: 400, H: 250, e: 6, nom: 'RB-EP6MM', parts: [
+    { rep: '1.1', n: 'Bride de raccordement 220 × 220', o: RR(10, 10, 220, 220, 10), h: [R(47, 47, 146, 146)] },
+    { rep: '2.3', n: 'Bride DN50', o: C(305, 75, 60), h: [C(305, 75, 30.5)].concat([45, 135, 225, 315].map(a => C(305 + 45 * Math.cos(a * pi / 180), 75 + 45 * Math.sin(a * pi / 180), 6))) }] };
+  return { t2, t6, tremie: T, Lt, Le, dh };
+})();
+const area513 = P => P.reduce((s, q, i) => { const r = P[(i + 1) % P.length]; return s + q[0] * r[1] - r[0] * q[1]; }, 0) / 2;
+const pip513 = (q, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > q[1]) !== (b[1] > q[1]) && q[0] < (b[0] - a[0]) * (q[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+const bb513 = P => P.reduce((m, q) => [Math.min(m[0], q[0]), Math.min(m[1], q[1]), Math.max(m[2], q[0]), Math.max(m[3], q[1])], [1e9, 1e9, -1e9, -1e9]);
+/* décalage d'un contour fermé (d > 0 : vers l'extérieur), angles en onglet bornés */
+function off513(P, d) {
+  const s = area513(P) > 0 ? 1 : -1, n = P.length, N = [];
+  for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; N.push([s * dy / l, -s * dx / l]); }
+  return P.map((q, i) => { const n0 = N[(i - 1 + n) % n], n1 = N[i], m = [n0[0] + n1[0], n0[1] + n1[1]], c = 1 + n0[0] * n1[0] + n0[1] * n1[1], lm = Math.hypot(m[0], m[1]) || 1, k = c > 0.2 ? d / c : 2 * d / lm; return [q[0] + m[0] * k, q[1] + m[1] * k]; });
+}
+/* trajectoires d'une tôle : par pièce, trous puis contour */
+function path513(t) {
+  const k = REF175.e2s233.kerf / 2, ob = [];
+  t.parts.forEach(p => {
+    p.h.forEach(h => { const H = off513(h, -k), c = H.reduce((m, q) => [m[0] + q[0] / H.length, m[1] + q[1] / H.length], [0, 0]); const dl = Math.hypot(c[0] - H[0][0], c[1] - H[0][1]) || 1, u = Math.min(5, dl / 2) / dl, li = [H[0][0] + (c[0] - H[0][0]) * u, H[0][1] + (c[1] - H[0][1]) * u]; ob.push({ p, kind: 'trou', pts: [li].concat(H, [H[0], li]) }); });
+    const O = off513(p.o, k); let j = 0, L = 0; O.forEach((q, i) => { const r = O[(i + 1) % O.length], l = Math.hypot(r[0] - q[0], r[1] - q[1]); if (l > L) { L = l; j = i; } });
+    const a = O[j], b = O[(j + 1) % O.length], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], s = area513(O) > 0 ? 1 : -1, l = Math.hypot(b[0] - a[0], b[1] - a[1]), nv = [s * (b[1] - a[1]) / l, -s * (b[0] - a[0]) / l], lead = [m[0] + 5 * nv[0], m[1] + 5 * nv[1]];
+    const seq = O.slice(j + 1).concat(O.slice(0, j + 1)); ob.push({ p, kind: 'contour', pts: [lead, m].concat(seq, [m, lead]) });
+  });
+  return ob;
+}
+function iso513(t) {
+  const F = REF175.e2s233.av[t.e] || 1500, am = REF175.e2s233.am, ob = path513(t), P = (x, y) => `X${+x.toFixed(2)} Y${+y.toFixed(2)}`, L = [];
+  let cut = 0, rap = 0, prev = [0, 0]; ob.forEach(o => { for (let j = 1; j < o.pts.length; j++) cut += Math.hypot(o.pts[j][0] - o.pts[j - 1][0], o.pts[j][1] - o.pts[j - 1][1]); rap += Math.hypot(o.pts[0][0] - prev[0], o.pts[0][1] - prev[1]); prev = o.pts[o.pts.length - 1]; });
+  const sec = cut / F * 60 + rap / 3000 * 60 + ob.length * am, hh = Math.floor(sec / 3600), mm = Math.floor(sec % 3600 / 60), ss = Math.round(sec % 60), d = new Date();
+  L.push('%1', `(${t.nom})`, `(DATE : ${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()})`, `(GENERE PAR L'APPRENTI CHAUDRO ${APP_VER} - REDUCTEUR SUR BRIDE)`, '(A VERIFIER EN SIMULATION ET A BLANC AVANT DECOUPE)', '(MACHINE: THUNDER CUT - TC-3150P)', '(MATIERE: STEEL)', `(FORMAT TOLES: ${t.W} X ${t.H} X ${t.e} MM)`, `(TEMPS TOTAL: ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')})`, 'G21 G40 G54', 'G80 G90 G94', '(SEQUENCE DE DECOUPES)', 'T1 M06 (PLASMA)', 'M03 S1000', 'M07');
+  ob.forEach((o, i) => { L.push(`(--------Object #${i + 1}--------)`, `G00 ${P(o.pts[0][0], o.pts[0][1])}`, 'G00 Z0.00', 'G01 F180 Z-0.25', `G01 F${F} ${P(o.pts[1][0], o.pts[1][1])}`); for (let j = 2; j < o.pts.length; j++) L.push(`G01 ${P(o.pts[j][0], o.pts[j][1])}`); L.push('F3000 Z1', 'M05', 'M09'); });
+  L.push('M02', '%');
+  return { txt: L.join('\r\n') + '\r\n', ob, cut, sec, F };
+}
+function dxf513(t) {
+  const L = ['0', 'SECTION', '2', 'ENTITIES'], f = v => (+v).toFixed(3), line = (a, b, la) => L.push('0', 'LINE', '8', la, '10', f(a[0]), '20', f(a[1]), '30', '0', '11', f(b[0]), '21', f(b[1]), '31', '0');
+  const loop = (P, la) => P.forEach((q, i) => line(q, P[(i + 1) % P.length], la));
+  t.parts.forEach(p => p.h.forEach(h => loop(h, 'TROUS'))); t.parts.forEach(p => loop(p.o, 'CONTOUR'));
+  L.push('0', 'ENDSEC', '0', 'EOF'); return L.join('\r\n') + '\r\n';
+}
+/* aperçu de la mise en tôle */
+function svg513(t, w) {
+  const k = w / t.W, h = t.H * k, y = v => h - v * k, pl = P => P.map(q => `${(q[0] * k).toFixed(1)},${y(q[1]).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h.toFixed(1)}" width="100%" style="max-width:${w}px;background:#f4f6f8;border:1px solid #9aa" role="img" aria-label="Mise en tôle ${t.e} mm"><rect x="0" y="0" width="${w}" height="${h.toFixed(1)}" fill="none" stroke="#567"/>${t.parts.map(p => `<polygon points="${pl(p.o)}" fill="#cfe3ef" stroke="#005677" stroke-width="1"/>${p.h.map(q => `<polygon points="${pl(q)}" fill="#f4f6f8" stroke="#005677" stroke-width=".8"/>`).join('')}<text x="${((bb513(p.o)[0] + bb513(p.o)[2]) / 2 * k).toFixed(1)}" y="${y((bb513(p.o)[1] + bb513(p.o)[3]) / 2).toFixed(1)}" font-size="10" text-anchor="middle" fill="#123">${esc(p.rep)}</text>`).join('')}</svg>`;
+}
+function job513(t) {
+  const tl = q => [+q[0].toFixed(3), +(t.H - q[1]).toFixed(3)];
+  return { W: t.W, H: t.H, e: t.e, lab: 'Réducteur ' + t.e + ' mm', parts: t.parts.map(p => { const b = bb513(p.o); return [b[0], t.H - b[3], b[2] - b[0], b[3] - b[1]]; }), src: 'programme Réducteur (V513)', t: Date.now(), shapes: t.parts.map((p, i) => ({ name: `Repère ${p.rep} — ${p.n} (${i + 1}/${t.parts.length})`, o: p.o.map(tl), h: p.h.map(r => r.map(tl)) })) };
+}
+function sim513(e) {
+  const t = e === 6 ? RB513.t6 : RB513.t2, job = job513(t); job.suite = [job];
+  window.NEST213 = job; try { localStorage.setItem('ac_nest213', JSON.stringify(job)); } catch (x) { }
+  ST148.cur = 'plasma'; const b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.dataset.act = 'tool'; b.dataset.id = 'machines3d'; (document.getElementById('main') || document.body).appendChild(b); try { b.click(); } finally { b.remove(); }
+  const src = 'machines/plasma/machine.html', go = () => { const box = document.querySelector('#mbox148'); if (!box) return false; box.querySelectorAll(`[data-src="${src}"]`).forEach(x => { x.dataset.src = src + '#nest'; }); const l = box.querySelector('[data-act="frameload"]'); if (l) l.click(); const s = document.getElementById('msel148'); if (s) s.value = 'plasma'; box.scrollIntoView({ block: 'start' }); return true; };
+  setTimeout(() => { if (!go()) setTimeout(go, 300); }, 0); toast(`Tôle ${t.e} mm du Réducteur envoyée à la table plasma : ${t.parts.length} pièces.`);
+  return job;
+}
+function files513() { const F = {}; [RB513.t2, RB513.t6].forEach(t => { F[t.nom + '.iso'] = iso513(t).txt; F[t.nom + '.dxf'] = dxf513(t); }); return F; }
+async function dl513() { const fn = 'Programme_plasma_Reducteur.zip', b = zip22(Object.assign({ 'LISEZMOI.txt': readme513() }, files513())); await exportFile(fn, b); }
+function readme513() {
+  const r2 = iso513(RB513.t2), r6 = iso513(RB513.t6), m = s => Math.floor(s / 60) + ' min ' + String(Math.round(s % 60)).padStart(2, '0') + ' s';
+  return [`Programme plasma du Réducteur sur bride — fabriqué par L'Apprenti Chaudro ${APP_VER}`, '', `RB-EP2MM : tôle ${RB513.t2.W} × ${RB513.t2.H} × 2 mm, ${RB513.t2.parts.length} pièces (réducteur, virole de transfert percée, virole d'éjection, 2 demi-trémies), ${r2.ob.length} objets, avance ${r2.F} mm/min, environ ${m(r2.sec)}.`, `RB-EP6MM : tôle ${RB513.t6.W} × ${RB513.t6.H} × 6 mm, 2 brides, ${r6.ob.length} objets, avance ${r6.F} mm/min, environ ${m(r6.sec)}.`, '', 'Format des programmes TopSolid de l\'atelier (Thunder Cut TC-3150P), G40 : trajectoire déjà décalée d\'une demi-saignée (0,75 mm).', 'Trous avant contours, amorçage dans la chute. Les 8 trous M12 de la bride de raccordement se percent (Ø 10,2) et se taraudent à la perceuse.', 'Cotes des plans WS-2025 ; développés : fibre moyenne (viroles), cotes du plan (réducteur), outil Trémie de l\'appli (demi-trémies, 10 plis).', 'À VÉRIFIER : simulation dans l\'application, marche à blanc sur la machine, première pièce contrôlée avant la série.'].join('\r\n') + '\r\n';
+}
+/* bloc dans la page du Réducteur, lien de la ressource « Programme plasma du réducteur », fichiers dans le ZIP du dossier */
+blk510 = (b0 => function (P) {
+  const h = b0.apply(this, arguments); if (P.id !== 'rb') return h;
+  const r2 = iso513(RB513.t2), r6 = iso513(RB513.t6), m = s => Math.floor(s / 60) + ' min ' + String(Math.round(s % 60)).padStart(2, '0') + ' s';
+  return h.replace('<p class="hint" style="margin:4px 14px 12px">', `<h4 style="margin:10px 14px 4px">Programme plasma du réducteur (fabriqué par l'appli)</h4><div style="margin:0 14px">${svg513(RB513.t2, 640)}<p class="hint" style="margin:2px 0 6px">Tôle 2 000 × 1 000 × 2 mm : ${RB513.t2.parts.length} pièces, ${r2.ob.length} objets, ${r2.F} mm/min, environ ${m(r2.sec)}.</p>${svg513(RB513.t6, 320)}<p class="hint" style="margin:2px 0 6px">Chute 400 × 250 × 6 mm : 2 brides, ${r6.ob.length} objets, ${r6.F} mm/min, environ ${m(r6.sec)}. Les 8 trous M12 se percent et se taraudent à la perceuse.</p></div><div class="row" style="margin:4px 14px 8px;flex-wrap:wrap;gap:6px"><button type="button" class="btn sm" data-a513="sim" data-e="2">Simuler la tôle 2 mm sur la table plasma</button><button type="button" class="btn sm" data-a513="sim" data-e="6">Simuler la tôle 6 mm</button><button type="button" class="btn sm pri" data-a513="dl">Télécharger le programme (ISO + DXF)</button></div><p class="hint" style="margin:4px 14px 12px">`);
+})(blk510);
+/* le ZIP du dossier du Réducteur reçoit aussi le programme (dossier Programmes_plasma) */
+zip510 = (z0 => async function (P) {
+  if (P.id !== 'rb') return z0.apply(this, arguments);
+  const zz = zip22; let F0 = null;
+  zip22 = F => { const add = files513(); Object.keys(add).forEach(k => { F['Programmes_plasma/' + k] = add[k]; }); F0 = F; return zz(F); };
+  try { const r = await z0.apply(this, arguments); return { blob: r.blob, files: F0 ? Object.keys(F0) : r.files }; } finally { zip22 = zz; }
+})(zip510);
+chip421 = (c0 => function (l) { if (l && l.p513) return `<button type="button" class="chipb" data-a513="dl" title="Programme plasma fabriqué par l'appli">💾 Programme plasma (ISO, DXF)</button>`; return c0.apply(this, arguments); })(chip421);
+const LOG513 = [];
+(() => { (RES421.rb || []).filter(x => /Programme plasma/i.test(x[5] || '')).forEach(r => { r[4] = [{ fi: 1, p513: 1 }].concat(r[4] || []); r[5] = ''; LOG513.push(['rb', r[0]]); }); })();
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a513]'); if (!b) return; if (b.dataset.a513 === 'sim') sim513(+b.dataset.e); else dl513(); });
+window.V513 = { RB513, iso513, dxf513, path513, job513, sim513, files513, off513 };
+
+CHG94.unshift(['V513', '07/12/2026', 'Réducteur sur bride : programme plasma fabriqué par l\'appli', [
+  ['Dans « Dossier de la pièce » du Réducteur : la mise en tôle (2 mm : réducteur, viroles, demi-trémies ; 6 mm : les deux brides), la simulation sur la table plasma 3D et le programme à télécharger (ISO au format des programmes de l\'atelier et DXF). Trajectoire décalée d\'une demi-saignée, trous avant contours, amorçage dans la chute. À vérifier à blanc sur la machine avant la première découpe.', 'Pièces d\'alternance › Première › Réducteur sur bride › Dossier de la pièce : simuler la tôle 2 mm, télécharger le programme.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 513', lib, ok: !!c, det: det || '' });
+  try {
+    const T = [RB513.t2, RB513.t6], B = t => t.parts.map(p => bb513(off513(p.o, 1)));
+    ok('Mises en tôle : pièces dans la tôle (marge 5 mm) et sans chevauchement', T.every(t => { const b = B(t); return b.every(q => q[0] >= 5 && q[1] >= 5 && q[2] <= t.W - 5 && q[3] <= t.H - 5) && b.every((q, i) => b.every((r, j) => j <= i || q[2] < r[0] || r[2] < q[0] || q[3] < r[1] || r[3] < q[1])); }));
+    ok('Développés aux cotes du plan : virole Ø 220 → 684,9 mm, virole Ø 140 → 433,5 mm, coupe à 60° (± 39,8), réducteur 612,5 de corde', Math.abs(RB513.Lt - 684.87) < 0.01 && Math.abs(RB513.Le - 433.54) < 0.01 && Math.abs(RB513.dh - 39.84) < 0.01 && Math.abs((bb513(RB513.t2.parts[0].o)[2] - bb513(RB513.t2.parts[0].o)[0]) - 612.5) < 0.6);
+    ok('Demi-trémies : moteur de l\'outil Trémie, 10 plis', RB513.tremie.chk !== false && RB513.tremie.h216.h1.bends.length === 10 && RB513.t2.parts[3].o.length > 10);
+    const i2 = iso513(RB513.t2), i6 = iso513(RB513.t6);
+    ok('ISO au format de l\'atelier : en-tête, G40, avances 3 000 (2 mm) et 1 500 (6 mm), objets numérotés, fin M02', [i2, i6].every(r => /^%1\r\n/.test(r.txt) && /G21 G40 G54/.test(r.txt) && /T1 M06 \(PLASMA\)/.test(r.txt) && /G01 F180 Z-0\.25/.test(r.txt) && /M02\r\n%\r\n$/.test(r.txt) && (r.txt.match(/Object #/g) || []).length === r.ob.length) && i2.F === 3000 && i6.F === 1500 && i2.ob.length === 6 && i6.ob.length === 8);
+    ok('Trous avant le contour de chaque pièce ; amorçage du contour dans la chute (hors pièce)', [i2, i6].every(r => r.ob.every((o, k) => o.kind === 'contour' || r.ob.slice(k + 1).some(x => x.p === o.p && x.kind === 'contour'))) && [i2, i6].every(r => r.ob.filter(o => o.kind === 'contour').every(o => !pip513(o.pts[0], o.p.o))) && [i2, i6].every(r => r.ob.filter(o => o.kind === 'trou').every(o => pip513(o.pts[0], o.p.o))));
+    ok('DXF en lignes seulement (aucun ARC), trous avant contours', [RB513.t2, RB513.t6].every(t => { const d = dxf513(t); return !/\nARC\r/.test(d) && d.indexOf('TROUS') < d.indexOf('CONTOUR'); }));
+    ok('Bloc du Réducteur et ressource « programme plasma » reliée', /data-a513="sim"/.test(blk510(pie418('rb'))) && !/data-a513/.test(blk510(pie418('so'))) && LOG513.length >= 1 && RES421.rb.every(r => !/Programme plasma/i.test(r[5] || '')), LOG513.map(x => x.join(' ')).join(', '));
+    ok('Simulation : tôle 2 mm envoyée à la table plasma avec les vraies formes', (() => { const j = job513(RB513.t2); return j.shapes.length === 5 && j.W === 2000 && j.shapes[1].h.length === 1 && fitTable213(j.W, j.H); })());
+  } catch (e) { ok('Version 513 : exception', false, String(e && e.stack || e).slice(0, 300)); }
   return R0;
 });
 
