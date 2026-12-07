@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V519';
+const APP_VER = 'V520';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -47232,6 +47232,41 @@ AUDIT_ETAPES.push(au => function () {
     const t = typeof G516.r518 === 'string' && G516.r518 !== 'wait' ? G516.r518 : null;
     add(t !== null && /PAL\.position\.set\(0, YU, 0\); root\.add\(PAL\);/.test(t) && !/UPG\.add\(PAL\)/.test(t), 'Rouleuse : le palier droit du rouleau supérieur reste dans le flasque', t === null ? 'vérification en cours : relancer l\'audit dans quelques secondes' : '');
   } catch (e) { add(false, 'Contrôles V519', String(e)); }
+  return R;
+});
+
+/* ===== V520 : rouleuse Durma, tronc de cône réglable et cône entier ; Réducteur : le réducteur conique roulé =====
+   Pep (07/12/2026) : « Réducteur conique ». Page machines/rouleuse/machine.html, mode figure #fig520&cd=…&cs=…&ch=…&full=1
+   (scripts/fig520_rouleuse.js, monté par scripts/edit520_rouleuse.py) : même déroulé que le demi-cône (V396) ; pour un cône entier,
+   la cornière est retirée avant que le cône se referme (fin au maillet) et le cône sort comme une virole (capot, rouleau tiré, glissé à droite).
+   Contrôle colCone de la page : 0 contact pour le réducteur (Ø 218 / Ø 138 × 150 sur la fibre moyenne) et pour le demi-cône de démonstration. */
+const V520N = 'V520';
+/* réducteur : grande base = virole de transfert (fibre moyenne Ø 218), petite base = virole d'éjection (Ø 138), hauteur 150 ;
+   le plan donne le développé : R 423,16 / R 267,92, angle 92,73°, génératrice 155,24 */
+const CO520 = { D: 218, d: 138, H: 150, plan: { RE: 423.16, RI: 267.92, A: 92.73, G: 155.24 } };
+function cone520(o) { const G = Math.hypot(o.H, (o.D - o.d) / 2), sb = (o.D - o.d) / 2 / G; return { G, RI: o.d / 2 / sb, RE: o.D / 2 / sb, A: 360 * sb }; }
+{ const g0 = GAM517.rb; GAM517.rb = function () { const L = g0.apply(this, arguments), i = L.findIndex(s => s.k === 'ro2'); if (i < 0) return L;
+    L.forEach((s, j) => { if (s.k === 'ro') L[j] = Object.assign({}, s, { txt: s.txt.replace(/ Le réducteur \(cône\) suit la même rouleuse : son animation est en préparation\./, '') }); });
+    const k = cone520(CO520), f1 = v => String(Math.round(v * 100) / 100).replace('.', ',');
+    L.splice(i + 1, 0, { k: 'ro3', ab: 'Rouleuse : réducteur', task: 'rou', mac: 'Rouleuse manuelle Durma RB 1003', tit: `Roulage du réducteur conique Ø ${CO520.D} / Ø ${CO520.d} × ${CO520.H}`, src: `machines/rouleuse/machine.html#fig520&cd=${CO520.D}&cs=${CO520.d}&ch=${CO520.H}&full=1`,
+      txt: `Tronc de cône entier roulé d'un seul flanc : secteur de R ${f1(CO520.plan.RI)} à R ${f1(CO520.plan.RE)}, angle ${f1(CO520.plan.A)}° (plan ; recalculé : ${f1(k.A)}°, génératrice ${f1(k.G)} mm), cotes sur la fibre moyenne : grande base Ø ${CO520.D} (virole de transfert), petite base Ø ${CO520.d} (virole d'éjection), hauteur ${CO520.H}. La petite base est freinée par une cornière 50 × 50 couchée devant le pincement, le rouleau arrière est incliné ; la cornière est retirée avant que le cône se referme, on finit au maillet. Le cône fermé entoure le rouleau supérieur : il sort comme une virole.` });
+    return L; }; }
+window.V520 = { CO520, cone520 };
+
+CHG94.unshift([V520N, '07/12/2026', 'Rouleuse Durma : tronc de cône réglable ; Réducteur : le réducteur conique roulé en 3D', [
+  ['Page du Réducteur sur bride, « La fabrication pas à pas » : onglet « Rouleuse : réducteur », le tronc de cône Ø 218 / Ø 138 × 150 (fibre moyenne) roulé d\'un seul flanc sur la Durma, petite base freinée par la cornière puis au maillet, sortie comme une virole.', 'Pièces d\'alternance › Première › Réducteur sur bride › La fabrication pas à pas', ['parcours']],
+  ['La page de la rouleuse sait rouler un tronc de cône de la pièce (diamètres, hauteur, cône entier) ; son demi-cône de démonstration est inchangé.', null, null]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), add = (ok, lib, det) => (Array.isArray(R) ? R : R.res || []).push({ grp: 'Version 520', ok: !!ok, lib, det: det || '' });
+  try {
+    const k = cone520(CO520), P = CO520.plan;
+    add(Math.abs(k.G - P.G) < 0.01 && Math.abs(k.RI - P.RI) < 0.2 && Math.abs(k.RE - P.RE) < 0.2 && Math.abs(k.A - P.A) < 0.05, 'Réducteur : cône de la rouleuse = développé du plan (génératrice, rayons, angle)', `G ${k.G.toFixed(2)}, R ${k.RI.toFixed(2)} / ${k.RE.toFixed(2)}, ${k.A.toFixed(2)}°`);
+    add(Math.abs(Math.PI * CO520.D - RB513.Lt) < 1e-9 && Math.abs(Math.PI * CO520.d - RB513.Le) < 1e-9, 'Réducteur : bases du cône = fibres moyennes des deux viroles');
+    const L = GAM517.rb(), i = L.findIndex(s => s.k === 'ro3'); add(i > 0 && L[i - 1].k === 'ro2' && L[i].src === 'machines/rouleuse/machine.html#fig520&cd=218&cs=138&ch=150&full=1', 'Gamme du Réducteur : réducteur conique après les deux viroles');
+    const t = typeof G516.r518 === 'string' && G516.r518 !== 'wait' ? G516.r518 : null;
+    add(t !== null && /KPHI = Math\.PI\*KSB\*\(KFULL \? 2 : 1\)/.test(t) && /const KD = nk520\('cd', 500,/.test(t) && /const vt520 = /.test(t), 'Page de la rouleuse : cône réglable et cône entier, démonstration inchangée', t === null ? 'vérification en cours : relancer l\'audit dans quelques secondes' : '');
+  } catch (e) { add(false, 'Contrôles V520', String(e)); }
   return R;
 });
 

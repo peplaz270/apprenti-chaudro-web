@@ -747,9 +747,10 @@ function cwSnap(){ draw(); const c = document.createElement('canvas'), m = rende
    base (rayon ρi autour du sommet) glisse donc sur lui-même et reste au contact du bout de la cornière, point fixe de ce cercle : la
    cornière empêche la petite base d'avancer droit (elle la freine), le flanc pivote autour du sommet. Rouleau arrière incliné : plus haut
    côté petite base (rayon normal ρ tan β plus petit). ---------- */
-const KD = 0.500, Kd = 0.300, KH = 0.300;                                        // diamètres (fibre moyenne) et hauteur du tronc de cône
+const K520 = /fig520/.test(location.hash) ? new URLSearchParams(location.hash.slice(1)) : null, nk520 = (k, d, lo, hi) => { const v = K520 ? parseFloat(String(K520.get(k) || '').replace(',', '.')) : NaN; return v > 0 ? Math.min(hi, Math.max(lo, v)) : d; };   /* V520 : cône de la pièce (mode figure) */
+const KD = nk520('cd', 500, 120, 900)/1000, Kd = Math.min(KD - 0.01, nk520('cs', 300, 60, 880)/1000), KH = nk520('ch', 300, 30, 600)/1000, KFULL = !!K520 && K520.get('full') === '1';   // démonstration (sans mode figure) : const KD = 0.500, Kd = 0.300, KH = 0.300;                                        // diamètres (fibre moyenne) et hauteur du tronc de cône
 const KG = Math.hypot(KH, (KD - Kd)/2), KSB = (KD - Kd)/2/KG, KCB = KH/KG;         // génératrice, sin β, cos β (β : demi-angle au sommet)
-const KRI = Kd/2/KSB, KRE = KD/2/KSB, KPHI = Math.PI*KSB, KTB = KSB/KCB;            // rayons du flanc (secteur), angle du demi-flanc, tan β
+const KRI = Kd/2/KSB, KRE = KD/2/KSB, KPHI = Math.PI*KSB*(KFULL ? 2 : 1),   /* V520 : cône entier = flanc de 2π sin β */ KTB = KSB/KCB;            // rayons du flanc (secteur), angle du demi-flanc, tan β
 const KXL = -0.30, KXS = KXL + KG, KXA = KXS + KRI;                                // grande base (gauche), petite base, sommet du cône
 // cornière : aile verticale de 5 mm entre z = 50 et 55 mm devant le pincement ; son bout touche l'arc de la petite base en z = 55 mm
 const KZF = 0.05, KTF = 0.005, KZT = KZF + KTF, KXF = KXA - Math.sqrt(KRI*KRI - KZT*KZT) + 0.0003, KSF = Math.asin(KZT/KRI), KXC = -0.14;   // + plan de coupe
@@ -816,7 +817,7 @@ const kph = k => KPH.find(p => p[0] === k), kOfK = (k, t) => { const p = kph(k);
 // rouleau arrière : droite tangente au milieu de la génératrice (la position voulue t(x) n'est pas linéaire en x : une droite par les deux
 // bouts entrerait de 1 mm dans la tôle au milieu), moins 0,5 mm de marge ; part roulée tant que l'arc touche la cornière
 const KTX = xx => tFor((KXA - xx)*KTB), KXM = (KXL + KXS)/2, KSL = (KTX(KXM + 0.001) - KTX(KXM - 0.001))/0.002, KMG = 0.0005;
-const KTL = KTX(KXM) + KSL*(KXL - KXM) - KMG, KTS = KTX(KXM) + KSL*(KXS - KXM) - KMG, KFL = 1 - KSF/KPHI;
+const KTL = KTX(KXM) + KSL*(KXL - KXM) - KMG, KTS = KTX(KXM) + KSL*(KXS - KXM) - KMG, KFL = (1 - KSF/KPHI)*(KFULL ? 0.93 : 1);   /* V520 : cône entier, la cornière est retirée avant que le cône se referme */
 const pasK = k => (typeof pas === 'function' ? pas(k) : ease(k));
 function coneCmd(t){
   const c = {}, b = k => kph(k)[1], g0 = cmd(0).gap, keep = typeof CAP !== 'undefined';   // Bombled : épaisseur réglée une seule fois
@@ -845,9 +846,11 @@ function rearTilt(tl, ts, spin){
   BRG.forEach(bb => { const P = sd(bb) < 0 ? rearAt(tAt(-XF1)) : rearAt(tAt(XF1)); bb.position.set(0, P[1], P[0]); });
 }
 function setCut396(xc){ CW.x = xc; CLIP[0].constant = xc; SEC.forEach(d => { d.position.x = xc - 0.001; }); }
+/* V520 : cône entier, il se referme autour du rouleau supérieur : on le sort comme une virole (capot ouvert, rouleau tiré, glissé à droite) */
+const vt520 = t => { const a = kph('k7'), z = kph('k8'); return t < a[1] ? 0 : t < z[1] ? lerp(ph('lac')[1], ph('piv')[1], (t - a[1])/(a[2] - a[1])) : lerp(ph('piv')[1], ph('fer')[1] - 0.01, (t - z[1])/(TT - z[1])); };
 function applyCone(t){
-  applyV396(0);
-  ST.t = t; const c = coneCmd(t); ST.s = Object.assign({vis:false, cone:true, mv:null, yaw:0, slide:0, crank:c.roll}, c);
+  applyV396(KFULL ? vt520(t) : 0);
+  ST.t = t; const c = coneCmd(t); if(KFULL){ c.back = c.lift = 0; c.ex = t >= kph('k7')[1] ? cmd(vt520(t)) : null; } ST.s = Object.assign({vis:false, cone:true, mv:null, yaw:0, slide:0, crank:c.roll}, c);
   SHEET.visible = false;
   RLo.g.position.y = YL - c.gap; if(typeof LOB !== 'undefined') LOB.forEach(gg => { gg.position.y = YL - c.gap; });
   const F = (KRI + KRE)/2*c.php;                                                                 // avance au milieu de la génératrice
@@ -862,7 +865,10 @@ function applyCone(t){
   if(typeof PED !== 'undefined'){ PED[1].rotation.x = c.roll ? 0.15 : 0; PED[0].rotation.x = 0; }
   // flanc / demi-cône, cornière, maillet
   coneMesh(c.php); KG3.visible = true; KFEN.visible = true;
-  KG3.matrix.makeTranslation(0, c.dy + 0.25*c.lift, c.dz - 0.36*c.back); KG3.matrixWorldNeedsUpdate = true;
+  if(KFULL){ const off = c.php > KPHI*KFL + 1e-6 ? 1 : 0; KFEN.position.set(0, -0.35*off, 0.55*off); KFEN.visible = !off; }   /* V520 : cornière retirée (écartée et posée plus bas) */
+  if(c.ex) KG3.matrix.makeTranslation(PIVX, YU, 0).multiply(new THREE.Matrix4().makeRotationY(-YAWMAX*c.ex.yaw)).multiply(new THREE.Matrix4().makeTranslation(-PIVX, -YU, 0)).multiply(new THREE.Matrix4().makeTranslation(c.ex.slide, -0.02*c.ex.yaw*c.ex.yaw, 0));
+  else KG3.matrix.makeTranslation(0, c.dy + 0.25*c.lift, c.dz - 0.36*c.back);
+  KG3.matrixWorldNeedsUpdate = true;
   KCT.visible = c.contact; if(c.contact) KCT.position.set(KXF - 0.0003, YP + E/2 + 0.007, KZT);
   KMAL.visible = c.mal >= 0;
   if(c.mal >= 0){ const nb = 4, u = c.mal*nb, f = u - Math.floor(u), hit = f < 0.25 ? f/0.25 : f < 0.4 ? 1 : 1 - (f - 0.4)/0.6;   // levée, coup, retour
@@ -981,6 +987,32 @@ html.fig518 .anim{position:fixed!important;left:8px!important;right:auto!importa
   window.FIG518 = {D, E:Em, W:Wm, L:Lm};
   setTimeout(() => { anim = null; camera.position.set(0.95, 1.42, 1.18); controls.target.set(0, 0.93, -0.12); controls.update(); apply(0); ST.play = true; playLbl(); }, 700);
   setInterval(() => { if(!ST.play && ST.t >= TT - 1e-6 && !FIG518.att){ FIG518.att = 1; setTimeout(() => { FIG518.att = 0; if(!ST.play){ apply(0); ST.play = true; } }, 4000); } }, 800);
+})();
+
+/* ---------- V520 : mode figure « cône » (gamme animée d'une pièce) : #fig520&cd=<Ø grande base>&cs=<Ø petite base>&ch=<hauteur>&full=1 ----------
+   Cotes sur la fibre moyenne, en mm. full=1 : tronc de cône entier roulé d'un seul flanc (secteur de 360° × sin β) ; sinon demi-cône.
+   Même déroulé que le demi-cône de la V396 : flanc posé devant, petite base freinée par la cornière, rouleau arrière incliné, maillet. */
+if(K520) (function(){
+  document.documentElement.classList.add('fig518');
+  const st = document.createElement('style'); st.textContent = `
+html.fig518,html.fig518 body{margin:0;height:100%;overflow:hidden}
+html.fig518 header,html.fig518 aside,html.fig518 .views,html.fig518 #labels,html.fig518 .hint,html.fig518 .anim .row,html.fig518 #vals,html.fig518 [class*="a11"],html.fig518 #mode396{display:none!important}
+html.fig518 main{display:block!important;position:fixed!important;inset:0!important;margin:0!important;padding:0!important}
+html.fig518 #stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;margin:0!important;border:0!important;border-radius:0!important}
+html.fig518 #stage canvas{width:100%!important;height:100%!important;display:block}
+html.fig518 .anim{position:fixed!important;left:8px!important;right:auto!important;top:8px!important;bottom:auto!important;max-width:min(520px,calc(100vw - 16px))!important;padding:6px 9px!important;font-size:12.5px!important}
+@media (max-width:520px){html.fig518 .anim{font-size:10.5px!important}html.fig518 #cw394{display:none!important}}`;
+  document.head.appendChild(st);
+  const f = v => (Math.round(v*10)/10).toLocaleString('fr-FR').replace(/ /g, ' ');
+  const D = KD*1000, d = Kd*1000, H = KH*1000, nom = KFULL ? 'Tronc de cône' : 'Demi-cône';
+  const t1 = `${nom} Ø ${f(D)} / Ø ${f(d)} × ${f(H)} (fibre moyenne ; génératrice ${f(KG*1000)} mm, flanc de R ${f(KRI*1000)} à R ${f(KRE*1000)}, secteur ${f(KPHI*180/Math.PI)}°) : poser le flanc devant, la génératrice du bord parallèle aux rouleaux, la petite courbe (petite base) contre le bout de la cornière 50 × 50 couchée parallèle aux rouleaux.`;
+  KPH[0][3] = t1;
+  KPH.forEach(p => { p[3] = p[3].replace(/rayon 150 mm/, `rayon ${f(d/2)} mm`).replace(/rayon 250 mm/, `rayon ${f(D/2)} mm`).replace(/le demi-cône est formé/, `le ${nom.toLowerCase()} est formé${KFULL ? ', les deux bords se rejoignent pour la soudure' : ''}`).replace(/Dégager le demi-cône/, `Dégager le ${nom.toLowerCase()}`); });
+  if(KFULL) KPH[4][3] = 'Avant que le cône se referme, retirer la cornière : finir de freiner la petite base par petits coups de maillet, génératrices toujours parallèles aux rouleaux.';
+  if(KFULL){ KPH[6][3] = 'Desserrer le rouleau inférieur, ouvrir le capot du palier (plaque noire).'; KPH[7][3] = 'Le cône est fermé autour du rouleau supérieur : tirer le rouleau vers soi (son palier reste dans le flasque), puis sortir le cône par la droite, le long du rouleau.'; }
+  window.FIG520 = {D, d, H, G:KG*1000, RI:KRI*1000, RE:KRE*1000, sect:KPHI*180/Math.PI, full:KFULL};
+  setTimeout(() => { setMode396('c'); anim = null; camera.position.set(0.55, 1.40, 1.05); controls.target.set(-0.22, 0.93, -0.05); controls.update(); apply(0); ST.play = true; playLbl(); }, 700);
+  setInterval(() => { if(!ST.play && ST.t >= TT - 1e-6 && !FIG520.att){ FIG520.att = 1; setTimeout(() => { FIG520.att = 0; if(!ST.play){ apply(0); ST.play = true; } }, 4000); } }, 800);
 })();
 
 /* ---------- crochet de test ---------- */
