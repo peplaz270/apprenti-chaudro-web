@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V508';
+const APP_VER = 'V509';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -46325,6 +46325,57 @@ AUDIT_ETAPES.push(au => function () {
     const p0 = S.p418, e0 = S.el417; S.p418 = 'rb'; const hf = view418(); S.el417 = 1; const ha = view418(); S.el417 = e0; S.p418 = p0;
     ok('Corrigé visible en mode Formateur, caché à l\'apprenti', /class="blk cor508"/.test(hf) && !/class="blk cor508"/.test(ha), teach417() + '');
   } catch (e) { ok('Version 508 : exception', false, String(e && e.stack || e).slice(0, 300)); }
+  return R0;
+});
+
+/* ===== V509 : retouches après la V508 (Pep, 07/12/2026 : « 2 » = petites retouches) =====
+   - 3D du Réducteur sur bride : piquage en tube DN50 Ø 60,3 × 2 (V506), trou de la virole et alésage de la bride recalés.
+   - Corrigés V508 relus sur les plans (images de _outils/out/v484, v455, v456 ; privées : cartouches nominatifs) :
+     Support d'outillage Q1 : cotes du plan d'ensemble (400, 145, 177, 225,5 ; tube à 150,5 et 130,5) ;
+     Plancha Q5 : le plan cote 30° entre le premier et le dernier des 6 trous sur R 435 → 6° (confirmé) ; 3D : trous posés tous les 6° ;
+     Support tenseur Q4 : enveloppe externe rep. 103 = quart de cercle R 225 + partie droite de 20 → 20 + π/2 × 226 ≈ 375,0 (plan 374,95) ;
+     Raccordement Q1 et Q5 : désignations placées d'après le plan d'ensemble et la feuille des viroles ; Ø 121 = Ø intérieur de la virole Ø 125,
+     taillée en selle R 80 extérieur : virole posée (confirmé). */
+const LOG509 = [];
+(() => {
+  if (window.V509) return;
+  const log = (l, c) => LOG509.push([l, !!c]), part = (id, n) => P3D478[id].parts.find(p => p.nom === n);
+  /* Réducteur : piquage Ø 60,3 × 2 */
+  const pv = part('rb', 'Virole de transfert'), pq = part('rb', 'Piquage DN50'), bd = part('rb', 'Bride DN50');
+  log('rb parts', pv && pq && bd);
+  if (pv && pq && bd) {
+    pv.g.items[0].g.hr = 30.3; pv.role = pv.role.replace('percée Ø 61 pour le piquage', 'percée Ø 60,6 pour le piquage (tube Ø 60,3)');
+    Object.assign(pq.g.items[0].g, { ro: 30.15, ri: 28.15 }); pq.role = 'Tube du commerce DN50 Ø 60,3 × 2 (le plan écrit Ø 61 × 2), pénétrant, découpé en selle sur l\'intérieur de la virole.';
+    bd.g.items[0].g.r = 30.3;
+  }
+  /* Plancha : 6 trous Ø 25 tous les 6° sur R 435 (30° du premier au dernier, plan « Corps ») */
+  const co = part('pl', 'Corps'); log('pl corps', co);
+  if (co) co.g.items.forEach(it => { const h = it.g.holes; if (h && h.length === 6) { const cx = (h[0][0] + h[5][0]) / 2, yc = h[2][1] - Math.sqrt(435 * 435 - (h[2][0] - cx) ** 2); it.g.holes = [-15, -9, -3, 3, 9, 15].map(a => [cx + 435 * Math.sin(a * Math.PI / 180), yc + 435 * Math.cos(a * Math.PI / 180), 12.5]); } });
+  /* corrigés */
+  const C = COR508, f = (x, d = 1) => F2(x, d);
+  C.so[0] = 'Cotes du plan d\'ensemble (toutes extérieures), tolérance générale ± 1 : largeur 400 → <b>399 à 401</b> ; hauteur du support 145 → <b>144 à 146</b> ; dessous du bac 177 → 176 à 178 ; dessous du tube 225,5 → 224,5 à 226,5 ; axe du tube à 150,5 → 149,5 à 151,5 et à 130,5 → 129,5 à 131,5.';
+  C.pl[4] = `Le plan cote <b>30°</b> entre l'axe du premier et celui du dernier des 6 trous, sur l'arc de R 435 : 5 intervalles, donc 30 ÷ 5 = <b>6°</b> entre deux trous. Corde entre deux trous : 2 × 435 × sin 3° ≈ ${f(2 * 435 * Math.sin(Math.PI / 60), 1)} mm (pour tracer au compas).`;
+  C.st[3] = `Enveloppe supérieure, demi-virole R 128 intérieur, e 2 : π × (128 + 1) ≈ <b>${f(Math.PI * 129, 2)} mm</b> (plan : 405,17 ; le logiciel prend la fibre neutre à environ 0,97 mm de l'intérieur). Enveloppe externe rep. 103 : quart de cercle R 225 intérieur plus une partie droite de 20 (celle des 4 trous de rivets) : L = 20 + (π ÷ 2) × (225 + 1) ≈ 20 + ${f(Math.PI / 2 * 226, 1)} = <b>${f(20 + Math.PI / 2 * 226, 1)} mm</b> (plan : 374,95).`;
+  C.rt[0] = '141 = TIG, 135 = MAG ; « n × l » = n cordons de l mm (soudure discontinue) ; le cercle sur la flèche = soudure périphérique. Sur les plans : « 5 × 25 141 » = soudure longitudinale de la virole Ø 160 (bords droits) ; « 6 × 20 135 » périphérique = virole Ø 125 sur la virole Ø 160 ; « 6 × 20 141 » périphérique = virole Ø 125 sur la transformation ; « 8 × 20 135 » = transformation sur la bride (soudure d\'angle, détail B) ; « 8 × 20 141 » = soudure d\'angle du bouchon sur la virole Ø 160 (détail A) ; « 3 × 20 135 » = joints des deux demi-transformations.';
+  C.rt[4] = 'Ø 121 = Ø intérieur de la virole Ø 125 × 2 (125 − 2 × 2). Sur le plan, la virole Ø 125 est taillée en selle au <b>R 80 extérieur</b> de la virole Ø 160 : elle est <b>posée</b> (pas pénétrante). Le trou est donc découpé à son Ø intérieur : elle s\'appuie sur sa tranche, l\'air passe sans marche et la soudure se fait à l\'extérieur. Le trou est à 123 du bout de la virole Ø 160 (longueur 248).';
+  log('corrigés', C.so[0] && C.pl[4] && C.st[3] && C.rt[4]);
+})();
+window.V509 = { LOG509 };
+
+CHG94.unshift(['V509', '07/12/2026', 'Réducteur en 3D au tube DN50 ; corrigés relus sur les plans', [
+  ['Réducteur sur bride : dans la 3D, le piquage est le tube DN50 Ø 60,3 × 2. Plancha : les 6 trous Ø 25 du corps sont posés tous les 6° sur R 435, comme sur le plan.', 'Pièces d\'alternance › Première › Réducteur sur bride › La pièce en 3D.', ['parcours']],
+  ['Corrigés relus sur les plans : Support d\'outillage (cotes du plan d\'ensemble), Plancha (30° du premier au dernier trou, 6° entre deux), Support tenseur (enveloppe externe = quart de cercle + 20 de partie droite, 375,0 mm), Raccordement (place de chaque soudure, virole Ø 125 posée en selle R 80).', 'Mode Formateur › une pièce de Première › bas de page, « Corrigé des questions de technologie ».', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 509', lib, ok: !!c, det: det || '' });
+  try {
+    ok('Toutes les retouches de la V509 ont trouvé leur pièce', LOG509.length && LOG509.every(x => x[1]), LOG509.filter(x => !x[1]).map(x => x[0]).join(' | '));
+    const pq = P3D478.rb.parts.find(p => p.nom === 'Piquage DN50').g.items[0].g; ok('Réducteur : piquage en 3D au Ø 60,3 × 2', pq.ro * 2 === 60.3 && Math.abs((pq.ro - pq.ri) - 2) < 1e-9);
+    const h = P3D478.pl.parts.find(p => p.nom === 'Corps').g.items[0].g.holes, cx = (h[0][0] + h[5][0]) / 2, a = h.map(q => Math.asin((q[0] - cx) / 435) * 180 / Math.PI);
+    ok('Plancha : 6 trous tous les 6° sur R 435 (30° du premier au dernier)', h.length === 6 && a.every((x, i) => Math.abs(x - (-15 + 6 * i)) < 1e-6), a.map(x => x.toFixed(2)).join(' '));
+    ok('Corrigés relus : 375,0 (enveloppe externe), 6° (Plancha), 145 (Support), selle R 80 (Raccordement), plus de « à vérifier sur le plan » sur ces 4 réponses', /375,0/.test(COR508.st[3]) && /6°/.test(COR508.pl[4]) && /145/.test(COR508.so[0]) && /R 80/.test(COR508.rt[4]) && ![COR508.st[3], COR508.pl[4], COR508.so[0], COR508.rt[4]].some(s => /à vérifier sur/.test(s)));
+    const G = build478('rb'); ok('Réducteur : maquette 3D toujours construite', G && G.children.length > 0);
+  } catch (e) { ok('Version 509 : exception', false, String(e && e.stack || e).slice(0, 300)); }
   return R0;
 });
 
