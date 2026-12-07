@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V520';
+const APP_VER = 'V521';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -47267,6 +47267,55 @@ AUDIT_ETAPES.push(au => function () {
     const t = typeof G516.r518 === 'string' && G516.r518 !== 'wait' ? G516.r518 : null;
     add(t !== null && /KPHI = Math\.PI\*KSB\*\(KFULL \? 2 : 1\)/.test(t) && /const KD = nk520\('cd', 500,/.test(t) && /const vt520 = /.test(t), 'Page de la rouleuse : cône réglable et cône entier, démonstration inchangée', t === null ? 'vérification en cours : relancer l\'audit dans quelques secondes' : '');
   } catch (e) { add(false, 'Contrôles V520', String(e)); }
+  return R;
+});
+
+/* ===== V521 : presse plieuse Jean Perrot 60 t, croquage d'une demi-trémie (plis non parallèles) ; Réducteur : demi-trémies croquées =====
+   Pep (07/12/2026) : « La presse ». Page machines/presse/machine.html, mode figure #fig521&k=<clé> (scripts/fig521_presse.js, monté par
+   scripts/edit521_presse.py) : tôle à facettes entre les lignes de pli, chaque pli tourne les facettes de droite autour de sa ligne ; la tôle est
+   tournée pour que la ligne soit sous le poinçon, au milieu du vé ; ordre « de l'extérieur vers l'intérieur » (Pep, V226) : 1 et 10, 2 et 9…
+   (même déviation par paire : 5 réglages). Contrôles : pliée ligne par ligne, la tôle redonne la demi-trémie 3D de l'appli ; aucun point sous
+   le dessus de la matrice hors du vé (plis en vallée). */
+const V521N = 'V521';
+const TR521 = { hs: 'rond', bs: 'carre', A: 220, a: 150, H: 144, ep: 2, ct: 'ext', npd: 10, rn: 0.2, sd: 'g' };   /* demi-trémie du Réducteur (RB513) */
+function job521() { const T = make217(TR521), d = T.h216.h1, n = d.bends.length, order = [], pairs = {};
+  for (let j = 1; j <= n / 2; j++) order.push(j, n + 1 - j); for (let j = 1; j <= n; j++) pairs[j] = n + 1 - j;
+  return { TT: d.TT, BB: d.BB, dv: d.bends.map(b => b.dv), e: TR521.ep, order, pairs, pz: 'p1027', v: vStd62(TR521.ep), nom: 'Demi-trémie de transfert', L: d.L }; }
+try { window.FIG521 = window.FIG521 || {}; window.FIG521.rbt = job521(); } catch (e) { }
+/* même pliage que la page (contrôle) : facette i entre les lignes i et i+1, pli = rotation des facettes de droite autour de la ligne */
+function fold521(J) {
+  const V3 = (x, y, z) => ({ x, y, z: z || 0 }), sub = (a, b) => V3(a.x - b.x, a.y - b.y, a.z - b.z), add = (a, b) => V3(a.x + b.x, a.y + b.y, a.z + b.z), mul = (a, k) => V3(a.x * k, a.y * k, a.z * k);
+  const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z, crs = (a, b) => V3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x), nrm = a => mul(a, 1 / Math.hypot(a.x, a.y, a.z));
+  const rot = (p, o, u, t) => { const v = sub(p, o), c = Math.cos(t), s = Math.sin(t); return add(o, add(add(mul(v, c), mul(crs(u, v), s)), mul(u, dot(u, v) * (1 - c)))); };
+  const TT = J.TT.map(q => V3(q[0], q[1])), BB = J.BB.map(q => V3(q[0], q[1])), n = J.dv.length;
+  const LS = []; for (let i = 1; i <= n; i++) { const u = nrm(sub(TT[i], BB[i])), c = mul(add(add(TT[i], TT[i + 1]), add(BB[i], BB[i + 1])), 0.25); LS[i] = Math.sign(crs(u, sub(c, BB[i])).z) || 1; }
+  /* points de la facette j (bouts de ses deux lignes), pliés par les lignes 1..j (de la dernière à la première) */
+  const place = (p, j) => { let q = p; for (let i = j; i >= 1; i--) q = rot(q, BB[i], nrm(sub(TT[i], BB[i])), LS[i] * J.dv[i - 1] * Math.PI / 180); return q; };
+  return { b0: place(BB[0], 0), b5: place(BB[5], 5), b11: place(BB[n + 1], n), t0: place(TT[0], 0), t11: place(TT[n + 1], n) };
+}
+{ const g0 = GAM517.rb; GAM517.rb = function () { const L = g0.apply(this, arguments), i = L.findIndex(s => s.k === 'pr'); if (i < 0) return L;
+    const J = window.FIG521.rbt, v = J ? J.v : 16;
+    L[i] = { k: 'pr', ab: 'Presse', task: 'cqt', mac: 'Presse plieuse Jean Perrot 60 t', tit: 'Croquage des deux demi-trémies (10 plis chacune)', src: 'machines/presse/machine.html#fig521&k=rbt',
+      txt: `Demi-trémie de transfert (carré 220 → rond Ø 150, hauteur 144, tôle de 2 mm), poinçon P1027, vé de ${v} mm. Les 10 lignes ne sont pas parallèles : avant chaque pli, on sort la tôle et on la tourne pour que la ligne tracée soit sous le poinçon, au milieu du vé. Ordre de l'extérieur vers l'intérieur : 1 et 10, 2 et 9, 3 et 8, 4 et 7, 5 et 6 (même déviation par paire : ${J ? J.dv.slice(0, 5).map(x => String(Math.round(x * 10) / 10).replace('.', ',')).join(' ; ') : ''} degrés). La deuxième demi-trémie se croque de la même façon.` };
+    return L; }; }
+window.V521 = { TR521, job521, fold521 };
+
+CHG94.unshift([V521N, '07/12/2026', 'Presse plieuse : croquage d\'une demi-trémie ; Réducteur : demi-trémies croquées en 3D', [
+  ['Page du Réducteur sur bride, « La fabrication pas à pas », onglet « Presse » : la presse Jean Perrot 60 t croque la demi-trémie de transfert, pli par pli : la tôle est tournée pour amener chaque ligne sous le poinçon, ordre de l\'extérieur vers l\'intérieur (1 et 10, 2 et 9…).', 'Pièces d\'alternance › Première › Réducteur sur bride › La fabrication pas à pas › Presse', ['parcours']],
+  ['La page de la presse sait plier une tôle à lignes de pli non parallèles (mode figure) ; ses démonstrations sont inchangées.', null, null]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), add = (ok, lib, det) => (Array.isArray(R) ? R : R.res || []).push({ grp: 'Version 521', ok: !!ok, lib, det: det || '' });
+  try {
+    const J = job521(), F = fold521(J), Lx = J.L, n = J.dv.length, d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), d2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+    const e1 = Math.abs(d2(F.b0, F.b11) - d3(Lx[0][1], Lx[n + 1][1])), e2 = Math.abs(d2(F.t0, F.t11) - d3(Lx[0][0], Lx[n + 1][0])), e3 = Math.abs(d2(F.b0, F.b5) - d3(Lx[0][1], Lx[5][1]));
+    add(e1 < 0.05 && e2 < 0.05 && e3 < 0.05, 'Demi-trémie : pliée ligne par ligne, la tôle redonne la forme 3D de l\'appli', `écarts ${e1.toFixed(3)} / ${e2.toFixed(3)} / ${e3.toFixed(3)} mm`);
+    add(J.order.length === n && new Set(J.order).size === n && J.order.every((k, i) => i % 2 === 0 ? k === i / 2 + 1 : k === n - (i - 1) / 2) && J.order.every(k => Math.abs(J.dv[k - 1] - J.dv[J.pairs[k] - 1]) < 1e-9), 'Ordre de croquage de l\'extérieur vers l\'intérieur, même déviation par paire', J.order.join(', '));
+    const s = GAM517.rb().find(x => x.k === 'pr'); add(s && !s.prep && s.src === 'machines/presse/machine.html#fig521&k=rbt' && J.v === 16, 'Gamme du Réducteur : étape « Presse » jouée sur la maquette (vé de 16 pour 2 mm)');
+    if (!G516.p521) { G516.p521 = 'wait'; fetch('machines/presse/machine.html', { cache: 'no-store' }).then(r => r.text()).then(t => { G516.p521 = t; }).catch(() => { G516.p521 = ''; }); }
+    const t = typeof G516.p521 === 'string' && G516.p521 !== 'wait' ? G516.p521 : null;
+    add(t !== null && /if\(\/fig521\/\.test\(location\.hash\)\)/.test(t) && /function poseFor\(T, k, al\)/.test(t) && /window\.__presse = \{/.test(t), 'Page de la presse : mode croquage monté', t === null ? 'vérification en cours : relancer l\'audit dans quelques secondes' : '');
+  } catch (e) { add(false, 'Contrôles V521', String(e)); }
   return R;
 });
 
