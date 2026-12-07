@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V507';
+const APP_VER = 'V508';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -46231,6 +46231,100 @@ AUDIT_ETAPES.push(au => function () {
       ok('Réducteur : modules du binôme visés, l\'assemblage s\'ouvre', s2.s !== 'lock', s2.why || '');
     } finally { S.evcfg = JSON.parse(e0); }
   } catch (e) { ok('Version 507 : exception', false, String(e && e.stack || e).slice(0, 300)); }
+  return R0;
+});
+
+/* ===== V508 : corrigés des questions de technologie des 7 pièces de Première (Pep, 07/12/2026 : « Claude calcule », puis « Oui, V508 ») =====
+   Les questions (Partie 2 de chaque pièce) avaient été écrites d'après les plans, sans corrigé. Corrigés calculés avec les règles de l'appli :
+   développé sur la fibre moyenne (π × Ø moyen), effort de pliage fp55 (1,33 × Rm × e² × L ÷ V, Rm de calcul presse REF175.presse.s235.rm),
+   vé = premier vé de l'atelier à partir de veK fois e (vStd62), Ri ≈ V ÷ 6, aile mini ≈ 0,7 × V. Cotes non écrites dans les relevés : lues sur
+   les maquettes 3D relevées à l'échelle, signalées « à vérifier sur le plan ».
+   Affichage : bloc « Corrigé des questions de technologie » en bas de la page de la pièce, en mode Formateur seulement (teach417). */
+const COR508 = (() => {
+  const f = (x, d = 1) => F2(x, d), pi = Math.PI, rm = REF175.presse.s235.rm, K = REF175.veK, gg = REF175.g, rad = a => a * 180 / pi;
+  const dev = (D, e) => `π × (${f(D, 0)} − ${f(e, 1).replace(/,0$/, '')}) = π × ${f(D - e, 1).replace(/,0$/, '')} ≈ <b>${f(pi * (D - e), 1)} mm</b>`;
+  const ve = e => `premier vé de l'atelier à partir de ${K} × e : ${K} × ${f(e, 1).replace(/,0$/, '')} = ${f(K * e, 0)} → <b>vé de ${vStd62(e)}</b> ; Ri ≈ V ÷ 6 ≈ ${f(vStd62(e) / 6, 1)} mm ; aile mini ≈ 0,7 × V ≈ ${f(0.7 * vStd62(e), 1)} mm`;
+  const tol = 'Planéité t : la surface est comprise entre deux plans parallèles distants de t. Parallélisme t par rapport à A : entre deux plans distants de t, parallèles à A. Perpendicularité t par rapport à A : entre deux plans distants de t, perpendiculaires à A. Cylindricité t : entre deux cylindres coaxiaux dont les rayons diffèrent de t. Circularité t : chaque section entre deux cercles concentriques dont les rayons diffèrent de t.';
+  const des = '141 = TIG, 135 = MAG ; « n × l » = n cordons de l mm (soudure discontinue : moins de chaleur, moins de déformation sur la tôle mince) ; le cercle sur la flèche = soudure périphérique (tout le tour).';
+  const g = Math.hypot(150, 40), R1 = 109 * g / 40, R2 = 69 * g / 40, th = 360 * 109 / R1;
+  const Fso = fp55(rm, 1.5, 397, 12), Fpl = fp55(rm, 3, 401, 25), c45 = 2 * Math.asin(45.6 / 870);
+  return {
+    et: [
+      `L = ${dev(150, 1.5)} (fibre moyenne ; jeu de soudure non déduit).`,
+      `Le coude de 45° est fait de 2 tronçons : chacun tourne de 45 ÷ 2 = <b>22,5°</b> ; le plan de joint est incliné de 22,5° sur la section droite de chaque tronçon. Rayon de coude <b>R 200</b> à l'axe (200 × sin 45° = ${f(200 * Math.sin(pi / 4), 2)} ; 200 × (1 − cos 45°) = ${f(200 * (1 - Math.cos(pi / 4)), 2)}). Longueur d'un tronçon sur l'axe : 200 × tan 22,5° ≈ ${f(200 * Math.tan(pi / 8), 2)} mm ; extrados (R 275) ≈ ${f(275 * Math.tan(pi / 8), 2)} mm ; intrados (R 125) ≈ ${f(125 * Math.tan(pi / 8), 2)} mm (si les bouts extérieurs sont aux points de tangence : à vérifier sur le plan).`,
+      `${des} Sur le plan : 141 « 6x30 » périphérique entre les tronçons et entre coude et transformation ; 141 sur les soudures longitudinales ; 135 « 8x30 » périphérique transformation / cadre ; 135 « 4x30 » coude / bride.`,
+      `Planéité 1 (bride, dessous du cadre = référence A) : la surface est comprise entre deux plans parallèles distants de 1 mm. Inclinaison 1 de la bride par rapport à A : la face de la bride est comprise entre deux plans parallèles distants de 1 mm, inclinés à 45° exactement (angle encadré) sur A.`,
+      `La transformation carré-rond ne se roule pas (ce n'est ni un cylindre ni un cône d'un seul axe) : les parties courbes sont remplacées par une suite de petits plis à la presse plieuse, chacun sur une génératrice. Plis de 168,1° à 173,6°, soit ${f(180 - 173.6, 1)}° à ${f(180 - 168.1, 1)}° de déviation chacun : les facettes reproduisent l'arrondi, sans outillage spécial.`
+    ],
+    rt: [
+      `${des} « 6 × 20 135 » = 6 cordons de 20 mm en MAG ; « 5 × 25 141 » = 5 cordons de 25 mm en TIG ; « 8 × 20 141 » = 8 cordons de 20 mm en TIG.`,
+      `${tol} Ici : cylindricité 0,5 des viroles, planéité 1 de la bride, perpendicularité 1 par rapport à A.`,
+      `Règle de l'atelier : ${ve(2)} (le plan donne Ri 2,6 pour les prismes). Un vé plus ouvert demande moins d'effort ; plus fermé, il marque la tôle et force la presse.`,
+      `Fibre moyenne : Ø 160 × 2 → ${dev(160, 2)} ; Ø 125 × 2 → ${dev(125, 2)} (jeu de soudure non déduit).`,
+      `Ø 121 = Ø intérieur de la virole Ø 125 × 2 (125 − 2 × 2). La virole est <b>posée</b>, pas pénétrante : le trou est découpé à son Ø intérieur, elle s'appuie sur sa tranche, l'air passe sans marche et la soudure se fait à l'extérieur (d'après les cotes : à vérifier sur le plan).`
+    ],
+    so: [
+      `Cotes extérieures, tolérance générale ± 1 (lues sur la maquette relevée sur le plan, à vérifier) : fond 400 × 200 → <b>399 à 401</b> et <b>199 à 201</b> ; flanc arrière 125 → 124 à 126 ; flanc avant 35 → 34 à 36 ; attache 397 → 396 à 398.`,
+      `${ve(1.5)}. Le plan l'impose pour tous les pliages du support.`,
+      `F = 1,33 × Rm × e² × L ÷ V = 1,33 × ${rm} × 1,5² × 397 ÷ 12 ≈ <b>${f(Fso, 1)} kN</b> (≈ ${f(Fso / gg, 1)} t), Rm de calcul presse ${rm} MPa (acier S235, réglage ESA de l'atelier). Les presses de 40 t et de 60 t suffisent largement.`,
+      `Procédé retenu par l'atelier : <b>TIG (141) pour toutes les soudures</b> : tôle mince de 1,5 mm, peu de déformation, soudure propre et étanche. Coins et tube sur le bac : TIG, cordons continus étanches ; support, attache et tôles perforées : TIG, points ou cordons discontinus.`,
+      `Soudure d'angle tout autour du tube, procédé 141 : triangle (soudure d'angle) sous la ligne de référence, cercle de soudure périphérique, « 141 » dans la fourche. Gorge proposée <b>a 1</b> (≈ 0,7 × 1,5) : à fixer par le formateur.`
+    ],
+    rb: [
+      `${des} 141 bout à bout = TIG sur bords droits (symbole « II ») ; « 8 × 25 » 135 = 8 cordons de 25 mm en MAG (trémie sur bride de raccordement) ; « 4 × 20 » = 4 cordons de 20 mm (141 sur la bride DN50, 135 sur la virole). Un drapeau sur la flèche = soudure faite au montage (chantier).`,
+      `L = ${dev(220, 2)}.`,
+      `Cône de Ø 220 à Ø 140 extérieurs, e 2 : rayons sur la fibre moyenne r1 = 109 et r2 = 69, hauteur 150 ; génératrice g = √(150² + 40²) ≈ ${f(g, 2)} ; R = r1 × g ÷ (r1 − r2) = 109 × ${f(g, 2)} ÷ 40 ≈ <b>${f(R1, 2)}</b> (plan : 423,16) ; r = R − g ≈ <b>${f(R2, 2)}</b> (plan : 267,92) ; angle du secteur θ = 360 × r1 ÷ R ≈ <b>${f(th, 2)}°</b> (plan : 92,73°). L'écart d'environ 0,1 mm vient de la fibre neutre prise par le logiciel.`,
+      `${tol} Lire sur chaque cadre de tolérance la valeur t et la référence.`,
+      `M12 : pas 1,75 ; perçage <b>Ø 10,2</b> (≈ 12 − 1,75) ; chanfrein à 90° ; jeu de tarauds à main (ébaucheur, finisseur) avec tourne-à-gauche et huile de coupe, taraud bien perpendiculaire, quart de tour arrière pour casser le copeau ; contrôle au tampon fileté M12 (ou avec une vis M12) et entraxe 185 au pied à coulisse.`
+    ],
+    tc: [
+      `${des} « 8 × 25 135 » = 8 cordons de 25 mm en MAG ; « 3 × 30 141 » = 3 cordons de 30 mm en TIG ; « 6 × 25 141 » = 6 cordons de 25 mm en TIG ; « 8 × 20 135 » = 8 cordons de 20 mm en MAG.`,
+      `${tol} Ici : parallélisme 1 et perpendicularité 1 par rapport à A, planéité 1.`,
+      `<b>Angle</b> = angle à obtenir à chaque pli (il règle la descente du poinçon) ; <b>X1</b> = position de la butée arrière (500 : distance entre la ligne de pli et le bord posé en butée) ; <b>PMH</b> = point mort haut, hauteur à laquelle le poinçon remonte entre deux plis pour sortir et retourner la pièce.`,
+      `Ø 220 × 1,5 → ${dev(220, 1.5)} ; Ø 150 × 1,5 → ${dev(150, 1.5)}.`,
+      `${ve(1.5)}.`
+    ],
+    pl: [
+      `141 = TIG ; le symbole « II » = soudure bout à bout sur bords droits (sans chanfrein) : les deux demi-socles sont soudés bord à bord.`,
+      `Casses coins Ø 7 : trous de dégagement à la rencontre de deux lignes de pli. Ils évitent que la tôle se déchire ou gonfle au coin quand on plie les deux rebords et laissent la place du rayon intérieur ; le coin se referme ensuite à la soudure.`,
+      `Règle de l'atelier : premier vé à partir de ${K} × e. Tôle de 1,5 mm : ${K} × 1,5 = ${f(K * 1.5, 0)} → <b>vé de ${vStd62(1.5)}</b> ; plaque de 3 mm : ${K} × 3 = ${f(K * 3, 0)} → <b>vé de ${vStd62(3)}</b>. Un vé trop fermé pour 3 mm demande un effort beaucoup plus fort et marque la tôle.`,
+      `Rebord le plus long : 401 mm (plaque 401 × 329, e 3, vé de 25). F = 1,33 × ${rm} × 3² × 401 ÷ 25 ≈ <b>${f(Fpl, 1)} kN</b> (≈ ${f(Fpl / gg, 1)} t) : la presse de 40 t (1 250 mm) suffit. Attention : le rebord fait 18 mm et l'aile mini au vé de 25 est d'environ ${f(0.7 * 25, 1)} mm : c'est juste, à vérifier sur la pièce.`,
+      `Les 6 trous Ø 25 sont sur un arc de R 435, à un pas d'environ 45,6 mm (relevé à l'échelle) : écart angulaire ≈ 2 × arcsin(45,6 ÷ 870) ≈ <b>${f(rad(c45), 1)}°</b> entre deux trous, soit ≈ ${f(5 * rad(c45), 0)}° entre le premier et le dernier (à vérifier sur la cote du plan).`
+    ],
+    st: [
+      `${des} « 5 × 30 141 » = 5 cordons de 30 mm en TIG ; « 6 × 30 135 » = 6 cordons de 30 mm en MAG ; « 9 points 135 » = 9 points de soudure en MAG ; la soudure 141 s'arrête à 30 mm du bas : les 30 derniers millimètres ne sont pas soudés.`,
+      `Rivets aveugles (pop) acier Ø 4,2 × 10 : perçage <b>Ø 4,3</b> (Ø du rivet + 0,1). Longueur : épaisseur serrée 2 + 2 = 4 mm, plus environ 1,5 × Ø (≈ 6 mm) → <b>10 mm</b>. Ordre : pièces emboîtées et bridées, percer ensemble, ébavurer, poser d'abord un rivet à chaque bout, puis les autres en alternant.`,
+      `Ajustement : le tenseur fait au plus 260 (260 0/−1 → 259 à 260) et l'intérieur de l'évacuateur au moins 260 (260 +1/0 → 260 à 261) : l'emboîtement passe toujours, avec un jeu de 0 à 2 mm, jamais de serrage.`,
+      `Enveloppe supérieure, demi-virole R 128 intérieur, e 2 : π × (128 + 1) ≈ <b>${f(pi * 129, 2)} mm</b> (plan : 405,17 ; le logiciel prend la fibre neutre à environ 0,97 mm de l'intérieur). Enveloppe externe, R 225 intérieur : L = α × 226 (α en radians) ; 374,95 ÷ 226 ≈ ${f(374.95 / 226, 3)} rad ≈ <b>${f(rad(374.95 / 226), 1)}°</b> roulés : vérifier sur le plan l'angle de l'enveloppe (ou une partie droite).`,
+      `La règle de l'atelier donnerait le vé de ${vStd62(2)} (premier vé à partir de ${K} × 2). Le plan demande le <b>vé de 12</b>, retenu pour cette pièce : rayon plus petit (Ri ≈ 2), plis plus nets pour l'emboîtement des flasques en U, aile mini plus courte (≈ ${f(0.7 * 12, 1)} mm au lieu de ${f(0.7 * 16, 1)}). Effort plus fort : × 16 ÷ 12 ≈ 1,33.`
+    ]
+  };
+})();
+function cor508(P) {
+  const C = COR508[P.id]; if (!C) return '';
+  const Q = (P.parts.find(p => /Technologie/.test(p.t)) || { k: [] }).k;
+  return `<div class="blk cor508"><h3><span class="tt">Corrigé des questions de technologie</span><span class="sub">formateur seulement · calculé par Claude, à relire</span></h3><ol style="margin:10px 14px 0 34px">${Q.map((t, i) => `<li style="margin:0 0 8px"><b>${esc(t.t.replace(/^Question \d+ · /, ''))}</b><br>${C[i] || '—'}</li>`).join('')}</ol><p class="hint" style="margin:6px 14px 12px">Règles de l'appli : développé sur la fibre moyenne, effort de pliage 1,33 × Rm × e² × L ÷ V avec Rm de calcul presse ${REF175.presse.s235.rm} MPa, premier vé à partir de ${REF175.veK} × e. Les apprentis ne voient pas ce bloc.</p></div>`;
+}
+{ const _v508 = view418; view418 = function () {
+  const h = _v508.apply(this, arguments), P = pie418(S.p418); if (!P || !COR508[P.id] || !teach417() || /pas encore ouverte/.test(h)) return h;
+  return h + cor508(P);
+}; }
+window.V508 = { COR508, cor508 };
+
+CHG94.unshift(['V508', '07/12/2026', 'Pièces de Première : corrigés des questions de technologie', [
+  ['En mode Formateur, la page de chaque pièce de Première se termine par le corrigé de ses 5 questions de technologie (35 en tout), calculé avec les règles de l\'appli. Les apprentis ne le voient pas.', 'Mode Formateur › Pièces d\'alternance › Première › une pièce › bas de page : relire chaque corrigé, surtout ceux marqués « à vérifier sur le plan ».', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), ok = (lib, c, det) => R0.push({ grp: 'Version 508', lib, ok: !!c, det: det || '' });
+  try {
+    const ids = ['et', 'rt', 'so', 'rb', 'tc', 'pl', 'st'];
+    ok('Un corrigé par question de technologie (5 par pièce, 35 en tout)', ids.every(id => COR508[id].length === 5 && COR508[id].every(s => s.length > 40) && pie418(id).parts.find(p => /Technologie/.test(p.t)).k.length === 5));
+    ok('Corrigés recalculés : 466,5 (Évacuation), 684,9 (Réducteur), 496,4 et 386,4 (Raccordement), 686,4 (Conduit)', /466,5/.test(COR508.et[0]) && /684,9/.test(COR508.rb[1]) && /496,4/.test(COR508.rt[3]) && /386,4/.test(COR508.rt[3]) && /686,4/.test(COR508.tc[3]));
+    const g = Math.hypot(150, 40); ok('Réducteur : développé du cône retrouvé à 0,2 mm près du plan (R 423,16, r 267,92, 92,73°)', Math.abs(109 * g / 40 - 423.16) < 0.2 && Math.abs(69 * g / 40 - 267.92) < 0.2 && Math.abs(360 * 40 / g - 92.73) < 0.05);
+    ok('Efforts de pliage = moteur de l\'appli (fp55) : attache du support et rebord de la plaque', COR508.so[2].includes(F2(fp55(REF175.presse.s235.rm, 1.5, 397, 12), 1)) && COR508.pl[3].includes(F2(fp55(REF175.presse.s235.rm, 3, 401, 25), 1)));
+    const p0 = S.p418, e0 = S.el417; S.p418 = 'rb'; const hf = view418(); S.el417 = 1; const ha = view418(); S.el417 = e0; S.p418 = p0;
+    ok('Corrigé visible en mode Formateur, caché à l\'apprenti', /class="blk cor508"/.test(hf) && !/class="blk cor508"/.test(ha), teach417() + '');
+  } catch (e) { ok('Version 508 : exception', false, String(e && e.stack || e).slice(0, 300)); }
   return R0;
 });
 
