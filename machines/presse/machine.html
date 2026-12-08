@@ -716,6 +716,7 @@ html.fig521 #stage canvas{width:100%!important;height:100%!important;display:blo
   try { BUT[S.k].X = 500; setBut(); } catch(e){}   /* butée reculée : les lignes sont tracées, on ne pousse pas contre les doigts */
   const e = (J.e || 2)/1000, n = J.dv.length, mm = q => new THREE.Vector3(q[0]/1000, q[1]/1000, 0);
   const TT = J.TT.map(mm), BB = J.BB.map(mm), DV = J.dv.map(d => d*Math.PI/180);
+  const XE521 = (() => { try { const v = (S.P.tW - 0.16)/0.44/2; return v > 0.3 ? v : 1.05; } catch(err){ return 1.05; } })();   /* demi-longueur du poinçon (V525) */
   /* facettes 0..n (entre les lignes i et i+1, la ligne 0 et la ligne n+1 étant les bords de soudure) */
   const mat = (S.P.tm && S.P.tm.material) || new THREE.MeshStandardMaterial({color:0x9aa1a7, metalness:0.6, roughness:0.45});
   const G = new THREE.Group(); root.add(G);
@@ -733,33 +734,50 @@ html.fig521 #stage canvas{width:100%!important;height:100%!important;display:blo
     const A = BB[k].clone().applyMatrix4(T[k]), B = TT[k].clone().applyMatrix4(T[k]), x = B.clone().sub(A).normalize();
     const n1 = ZUP.clone().transformDirection(T[k - 1]), n2 = ZUP.clone().transformDirection(T[k]), up = n1.add(n2).normalize();
     const y = up.clone().addScaledVector(x, -up.dot(x)).normalize(), z = new THREE.Vector3().crossVectors(x, y);
-    const R = new THREE.Matrix4().makeBasis(x, y, z).transpose(), mid = A.clone().add(B).multiplyScalar(0.5), b = Math.abs(al[k])/2;
+    const mid = A.clone().add(B).multiplyScalar(0.5);
+    /* V525 : J.back = 'lo' : le côté du début de la tôle (facettes avant la ligne k) va vers la butée (arrière, − z) */
+    if(J.back === 'lo'){ const c = FAC[k - 1].pts.reduce((s, p) => s.add(p.clone()), new THREE.Vector3()).multiplyScalar(1/FAC[k - 1].pts.length).applyMatrix4(T[k - 1]).sub(mid); if(c.dot(z) > 0){ x.negate(); z.negate(); } }
+    /* V525 : J.bout : croquage en bout de poinçon. Les lignes d'un éventail partent du même coin (BB) : la partie déjà croquée dépasse le bout
+       de la ligne de ce côté et passerait dans le poinçon, continu sur toute la presse. L'éventail est tourné vers l'arrière (creux du col de cygne) et son coin placé au bout de l'outil, 4 mm au-delà : la
+       partie formée dépasse dans le vide. */
+    let sx = 0; if(J.bout){ const fk = k <= n/2 ? k - 1 : k, c = FAC[fk].pts.reduce((s, p) => s.add(p.clone()), new THREE.Vector3()).multiplyScalar(1/FAC[fk].pts.length).applyMatrix4(T[fk]).sub(mid);
+      if(c.dot(z) > 0){ x.negate(); z.negate(); }   /* éventail vers l'arrière, côté du col de cygne du poinçon */
+      const xa = A.clone().sub(mid).dot(x); sx = Math.sign(xa)*(XE521 + 0.004) - xa; }
+    const R = new THREE.Matrix4().makeBasis(x, y, z).transpose(), b = Math.abs(al[k])/2;
     const yl = DIE_TOP - (V/2)*Math.tan(b) + (e/2)/Math.cos(b);
-    const W = new THREE.Matrix4().makeTranslation(0, yl, 0).multiply(R).multiply(new THREE.Matrix4().makeTranslation(-mid.x, -mid.y, -mid.z));
+    const W = new THREE.Matrix4().makeTranslation(sx, yl, 0).multiply(R).multiply(new THREE.Matrix4().makeTranslation(-mid.x, -mid.y, -mid.z));
     return {W, tip:yl + (e/2)/Math.cos(b)}; }
   function draw(W, T){ FAC.forEach((F, i) => { F.m.matrix.copy(W).multiply(T[i]); F.m.matrixWorldNeedsUpdate = true; }); }
   const decompose = M => { const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(); M.decompose(p, q, s); return {p, q}; };
   const order = (J.order && J.order.length ? J.order : Array.from({length:n}, (_, i) => i + 1));
   /* chronologie : pour chaque pli, transfert (tôle sortie, tournée, reposée), descente, pliage, remontée */
   const D = {tr:2.0, de:0.7, pl:1.6, mo:0.7}, CY = D.tr + D.de + D.pl + D.mo, TOT = order.length*CY + 3.5;
-  const PMH = DIE_TOP + 0.12;
+  const PMH = DIE_TOP + 0.195;   /* V525 : coulisseau bien ouvert entre deux plis (avant : + 0,12, les ailes déjà pliées touchaient le poinçon) */
   const ease = u => u < .5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2)/2;
   function state(t){
     const al = new Array(n + 1).fill(0); let s = Math.min(order.length - 1, Math.floor(t/CY)), u = t - s*CY; if(t >= order.length*CY){ s = order.length; u = 0; }
     for(let j = 0; j < Math.min(s, order.length); j++) al[order[j]] = DV[order[j] - 1];
     return {s, u, al}; }
-  let t0 = performance.now(), off = false;
+  let t0 = performance.now(), off = false, lastS = -1, man521 = 0; try { controls.addEventListener('start', () => { man521 = performance.now(); }); } catch(err){}
   addEventListener('message', ev => { const d = ev.data; if(d && d.t === 'vis516') off = !d.on; });
   function step(now){
     requestAnimationFrame(step); if(off) return;
     const t = ((now - t0)/1000) % TOT, S2 = state(t), k = S2.s < order.length ? order[S2.s] : order[order.length - 1];
+    /* V525 : butée réglée pli par pli (J.X, mm) ; sinon reculée */
+    if(J.X && S2.s !== lastS){ lastS = S2.s; try { BUT[S.k].X = J.X[Math.min(S2.s, J.X.length - 1)]; setBut(); } catch(e){} }
     let al = S2.al.slice(), tip = PMH, ph = 'fin';
     if(S2.s < order.length){
       const u = S2.u, a1 = DV[k - 1];
       if(u < D.tr){ ph = 'tr';
         const T = shape(al), P1 = poseFor(T, k, al);
         if(S2.s === 0){ const g = ease(Math.min(1, u/D.tr)), A = decompose(P1.W); const W = new THREE.Matrix4().compose(A.p.clone().add(new THREE.Vector3(0, 0.10*(1 - g), 0.35*(1 - g))), A.q, new THREE.Vector3(1, 1, 1)); draw(W, T); }
-        else { const kp = order[S2.s - 1], P0 = poseFor(T, kp, al), g = ease(u/D.tr), A = decompose(P0.W), B = decompose(P1.W), q = A.q.clone().slerp(B.q, g), p = A.p.clone().lerp(B.p, g); p.y += 0.07*Math.sin(Math.PI*g); p.z += 0.10*Math.sin(Math.PI*g);
+        else { /* V525 : la tôle est tirée vers l'opérateur (0,25 m), tournée devant la machine, puis repoussée sous le poinçon : les parties déjà
+                  pliées ne passent plus à travers le poinçon resté en haut */
+          const kp = order[S2.s - 1], P0 = poseFor(T, kp, al), A = decompose(P0.W), B = decompose(P1.W), r = u/D.tr, OFF = new THREE.Vector3(0, 0.03, 0.25);
+          const cl = v => Math.max(0, Math.min(1, v)), up = (a, b) => ease(cl((r - a)/(b - a)));   /* soulever d'abord (sortir du vé), puis tirer ; à l'aller, l'inverse */
+          let q, p; if(r < 0.3){ q = A.q; p = A.p.clone().add(new THREE.Vector3(0, OFF.y*up(0, 0.1), OFF.z*up(0.06, 0.3))); }
+          else if(r < 0.7){ const g = ease((r - 0.3)/0.4); q = A.q.clone().slerp(B.q, g); p = A.p.clone().lerp(B.p, g).add(OFF); }
+          else { q = B.q; p = B.p.clone().add(new THREE.Vector3(0, OFF.y*(1 - up(0.9, 1)), OFF.z*(1 - up(0.7, 0.94)))); }
           draw(new THREE.Matrix4().compose(p, q, new THREE.Vector3(1, 1, 1)), T); }
         tip = PMH; }
       else { const T0 = shape(al), P0 = poseFor(T0, k, al);
@@ -768,11 +786,14 @@ html.fig521 #stage canvas{width:100%!important;height:100%!important;display:blo
         else { ph = 'mo'; al[k] = a1; const T = shape(al), P = poseFor(T, k, al); draw(P.W, T); tip = P.tip + (PMH - P.tip)*ease((u - D.tr - D.de - D.pl)/D.mo); } }
     } else { const T = shape(al), P = poseFor(T, k, al); draw(P.W, T); }
     setRam(tip);
+    /* V525 : en bout de poinçon, la caméra suit la tôle d'un bout à l'autre de l'outil (sauf geste de l'élève depuis moins de 6 s) */
+    if(J.bout && performance.now() - man521 > 6000){ const tx = FAC[Math.floor(n/2)].m.matrix.elements[12], d = (tx - controls.target.x)*0.06; controls.target.x += d; camera.position.x += d; }
     const i = Math.min(order.length, S2.s + 1), pair = (J.pairs || {})[k];
-    if(ph === 'fin'){ roB.textContent = `${J.nom || 'Pièce'} croquée : ${n} plis`; roS.textContent = 'Les déviations s\'additionnent : la demi-trémie prend sa forme, on la contrôle au gabarit.'; }
-    else { roB.textContent = `Pli ${i} / ${order.length} · ligne ${k} · ${f1(J.dv[k - 1])}°`; roS.textContent = ph === 'tr' ? (S2.s === 0 ? 'Tôle posée sur la matrice, la ligne 1 sous le poinçon.' : `On sort la tôle et on la tourne : la ligne ${k} vient sous le poinçon${pair ? ` (même réglage que la ligne ${pair})` : ''}.`) : ph === 'de' ? 'Descente du coulisseau jusqu\'à la tôle.' : ph === 'pl' ? `Croquage : le poinçon enfonce la tôle dans le vé de ${f1(V*1000)} mm, ${f1(J.dv[k - 1])}° de déviation.` : 'Remontée du coulisseau.'; }
+    const xb = J.X ? J.X[Math.min(S2.s, J.X.length - 1)] : null;
+    if(ph === 'fin'){ roB.textContent = `${J.nom || 'Pièce'} ${J.fait || 'croquée'} : ${n} plis`; roS.textContent = J.fin || 'Les déviations s\'additionnent : la demi-trémie prend sa forme, on la contrôle au gabarit.'; }
+    else { roB.textContent = `Pli ${i} / ${order.length} · ligne ${k} · ${f1(J.dv[k - 1])}°${xb ? ` · butée X = ${f1(xb)} mm` : ''}`; roS.textContent = ph === 'tr' ? (xb ? (S2.s === 0 ? `Tôle posée sur la matrice, poussée contre les doigts de butée (X = ${f1(xb)} mm) : la ligne 1 est sous le poinçon.` : `On retourne la pièce et on la repousse contre la butée, réglée à ${f1(xb)} mm : la ligne ${k} vient sous le poinçon.`) : S2.s === 0 ? 'Tôle posée sur la matrice, la ligne 1 sous le poinçon.' : `On sort la tôle et on la tourne : la ligne ${k} vient sous le poinçon${pair ? ` (même réglage que la ligne ${pair})` : ''}.`) : ph === 'de' ? 'Descente du coulisseau jusqu\'à la tôle.' : ph === 'pl' ? `${J.mot || 'Croquage'} : le poinçon enfonce la tôle dans le vé de ${f1(V*1000)} mm, ${f1(J.dv[k - 1])}° de déviation.` : 'Remontée du coulisseau.'; }
   }
-  setTimeout(() => { anim = null; camera.position.set(0.30, DIE_TOP + 0.62, 0.52); controls.target.set(0, DIE_TOP, -0.02); controls.update(); requestAnimationFrame(step); }, 600);
+  setTimeout(() => { anim = null; const cx = J.bout ? XE521 - 0.04 : 0; camera.position.set(cx + 0.30, DIE_TOP + 0.62, 0.52); controls.target.set(cx, DIE_TOP, -0.02); controls.update(); requestAnimationFrame(step); }, 600);
   window.__fig521 = {J, shape, poseFor, state, order, LS, FAC, TOT};
 })();
 

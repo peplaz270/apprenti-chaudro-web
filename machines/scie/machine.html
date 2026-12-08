@@ -1012,13 +1012,17 @@ if(/fig516/.test(location.hash)) (function(){
   const Q = new URLSearchParams(location.hash.slice(1)), nb = (k, d) => { const v = parseFloat(String(Q.get(k) || '').replace(',', '.')); return isFinite(v) && v > 0 ? v : d; };
   const bar = nb('bar', 4000), k = nb('k', 2), h = nb('h', 60), b = nb('b', h), t = nb('t', 3), fam = (Q.get('prof') || 'SHS').toUpperCase();
   const PP = []; String(Q.get('p') || '3x1200').split(/[;,+ ]+/).forEach(s => { const m = s.match(/^(\d+)x(\d+(?:\.\d+)?)$/); if(m) for(let i = 0; i < +m[1]; i++) PP.push(+m[2]); else if(+s > 0) PP.push(+s); });
-  const C = []; let used = 0; for(const L of PP){ if(used + L + k > bar + 1e-9) break; used += L + k; C.push(L); }
-  const rest = bar - used, fr = v => (Math.round(v*10)/10).toLocaleString('fr-FR').replace(/ /g, ' ');
-  window.FIG516 = {bar, k, C, rest, used};
+  let C = [], used = 0; for(const L of PP){ if(used + L + k > bar + 1e-9) break; used += L + k; C.push(L); }
+  let rest = bar - used; const fr = v => (Math.round(v*10)/10).toLocaleString('fr-FR').replace(/ /g, ' ');
   KERF = k/1000;
   const dd = nb('d', h), prof = fam === 'CHS' ? {type:'CHS', fam:'CHS', name:`Tube rond Ø ${String(dd).replace('.', ',')} × ${t}`, D:dd, h:dd, b:dd, t} : null;
   JIMP = {prof:prof || {type:fam, fam, name:`${fam === 'SHS' ? 'Tube carré' : fam === 'RHS' ? 'Tube rectangulaire' : 'Barre'} ${h} × ${b} × ${t}`, h, b, t}, side:'h', k, df:0,
     bars:[{L:bar, rest:Math.round(rest), c:C.map(L => ({tip:L, oL:0, oR:0, al:90, ar:90, pl:'h', pr:'h', gain:0, flip:false}))}]};
+  /* V525 : #fig516&job=<clé> = mise en barre complète lue dans window.parent.FIGJ525[clé] (même format que « Voir sur la scie » : coupes
+     d'onglet, coupes communes tête-bêche) ; libellé des pièces dans job.nom */
+  let JOB = null; try { const jk = Q.get('job'), PJ = jk && window.parent && window.parent !== window && window.parent.FIGJ525 ? window.parent.FIGJ525[jk] : null; if(PJ && PJ.bars && PJ.bars[0]) JOB = JSON.parse(JSON.stringify(PJ)); } catch(e) {}
+  const CU = []; if(JOB){ const kj = +JOB.k || k; JIMP = JOB; KERF = kj/1000; C = JOB.bars[0].c.map(c => c.tip); let u = 0; JOB.bars[0].c.forEach((c, i) => { u += i ? c.tip + kj - (c.gain || 0) : c.tip; CU.push(u); }); used = u; rest = JOB.bars[0].L - u; }
+  window.FIG516 = {bar, k, C, rest, used, job:!!JOB};
   const de = document.documentElement; de.classList.add('fig516');
   const st = document.createElement('style'); st.textContent = `
 html.fig516,html.fig516 body{margin:0;height:100%;overflow:hidden;background:#b9bcbd}
@@ -1036,7 +1040,7 @@ html.fig516 #stage canvas{width:100%!important;height:100%!important;display:blo
 @media (max-width:520px){#ro516{font-size:10.5px}#ro516 b,#ro516 span{padding:3px 6px}#hl516,#zm516 i{display:none}#zm516 em{font-size:10px}}`;
   document.head.appendChild(st);
   const ro = document.createElement('div'); ro.id = 'ro516'; ro.innerHTML = '<b></b><span></span>'; document.body.appendChild(ro);
-  const zm = document.createElement('div'); zm.id = 'zm516'; zm.innerHTML = `<em>saignée ${fr(k)} mm</em><i>Gros plan : la lame (0,9 mm) et ses dents avoyées ouvrent la saignée</i>`; document.body.appendChild(zm);
+  const zm = document.createElement('div'); zm.id = 'zm516'; zm.innerHTML = `<em>saignée ${fr(KERF*1000)} mm</em><i>Gros plan : la lame (0,9 mm) et ses dents avoyées ouvrent la saignée</i>`; document.body.appendChild(zm);
   const hl = document.createElement('div'); hl.id = 'hl516'; hl.textContent = 'Glisser : tourner · molette : zoom'; document.body.appendChild(hl);
   showTags = false; labels.hidden = true; window.__speed = 1.35;
   const clair = () => { try { M.barre.color.setHex(0xa3abb3).convertSRGBToLinear(); M.barre.metalness = 0.55; M.barre.roughness = 0.42; } catch(e) {} };
@@ -1055,13 +1059,18 @@ html.fig516 #stage canvas{width:100%!important;height:100%!important;display:blo
     else if(ph === 'evac'){ const [p, q] = PAL(); flyTo(p, q); } }
   const LAB = {feed:'trait de longueur amené sous la lame', turn:'archet à 0°', clamp:'serrage de l\'étau', down:'la lame descend : elle enlève la saignée', up:'remontée de l\'archet', open:'desserrage', evac:'pièce posée sur la palette'};
   function texte(){ const n = C.length;
+    if(JOB){ const nom = JOB.nom || 'Pièce', ang = JOB.bars[0].c.some(c => (+c.al || 90) < 89.9 || (+c.ar || 90) < 89.9);
+      if(!A.on){ roB.textContent = `${n} pièces : ${C.map(fr).join(' · ')} mm${ang ? ' pointe à pointe, coupes d\'onglet' : ''}`; roS.textContent = `barre de ${fr(JOB.bars[0].L)} : utilisé ${fr(used)} mm, reste ${fr(rest)} mm`; return 'fin'; }
+      const c = A.q[A.i] || {}, [ph] = PH[A.ph], pi = c.pi || 0, coupee = ['up', 'open', 'evac'].includes(ph) || (ph === 'down' && A.t > PH[3][1]*0.98), dg = (c.phi || 0)*180/Math.PI;
+      roB.textContent = c.chute ? `Coupe de départ : le bout de la barre est coupé à ${fr(dg)}° (petite chute) · ${ph === 'turn' && dg > 0.5 ? `archet tourné à ${fr(dg)}°` : LAB[ph] || ''}` : `${nom} ${pi + 1} / ${n} (${fr(C[pi] || 0)} mm) · ${c.flip && (ph === 'feed' || ph === 'turn') ? 'barre retournée bout pour bout' : ph === 'turn' && dg > 0.5 ? `archet tourné à ${fr(dg)}°` : LAB[ph] || ''}`;
+      roS.textContent = `utilisé ${fr(c.chute ? 0 : (coupee ? CU[pi] : pi ? CU[pi - 1] : 0) || 0)} mm`; return ph; }
     if(!A.on){ roB.textContent = `${n} × ${fr(C[0] || 0)} + ${n} saignées de ${fr(k)} = ${fr(used)} mm`; roS.textContent = `barre de ${fr(bar)} : chute ${fr(rest)} mm`; return 'fin'; }
     const c = A.q[A.i] || {}, [ph] = PH[A.ph], i = Math.min(n, A.i + 1), coupee = ['up', 'open', 'evac'].includes(ph) || (ph === 'down' && A.t > PH[3][1]*0.98);
     roB.textContent = `Pièce ${i} / ${n} · ${c.flip && (ph === 'feed' || ph === 'turn') ? 'barre retournée bout pour bout (le reste est plus court que la pièce)' : LAB[ph] || ''}`;
     roS.textContent = `utilisé ${fr((A.i + (coupee ? 1 : 0)) * (C[0] + k))} mm`; return ph; }  function lancer(){ ['pal', 'rack', 'ben'].forEach(vider); J = readJob(); JB = 0; const J0 = job378(J); PROFS.job = Object.assign({fam:'demo'}, J0.p); ST.prof = 'job'; ST.rot = J0.r0; ST.mir = false;
-    SEUIL = CHUTE; newBar(Math.min(12, bar/1000), false); palPlan(J); DEBN = 0; setVice(0); setTheta(thetaUp());
-    let cuts = cuts378(J, 0); if(cuts[0] && cuts[0].chute) cuts = cuts.slice(1);   /* pas d'affranchissement dans la figure : même compte que le cours */
-    const F = flips382(J, 0); let pi = 0; cuts.forEach(c => { c.job = true; if(!c.chute) c.ret = F[pi++]; }); cuts[cuts.length - 1].last = true; cuts[cuts.length - 1].restMm = rest;
+    SEUIL = CHUTE; newBar(Math.min(12, (JOB ? JOB.bars[0].L : bar)/1000), false); palPlan(J); DEBN = 0; setVice(0); setTheta(thetaUp());
+    let cuts = cuts378(J, 0); if(cuts[0] && cuts[0].chute && !(JOB && cuts[0].phi > 1e-6)) cuts = cuts.slice(1);   /* pas d'affranchissement dans la figure : même compte que le cours (V525 : une coupe de départ à l'angle reste) */
+    const F = flips382(J, 0); let pi = 0; cuts.forEach(c => { c.job = true; if(!c.chute){ c.pi = pi; c.ret = F[pi++]; } }); cuts[cuts.length - 1].last = true; cuts[cuts.length - 1].restMm = rest;
     run(cuts, () => { camFor('fin'); setTimeout(() => { if(!A.on) lancer(); }, 4500); }); }
   window.__fig516 = () => { const ph = texte(); if(ph !== lastPh){ lastPh = ph; camFor(ph); }
     /* gros plan dans le coin bas gauche */

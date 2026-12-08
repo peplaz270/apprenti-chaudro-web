@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V524';
+const APP_VER = 'V526';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -47663,6 +47663,312 @@ AUDIT_ETAPES.push(au => function () {
     const W = [[10, 20, 2], [30, 34, 1]]; add(Math.abs(soT524(W, 2.5) - 15) < 1e-9 && Math.abs(soT524(W, 6) - 31) < 1e-9 && soT524(W, 99) < 34, 'Film : les fenêtres du soudage se suivent (5 s à vitesse 2, puis 4 s)');
     const h = blk517(pie418('rb')); add(/data-f524="rb"/.test(h) && /Film de la fabrication/.test(h), 'Bloc « La fabrication pas à pas » : bouton du film');
   } catch (e) { add(false, 'Contrôles V524', String(e)); }
+  return R;
+});
+
+/* ===== V525 : Raccordement de transfert — maquette 3D aux cotes des plans, fabrication pas à pas sur les machines 3D de l'atelier =====
+   Pep (08/12/2026) : « Une autre pièce » → « Raccordement de transfert ». Plans « Raccordement de transfert » (5 feuilles A3, 11/09/2022) relus :
+   - prismes de transfert : 2 pièces en U 50 + 180 + 100 extérieur, hauteur 55, Ri 2,6, joints à 50 des angles sur les côtés de 150 (l'un devant,
+     l'autre derrière) ; ils entrent dans le cadre des cornières, de 5 à 60 (cote 60) ; la V484 les dessinait en L de 60 de haut, depuis le sol ;
+   - transformation en deux demi-transformations (joints 3 × 20 135 au milieu des côtés de 150), comme le programme plasma V514 ;
+   - virole de raccordement Ø 125 posée en selle sur le R 80 extérieur de la virole d'arrivée (trou Ø 121, V509) ; la V484 la faisait pénétrer ;
+   - virole d'arrivée 248 + bouchon Ø 158 de 2 = 250 ; 4 trous Ø 10 sur Ø 100 ; cornières 20 × 20 × 3 (V506) coupées d'onglet à 45°.
+   Gamme (GAM517.rt) : plasma (tôle 1 000 × 500 × 2 du programme V514, bouchon troué compris), scie (4 cornières d'onglet, coupes communes
+   tête-bêche : page scie #fig516&job=rtc), presse (demi-transformations croquées #fig521&k=rtt ; prismes pliés contre la butée #fig521&k=rtp,
+   X = 48 puis 178 d'après l'outil Séquence de pliage), rouleuse (viroles Ø 160 × 248 et Ø 125), assemblage (maquette). Soudage : V526.
+   Pages machines : scripts/fig516_scie.js et scripts/fig521_presse.js modifiés, remontés par scripts/edit525_pages.py. */
+const V525N = 'V525';
+/* ---------- maquette ---------- */
+(() => { const SE525 = (p, se) => Object.assign(p, { se }), B = (x, y, z, w, h, d) => ({ g: { t: 'box', w, h, d }, at: [x, y, z] }), SH = (pts, ep, y) => ({ g: { t: 'sht', pts, ep }, at: [0, y, 0] });
+  const Y0 = 5, HP = 55, YM = Y0 + HP / 2;   /* prismes : de 5 à 60 */
+  P3D478.rt = { note: 'Dessiné par Claude aux cotes des plans « Raccordement de transfert » (5 feuilles A3, 11/09/2022) ; aucun fichier STEP ; repris en V525. Prismes en U 50 + 180 + 100 extérieur, hauteur 55 (de 5 à 60, dans le cadre des cornières), joints à 50 des angles sur les côtés de 150 ; transformation en deux demi-transformations (joints au milieu des côtés de 150) de 60 à 185 ; virole Ø 125 posée en selle sur le R 80 extérieur de la virole d\'arrivée (trou Ø 121) ; virole d\'arrivée Ø 160 × 248 (axe à 335) et bouchon Ø 158 de 2 (250 en tout) ; bride en cornières 20 × 20 × 3 coupées d\'onglet (220 × 190, 180 × 150 intérieur). Plis et coins dessinés vifs. Ordre : des prismes vers la virole d\'arrivée, la bride en dernier.',
+    parts: [
+      SE525(R484('6', 'Prisme de transfert (1)', 2, '2 mm', 'Moitié du prisme 180 × 150 : U plié à deux plis (50 + 180 + 100 extérieur, hauteur 55) ; base du montage.', [B(0, YM, 74, 180, HP, 2), B(89, YM, 49, 2, HP, 48), B(-89, YM, 24, 2, HP, 98)], [70, 0, 70]), 'Prismes de transfert'),
+      SE525(R484('6', 'Prisme de transfert (2)', 2, '2 mm', 'Seconde moitié, identique et tournée d\'un demi-tour : les joints tombent à 50 des angles, l\'un devant, l\'autre derrière.', [B(0, YM, -74, 180, HP, 2), B(-89, YM, -49, 2, HP, 48), B(89, YM, -24, 2, HP, 98)], [-70, 0, -70]), 'Prismes de transfert'),
+      SE525(R484('2', 'Demi-transformation (1)', 2, '2 mm', 'Moitié du carré-rond 180 × 150 → Ø 125 sur 125 de haut, croquée au vé de 16 (10 plis) ; elle se pose sur les prismes.', [{ g: { t: 'crf', ax: 90, az: 75, R: 62.5, h: 125, f0: 0, f1: 180 }, at: [0, 60, 0] }], [0, 60, 110]), 'Transformation'),
+      SE525(R484('2', 'Demi-transformation (2)', 2, '2 mm', 'Seconde moitié, soudée à la première au milieu des côtés de 150 (3 × 20 en 135).', [{ g: { t: 'crf', ax: 90, az: 75, R: 62.5, h: 125, f0: 180, f1: 360 }, at: [0, 60, 0] }], [0, 60, -110]), 'Transformation'),
+      R484('4', 'Virole de raccordement', 1, '2 mm', 'Virole Ø 125 roulée, son bord découpé en selle au R 80 : posée sur la virole d\'arrivée (trou Ø 121).', [{ g: { t: 'saddle', ro: 62.5, ri: 60.5, Rc: 80, x1: 150 }, rz: -90, at: [0, 335, 0] }], [0, 150, 0]),
+      R484('3', 'Virole d\'arrivée', 1, '2 mm', 'Virole horizontale Ø 160 × 248 (axe à 335), percée dessous à Ø 121 pour la virole de raccordement ; sa rainure est soudée en 141.', [{ g: { t: 'cylHole', ro: 80, ri: 78, h: 248, hy: 123, hr: 60.5, ha: 0, seam: 180 }, rz: -90, at: [-123, 335, 0] }], [0, 240, 0]),
+      R484('5', 'Bouchon', 1, '2 mm', 'Disque Ø 158 à 4 trous Ø 10 sur Ø 100 (entrée d\'air d\'appoint) qui ferme le bout de la virole d\'arrivée.', [{ g: { t: 'disc', R: 79, ep: 2, hn: 4, hd: 100, hr: 5, ha: Math.PI / 4 }, rz: -90, at: [-125, 335, 0] }], [-130, 240, 0]),
+      R484('1', 'Bride de transfert (cornières 20 × 20 × 3)', 1, '3 mm', 'Cadre de 4 cornières 20 × 20 × 3 coupées d\'onglet à 45°, 180 × 150 intérieur (220 × 190 extérieur) ; posé en dernier, son dessous est la référence A.', [
+        SH([[-90, 75], [90, 75], [93, 78], [-93, 78]], 20, 0), SH([[-90, -75], [-93, -78], [93, -78], [90, -75]], 20, 0),
+        SH([[90, -75], [93, -78], [93, 78], [90, 75]], 20, 0), SH([[-90, -75], [-90, 75], [-93, 78], [-93, -78]], 20, 0),
+        SH([[-93, 78], [93, 78], [110, 95], [-110, 95]], 3, 0), SH([[-93, -78], [-110, -95], [110, -95], [93, -78]], 3, 0),
+        SH([[93, -78], [110, -95], [110, 95], [93, 78]], 3, 0), SH([[-93, -78], [-93, 78], [-110, 95], [-110, -95]], 3, 0)], [0, -100, 0])
+    ] };
+  try { if (plan493.reset) plan493.reset(); } catch (e) { }
+})();
+/* ---------- travaux des machines ---------- */
+window.FIGJ525 = window.FIGJ525 || {};
+/* bride : 4 cornières d'onglet à 45°, longueurs pointe à pointe 220 et 190 (extérieur), coupes communes tête-bêche (même règle que le débit) */
+function job525c() {
+  const k = SAI97, o = cbO(20, 45), P = [220, 220, 190, 190].map(tip => ({ tip, oL: o, oR: o, al: 45, ar: 45, pl: 'h', pr: 'h' })), c = []; let rest = BAR97;
+  P.forEach((x, i) => { const lp = c[i - 1], gain = lp && lp.pr === x.pl ? Math.min(lp.oR, x.oL) : 0; c.push(Object.assign({}, x, { gain, flip: lp ? !lp.flip : false })); rest -= i ? x.tip + k - gain : x.tip; });
+  return { prof: { type: 'man', fam: 'corn', name: 'Cornière 20 × 20 × 3', h: 20, b: 20, t: 3 }, side: 'h', k, df: 'h', bars: [{ L: BAR97, rest: Math.round(rest), c }], nom: 'Cornière' };
+}
+const TR525 = { hs: 'rond', A: 125, bs: 'rect', a: 180, b: 150, H: 125, ep: 2, ct: 'ext', npd: 10, rn: 0.2, sd: 'p' };   /* = PCS514.rt (V514) */
+function job525t() { const T = make217(TR525), d = T.h216.h1, n = d.bends.length, order = [], pairs = {};
+  for (let j = 1; j <= n / 2; j++) order.push(j, n + 1 - j); for (let j = 1; j <= n; j++) pairs[j] = n + 1 - j;
+  return { TT: d.TT, BB: d.BB, dv: d.bends.map(b => b.dv), e: TR525.ep, order, pairs, pz: 'p1027', v: vStd62(TR525.ep), nom: 'Demi-transformation', L: d.L, bout: true,
+    fin: 'Les déviations s\'additionnent : la demi-transformation prend sa forme (180 × 150 vers Ø 125), on la contrôle au gabarit.' }; }
+/* prisme : développé 50 + 180 + 100 extérieur moins 2 ΔL (abaque, vé de 16), plis et butées de l'outil Séquence de pliage */
+const SQ525 = { sqn: 2, sqc0: 50, sqc1: 180, sqc2: 100, sqa1: 90, sqa2: 90, sqs1: 1, sqs2: 1, sqe: 2, sqL: 55, sqpn: 'p1027', sqv: 16 };
+function seq525() { const s0 = CV.st, s = {}; Object.keys(s0).forEach(k => { if (!/^sq/.test(k)) s[k] = s0[k]; }); Object.assign(s, SQ525); CV.st = s;
+  try { const c = seqCfg(), p = seqPlan(c, seqKey(c)); return p && p.ok ? p.seq.map(x => ({ j: x.j, X: x.X, adj: x.adj })) : null; } finally { CV.st = s0; } }
+function job525p() { const dl = Math.abs(dlAt172(2, 16, 90).v), f1 = 50 - dl / 2, f2 = f1 + 180 - dl, L = f2 + 100 - dl / 2, q = seq525() || [{ j: 1, X: 48 }, { j: 2, X: 178 }];
+  return { TT: [[0, 55], [f1, 55], [f2, 55], [L, 55]], BB: [[0, 0], [f1, 0], [f2, 0], [L, 0]], dv: [90, 90], e: 2, order: q.map(x => x.j), X: q.map(x => x.X), back: 'lo', pz: 'p1027', v: 16,
+    nom: 'Prisme de transfert', mot: 'Pliage', fait: 'plié', dl, f1, f2, Lt: L, fin: 'Deux plis à 90° : le prisme en U (50 + 180 + 100 extérieur, hauteur 55). Le deuxième prisme se plie de la même façon.' }; }
+try { window.FIG517 = window.FIG517 || {}; window.FIG517.rt2 = Object.assign(job513(shs514('rt')[0]), { lab: 'Raccordement 2 mm', src: 'programme Raccordement de transfert (V514)' }); } catch (e) { }
+try { window.FIGJ525.rtc = job525c(); } catch (e) { }
+try { window.FIG521 = window.FIG521 || {}; window.FIG521.rtt = job525t(); window.FIG521.rtp = job525p(); } catch (e) { }
+/* croquage en bout de poinçon (la partie déjà croquée dépasse l'outil) : aussi pour la demi-trémie du Réducteur (V521), dont les derniers plis passaient dans le poinçon */
+try { window.FIG521.rbt.bout = true; } catch (e) { }
+const BOUT525 = ' On croque en bout de poinçon : le coin d\'où partent les lignes est au bout de l\'outil, la partie déjà formée dépasse dans le vide (sinon elle buterait contre le poinçon).';
+{ const g0 = GAM517.rb; GAM517.rb = function () { const L = g0.apply(this, arguments), s = L.find(x => x.k === 'pr'); if (s && s.txt.indexOf('bout de poinçon') < 0) s.txt += BOUT525; return L; }; }
+const fr525 = v => String(Math.round(v * 10) / 10).replace('.', ',');
+GAM517.rt = () => { const t = shs514('rt')[0], J = window.FIGJ525.rtc, T = window.FIG521.rtt, P = window.FIG521.rtp; return [
+  { k: 'pl2', ab: 'Plasma 2 mm', task: 'bes', mac: 'Table plasma ThunderCut + Powermax85', tit: `Découpe plasma : tôle ${t.W} × ${t.H} × ${t.e}`, src: 'machines/plasma/machine.html#nestfig&fig517&k=rt2',
+    txt: `Les ${t.parts.length} pièces de 2 mm du programme de l'appli (V514) : virole d'arrivée percée Ø 121, virole de raccordement (bord en selle R 80), deux demi-transformations, deux prismes et le bouchon Ø 158 avec ses 4 trous Ø 10, découpés aussi au plasma. L'opérateur prend l'origine sur la tôle (coins A et B), lit l'écran des paramètres, monte la buse conseillée par l'abaque, puis lance la découpe sous surveillance.` },
+  { k: 'sc', ab: 'Scie : cornières', task: 'brd', mac: 'Scie à ruban FMB Calipso', tit: 'Débit de la bride : 4 cornières 20 × 20 × 3 coupées d\'onglet à 45°', src: `machines/scie/machine.html#fig516&job=rtc`,
+    txt: `Longueurs pointe à pointe ${J ? J.bars[0].c.map(c => c.tip).join(', ') : '220, 220, 190, 190'} mm (cadre 220 × 190 extérieur, 180 × 150 intérieur), saignée ${J ? J.k : 2} mm, barre de ${J ? J.bars[0].L : 6000}. Une première coupe à 45° fait le bout de la barre ; ensuite, une pièce sur deux est retournée bout pour bout : deux pièces voisines partagent la même coupe (${J ? fr525(J.bars[0].c[1].gain) : 20} mm gagnés à chaque fois). Archet à droite seulement : la barre est tournée, jamais l'archet à gauche.` },
+  { k: 'pr', ab: 'Presse : croquage', task: 'tra', mac: 'Presse plieuse Jean Perrot 60 t', tit: 'Croquage des deux demi-transformations (10 plis chacune)', src: 'machines/presse/machine.html#fig521&k=rtt',
+    txt: `Demi-transformation (rectangle 180 × 150 → rond Ø 125, hauteur 125, tôle de 2 mm), poinçon P1027, vé de ${T ? T.v : 16} mm. Avant chaque pli, on sort la tôle et on la tourne pour que la ligne tracée soit sous le poinçon, au milieu du vé. Ordre de l'extérieur vers l'intérieur : 1 et 10, 2 et 9… (même déviation par paire : ${T ? T.dv.slice(0, 5).map(fr525).join(' ; ') : ''} degrés). La deuxième demi-transformation se croque de la même façon.${BOUT525} Point d'arrêt : elles sont contrôlées avec la gamme de croquage avant d'aller plus loin.` },
+  { k: 'pp', ab: 'Presse : prismes', task: 'pri', mac: 'Presse plieuse Jean Perrot 60 t', tit: 'Pliage des deux prismes en U (50 + 180 + 100 extérieur)', src: 'machines/presse/machine.html#fig521&k=rtp',
+    txt: `Flanc de ${P ? fr525(P.Lt) : 322} × 55 (330 − 2 × ${P ? fr525(P.dl) : 4} : ΔL de l'abaque pour 2 mm au vé de 16, Ri ≈ 2,6). Pli 1 : l'aile de 50 contre les doigts de butée, X = ${P ? P.X[0] : 48} mm ; pli 2 : la pièce retournée, l'aile de 50 déjà pliée contre la butée, X = ${P ? P.X[1] : 178} mm (ordre et butées de l'outil Séquence de pliage). Le deuxième prisme se plie de la même façon.` },
+  { k: 'ro', ab: 'Rouleuse Ø 160', task: 'vir', mac: 'Rouleuse manuelle Durma RB 1003', tit: 'Roulage de la virole d\'arrivée Ø 160 × 2 (248 de large)', src: 'machines/rouleuse/machine.html#fig518&d=160&e=2&w=248',
+    txt: 'Flanc de 496,4 × 248 (fibre moyenne Ø 158) découpé au plasma, trou Ø 121 compris. Croquage des deux bouts par l\'arrière, passes entières, puis la virole sort par le palier ouvert ; le diamètre est contrôlé avant la soudure longitudinale (141).' },
+  { k: 'ro2', ab: 'Rouleuse Ø 125', task: 'vir', mac: 'Rouleuse manuelle Durma RB 1003', tit: 'Roulage de la virole de raccordement Ø 125 × 2', src: 'machines/rouleuse/machine.html#fig518&d=125&e=2&w=98',
+    txt: 'Même méthode (Ø 125 : au-dessus du Ø 120 mini de la rouleuse). Le flanc a un bord découpé en selle (hauteurs 70 à 97,6) : il est dessiné ici rectangulaire, à sa plus grande hauteur (98).' },
+  { k: 'so', ab: 'Soudage', task: 'sou', mac: 'Postes TIG (141) et MAG (135)', tit: 'Soudage des sous-ensembles puis de l\'ensemble', prep: 1, txt: 'Soudage animé de cette pièce : en préparation.' },
+  { k: 'mt', ab: 'Assemblage', task: 'ass', mac: 'Marbre et établi', tit: 'Assemblage pointé sur le marbre', p3d: 1, txt: 'Montage pas à pas par sous-ensembles (prismes, transformation), puis viroles et bouchon, la bride en dernier : la maquette de la pièce, plus bas dans cette page (« Montage »).' }
+]; };
+/* film : pas encore pour cette pièce (soudage en préparation) ; le film du Réducteur est inchangé */
+{ const s0 = shots524; shots524 = function (id) { return id === 'rt' && !window.FILM526 ? [] : s0.apply(this, arguments); }; }
+window.V525 = { job525c, job525t, job525p, seq525, TR525 };
+
+CHG94.unshift([V525N, '08/12/2026', 'Raccordement de transfert : maquette 3D aux cotes des plans, fabrication pas à pas sur les machines 3D', [
+  ['Page de la pièce « Raccordement de transfert » : bloc « La fabrication pas à pas » ; découpe plasma de la tôle de 2 mm (programme de l\'appli), débit des 4 cornières d\'onglet à la scie (coupes communes tête-bêche), croquage des demi-transformations et pliage des prismes contre la butée à la presse, roulage des deux viroles, assemblage.', 'Pièces d\'alternance › Première › Raccordement de transfert › « La fabrication pas à pas »', ['parcours']],
+  ['Maquette 3D du raccordement reprise d\'après les plans : prismes en U (50 + 180 + 100) dans le cadre des cornières, transformation en deux moitiés, virole Ø 125 posée en selle (trou Ø 121), bouchon Ø 158 à 4 trous Ø 10.', 'Pièces d\'alternance › Première › Raccordement de transfert › maquette 3D (Éclaté, Montage)', ['parcours']],
+  ['La scie 3D sait débiter une mise en barre à coupes d\'onglet ; la presse 3D sait plier contre la butée, pli par pli. Le soudage de cette pièce vient ensuite.', null, null]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), add = (ok, lib, det) => (Array.isArray(R) ? R : R.res || []).push({ grp: 'Version 525', ok: !!ok, lib, det: det || '' });
+  try {
+    const D = P3D478.rt, G = build478('rt'), bb = new THREE.Box3().setFromObject(G), f = v => v.toFixed(1);
+    add(D.parts.length === 8 && G.children.length === 8 && /Bride/.test(D.parts[7].nom) && D.parts.filter(p => p.rep === '6').length === 2 && D.parts.filter(p => p.rep === '2').length === 2,
+      'Raccordement 3D : 8 repères (2 prismes, 2 demi-transformations, 2 viroles, bouchon), la bride en dernier', D.parts.map(p => p.rep).join(' '));
+    add(Math.abs(bb.min.y) < 0.5 && Math.abs(bb.max.y - 415) < 0.5 && Math.abs(bb.max.z - 95) < 0.5 && Math.abs(bb.min.x + 125) < 0.5 && Math.abs(bb.max.x - 125) < 0.5,
+      'Raccordement 3D : bride 220 × 190 au sol, virole d\'arrivée Ø 160 à 335 (haut 415), 250 de bout en bout avec le bouchon', `y ${f(bb.min.y)}…${f(bb.max.y)} ; x ${f(bb.min.x)}…${f(bb.max.x)} ; z ${f(bb.max.z)}`);
+    const pb = [0, 1].map(i => new THREE.Box3().setFromObject(G.children[i])), u = pb[0].clone().union(pb[1]);
+    const items = k => D.parts[k].g.items.map(it => it.g.d), legs = k => items(k).filter(d => d !== 2).sort((a, b) => a - b).join();
+    add(Math.abs(u.max.x - u.min.x - 180) < 0.1 && Math.abs(u.max.z - u.min.z - 150) < 0.1 && Math.abs(u.min.y - 5) < 0.1 && Math.abs(u.max.y - 60) < 0.1 && legs(0) === '48,98' && legs(1) === '48,98',
+      'Prismes : U 50 + 180 + 100 extérieur (ailes de 48 et 98 + épaisseur), 180 × 150, de 5 à 60', `${f(u.max.x - u.min.x)} × ${f(u.max.z - u.min.z)}, ${f(u.min.y)}…${f(u.max.y)}`);
+    const sd = D.parts[4].g.items[0].g, vh = D.parts[5].g.items[0].g; add(sd.Rc === 80 && vh.hr === 60.5 && vh.h === 248 && vh.hy === 123, 'Virole Ø 125 posée en selle sur le R 80 extérieur ; trou Ø 121 à 123 du bout de la virole de 248');
+    const Q = plan493('rt'); add(Q && Q.SE.length === 2 && Q.SE.every(s => s.parts.length === 2) && Q.SE.map(s => s.name).join() === 'Prismes de transfert,Transformation', 'Montage du raccordement : sous-ensembles « Prismes » et « Transformation »', Q ? Q.SE.map(s => s.name).join(', ') : '');
+    const J = job525c(), c = J.bars[0].c; add(c.map(x => x.tip).join() === '220,220,190,190' && c.every(x => x.al === 45 && x.ar === 45) && c.slice(1).every(x => Math.abs(x.gain - 20) < 1e-6) && c.map(x => x.flip).join() === 'false,true,false,true' && J.bars[0].rest === BAR97 - 220 - 202 - 172 - 172,
+      'Scie : 4 cornières d\'onglet tête-bêche, 20 mm gagnés par coupe commune', `reste ${J.bars[0].rest} mm`);
+    const T = job525t(), F = fold521(T), n = T.dv.length, Lx = T.L, d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), d2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+    const e1 = Math.abs(d2(F.b0, F.b11) - d3(Lx[0][1], Lx[n + 1][1])), e2 = Math.abs(d2(F.t0, F.t11) - d3(Lx[0][0], Lx[n + 1][0]));
+    add(n === 10 && e1 < 0.05 && e2 < 0.05 && T.order.every(k => Math.abs(T.dv[k - 1] - T.dv[T.pairs[k] - 1]) < 1e-9), 'Presse : demi-transformation pliée ligne par ligne = forme 3D de l\'appli, même déviation par paire', `écarts ${e1.toFixed(3)} / ${e2.toFixed(3)} mm`);
+    const P = job525p(), w = bb513(PCS514.rt()[4].o); add(Math.abs(P.Lt - (w[2] - w[0])) < 0.01 && P.order.join() === '1,2' && P.X.join() === '48,178' && P.back === 'lo', 'Presse : prisme du programme plasma (322 de flanc) plié aux butées de l\'outil Séquence (48 puis 178)', `${fr525(P.Lt)} mm ; X ${P.X.join(' / ')}`);
+    const L = GAM517.rt(), tasks = pie418('rt').parts.flatMap(x => x.k).map(k => k.id);
+    add(L.every(s => tasks.includes(s.task)) && window.FIG517.rt2 && window.FIG517.rt2.shapes.length === shs514('rt')[0].parts.length && L.filter(s => s.src).length === 6, 'Gamme du raccordement : 6 étapes jouées sur les machines, chacune reliée à une tâche d\'atelier', L.map(s => s.k + (s.prep ? '*' : '')).join(' '));
+    add(window.FIG521.rbt && window.FIG521.rbt.bout && window.FIG521.rtt.bout && !window.FIG521.rtp.bout && /bout de poinçon/.test(GAM517.rb().find(x => x.k === 'pr').txt), 'Presse : croquage en bout de poinçon (Réducteur et raccordement), pas pour les prismes');
+    add((window.FILM526 || !shots524('rt').length) && shots524('rb').length === 9, 'Film : rien pour le raccordement tant que son soudage manque ; celui du Réducteur inchangé');
+    if (!G516.p525) { G516.p525 = 'wait'; Promise.all(['machines/scie/machine.html', 'machines/presse/machine.html'].map(u => fetch(u, { cache: 'no-store' }).then(r => r.text()))).then(a => { G516.p525 = a; }).catch(() => { G516.p525 = ['', '']; }); }
+    const pg = Array.isArray(G516.p525) ? G516.p525 : null;
+    add(pg && /window\.parent\.FIGJ525/.test(pg[0]) && /J\.back === 'lo'/.test(pg[1]) && /J\.X\[Math\.min/.test(pg[1]), 'Pages machines : scie (mise en barre à onglets) et presse (butée pli par pli) montées', pg ? '' : 'vérification en cours : relancer l\'audit dans quelques secondes');
+  } catch (e) { add(false, 'Contrôles V525', String(e)); }
+  return R;
+});
+
+/* ===== V526 : Raccordement de transfert — soudage en 3D (pointage puis cordons, soudé à plat) et film de fabrication =====
+   Soudures relevées sur les plans « Raccordement de transfert » (11/09/2022) :
+   prismes bout à bout 141 (joints à 50 des angles) ; demi-transformations 3 × 20 135 (milieu des côtés de 150) ; rainure de la virole d'arrivée
+   5 × 25 141 ; rainure de la virole de raccordement 141 ; transformation sur prismes 8 × 20 135 ; virole de raccordement sur transformation
+   6 × 20 141 ; virole de raccordement sur virole d'arrivée 6 × 20 135 (cordon d'angle) ; bouchon 8 × 20 141 (cordon d'angle, détail A) ;
+   prismes sur bride 8 × 20 135 (cordon d'angle, détail B). Angles d'onglet de la bride : non désignés sur le plan (MAG supposé, signalé).
+   Place de la rainure de la virole Ø 125 non cotée : sur le côté (z +), à l'écart des joints de la transformation (signalé).
+   Règle de Pep (V523 b) : chaque point et chaque cordon est soudé à plat (PA, angles en gouttière) : la pièce est tournée (vireur ou montage).
+   Scène commune : mountW526(box, id) = la scène de la V523 rendue générale (pièce, soudures et textes lus dans W526[id]) ; le Réducteur garde
+   sa scène. Film : FILM526[id] (durées, résumés, cartons, fenêtres du soudage) ; celui du Réducteur est inchangé. */
+const V526N = 'V526';
+const N526 = { p1: 'Prisme de transfert (1)', p2: 'Prisme de transfert (2)', d1: 'Demi-transformation (1)', d2: 'Demi-transformation (2)', vr: 'Virole de raccordement', va: 'Virole d\'arrivée', bo: 'Bouchon', br: 'Bride de transfert (cornières 20 × 20 × 3)' };
+/* longueur d'une courbe paramétrée f(t) → {p, n, d} entre a et b ; intervalle centré en c où elle mesure L (bissection) */
+function len526(f, a, b) { let l = 0, p = f(a).p; for (let i = 1; i <= 40; i++) { const q = f(a + (b - a) * i / 40).p; l += q.distanceTo(p); p = q; } return l; }
+function span526(f, c, L) { let lo = 0, hi = 1; while (len526(f, c - hi, c + hi) < L && hi < 1e4) hi *= 2; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (len526(f, c - m, c + m) < L) lo = m; else hi = m; } return [c - hi, c + hi]; }
+function seams526rt() {
+  const V = (x, y, z) => new THREE.Vector3(x, y, z), F = 1.2, deg = Math.PI / 180, Y = V(0, 1, 0), N = N526;
+  const line = (a, b, n) => { const d = b.clone().sub(a).normalize(); return u => ({ p: a.clone().lerp(b, u).addScaledVector(n, F), n: n.clone(), d: d.clone() }); };
+  const cut = (f, c, L) => { const [a, b] = span526(f, c, L); return u => f(a + (b - a) * u); };
+  const P = [N.p1, N.p2], D = [N.d1, N.d2], ALL = Object.values(N), S = [];
+  /* 1. bride : angles d'onglet, sur le dessus de l'aile horizontale, soudés de l'extérieur vers l'aile verticale (la torche poussée penche vers l'extérieur) */
+  { const cords = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([sx, sz]) => line(V(110 * sx, 3, 95 * sz), V(93 * sx, 3, 78 * sz), Y));
+    S.push({ m: 1, g: 'bm', proc: 135, pos: 'PA (à plat)', nom: 'Bride : les 4 angles d\'onglet', vis: [N.br], own: N.br, cords, L: cords.map(() => Math.hypot(17, 17)), tacks: cords.map(f => f(0.5)), hors: 'soudure des angles non désignée sur le plan : MAG supposé' }); }
+  /* 2. prismes bout à bout : joints à 50 des angles, sur les côtés de 150 */
+  [[1, 25], [-1, -25]].forEach(([s, z], k) => { const f = line(V(90 * s, 5, z), V(90 * s, 60, z), V(s, 0, 0));
+    S.push({ m: 2, g: 'pj', proc: 141, pos: 'PA (à plat)', nom: `Prismes bout à bout, joint ${k + 1}`, vis: P, own: N.p1, cords: [f], L: [55], tacks: [0.1, 0.5, 0.9].map(f) }); });
+  /* 3. demi-transformations : 3 × 20 sur chaque joint (milieu des côtés de 150, de la base à 60 au rond à 185) */
+  [1, -1].forEach((s, k) => { const A = V(90 * s, 60, 0), B = V(62.5 * s, 185, 0), n = V(125 * s, 27.5, 0).normalize(), d = B.clone().sub(A).normalize(), Lj = A.distanceTo(B);
+    const g = t => ({ p: A.clone().addScaledVector(d, t).addScaledVector(n, F), n: n.clone(), d: d.clone() }), cords = [0.2, 0.5, 0.8].map(c => cut(g, c * Lj, 20));
+    S.push({ m: 3, g: 'tj', proc: 135, pos: 'PA (à plat)', nom: `Demi-transformations, joint ${k + 1} : 3 × 20`, vis: D, own: N.d1, cords, L: cords.map(() => 20), tacks: [0.06, 0.94].map(u => g(u * Lj)) }); });
+  /* 4. rainures des viroles */
+  { const g = x => ({ p: V(x, 415 + F, 0), n: Y.clone(), d: V(1, 0, 0) }), cords = [0, 1, 2, 3, 4].map(k => cut(g, -123 + 248 * (k + 0.5) / 5, 25));
+    S.push({ m: 4, g: 'va', proc: 141, pos: 'PA (à plat)', nom: 'Rainure de la virole d\'arrivée : 5 × 25', vis: [N.va], own: N.va, cords, L: cords.map(() => 25), tacks: [-118, 1, 120].map(g) }); }
+  { const yt = 335 - Math.sqrt(80 * 80 - 62.5 * 62.5), f = line(V(0, 185, 62.5), V(0, yt, 62.5), V(0, 0, 1));
+    S.push({ m: 4, g: 'vr', proc: 141, pos: 'PA (à plat)', nom: 'Rainure de la virole de raccordement', vis: [N.vr], own: N.vr, cords: [f], L: [yt - 185], tacks: [0.08, 0.5, 0.92].map(f), hors: 'place de la rainure non cotée sur le plan : sur le côté, à l\'écart des joints de la transformation' }); }
+  /* 5. assemblage : côtés du rectangle 180 × 150 (normale o, sens d'avance s, distance r, demi-longueur hl) */
+  const SIDES = [[V(0, 0, 1), V(1, 0, 0), 75, 90], [V(0, 0, -1), V(-1, 0, 0), 75, 90], [V(1, 0, 0), V(0, 0, -1), 90, 75], [V(-1, 0, 0), V(0, 0, 1), 90, 75]];
+  const rect = (y, up) => { const cords = [], tacks = []; SIDES.forEach(([o, s, r, hl]) => { const n = o.clone().addScaledVector(Y, up).normalize(), g = t => ({ p: o.clone().multiplyScalar(r).addScaledVector(s, t).add(V(0, y, 0)).addScaledVector(n, F), n: n.clone(), d: s.clone() });
+    const cs = hl === 90 ? [-45, 45] : [-37.5, 37.5]; cs.forEach(c => cords.push(cut(g, c, 20))); tacks.push(g(cs[0])); }); return { cords, tacks }; };
+  { const R = rect(60, 0); S.push({ m: 5, g: 'tp', proc: 135, pos: 'PA (à plat)', nom: 'Transformation sur prismes : 8 × 20', vis: P.concat(D), own: N.d1, cords: R.cords, L: R.cords.map(() => 20), tacks: R.tacks }); }
+  { const g = t => { const n = V(Math.cos(t), 0.1, Math.sin(t)).normalize(); return { p: V(62.5 * Math.cos(t), 185, 62.5 * Math.sin(t)).addScaledVector(n, F), n, d: V(-Math.sin(t), 0, Math.cos(t)) }; };
+    const cords = [15, 75, 135, 195, 255, 315].map(a => cut(g, a * deg, 20));
+    S.push({ m: 5, g: 'rt', proc: 141, pos: 'PA (à plat)', nom: 'Virole de raccordement sur transformation : 6 × 20', vis: P.concat(D, [N.vr]), own: N.vr, cords, L: cords.map(() => 20), tacks: [45, 135, 225, 315].map(a => g(a * deg)) }); }
+  { const at = t => V(62.5 * Math.cos(t), 335 - Math.sqrt(6400 - (62.5 * Math.sin(t)) ** 2), 62.5 * Math.sin(t));
+    const g = t => { const b = at(t), rad = V(Math.cos(t), 0, Math.sin(t)), na = V(0, b.y - 335, b.z).normalize(), n = rad.add(na).normalize(), d = at(t + 1e-3).sub(at(t - 1e-3)).normalize(); return { p: b.addScaledVector(n, F), n, d }; };
+    const cords = [15, 75, 135, 195, 255, 315].map(a => cut(g, a * deg, 20));
+    S.push({ m: 5, g: 'rv', proc: 135, pos: 'PA (en gouttière)', nom: 'Virole de raccordement sur virole d\'arrivée : 6 × 20', vis: P.concat(D, [N.vr, N.va]), own: N.vr, cords, L: cords.map(() => 20), tacks: [45, 135, 225, 315].map(a => g(a * deg)) }); }
+  { const g = t => { const rad = V(0, Math.cos(t), Math.sin(t)), n = rad.clone().add(V(-1, 0, 0)).normalize(); return { p: V(-123, 335, 0).addScaledVector(rad, 79).addScaledVector(n, F), n, d: V(0, -Math.sin(t), Math.cos(t)) }; };
+    const cords = [0, 1, 2, 3, 4, 5, 6, 7].map(k => cut(g, (22.5 + 45 * k) * deg, 20));
+    S.push({ m: 5, g: 'bo', proc: 141, pos: 'PA (en gouttière)', nom: 'Bouchon sur virole d\'arrivée : 8 × 20', vis: P.concat(D, [N.vr, N.va, N.bo]), own: N.bo, cords, L: cords.map(() => 20), tacks: [0, 90, 180, 270].map(a => g(a * deg)) }); }
+  { const R = rect(20, 1); S.push({ m: 5, g: 'bp', proc: 135, pos: 'PA (en gouttière)', nom: 'Prismes sur bride : 8 × 20', vis: ALL, own: N.br, cords: R.cords, L: R.cords.map(() => 20), tacks: R.tacks }); }
+  return S;
+}
+const W526 = {
+  rt: { seams: seams526rt, center: [0, 210, 0], nom: 'Raccordement de transfert',
+    ph: { 1: 'Bride : cadre de 4 cornières', 2: 'Sous-ensemble 1 : prismes de transfert', 3: 'Sous-ensemble 2 : transformation', 4: 'Viroles roulées : rainures', 5: 'Assemblage du raccordement' },
+    pose5: 'Prismes, transformation, viroles et bouchon sont ajustés et pointés sur le marbre (cotes 60, 185 et 335 contrôlées), la bride en dernier ; puis chaque soudure est faite.',
+    fin: ['Raccordement soudé', 'Les 12 soudures sont faites. Nettoyage, contrôle visuel des cordons, contrôle des cotes 335, 185 et 60, puis fiche de conformité.'] }
+};
+/* ---------- scène commune (V523 rendue générale) ---------- */
+function mountW526(box, id) {
+  if (typeof THREE === 'undefined' || box.dataset.on) return; box.dataset.on = '1';
+  if (W523.v) { try { W523.v.stop = true; W523.v.R.dispose(); } catch (e) { } W523.v = null; }
+  const CF = W526[id], D3 = P3D478[id], S = CF.seams(), PL = plan523(S), G = build478(id); if (!G) return;
+  const steel = new THREE.MeshStandardMaterial({ color: 0x9ba2a9, metalness: 0.55, roughness: 0.42, side: THREE.DoubleSide });
+  G.children.forEach(m => { const p = D3.parts[m.userData.k]; m.material = steel; m.children.forEach(e => { if (e.material) e.material.opacity = 0.18; }); m.userData.nom = p.nom; m.castShadow = true; });
+  const R = new THREE.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); R.outputEncoding = THREE.sRGBEncoding; R.shadowMap.enabled = true;
+  box.innerHTML = '<div class="w523c"><b></b><span></span><i></i></div>'; box.appendChild(R.domElement);
+  const cap = box.querySelector('.w523c'), cB = cap.querySelector('b'), cS = cap.querySelector('span'), cI = cap.querySelector('i');
+  const S3 = new THREE.Scene(); S3.background = new THREE.Color(0x2f3438);
+  const C = new THREE.PerspectiveCamera(32, 1.6, 5, 20000), O = new THREE.OrbitControls(C, R.domElement); O.enableDamping = true;
+  S3.add(new THREE.HemisphereLight(0xdfe7ee, 0x30363b, 0.7)); const DL = new THREE.DirectionalLight(0xffffff, 0.6); DL.position.set(500, 900, 700); DL.castShadow = true; DL.shadow.mapSize.set(1024, 1024); Object.assign(DL.shadow.camera, { left: -700, right: 700, top: 700, bottom: -700, near: 100, far: 3000 }); S3.add(DL);
+  const PG = new THREE.Group(); PG.matrixAutoUpdate = false; PG.add(G); S3.add(PG);
+  const hot = new THREE.Color(0xffa040), cold = new THREE.Color(0x6f6a64), CORDS = [], TACKS = [];
+  S.forEach((s, si) => {
+    s.cords.forEach((f, ci) => { const n = Math.max(8, Math.round(s.L[ci] / 2)), pts = []; for (let i = 0; i <= n; i++) pts.push(f(i / n).p);
+      const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n, s.proc === 135 ? 2.3 : 1.8, 8), me = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: cold.clone(), metalness: 0.4, roughness: 0.5, emissive: new THREE.Color(0) }));
+      me.visible = false; G.add(me); CORDS.push({ si, ci, me, n, cnt: geo.index.count, ev: PL.E.find(x => x.type === 'weld' && x.si === si && x.ci === ci) }); });
+    s.tacks.forEach((q, i) => { const me = new THREE.Mesh(new THREE.SphereGeometry(2.2, 10, 8), new THREE.MeshStandardMaterial({ color: 0x5f5a55, metalness: 0.4, roughness: 0.5 })); me.position.copy(q.p); me.visible = false; G.add(me); TACKS.push({ si, i, me, ev: PL.E.find(x => x.type === 'tack' && x.si === si && x.i === i) }); });
+  });
+  const TT = { 141: torch523(141), 135: torch523(135) }; S3.add(TT[141], TT[135]);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 320, 8), new THREE.MeshStandardMaterial({ color: 0xb8b2a6, metalness: 0.8, roughness: 0.3 })); S3.add(rod);
+  const arcL = new THREE.PointLight(0xc9dcff, 0, 420, 2); S3.add(arcL);
+  const glowT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(190,215,255,0.9)'); gr.addColorStop(1, 'rgba(120,160,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); S3.add(glow);
+  const V = { R, stop: false, S, PL, G, box, off: false, hold: null, id }; W523.v = V; window.__w523 = V;
+  const size = () => { const w = box.clientWidth || 640, h = box.closest && box.closest('#film524') && box.clientHeight ? box.clientHeight : Math.round(w / (w < 560 ? 4 / 3 : 1.6)); R.setSize(w, h, false); R.domElement.style.width = '100%'; R.domElement.style.height = h + 'px'; C.aspect = w / h; C.updateProjectionMatrix(); };
+  size(); try { new ResizeObserver(size).observe(box); } catch (e) { }
+  try { new IntersectionObserver(es => es.forEach(e => { V.off = !e.isIntersecting; })).observe(box); } catch (e) { }
+  const ease = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u), Y = new THREE.Vector3(0, 1, 0), CEN = new THREE.Vector3(...CF.center);
+  const Wq = q => ({ p: q.p.clone().applyMatrix4(G.matrixWorld), n: q.n.clone().transformDirection(G.matrixWorld), d: q.d.clone().transformDirection(G.matrixWorld) });
+  const place = (proc, tip, a) => { const T = TT[proc], z = Y.clone().addScaledVector(a, -Y.dot(a)); if (z.lengthSq() < 1e-4) z.set(0, 0, 1); z.normalize(); const x = new THREE.Vector3().crossVectors(a, z); T.position.copy(tip); T.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, a, z)); };
+  const REST = { p: new THREE.Vector3(-160, 230, 120), a: new THREE.Vector3(-0.4, 1, 0.3).normalize() };
+  let t0 = performance.now(), last = t0, lastE = -1; const CAM0 = new THREE.Vector3(240, 300, 600);
+  C.position.copy(CAM0); O.target.set(0, 0, 0);
+  function frame(ts) {
+    if (V.stop || !document.body.contains(R.domElement)) { try { R.dispose(); } catch (e) { } if (W523.v === V) W523.v = null; return; }
+    requestAnimationFrame(frame); const dt = Math.min(0.05, (ts - last) / 1000); last = ts; if (V.off) { t0 += dt * 1000; return; }
+    const t = V.hold !== null ? V.hold : ((ts - t0) / 1000) % PL.T, E = PL.E; let ei = E.findIndex(x => t < x.t1); if (ei < 0) ei = E.length - 1; const e = E[ei], u = Math.min(1, (t - e.t0) / e.d), s = S[e.si];
+    const vis = e.type === 'pose' && u < 0.15 && e.from !== e.si ? S[e.from].vis : s.vis; G.children.forEach(m => { if (m.userData.nom) m.visible = vis.includes(m.userData.nom); });
+    let M;
+    if (e.type === 'fin') { const g = ease(cl523(u, 0, 0.3)), A = ori523(e.o), B = { Q: new THREE.Quaternion().setFromAxisAngle(Y, 2 * Math.PI * ease(cl523(u, 0.3, 1))), L: CEN }; M = matO523({ Q: A.Q.clone().slerp(B.Q, g), L: A.L.clone().lerp(B.L, g) }); }
+    else { const B = ori523(e.o); if ((e.type === 'tmove' || e.type === 'appr') && e.o0) { const A = ori523(e.o0), g = ease(cl523(u, 0, 0.6)); M = matO523({ Q: A.Q.clone().slerp(B.Q, g), L: A.L.clone().lerp(B.L, g) }); } else M = matO523(B); }
+    PG.matrix.copy(M); PG.updateMatrixWorld(true);
+    TACKS.forEach(k => { k.me.visible = t >= k.ev.t0 + 0.12 && vis.includes(S[k.si].own); });
+    CORDS.forEach(c => { const ev = c.ev, f = t >= ev.t1 ? 1 : t > ev.t0 ? (t - ev.t0) / ev.d : 0; c.me.visible = f > 0 && vis.includes(S[c.si].own); c.me.geometry.setDrawRange(0, Math.floor(c.n * f) * 48);
+      const age = t - ev.t0 - ev.d * f, h = Math.max(0, 1 - age / 2.5); c.me.material.emissive.copy(hot).multiplyScalar(h * 0.9); c.me.material.color.copy(cold).lerp(hot, h * 0.5); });
+    let tip, a, arc = 0, pool = null; const proc = s.proc;
+    const hov = q => { const w = Wq(q), ax = axis523(w.n, w.d); return { tip: w.p.clone().addScaledVector(ax, 55), a: ax, w }; };
+    const so = proc === 135 ? 0 : 1.5;
+    if (e.type === 'tmove' || e.type === 'appr') { const q = e.type === 'tmove' ? e.q : e.f(0), H = hov(q), from = { tip: REST.p, a: REST.a };
+      if (u < 0.6) { const g = ease(u / 0.6); tip = from.tip.clone().lerp(H.tip, g); a = from.a.clone().lerp(H.a, g).normalize(); } else { const g = ease((u - 0.6) / 0.4); tip = H.tip.clone().lerp(H.w.p.clone().addScaledVector(H.a, so), g); a = H.a; } }
+    else if (e.type === 'tack' || e.type === 'weld') { const w = Wq(e.type === 'tack' ? e.q : e.f(u)), ax = axis523(w.n, w.d); tip = w.p.clone().addScaledVector(ax, so); a = ax; arc = e.type === 'weld' || (u > 0.1 && u < 0.85) ? 1 : 0; pool = w; }
+    else if (e.type === 'lift') { const w = Wq(e.f(1)), ax = axis523(w.n, w.d); tip = w.p.clone().addScaledVector(ax, so + 55 * ease(u)); a = ax; }
+    else { tip = REST.p.clone(); a = REST.a.clone(); }
+    TT[141].visible = proc === 141; TT[135].visible = proc === 135; place(proc, tip, a);
+    rod.visible = proc === 141 && e.type === 'weld';
+    if (rod.visible) { const rd = pool.d.clone().multiplyScalar(0.94).addScaledVector(pool.n, 0.34).normalize(); if (rd.y < 0.15) { rd.y = 0.15; rd.normalize(); } rod.position.copy(pool.p).addScaledVector(pool.d, 3).addScaledVector(rd, 162); rod.quaternion.setFromUnitVectors(Y, rd); }
+    const fl = arc ? 0.75 + 0.25 * Math.random() : 0; arcL.intensity = 1.5 * fl; glow.visible = !!arc; glow.material.opacity = fl;
+    if (arc) { arcL.position.copy(pool.p).addScaledVector(pool.n, 8); glow.position.copy(pool.p).addScaledVector(pool.n, 2); glow.scale.setScalar(proc === 135 ? 30 : 24); }
+    if (ei !== lastE) { const dir = C.position.clone().sub(O.target), L0 = dir.length(); if (e.type === 'fin') C.position.copy(O.target).addScaledVector(dir.normalize(), Math.max(L0, 1300)); else if (ei === 0 || E[lastE] && E[lastE].type === 'fin') { C.position.copy(CAM0); O.target.set(0, 0, 0); } lastE = ei; }
+    O.update(); R.render(S3, C);
+    const done = CORDS.filter(c => t >= c.ev.t1).length;
+    if (e.type === 'pose') { cB.textContent = e.nm ? CF.ph[s.m] : s.nom; cS.textContent = e.nm ? (s.m === 5 ? CF.pose5 : 'Pièces ajustées, prêtes à pointer. Pour chaque point et chaque cordon, la pièce est tournée pour souder à plat (PA) ; à l’atelier, elle est tenue sur un vireur ou un montage (non dessiné). EPI : cagoule, gants, manches longues ; aspiration des fumées en marche.') : 'On présente la pièce pour le joint suivant.'; cI.textContent = `${done} / ${CORDS.length} cordons`; }
+    else if (e.type === 'fin') { cB.textContent = CF.fin[0]; cS.textContent = CF.fin[1]; cI.textContent = `${CORDS.length} / ${CORDS.length} cordons`; }
+    else { cB.textContent = `${s.nom} · ${s.proc}`; cS.textContent = (e.type === 'tmove' || e.type === 'tack' ? `Pointage : points courts répartis pour tenir l’assemblage avant de souder (${e.i + 1} / ${s.tacks.length}). ` : e.type === 'appr' ? 'On tourne la pièce pour souder à plat. ' : '') + `${PROC523[s.proc]} ; position ${s.pos}.` + (s.hors && e.type !== 'tmove' && e.type !== 'tack' ? ` Note : ${s.hors}.` : ''); cI.textContent = `${CF.ph[s.m].split(' :')[0]} · ${done} / ${CORDS.length} cordons · vitesse accélérée`; }
+  }
+  requestAnimationFrame(frame);
+}
+{ const m0 = mount523; mount523 = function (box) { const id = box && box.dataset ? box.dataset.w523 : ''; return W526[id] ? mountW526(box, id) : m0.apply(this, arguments); }; }
+/* contrôle : l'axe de la torche (150 mm depuis la buse) ne traverse pas les pièces visibles, à chaque pointage et sur chaque cordon */
+function clearW526(id) {
+  const S = W526[id].seams(), G = build478(id); if (!G) return null; const hits = [], rc = new THREE.Raycaster(); G.updateMatrixWorld(true);
+  S.forEach(s => { const mods = G.children.filter(m => s.vis.includes(P3D478[id].parts[m.userData.k].nom));
+    s.cords.flatMap(f => [f(0.02), f(0.5), f(0.98)]).concat(s.tacks).forEach(q => { const a = axL523(q.n, q.d); rc.set(q.p.clone().addScaledVector(a, 6), a); rc.far = 150; const h = rc.intersectObjects(mods, false)[0]; if (h) hits.push(`${s.nom} : ${Math.round(h.distance)} mm`); }); });
+  return hits;
+}
+function flatW526(id) { let w = 0, g = ''; W526[id].seams().forEach(s => s.cords.forEach(f => { const m = f(0.5).n; [f(0), f(1)].forEach(q => { const a = Math.acos(Math.min(1, q.n.dot(m))) * 180 / Math.PI; if (a > w) { w = a; g = s.g; } }); })); return { w, g }; }
+{ const g0 = GAM517.rt; GAM517.rt = function () { const L = g0.apply(this, arguments), i = L.findIndex(s => s.k === 'so'); if (i < 0) return L;
+    L[i] = { k: 'so', ab: 'Soudage', task: 'sou', mac: 'Postes TIG (141) et MAG (135)', tit: 'Soudage : bride, sous-ensembles, viroles, puis assemblage', w523: 'rt',
+      txt: 'Soudures relevées sur les plans : prismes bout à bout en 141 ; demi-transformations 3 × 20 en 135 ; rainures des viroles en 141 (5 × 25 pour la virole d\'arrivée) ; assemblage : transformation sur prismes 8 × 20 (135), virole de raccordement sur transformation 6 × 20 (141) et sur virole d\'arrivée 6 × 20 (135, cordon d\'angle), bouchon 8 × 20 (141, cordon d\'angle), prismes sur bride 8 × 20 (135, cordon d\'angle). Angles d\'onglet de la bride : non désignés sur le plan, MAG supposé. Chaque assemblage est d\'abord pointé ; pour chaque cordon, la pièce est tournée pour souder à plat (PA : bout à bout à plat, angles en gouttière), tenue sur un vireur ou un montage (non dessiné). « 8 × 20 » = 8 cordons de 20 mm. Réglages : outil « Réglages de soudage ».' };
+    return L; }; }
+/* ---------- film ---------- */
+window.FILM526 = {
+  rt: { nom: 'Raccordement de transfert', dur: { pl2: 20, sc: 14, pr: 16, pp: 14, ro: 13, ro2: 11, so: 22 },
+    res: { pl2: 'Les 7 pièces de 2 mm, bouchon troué compris : prise d\'origine sur la tôle (coins A et B), buse conseillée par l\'abaque, puis découpe (accélérée).',
+      sc: 'Les 4 cornières de la bride, coupées d\'onglet à 45° ; la barre est tournée d\'un demi-tour entre deux pièces (accéléré).',
+      pr: 'Les premiers plis : la tôle est tournée pour chaque ligne ; les 10 plis se font ainsi, de l\'extérieur vers l\'intérieur.',
+      pp: 'Deux plis à 90° contre la butée (X = 48, puis 178) : le prisme en U.',
+      ro: 'Virole d\'arrivée Ø 160 : croquage des deux bouts, passes entières, sortie de la virole (accéléré).',
+      ro2: 'Même méthode pour la virole de raccordement Ø 125 (accéléré).',
+      so: 'Montré : pointage et soudure d\'un joint des prismes, deux cordons transformation / prismes, un cordon de la virole Ø 125 sur la virole Ø 160, deux cordons sur la bride ; chaque cordon est soudé à plat (PA).' },
+    fin: ['Raccordement terminé', 'Assemblage pointé sur le marbre, soudures 135 et 141, nettoyage, contrôle des cotes 335, 185 et 60, de la cylindricité et de la perpendicularité, puis fiche de conformité.', 'Le montage pas à pas est dans la maquette 3D, plus bas dans la page.'],
+    so: V => { const E = V.PL.E, S = V.S, gi = g => S.findIndex(s => s.g === g), ev = (type, si, n) => E.filter(x => x.type === type && x.si === si)[n || 0];
+      const pj = gi('pj'), tp = gi('tp'), rv = gi('rv'), bp = gi('bp'), fin = E[E.length - 1];
+      return [[ev('tmove', pj).t0, ev('weld', pj).t1, 1.5], [ev('appr', tp).t0, ev('lift', tp, 1).t1, 1.1], [ev('appr', rv).t0, ev('lift', rv).t1, 1], [ev('appr', bp).t0, ev('lift', bp, 1).t1, 1.1], [fin.t0, fin.t1, 1]]; } }
+};
+{ const s0 = shots524; shots524 = function (id) { const C = window.FILM526[id]; if (!C) return s0.apply(this, arguments); const L = GAM517[id] ? GAM517[id]() : [], A = L.filter(s => !s.prep && (s.src || s.w523) && C.dur[s.k]);
+    return A.map((s, i) => ({ k: s.k, n: i + 1, N: A.length, tit: s.tit, mac: s.mac, src: s.src || null, w523: s.w523 || null, D: C.dur[s.k], res: C.res[s.k] || '' })); }; }
+{ const w0 = soWin524; soWin524 = function (V) { const C = V && V.id && window.FILM526[V.id]; return C ? C.so(V) : w0.apply(this, arguments); }; }
+/* cartons d'ouverture et de fin propres à la pièce (le Réducteur garde les siens) */
+{ const l0 = loop524; loop524 = function (ts) { const st = F524.st; l0.apply(this, arguments); const C = st && window.FILM526[st.id]; if (!C || st.stop) return;
+    const F = st.F, end = st.t >= F.tEnd, c = st.card.children; let card = null;
+    if (st.t < IN524) card = ['Film de fabrication', C.nom, `${F.S.length} étapes sur les machines de l’atelier, dans l’ordre de la gamme`, 'Version condensée : les gestes répétés sont résumés.'];
+    else if (end) card = ['Fin'].concat(C.fin);
+    if (card && (c[1].textContent !== card[1] || c[0].textContent !== card[0] || c[2].textContent !== card[2])) { c[0].textContent = card[0]; c[1].textContent = card[1]; c[2].textContent = card[2]; c[3].textContent = card[3]; } }; }
+window.V526 = { seams526rt, W526, mountW526, clearW526, flatW526, span526 };
+
+CHG94.unshift([V526N, '08/12/2026', 'Raccordement de transfert : soudage en 3D et film de fabrication', [
+  ['Page du Raccordement de transfert, « La fabrication pas à pas », onglet « Soudage » : bride, prismes, demi-transformations, rainures des viroles, puis assemblage (12 soudures, 54 cordons) ; pointage d\'abord, chaque cordon soudé à plat (PA), torche TIG avec baguette ou torche MAG.', 'Pièces d\'alternance › Première › Raccordement de transfert › La fabrication pas à pas › Soudage', ['parcours']],
+  ['Bouton « Film de la fabrication » du raccordement : les 7 étapes à la suite sur les vraies machines 3D, environ 2 minutes.', 'Pièces d\'alternance › Première › Raccordement de transfert › La fabrication pas à pas › Film de la fabrication', ['parcours']],
+  ['À valider : la soudure des angles de la bride (non désignée sur le plan, MAG supposé) et la place de la rainure de la virole Ø 125 (non cotée).', null, null]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), add = (ok, lib, det) => (Array.isArray(R) ? R : R.res || []).push({ grp: 'Version 526', ok: !!ok, lib, det: det || '' });
+  try {
+    const S = seams526rt(), nb = S.map(s => s.cords.length);
+    add(S.length === 12 && nb.join() === '4,1,1,3,3,5,1,8,6,6,8,8' && S.map(s => s.proc).join() === '135,141,141,135,135,141,141,135,141,135,141,135', 'Soudage du raccordement : 12 soudures, procédés et nombres de cordons des plans', nb.join(' '));
+    const len = (s, ci) => { let l = 0, p = s.cords[ci](0).p; for (let i = 1; i <= 60; i++) { const q = s.cords[ci](i / 60).p; l += q.distanceTo(p); p = q; } return l; };
+    const want = { tj: 20, va: 25, tp: 20, rt: 20, rv: 20, bo: 20, bp: 20 }, bad = S.filter(s => want[s.g]).filter(s => s.cords.some((f, ci) => Math.abs(len(s, ci) - want[s.g]) > 0.6)).map(s => s.g);
+    add(!bad.length, 'Cordons discontinus à la longueur du plan (20 et 25 mm, à 0,6 mm près)', bad.join(', '));
+    const c = clearW526('rt'); add(c && !c.length, 'Torche : son axe (150 mm) ne traverse pas la pièce, à chaque pointage et sur chaque cordon', c ? c.slice(0, 3).join(' ; ') : 'maquette absente');
+    const fl = flatW526('rt'); add(fl.w <= 20, 'Soudage à plat (PA) : sur chaque cordon, la normale du joint reste à moins de 20° de la verticale', `${fl.w.toFixed(1)}° (${fl.g})`);
+    const L = GAM517.rt(), so = L.find(x => x.k === 'so'); add(so && so.w523 === 'rt' && !L.some(x => x.prep), 'Gamme du raccordement : étape « Soudage » jouée, plus aucune étape en préparation');
+    const F = film524('rt'), Fr = film524('rb'); add(F.S.length === 7 && F.S.map(s => s.k).join() === 'pl2,sc,pr,pp,ro,ro2,so' && F.T >= 110 && F.T <= 180 && Fr.S.length === 9, 'Film du raccordement : les 7 étapes dans l\'ordre de la gamme, environ 2 minutes ; film du Réducteur inchangé', `${Math.round(F.T)} s`);
+    const h = blk517(pie418('rt')); add(/data-f524="rt"/.test(h) && /data-g517="rt\|so"/.test(h), 'Bloc « La fabrication pas à pas » du raccordement : onglet Soudage et bouton du film');
+  } catch (e) { add(false, 'Contrôles V526', String(e)); }
   return R;
 });
 
