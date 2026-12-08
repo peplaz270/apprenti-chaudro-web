@@ -7982,7 +7982,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V526';
+const APP_VER = 'V530';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -36788,7 +36788,7 @@ AUDIT_ETAPES.push(au => function () {
         && /tôle à sa vraie épaisseur ; loupe ×10 du pincement/.test(pg) && /off = E\/2\*pxm/.test(pg) && /écart des rouleaux/.test(pg)
         && /function draw\(\)\{ controls\.update\(\); renderer\.render\(scene, camera\); if\(CW394\) CW394\(\); \}/.test(pg) && /function mvPick\(id, k\)/.test(pg) && /if\(si === ns - 1\) return new THREE\.Matrix4\(\)\.makeTranslation/.test(pg);
       const cone = pg => /<option value="c">Demi-cône Ø 500 \/ 300<\/option>/.test(pg) && /const KD = 0\.500, Kd = 0\.300, KH = 0\.300;/.test(pg) && /cornière 50 × 50 × 5 couchée devant le pincement, parallèle aux rouleaux, côté petite base/.test(pg)
-        && /freiner la petite base par petits coups de maillet/.test(pg) && /la petite courbe frotte contre le bout de la cornière, qui la freine/.test(pg) && /function rearTilt\(tl, ts, spin\)/.test(pg) && /function colCone\(/.test(pg) && /génératrices toujours parallèles aux rouleaux/.test(pg) && /apply:x => apply\(x\)/.test(pg);
+        && /freiner la petite base par petits coups de maillet/.test(pg) && /(la petite courbe frotte contre le bout de la cornière, qui la freine|le bord de la petite base glisse dans l\\'angle de la cornière)/.test(pg) && /function rearTilt\(tl, ts, spin\)/.test(pg) && /function colCone\(/.test(pg) && /génératrices toujours parallèles aux rouleaux/.test(pg) && /apply:x => apply\(x\)/.test(pg);
       const pas = pg => /const pas = k =>/.test(pg) && /lerp\(T_REST, T_BEND, pas\(kOf\('cr1', t\)\)\)/.test(pg) && /lerp\(T_REST, T_R1, pas\(kOf\('rg1', t\)\)\)/.test(pg);
       G396.res = {
         du: coupe(du) && cone(du) && pas(du) && /window\.__maq3d = \{v:1, modeles:\{durma:/.test(du) && /const turn = \(c\.rt - T_REST\)\/\(\(T_BEND - T_REST\)\*0\.6\)\*2\*Math\.PI;/.test(du),
@@ -46680,7 +46680,7 @@ const RB513 = (() => {
   const sec = []; for (let i = 0; i <= 64; i++) { const a = -pi / 2 - A / 2 + A * i / 64; sec.push([cxS + Ro * Math.cos(a), cyS + Ro * Math.sin(a)]); } for (let i = 64; i >= 0; i--) { const a = -pi / 2 - A / 2 + A * i / 64; sec.push([cxS + Ri * Math.cos(a), cyS + Ri * Math.sin(a)]); }
   const Lt = pi * 218, xT = 640, yT = 10, hole = Array.from({ length: 64 }, (_, i) => { const f = 2 * pi * i / 64, s = 109 * Math.asin(30.5 * Math.sin(f) / 110); return [xT + Lt / 2 + s, yT + 60 + 30.5 * Math.cos(f)]; });
   const Le = pi * 138, dh = 69 * Math.tan(pi / 6), xE = 640, yE = 160, ej = [[xE, yE], [xE + Le, yE]]; for (let i = 64; i >= 0; i--) { const s = Le * i / 64; ej.push([xE + s, yE + 125 + dh * Math.sin(2 * pi * s / Le)]); }
-  const T = make217({ hs: 'rond', bs: 'carre', A: 220, a: 150, H: 144, ep: 2, ct: 'ext', npd: 10, rn: 0.2, sd: 'g' }), tc = (T.h216 ? T.h216.h1.cont : []).filter((q, i, a) => i === 0 || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > 1e-6);
+  const T = make217({ hs: 'rond', bs: 'carre', A: 220, a: 150, H: 144, ep: 2, ct: 'ext', npd: 16, rn: 0.2, sd: 'g' }), tc = (T.h216 ? T.h216.h1.cont : []).filter((q, i, a) => i === 0 || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > 1e-6);
   const tr = (dx, dy) => tc.map(q => [q[0] + dx, q[1] + dy]);
   const t2 = { W: 2000, H: 1000, e: 2, nom: 'RB-EP2MM', parts: [
     { rep: '3.1', n: 'Réducteur', o: sec, h: [] },
@@ -46779,7 +46779,7 @@ AUDIT_ETAPES.push(au => function () {
     const T = [RB513.t2, RB513.t6], B = t => t.parts.map(p => bb513(off513(p.o, 1)));
     ok('Mises en tôle : pièces dans la tôle (marge 5 mm) et sans chevauchement', T.every(t => { const b = B(t); return b.every(q => q[0] >= 5 && q[1] >= 5 && q[2] <= t.W - 5 && q[3] <= t.H - 5) && b.every((q, i) => b.every((r, j) => j <= i || q[2] < r[0] || r[2] < q[0] || q[3] < r[1] || r[3] < q[1])); }));
     ok('Développés aux cotes du plan : virole Ø 220 → 684,9 mm, virole Ø 140 → 433,5 mm, coupe à 60° (± 39,8), réducteur 612,5 de corde', Math.abs(RB513.Lt - 684.87) < 0.01 && Math.abs(RB513.Le - 433.54) < 0.01 && Math.abs(RB513.dh - 39.84) < 0.01 && Math.abs((bb513(RB513.t2.parts[0].o)[2] - bb513(RB513.t2.parts[0].o)[0]) - 612.5) < 0.6);
-    ok('Demi-trémies : moteur de l\'outil Trémie, 10 plis', RB513.tremie.chk !== false && RB513.tremie.h216.h1.bends.length === 10 && RB513.t2.parts[3].o.length > 10);
+    ok('Demi-trémies : moteur de l\'outil Trémie, 16 plis (V527)', RB513.tremie.chk !== false && RB513.tremie.h216.h1.bends.length === 16 && RB513.t2.parts[3].o.length > 10);
     const i2 = iso513(RB513.t2), i6 = iso513(RB513.t6);
     ok('ISO au format de l\'atelier : en-tête, G40, avances 3 000 (2 mm) et 1 500 (6 mm), objets numérotés, fin M02', [i2, i6].every(r => /^%1\r\n/.test(r.txt) && /G21 G40 G54/.test(r.txt) && /T1 M06 \(PLASMA\)/.test(r.txt) && /G01 F180 Z-0\.25/.test(r.txt) && /M02\r\n%\r\n$/.test(r.txt) && (r.txt.match(/Object #/g) || []).length === r.ob.length) && i2.F === 3000 && i6.F === 1500 && i2.ob.length === 6 && i6.ob.length === 8);
     ok('Trous avant le contour de chaque pièce ; amorçage du contour dans la chute (hors pièce)', [i2, i6].every(r => r.ob.every((o, k) => o.kind === 'contour' || r.ob.slice(k + 1).some(x => x.p === o.p && x.kind === 'contour'))) && [i2, i6].every(r => r.ob.filter(o => o.kind === 'contour').every(o => !pip513(o.pts[0], o.p.o))) && [i2, i6].every(r => r.ob.filter(o => o.kind === 'trou').every(o => pip513(o.pts[0], o.p.o))));
@@ -46862,7 +46862,7 @@ function prisme514() {
 const PCS514 = {
   rt: () => {
     const dl = Math.abs(dlAt172(2, 16, 90).v), Lv = pi514 * 158;
-    const tr = demi514({ hs: 'rond', A: 125, bs: 'rect', a: 180, b: 150, H: 125, ep: 2, ct: 'ext', npd: 10, rn: 0.2, sd: 'p' }, 0);
+    const tr = demi514({ hs: 'rond', A: 125, bs: 'rect', a: 180, b: 150, H: 125, ep: 2, ct: 'ext', npd: 16, rn: 0.2, sd: 'p' }, 0);
     return [
       { rep: '3', n: 'Virole d\'arrivée Ø 160 × 248, trou Ø 121', e: 2, o: rect514(Lv, 248), h: [trouCyl514(80, 79, 60.5, 0, Lv / 2, 123)] },
       Object.assign({ rep: '4', n: 'Virole de raccordement Ø 125 (posée sur Ø 160)', e: 2, h: [] }, piq514(62.5, 2, 150, 80, 0, pi514 / 2)),
@@ -46969,8 +46969,8 @@ AUDIT_ETAPES.push(au => function () {
     ok('Raccordement : virole Ø 160 → 496,4 × 248, raccordement Ø 125 → 386,4 (hauteurs 70 à 97,6), prismes 330 − 2 × 4 = 322 × 55 (ΔL de l\'abaque, vé 16)', Math.abs(W(rt[0]) - 496.37) < 0.05 && Math.abs(Hh(rt[0]) - 248) < 0.01 && Math.abs(W(rt[1]) - 386.42) < 0.05 && Math.abs(Hh(rt[1]) - 97.65) < 0.1 && Math.abs(W(rt[4]) - 322) < 0.01 && Math.abs(Hh(rt[4]) - 55) < 0.01);
     const pg = piqGeo265({ D: 160, d: 125, ec: 2, ep: 2, m: 'pose', be: 90, e: 0 });
     ok('Piquage posé : mêmes génératrices que l\'outil Gabarit de piquage (Ø 125 sur Ø 160)', pg.gen.every(g => { const th = g.th, u = 60.5 * Math.sin(th); return Math.abs((80 - Math.sqrt(6400 - u * u)) - (80 - g.s)) < 0.01; }));
-    const tr = make217({ hs: 'rond', A: 125, bs: 'rect', a: 180, b: 150, H: 125, ep: 2, ct: 'ext', npd: 10, rn: 0.2, sd: 'p' });
-    ok('Demi-transformation : outil Trémie (180 × 150 → Ø 125, 10 plis, joints au milieu des côtés de 150)', tr.chk !== false && tr.h216.h1.bends.length === 10 && tr.h216.same);
+    const tr = make217({ hs: 'rond', A: 125, bs: 'rect', a: 180, b: 150, H: 125, ep: 2, ct: 'ext', npd: 16, rn: 0.2, sd: 'p' });
+    ok('Demi-transformation : outil Trémie (180 × 150 → Ø 125, 16 plis, joints au milieu des côtés de 150)', tr.chk !== false && tr.h216.h1.bends.length === 16 && tr.h216.same);
     ok('Conduit : viroles Ø 220 → 686,4 et Ø 150 → 466,5, corps 294 avec 2 trous, réducteur (génératrices 405,2 / 275,4), coude R 250 (élément entier 207,1 sur l\'axe)', Math.abs(Hh(tc[3]) - 686.42) < 0.05 && tc[3].h.length === 2 && Math.abs(W(tc[2]) - 686.42) < 0.05 && Math.abs(W(tc[9]) - 466.53) < 0.05 && (() => { const c = cone514(220, 150, 125, 1.5); return Math.abs(c.G1 - 405.2) < 0.5 && Math.abs(c.G2 - 275.4) < 0.5; })() && Math.abs(Math.tan(22.5 * pi514 / 180) * 500 - 207.11) < 0.01);
     ok('Conduit : demi-trémie avec bande droite de 15, prisme en U (ΔL de l\'abaque, vé 12), piquage excentré de 30', Hh(tc[0]) > 15 && tc[0].o.length > 25 && Math.abs(W(tc[4]) - (320 - 2 * Math.abs(dlAt172(1.5, 12, 90).v))) < 0.01 && Math.abs(Hh(tc[6]) - (197 - Math.sqrt(110 * 110 - 96 * 96))) < 0.5);
     ok('Brides du Conduit : 4 × 221-290 (6 trous Ø 13 sur Ø 256), 136-180, 3 × 151-200 (6 trous Ø 10 sur Ø 175)', tc.filter(p => p.e === 6).length === 8 && tc.filter(p => /221-290/.test(p.n)).every(p => p.h.length === 7));
@@ -47249,7 +47249,7 @@ function cone520(o) { const G = Math.hypot(o.H, (o.D - o.d) / 2), sb = (o.D - o.
     L.forEach((s, j) => { if (s.k === 'ro') L[j] = Object.assign({}, s, { txt: s.txt.replace(/ Le réducteur \(cône\) suit la même rouleuse : son animation est en préparation\./, '') }); });
     const k = cone520(CO520), f1 = v => String(Math.round(v * 100) / 100).replace('.', ',');
     L.splice(i + 1, 0, { k: 'ro3', ab: 'Rouleuse : réducteur', task: 'rou', mac: 'Rouleuse manuelle Durma RB 1003', tit: `Roulage du réducteur conique Ø ${CO520.D} / Ø ${CO520.d} × ${CO520.H}`, src: `machines/rouleuse/machine.html#fig520&cd=${CO520.D}&cs=${CO520.d}&ch=${CO520.H}&full=1`,
-      txt: `Tronc de cône entier roulé d'un seul flanc : secteur de R ${f1(CO520.plan.RI)} à R ${f1(CO520.plan.RE)}, angle ${f1(CO520.plan.A)}° (plan ; recalculé : ${f1(k.A)}°, génératrice ${f1(k.G)} mm), cotes sur la fibre moyenne : grande base Ø ${CO520.D} (virole de transfert), petite base Ø ${CO520.d} (virole d'éjection), hauteur ${CO520.H}. La petite base est freinée par une cornière 50 × 50 couchée devant le pincement, le rouleau arrière est incliné ; la cornière est retirée avant que le cône se referme, on finit au maillet. Le cône fermé entoure le rouleau supérieur : il sort comme une virole.` });
+      txt: `Tronc de cône entier roulé d'un seul flanc : secteur de R ${f1(CO520.plan.RI)} à R ${f1(CO520.plan.RE)}, angle ${f1(CO520.plan.A)}° (plan ; recalculé : ${f1(k.A)}°, génératrice ${f1(k.G)} mm), cotes sur la fibre moyenne : grande base Ø ${CO520.D} (virole de transfert), petite base Ø ${CO520.d} (virole d'éjection), hauteur ${CO520.H}. Le flanc est engagé par l'arrière (côté rouleau arrière) ; le rouleau arrière, aligné au départ avec le rouleau inférieur, porte une cornière 50 × 50 × 5 droite, posée sur le rouleau arrière : aile verticale contre le rouleau supérieur, aile basse sous le flanc ; le bord de la petite base se cale dans l'angle de la cornière et y glisse. On roule en passes alternées (manivelle dans un sens, puis dans l'autre), le rouleau arrière monté un peu plus à chaque passe, à la même hauteur des deux côtés ; la partie roulée sort devant ; au retour de la passe 2, on s'arrête avant que le cône, qui se referme autour du rouleau supérieur, arrive sur la cornière ; la cornière est retirée avant que le cône se referme, on finit au maillet. Le cône fermé entoure le rouleau supérieur : il sort comme une virole.` });
     return L; }; }
 window.V520 = { CO520, cone520 };
 
@@ -47277,10 +47277,10 @@ AUDIT_ETAPES.push(au => function () {
    (même déviation par paire : 5 réglages). Contrôles : pliée ligne par ligne, la tôle redonne la demi-trémie 3D de l'appli ; aucun point sous
    le dessus de la matrice hors du vé (plis en vallée). */
 const V521N = 'V521';
-const TR521 = { hs: 'rond', bs: 'carre', A: 220, a: 150, H: 144, ep: 2, ct: 'ext', npd: 10, rn: 0.2, sd: 'g' };   /* demi-trémie du Réducteur (RB513) */
+const TR521 = { hs: 'rond', bs: 'carre', A: 220, a: 150, H: 144, ep: 2, ct: 'ext', npd: 16, rn: 0.2, sd: 'g' };   /* demi-trémie du Réducteur (RB513) */
 function job521() { const T = make217(TR521), d = T.h216.h1, n = d.bends.length, order = [], pairs = {};
-  for (let j = 1; j <= n / 2; j++) order.push(j, n + 1 - j); for (let j = 1; j <= n; j++) pairs[j] = n + 1 - j;
-  return { TT: d.TT, BB: d.BB, dv: d.bends.map(b => b.dv), e: TR521.ep, order, pairs, pz: 'p1027', v: vStd62(TR521.ep), nom: 'Demi-trémie de transfert', L: d.L }; }
+  for (let j = 1; j <= n / 2; j++) order.push(j); for (let j = n; j > n / 2; j--) order.push(j); for (let j = 1; j <= n; j++) pairs[j] = n + 1 - j;   /* V527 : 1 à n/2, demi-tour, n à n/2 + 1 */
+  return { TT: d.TT, BB: d.BB, dv: d.bends.map(b => b.dv), e: TR521.ep, order, pairs, pz: 'p1027', v: vStd62(TR521.ep), half: n / 2, nom: 'Demi-trémie de transfert', L: d.L }; }
 try { window.FIG521 = window.FIG521 || {}; window.FIG521.rbt = job521(); } catch (e) { }
 /* même pliage que la page (contrôle) : facette i entre les lignes i et i+1, pli = rotation des facettes de droite autour de la ligne */
 function fold521(J) {
@@ -47295,8 +47295,8 @@ function fold521(J) {
 }
 { const g0 = GAM517.rb; GAM517.rb = function () { const L = g0.apply(this, arguments), i = L.findIndex(s => s.k === 'pr'); if (i < 0) return L;
     const J = window.FIG521.rbt, v = J ? J.v : 16;
-    L[i] = { k: 'pr', ab: 'Presse', task: 'cqt', mac: 'Presse plieuse Jean Perrot 60 t', tit: 'Croquage des deux demi-trémies (10 plis chacune)', src: 'machines/presse/machine.html#fig521&k=rbt',
-      txt: `Demi-trémie de transfert (carré 220 → rond Ø 150, hauteur 144, tôle de 2 mm), poinçon P1027, vé de ${v} mm. Les 10 lignes ne sont pas parallèles : avant chaque pli, on sort la tôle et on la tourne pour que la ligne tracée soit sous le poinçon, au milieu du vé. Ordre de l'extérieur vers l'intérieur : 1 et 10, 2 et 9, 3 et 8, 4 et 7, 5 et 6 (même déviation par paire : ${J ? J.dv.slice(0, 5).map(x => String(Math.round(x * 10) / 10).replace('.', ',')).join(' ; ') : ''} degrés). La deuxième demi-trémie se croque de la même façon.` };
+    L[i] = { k: 'pr', ab: 'Presse', task: 'cqt', mac: 'Presse plieuse Jean Perrot 60 t', tit: 'Croquage des deux demi-trémies (16 plis chacune)', src: 'machines/presse/machine.html#fig521&k=rbt',
+      txt: `Demi-trémie de transfert (carré 220 → rond Ø 150, hauteur 144, tôle de 2 mm), poinçon P1027, vé de ${v} mm. Les 16 lignes ne sont pas parallèles : avant chaque pli, on sort la tôle et on la tourne pour que la ligne tracée soit sous le poinçon, au milieu du vé. Ordre : plis 1 à 8, de l'extérieur vers l'intérieur ; demi-tour à plat de la tôle (même face dessus) ; plis 16 à 9, de l'extérieur vers l'intérieur. Les lignes 1 et 16, 2 et 15… ont la même déviation (${J ? J.dv.slice(0, 8).map(x => String(Math.round(x * 10) / 10).replace('.', ',')).join(' ; ') : ''} degrés). La deuxième demi-trémie se croque de la même façon.` };
     return L; }; }
 window.V521 = { TR521, job521, fold521 };
 
@@ -47310,7 +47310,7 @@ AUDIT_ETAPES.push(au => function () {
     const J = job521(), F = fold521(J), Lx = J.L, n = J.dv.length, d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), d2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
     const e1 = Math.abs(d2(F.b0, F.b11) - d3(Lx[0][1], Lx[n + 1][1])), e2 = Math.abs(d2(F.t0, F.t11) - d3(Lx[0][0], Lx[n + 1][0])), e3 = Math.abs(d2(F.b0, F.b5) - d3(Lx[0][1], Lx[5][1]));
     add(e1 < 0.05 && e2 < 0.05 && e3 < 0.05, 'Demi-trémie : pliée ligne par ligne, la tôle redonne la forme 3D de l\'appli', `écarts ${e1.toFixed(3)} / ${e2.toFixed(3)} / ${e3.toFixed(3)} mm`);
-    add(J.order.length === n && new Set(J.order).size === n && J.order.every((k, i) => i % 2 === 0 ? k === i / 2 + 1 : k === n - (i - 1) / 2) && J.order.every(k => Math.abs(J.dv[k - 1] - J.dv[J.pairs[k] - 1]) < 1e-9), 'Ordre de croquage de l\'extérieur vers l\'intérieur, même déviation par paire', J.order.join(', '));
+    add(J.order.length === n && new Set(J.order).size === n && J.order.every((k, i) => i < n / 2 ? k === i + 1 : k === n - (i - n / 2)) && J.order.every(k => Math.abs(J.dv[k - 1] - J.dv[J.pairs[k] - 1]) < 1e-9), 'Ordre de croquage : 1 à 8 de l\'extérieur vers l\'intérieur, demi-tour, 16 à 9 (V527) ; même déviation par paire', J.order.join(', '));
     const s = GAM517.rb().find(x => x.k === 'pr'); add(s && !s.prep && s.src === 'machines/presse/machine.html#fig521&k=rbt' && J.v === 16, 'Gamme du Réducteur : étape « Presse » jouée sur la maquette (vé de 16 pour 2 mm)');
     if (!G516.p521) { G516.p521 = 'wait'; fetch('machines/presse/machine.html', { cache: 'no-store' }).then(r => r.text()).then(t => { G516.p521 = t; }).catch(() => { G516.p521 = ''; }); }
     const t = typeof G516.p521 === 'string' && G516.p521 !== 'wait' ? G516.p521 : null;
@@ -47563,7 +47563,7 @@ const RES524 = {
   pl6: 'Les deux brides en 6 mm, même méthode ; l\'abaque conseille une autre buse.',
   sc: 'Le piquage débité dans un tube DN50 (accéléré).',
   pe: 'Montré : le 1er des 8 trous Ø 10,2, puis le 1er taraudage M12 au tourne-à-gauche ; les autres trous se font de la même façon.',
-  pr: 'Les premiers plis : la tôle est tournée pour chaque ligne ; les 10 plis se font ainsi, de l\'extérieur vers l\'intérieur.',
+  pr: 'Les premiers plis : la tôle est tournée pour chaque ligne. Plis 1 à 8 de l\'extérieur vers l\'intérieur, demi-tour à plat de la tôle, puis plis 16 à 9.',
   ro: 'Croquage des deux bouts par l\'arrière, passes entières, sortie de la virole (accéléré).',
   ro2: 'Même méthode pour la virole Ø 140 (accéléré).',
   ro3: 'Le flanc du réducteur roulé en tronc de cône, petite base freinée (accéléré).',
@@ -47685,7 +47685,7 @@ const V525N = 'V525';
     parts: [
       SE525(R484('6', 'Prisme de transfert (1)', 2, '2 mm', 'Moitié du prisme 180 × 150 : U plié à deux plis (50 + 180 + 100 extérieur, hauteur 55) ; base du montage.', [B(0, YM, 74, 180, HP, 2), B(89, YM, 49, 2, HP, 48), B(-89, YM, 24, 2, HP, 98)], [70, 0, 70]), 'Prismes de transfert'),
       SE525(R484('6', 'Prisme de transfert (2)', 2, '2 mm', 'Seconde moitié, identique et tournée d\'un demi-tour : les joints tombent à 50 des angles, l\'un devant, l\'autre derrière.', [B(0, YM, -74, 180, HP, 2), B(-89, YM, -49, 2, HP, 48), B(89, YM, -24, 2, HP, 98)], [-70, 0, -70]), 'Prismes de transfert'),
-      SE525(R484('2', 'Demi-transformation (1)', 2, '2 mm', 'Moitié du carré-rond 180 × 150 → Ø 125 sur 125 de haut, croquée au vé de 16 (10 plis) ; elle se pose sur les prismes.', [{ g: { t: 'crf', ax: 90, az: 75, R: 62.5, h: 125, f0: 0, f1: 180 }, at: [0, 60, 0] }], [0, 60, 110]), 'Transformation'),
+      SE525(R484('2', 'Demi-transformation (1)', 2, '2 mm', 'Moitié du carré-rond 180 × 150 → Ø 125 sur 125 de haut, croquée au vé de 16 (16 plis) ; elle se pose sur les prismes.', [{ g: { t: 'crf', ax: 90, az: 75, R: 62.5, h: 125, f0: 0, f1: 180 }, at: [0, 60, 0] }], [0, 60, 110]), 'Transformation'),
       SE525(R484('2', 'Demi-transformation (2)', 2, '2 mm', 'Seconde moitié, soudée à la première au milieu des côtés de 150 (3 × 20 en 135).', [{ g: { t: 'crf', ax: 90, az: 75, R: 62.5, h: 125, f0: 180, f1: 360 }, at: [0, 60, 0] }], [0, 60, -110]), 'Transformation'),
       R484('4', 'Virole de raccordement', 1, '2 mm', 'Virole Ø 125 roulée, son bord découpé en selle au R 80 : posée sur la virole d\'arrivée (trou Ø 121).', [{ g: { t: 'saddle', ro: 62.5, ri: 60.5, Rc: 80, x1: 150 }, rz: -90, at: [0, 335, 0] }], [0, 150, 0]),
       R484('3', 'Virole d\'arrivée', 1, '2 mm', 'Virole horizontale Ø 160 × 248 (axe à 335), percée dessous à Ø 121 pour la virole de raccordement ; sa rainure est soudée en 141.', [{ g: { t: 'cylHole', ro: 80, ri: 78, h: 248, hy: 123, hr: 60.5, ha: 0, seam: 180 }, rz: -90, at: [-123, 335, 0] }], [0, 240, 0]),
@@ -47706,10 +47706,10 @@ function job525c() {
   P.forEach((x, i) => { const lp = c[i - 1], gain = lp && lp.pr === x.pl ? Math.min(lp.oR, x.oL) : 0; c.push(Object.assign({}, x, { gain, flip: lp ? !lp.flip : false })); rest -= i ? x.tip + k - gain : x.tip; });
   return { prof: { type: 'man', fam: 'corn', name: 'Cornière 20 × 20 × 3', h: 20, b: 20, t: 3 }, side: 'h', k, df: 'h', bars: [{ L: BAR97, rest: Math.round(rest), c }], nom: 'Cornière' };
 }
-const TR525 = { hs: 'rond', A: 125, bs: 'rect', a: 180, b: 150, H: 125, ep: 2, ct: 'ext', npd: 10, rn: 0.2, sd: 'p' };   /* = PCS514.rt (V514) */
+const TR525 = { hs: 'rond', A: 125, bs: 'rect', a: 180, b: 150, H: 125, ep: 2, ct: 'ext', npd: 16, rn: 0.2, sd: 'p' };   /* = PCS514.rt (V514) */
 function job525t() { const T = make217(TR525), d = T.h216.h1, n = d.bends.length, order = [], pairs = {};
-  for (let j = 1; j <= n / 2; j++) order.push(j, n + 1 - j); for (let j = 1; j <= n; j++) pairs[j] = n + 1 - j;
-  return { TT: d.TT, BB: d.BB, dv: d.bends.map(b => b.dv), e: TR525.ep, order, pairs, pz: 'p1027', v: vStd62(TR525.ep), nom: 'Demi-transformation', L: d.L, bout: true,
+  for (let j = 1; j <= n / 2; j++) order.push(j); for (let j = n; j > n / 2; j--) order.push(j); for (let j = 1; j <= n; j++) pairs[j] = n + 1 - j;   /* V527 : 1 à n/2, demi-tour, n à n/2 + 1 */
+  return { TT: d.TT, BB: d.BB, dv: d.bends.map(b => b.dv), e: TR525.ep, order, pairs, pz: 'p1027', v: vStd62(TR525.ep), half: n / 2, nom: 'Demi-transformation', L: d.L, bout: true,
     fin: 'Les déviations s\'additionnent : la demi-transformation prend sa forme (180 × 150 vers Ø 125), on la contrôle au gabarit.' }; }
 /* prisme : développé 50 + 180 + 100 extérieur moins 2 ΔL (abaque, vé de 16), plis et butées de l'outil Séquence de pliage */
 const SQ525 = { sqn: 2, sqc0: 50, sqc1: 180, sqc2: 100, sqa1: 90, sqa2: 90, sqs1: 1, sqs2: 1, sqe: 2, sqL: 55, sqpn: 'p1027', sqv: 16 };
@@ -47731,8 +47731,8 @@ GAM517.rt = () => { const t = shs514('rt')[0], J = window.FIGJ525.rtc, T = windo
     txt: `Les ${t.parts.length} pièces de 2 mm du programme de l'appli (V514) : virole d'arrivée percée Ø 121, virole de raccordement (bord en selle R 80), deux demi-transformations, deux prismes et le bouchon Ø 158 avec ses 4 trous Ø 10, découpés aussi au plasma. L'opérateur prend l'origine sur la tôle (coins A et B), lit l'écran des paramètres, monte la buse conseillée par l'abaque, puis lance la découpe sous surveillance.` },
   { k: 'sc', ab: 'Scie : cornières', task: 'brd', mac: 'Scie à ruban FMB Calipso', tit: 'Débit de la bride : 4 cornières 20 × 20 × 3 coupées d\'onglet à 45°', src: `machines/scie/machine.html#fig516&job=rtc`,
     txt: `Longueurs pointe à pointe ${J ? J.bars[0].c.map(c => c.tip).join(', ') : '220, 220, 190, 190'} mm (cadre 220 × 190 extérieur, 180 × 150 intérieur), saignée ${J ? J.k : 2} mm, barre de ${J ? J.bars[0].L : 6000}. Une première coupe à 45° fait le bout de la barre ; ensuite, une pièce sur deux est retournée bout pour bout : deux pièces voisines partagent la même coupe (${J ? fr525(J.bars[0].c[1].gain) : 20} mm gagnés à chaque fois). Archet à droite seulement : la barre est tournée, jamais l'archet à gauche.` },
-  { k: 'pr', ab: 'Presse : croquage', task: 'tra', mac: 'Presse plieuse Jean Perrot 60 t', tit: 'Croquage des deux demi-transformations (10 plis chacune)', src: 'machines/presse/machine.html#fig521&k=rtt',
-    txt: `Demi-transformation (rectangle 180 × 150 → rond Ø 125, hauteur 125, tôle de 2 mm), poinçon P1027, vé de ${T ? T.v : 16} mm. Avant chaque pli, on sort la tôle et on la tourne pour que la ligne tracée soit sous le poinçon, au milieu du vé. Ordre de l'extérieur vers l'intérieur : 1 et 10, 2 et 9… (même déviation par paire : ${T ? T.dv.slice(0, 5).map(fr525).join(' ; ') : ''} degrés). La deuxième demi-transformation se croque de la même façon.${BOUT525} Point d'arrêt : elles sont contrôlées avec la gamme de croquage avant d'aller plus loin.` },
+  { k: 'pr', ab: 'Presse : croquage', task: 'tra', mac: 'Presse plieuse Jean Perrot 60 t', tit: 'Croquage des deux demi-transformations (16 plis chacune)', src: 'machines/presse/machine.html#fig521&k=rtt',
+    txt: `Demi-transformation (rectangle 180 × 150 → rond Ø 125, hauteur 125, tôle de 2 mm), poinçon P1027, vé de ${T ? T.v : 16} mm. Avant chaque pli, on sort la tôle et on la tourne pour que la ligne tracée soit sous le poinçon, au milieu du vé. Ordre : plis 1 à 8, de l'extérieur vers l'intérieur ; demi-tour à plat de la tôle (même face dessus) ; plis 16 à 9, de l'extérieur vers l'intérieur. Les lignes 1 et 16, 2 et 15… ont la même déviation (${T ? T.dv.slice(0, 8).map(fr525).join(' ; ') : ''} degrés). La deuxième demi-transformation se croque de la même façon.${BOUT525} Point d'arrêt : elles sont contrôlées avec la gamme de croquage avant d'aller plus loin.` },
   { k: 'pp', ab: 'Presse : prismes', task: 'pri', mac: 'Presse plieuse Jean Perrot 60 t', tit: 'Pliage des deux prismes en U (50 + 180 + 100 extérieur)', src: 'machines/presse/machine.html#fig521&k=rtp',
     txt: `Flanc de ${P ? fr525(P.Lt) : 322} × 55 (330 − 2 × ${P ? fr525(P.dl) : 4} : ΔL de l'abaque pour 2 mm au vé de 16, Ri ≈ 2,6). Pli 1 : l'aile de 50 contre les doigts de butée, X = ${P ? P.X[0] : 48} mm ; pli 2 : la pièce retournée, l'aile de 50 déjà pliée contre la butée, X = ${P ? P.X[1] : 178} mm (ordre et butées de l'outil Séquence de pliage). Le deuxième prisme se plie de la même façon.` },
   { k: 'ro', ab: 'Rouleuse Ø 160', task: 'vir', mac: 'Rouleuse manuelle Durma RB 1003', tit: 'Roulage de la virole d\'arrivée Ø 160 × 2 (248 de large)', src: 'machines/rouleuse/machine.html#fig518&d=160&e=2&w=248',
@@ -47769,7 +47769,7 @@ AUDIT_ETAPES.push(au => function () {
       'Scie : 4 cornières d\'onglet tête-bêche, 20 mm gagnés par coupe commune', `reste ${J.bars[0].rest} mm`);
     const T = job525t(), F = fold521(T), n = T.dv.length, Lx = T.L, d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), d2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
     const e1 = Math.abs(d2(F.b0, F.b11) - d3(Lx[0][1], Lx[n + 1][1])), e2 = Math.abs(d2(F.t0, F.t11) - d3(Lx[0][0], Lx[n + 1][0]));
-    add(n === 10 && e1 < 0.05 && e2 < 0.05 && T.order.every(k => Math.abs(T.dv[k - 1] - T.dv[T.pairs[k] - 1]) < 1e-9), 'Presse : demi-transformation pliée ligne par ligne = forme 3D de l\'appli, même déviation par paire', `écarts ${e1.toFixed(3)} / ${e2.toFixed(3)} mm`);
+    add(n === 16 && e1 < 0.05 && e2 < 0.05 && T.order.every(k => Math.abs(T.dv[k - 1] - T.dv[T.pairs[k] - 1]) < 1e-9), 'Presse : demi-transformation pliée ligne par ligne = forme 3D de l\'appli, même déviation par paire', `écarts ${e1.toFixed(3)} / ${e2.toFixed(3)} mm`);
     const P = job525p(), w = bb513(PCS514.rt()[4].o); add(Math.abs(P.Lt - (w[2] - w[0])) < 0.01 && P.order.join() === '1,2' && P.X.join() === '48,178' && P.back === 'lo', 'Presse : prisme du programme plasma (322 de flanc) plié aux butées de l\'outil Séquence (48 puis 178)', `${fr525(P.Lt)} mm ; X ${P.X.join(' / ')}`);
     const L = GAM517.rt(), tasks = pie418('rt').parts.flatMap(x => x.k).map(k => k.id);
     add(L.every(s => tasks.includes(s.task)) && window.FIG517.rt2 && window.FIG517.rt2.shapes.length === shs514('rt')[0].parts.length && L.filter(s => s.src).length === 6, 'Gamme du raccordement : 6 étapes jouées sur les machines, chacune reliée à une tâche d\'atelier', L.map(s => s.k + (s.prep ? '*' : '')).join(' '));
@@ -47929,7 +47929,7 @@ window.FILM526 = {
   rt: { nom: 'Raccordement de transfert', dur: { pl2: 20, sc: 14, pr: 16, pp: 14, ro: 13, ro2: 11, so: 22 },
     res: { pl2: 'Les 7 pièces de 2 mm, bouchon troué compris : prise d\'origine sur la tôle (coins A et B), buse conseillée par l\'abaque, puis découpe (accélérée).',
       sc: 'Les 4 cornières de la bride, coupées d\'onglet à 45° ; la barre est tournée d\'un demi-tour entre deux pièces (accéléré).',
-      pr: 'Les premiers plis : la tôle est tournée pour chaque ligne ; les 10 plis se font ainsi, de l\'extérieur vers l\'intérieur.',
+      pr: 'Les premiers plis : la tôle est tournée pour chaque ligne. Plis 1 à 8 de l\'extérieur vers l\'intérieur, demi-tour à plat de la tôle, puis plis 16 à 9.',
       pp: 'Deux plis à 90° contre la butée (X = 48, puis 178) : le prisme en U.',
       ro: 'Virole d\'arrivée Ø 160 : croquage des deux bouts, passes entières, sortie de la virole (accéléré).',
       ro2: 'Même méthode pour la virole de raccordement Ø 125 (accéléré).',
@@ -47971,6 +47971,112 @@ AUDIT_ETAPES.push(au => function () {
   } catch (e) { add(false, 'Contrôles V526', String(e)); }
   return R;
 });
+
+/* ===== V527 : croquage des demi-trémies à 16 plis (1 à 8, demi-tour à plat, 16 à 9) ; cône roulé par l'arrière sur la Durma =====
+   Pep (08/12/2026) : « Le pliage de trémie se fait de la manière suivante : réaliser les plis de 1 à 8 (de l'extérieur vers l'intérieur) puis
+   retourner la tôle pour faire 9 à 16 (même principe). Pour le roulage de cône, la pièce se met de l'autre côté (à l'intérieur de la rouleuse)
+   et pareil pour la cornière. » Réponses de Pep aux questions : passer à 16 plis (Réducteur et Raccordement) ; deuxième moitié de 16 à 9 (du
+   bord extérieur vers le milieu) ; « retourner » = demi-tour à plat, même face dessus ; cône et cornière derrière les rouleaux, côté rouleau arrière.
+   Fait par V527_apply.py dans les blocs d'origine : npd 16 (RB513, PCS514.rt, TR521, TR525 et leurs contrôles), ordre 1..8 puis 16..9 (job521,
+   job525t, J.half = 8), textes de gamme et du film. Pages : presse (scripts/fig521_presse.js : texte du demi-tour, coin à 8 mm au-delà du bout
+   de l'outil, frame(t) exposé) ; rouleuse Durma (scripts/edit527_rouleuse.py : conePt par l'arrière, kAlpha, cornière derrière le rouleau
+   arrière ; scripts/fig520_rouleuse.js : textes, caméra). Le Conduit en 4 modules garde 10 plis (tableau de pliage du dossier : 10 plis, X1 500). */
+const V527N = 'V527';
+const ORD527 = n => Array.from({ length: n / 2 }, (_, i) => i + 1).concat(Array.from({ length: n / 2 }, (_, i) => n - i));
+
+CHG94.unshift([V527N, '08/12/2026', 'Croquage des demi-trémies à 16 plis, dans l\'ordre de l\'atelier ; cône roulé par l\'arrière', [
+  ['Réducteur sur bride et Raccordement de transfert : chaque demi-trémie a 16 plis. Ordre : plis 1 à 8 de l\'extérieur vers l\'intérieur, demi-tour à plat de la tôle (même face dessus), puis plis 16 à 9. La presse 3D, la gamme, le film et les programmes plasma suivent.', 'Pièces d\'alternance › Première › Réducteur sur bride › La fabrication pas à pas › Presse', ['parcours']],
+  ['Rouleuse Durma : le flanc du cône et la cornière se placent derrière les rouleaux, côté rouleau arrière ; la partie roulée sort devant.', 'Pièces d\'alternance › Première › Réducteur sur bride › La fabrication pas à pas › Rouleuse : réducteur', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), add = (ok, lib, det) => (Array.isArray(R) ? R : R.res || []).push({ grp: 'Version 527', ok: !!ok, lib, det: det || '' });
+  try {
+    const A = job521(), B = job525t(), o16 = ORD527(16).join();
+    add(A.dv.length === 16 && B.dv.length === 16 && A.order.join() === o16 && B.order.join() === o16 && A.half === 8 && B.half === 8,
+      'Presse : demi-trémie du Réducteur et demi-transformation à 16 plis, ordre 1 à 8, demi-tour, 16 à 9', A.order.join(', '));
+    add(A.order.every(k => Math.abs(A.dv[k - 1] - A.dv[A.pairs[k] - 1]) < 1e-9) && B.order.every(k => Math.abs(B.dv[k - 1] - B.dv[B.pairs[k] - 1]) < 1e-9), 'Presse : lignes 1 et 16, 2 et 15… à la même déviation');
+    add(RB513.tremie.h216.h1.bends.length === 16 && make217(TR525).h216.h1.bends.length === 16, 'Programmes plasma : demi-trémies (Réducteur) et demi-transformations (Raccordement) développées à 16 plis');
+    const s1 = GAM517.rb().find(x => x.k === 'pr'), s2 = GAM517.rt().find(x => x.k === 'pr');
+    add(s1 && s2 && /16 plis/.test(s1.tit) && /16 plis/.test(s2.tit) && /plis 16 à 9/.test(s1.txt) && /plis 16 à 9/.test(s2.txt) && /demi-tour à plat/.test(s1.txt), 'Gammes : croquage décrit à 16 plis, demi-tour à plat, 16 à 9');
+    const s3 = GAM517.rb().find(x => x.k === 'ro3'); add(s3 && /engagé par l'arrière/.test(s3.txt) && !/devant le pincement/.test(s3.txt), 'Gamme du Réducteur : cône engagé par l\'arrière, cornière derrière le rouleau arrière');
+    if (!G516.p521) { G516.p521 = 'wait'; fetch('machines/presse/machine.html', { cache: 'no-store' }).then(r => r.text()).then(t => { G516.p521 = t; }).catch(() => { G516.p521 = ''; }); }
+    if (!G516.r518) { G516.r518 = 'wait'; fetch('machines/rouleuse/machine.html', { cache: 'no-store' }).then(r => r.text()).then(t => { G516.r518 = t; }).catch(() => { G516.r518 = ''; }); }
+    const p = typeof G516.p521 === 'string' && G516.p521 !== 'wait' ? G516.p521 : null, r = typeof G516.r518 === 'string' && G516.r518 !== 'wait' ? G516.r518 : null;
+    add(p !== null && /const hf = J\.half && S2\.s === J\.half;/.test(p) && /XE521 \+ 0\.008/.test(p) && /function frame\(t\)\{/.test(p), 'Page de la presse : demi-tour à plat entre les deux moitiés, coin à 8 mm au-delà du bout de l\'outil', p === null ? 'vérification en cours : relancer l\'audit dans quelques secondes' : '');
+    add(r !== null && /function kAlpha\(tl, ts\)\{/.test(r) && /function conePtF\(rho, phi, php(, sb = KSBb, cb = KCBb)?\)\{/.test(r) && /-c\.dz \+ 0\.36\*c\.back/.test(r) && /poser le flanc derrière les rouleaux \(côté rouleau arrière\)/.test(r) && /posée sur le rouleau arrière/.test(r), 'Page de la rouleuse Durma : cône et cornière derrière les rouleaux, partie roulée devant', r === null ? 'vérification en cours : relancer l\'audit dans quelques secondes' : '');
+  } catch (e) { add(false, 'Contrôles V527', String(e)); }
+  return R;
+});
+window.V527 = { ORD527 };
+
+/* ===== V528 : cône roulé par l'arrière (Durma) corrigé : rouleau arrière à la même hauteur des deux côtés, cornière posée sur lui =====
+   Pep (08/12/2026, capture de la V527) : « le visuel n'est pas bon, la cornière rentre en contact avec le rouleau que se lève de la mauvaise
+   façon. il n'a pas la même cote de hauteur de chaque coté ». Réponses : rouleau arrière à la même hauteur des deux côtés ; flanc à plat avant de
+   rouler ; cornière posée sur le rouleau arrière. En V527, la cornière suivait la génératrice de contact et traversait les rouleaux (le contrôle
+   de collision ne regardait que la tôle). Page : scripts/edit528_rouleuse.py ; gamme du réducteur conique et contrôle V527 recalés par V528_apply.py. */
+const V528N = 'V528';
+CHG94.unshift([V528N, '08/12/2026', 'Cône roulé par l\'arrière : rouleau arrière à la même hauteur des deux côtés, cornière posée sur lui', [
+  ['Rouleuse Durma : pour le cône, le rouleau arrière monte à la même hauteur des deux côtés ; la cornière qui freine la petite base est posée sur le rouleau arrière, parallèle aux rouleaux, et ne touche plus les rouleaux.', 'Pièces d\'alternance › Première › Réducteur sur bride › La fabrication pas à pas › Rouleuse : réducteur', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), add = (ok, lib, det) => (Array.isArray(R) ? R : R.res || []).push({ grp: 'Version 528', ok: !!ok, lib, det: det || '' });
+  try {
+    const s3 = GAM517.rb().find(x => x.k === 'ro3');
+    add(s3 && /posée sur le rouleau arrière/.test(s3.txt) && /même hauteur des deux côtés/.test(s3.txt) && !/incliné/.test(s3.txt), 'Gamme du Réducteur : rouleau arrière à la même hauteur des deux côtés, cornière posée sur lui');
+    if (!G516.r518) { G516.r518 = 'wait'; fetch('machines/rouleuse/machine.html', { cache: 'no-store' }).then(r => r.text()).then(t => { G516.r518 = t; }).catch(() => { G516.r518 = ''; }); }
+    const r = typeof G516.r518 === 'string' && G516.r518 !== 'wait' ? G516.r518 : null;
+    add(r !== null && /KTS = KTL, KALF = (kAlpha\(KTL, KTS\)|kBend\(KTL, 1\)\.kal)/.test(r) && /function kCorn\(tl(, yl = YL)?\)\{/.test(r) && /kFen\(c\.tl\);/.test(r) && /Monter le rouleau arrière, à la même hauteur des deux côtés/.test(r) && !/makeBasis\(T\.g/.test(r),
+      'Page de la rouleuse Durma : rouleau arrière parallèle, cornière posée sur lui (plus de cornière le long de la génératrice)', r === null ? 'vérification en cours : relancer l\'audit dans quelques secondes' : '');
+  } catch (e) { add(false, 'Contrôles V528', String(e)); }
+  return R;
+});
+window.V528 = { kCorn: 'machines/rouleuse/machine.html' };
+
+/* ===== V529 : cône par l'arrière (Durma) : cornière tournée de 90°, faces extérieures sur le rouleau inférieur et le rouleau arrière ; rouleaux Ø 90 =====
+   Pep (08/12/2026) : « cornière doit être tournée de 90° », « les cotés exterieurs de la cornière doivent être en contact avec les deux rouleaux »,
+   « Les 3 rouleaux font 90 », puis (entraxes non mesurables) « tant pis fait au mieux ». Page : scripts/edit529_rouleuse.py (rouleau arrière Ø 90,
+   glissière du rouleau arrière reculée de 25 mm, estimation, pour que la cornière 50 × 50 × 5 loge sous le rouleau supérieur ; cornière couchée
+   dans le creux, angle vers le bas, posée la plus basse possible tout en arrêtant la petite base). */
+const V529N = 'V529';
+CHG94.unshift([V529N, '08/12/2026', 'Cône par l\'arrière : cornière calée entre le rouleau inférieur et le rouleau arrière ; rouleaux Ø 90', [
+  ['Rouleuse Durma : pour le cône, la cornière 50 × 50 est couchée dans le creux entre le rouleau inférieur et le rouleau arrière, angle vers le bas, ses deux faces extérieures en appui sur eux ; les trois rouleaux font Ø 90.', 'Pièces d\'alternance › Première › Réducteur sur bride › La fabrication pas à pas › Rouleuse : réducteur', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), add = (ok, lib, det) => (Array.isArray(R) ? R : R.res || []).push({ grp: 'Version 529', ok: !!ok, lib, det: det || '' });
+  try {
+    const s3 = GAM517.rb().find(x => x.k === 'ro3');
+    add(s3 && /(le rouleau arrière et le rouleau inférieur, angle vers le bas|aligné au départ avec le rouleau inférieur)/.test(s3.txt), 'Gamme du Réducteur : cornière portée par le rouleau arrière (V529, repris en V530)');
+    if (!G516.r518) { G516.r518 = 'wait'; fetch('machines/rouleuse/machine.html', { cache: 'no-store' }).then(r => r.text()).then(t => { G516.r518 = t; }).catch(() => { G516.r518 = ''; }); }
+    const r = typeof G516.r518 === 'string' && G516.r518 !== 'wait' ? G516.r518 : null;
+    add(r !== null && /const RU = 0\.045, RL = 0\.045, RR = 0\.045;/.test(r) && (/function kSec0\(th, tl, yl\)\{/.test(r) || /function kY0\(tl\)\{/.test(r)) && /posée sur le rouleau arrière/.test(r),
+      'Page de la rouleuse Durma : rouleaux Ø 90, cornière dans le creux entre rouleau inférieur et rouleau arrière', r === null ? 'vérification en cours : relancer l\'audit dans quelques secondes' : '');
+  } catch (e) { add(false, 'Contrôles V529', String(e)); }
+  return R;
+});
+window.V529 = { page: 'machines/rouleuse/machine.html' };
+
+/* ===== V530 : roulage du cône sur la Durma refait d'après Pep (08/12/2026, croquis et réponses) : cornière en L droite, passes alternées =====
+   Pep : cornière en L 50 × 50 × 5, aile basse sous la tôle (le flanc repose dessus), aile verticale contre le rouleau supérieur, droite tout le
+   cycle ; rouleau arrière aligné au départ avec le rouleau inférieur, qui porte la cornière ; bord de la petite base calé dans l'angle de la
+   cornière ; passes alternées, une dans un sens puis une dans l'autre ; rouleaux Ø 90. Remplace la cornière de la V529 (couchée dans le creux
+   rouleau inférieur / rouleau arrière) et son recul de glissière de 25 mm. Page : scripts/edit530_rouleuse.py (cornière kY0 / kCorn / kFen,
+   zone de pliage kBend, courbure de passe kLam / kLamB, partie déjà roulée kBack2, retour de passe 2 kRev, contrôle colCorn). */
+const V530N = 'V530';
+CHG94.unshift([V530N, '08/12/2026', 'Cône sur la Durma : cornière en L droite portée par le rouleau arrière, passes alternées', [
+  ['Rouleuse Durma, roulage du cône : le rouleau arrière, aligné au départ avec le rouleau inférieur, porte une cornière 50 × 50 × 5 droite (aile verticale contre le rouleau supérieur, aile basse sous le flanc) ; le bord de la petite base glisse dans l\'angle de la cornière ; trois passes alternées, le rouleau arrière monté un peu plus à chaque passe.', 'Pièces d\'alternance › Première › Réducteur sur bride › La fabrication pas à pas › Rouleuse : réducteur', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), add = (ok, lib, det) => (Array.isArray(R) ? R : R.res || []).push({ grp: 'Version 530', ok: !!ok, lib, det: det || '' });
+  try {
+    const s3 = GAM517.rb().find(x => x.k === 'ro3');
+    add(s3 && /aligné au départ avec le rouleau inférieur/.test(s3.txt) && /aile verticale contre le rouleau supérieur/.test(s3.txt) && /passes alternées/.test(s3.txt) && !/angle vers le bas/.test(s3.txt),
+      'Gamme du Réducteur : cornière en L droite portée par le rouleau arrière, passes alternées');
+    if (!G516.r518) { G516.r518 = 'wait'; fetch('machines/rouleuse/machine.html', { cache: 'no-store' }).then(r => r.text()).then(t => { G516.r518 = t; }).catch(() => { G516.r518 = ''; }); }
+    const r = typeof G516.r518 === 'string' && G516.r518 !== 'wait' ? G516.r518 : null;
+    add(r !== null && /const Q0 = \[-0\.138, 0\.845\]/.test(r) && /function kY0\(tl\)\{/.test(r) && /function kBend\(tl, lam, k2 = 0\)\{/.test(r) && /const KLAM = \[0\.4, 0\.7, 1\]/.test(r)
+      && /aile verticale contre le rouleau supérieur/.test(r) && /manivelle dans l\\'autre sens/.test(r) && !/function kSec0\(/.test(r) && /function colCorn\(dt = 0\.1\)\{/.test(r),
+      'Page de la rouleuse Durma : cornière en L droite (aile verticale contre le rouleau supérieur), rouleau arrière aligné au départ, trois passes alternées, contrôle de la cornière', r === null ? 'vérification en cours : relancer l\'audit dans quelques secondes' : '');
+  } catch (e) { add(false, 'Contrôles V530', String(e)); }
+  return R;
+});
+window.V530 = { page: 'machines/rouleuse/machine.html' };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);

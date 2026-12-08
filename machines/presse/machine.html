@@ -692,7 +692,9 @@ requestAnimationFrame(frame);
    Travail lu dans window.parent.FIG521[clé] = {TT, BB (bouts des lignes dans le développé, mm : côté rond, côté carré), dv (déviation de chaque
    ligne 1..n, degrés), e (mm), order (lignes dans l'ordre de pliage), pz, v, nom}. Tôle à facettes : la facette i est entre les lignes i et i+1 ;
    chaque pli tourne les facettes de droite autour de sa ligne (pli vif, pas de rayon). Pour chaque pli, la tôle est tournée pour que la ligne soit
-   sous le poinçon, au milieu du vé ; la face supérieure devient l'intérieur de la trémie. */
+   sous le poinçon, au milieu du vé ; la face supérieure devient l'intérieur de la trémie.
+   V527 : J.half = rang du pli où la tôle fait un demi-tour à plat (Pep : plis 1 à 8 de l'extérieur vers l'intérieur, demi-tour, puis 16 à 9) ;
+   le calcul d'une image est dans frame(t) (exposé : window.__fig521.at, pour les contrôles). */
 if(/fig521/.test(location.hash)) (function(){
   const key = (location.hash.match(/[&#]k=([\w-]+)/) || [])[1]; let J = null;
   try { J = window.parent && window.parent !== window && window.parent.FIG521 ? window.parent.FIG521[key] : null; } catch(e){}
@@ -742,7 +744,7 @@ html.fig521 #stage canvas{width:100%!important;height:100%!important;display:blo
        partie formée dépasse dans le vide. */
     let sx = 0; if(J.bout){ const fk = k <= n/2 ? k - 1 : k, c = FAC[fk].pts.reduce((s, p) => s.add(p.clone()), new THREE.Vector3()).multiplyScalar(1/FAC[fk].pts.length).applyMatrix4(T[fk]).sub(mid);
       if(c.dot(z) > 0){ x.negate(); z.negate(); }   /* éventail vers l'arrière, côté du col de cygne du poinçon */
-      const xa = A.clone().sub(mid).dot(x); sx = Math.sign(xa)*(XE521 + 0.004) - xa; }
+      const xa = A.clone().sub(mid).dot(x); sx = Math.sign(xa)*(XE521 + 0.008) - xa; }   /* V527 : 8 mm au-delà (à 4 mm, le coin de la demi-transformation entrait de 0,8 mm sous la bride de serrage du bout, plis 8 et 9) */
     const R = new THREE.Matrix4().makeBasis(x, y, z).transpose(), b = Math.abs(al[k])/2;
     const yl = DIE_TOP - (V/2)*Math.tan(b) + (e/2)/Math.cos(b);
     const W = new THREE.Matrix4().makeTranslation(sx, yl, 0).multiply(R).multiply(new THREE.Matrix4().makeTranslation(-mid.x, -mid.y, -mid.z));
@@ -762,7 +764,10 @@ html.fig521 #stage canvas{width:100%!important;height:100%!important;display:blo
   addEventListener('message', ev => { const d = ev.data; if(d && d.t === 'vis516') off = !d.on; });
   function step(now){
     requestAnimationFrame(step); if(off) return;
-    const t = ((now - t0)/1000) % TOT, S2 = state(t), k = S2.s < order.length ? order[S2.s] : order[order.length - 1];
+    frame(((now - t0)/1000) % TOT);
+  }
+  function frame(t){
+    const S2 = state(t), k = S2.s < order.length ? order[S2.s] : order[order.length - 1];
     /* V525 : butée réglée pli par pli (J.X, mm) ; sinon reculée */
     if(J.X && S2.s !== lastS){ lastS = S2.s; try { BUT[S.k].X = J.X[Math.min(S2.s, J.X.length - 1)]; setBut(); } catch(e){} }
     let al = S2.al.slice(), tip = PMH, ph = 'fin';
@@ -791,10 +796,12 @@ html.fig521 #stage canvas{width:100%!important;height:100%!important;display:blo
     const i = Math.min(order.length, S2.s + 1), pair = (J.pairs || {})[k];
     const xb = J.X ? J.X[Math.min(S2.s, J.X.length - 1)] : null;
     if(ph === 'fin'){ roB.textContent = `${J.nom || 'Pièce'} ${J.fait || 'croquée'} : ${n} plis`; roS.textContent = J.fin || 'Les déviations s\'additionnent : la demi-trémie prend sa forme, on la contrôle au gabarit.'; }
-    else { roB.textContent = `Pli ${i} / ${order.length} · ligne ${k} · ${f1(J.dv[k - 1])}°${xb ? ` · butée X = ${f1(xb)} mm` : ''}`; roS.textContent = ph === 'tr' ? (xb ? (S2.s === 0 ? `Tôle posée sur la matrice, poussée contre les doigts de butée (X = ${f1(xb)} mm) : la ligne 1 est sous le poinçon.` : `On retourne la pièce et on la repousse contre la butée, réglée à ${f1(xb)} mm : la ligne ${k} vient sous le poinçon.`) : S2.s === 0 ? 'Tôle posée sur la matrice, la ligne 1 sous le poinçon.' : `On sort la tôle et on la tourne : la ligne ${k} vient sous le poinçon${pair ? ` (même réglage que la ligne ${pair})` : ''}.`) : ph === 'de' ? 'Descente du coulisseau jusqu\'à la tôle.' : ph === 'pl' ? `${J.mot || 'Croquage'} : le poinçon enfonce la tôle dans le vé de ${f1(V*1000)} mm, ${f1(J.dv[k - 1])}° de déviation.` : 'Remontée du coulisseau.'; }
+    else { const hf = J.half && S2.s === J.half;   /* V527 : demi-tour à plat avant la deuxième moitié */
+      roB.textContent = `Pli ${i} / ${order.length} · ligne ${k} · ${f1(J.dv[k - 1])}°${xb ? ` · butée X = ${f1(xb)} mm` : ''}`; roS.textContent = ph === 'tr' && hf ? `Lignes 1 à ${J.half} faites. Demi-tour à plat de la tôle (même face dessus) : on attaque l'autre moitié par son bord extérieur, ligne ${k}${pair ? ` (même réglage que la ligne ${pair})` : ''}.` : ph === 'tr' ? (xb ? (S2.s === 0 ? `Tôle posée sur la matrice, poussée contre les doigts de butée (X = ${f1(xb)} mm) : la ligne 1 est sous le poinçon.` : `On retourne la pièce et on la repousse contre la butée, réglée à ${f1(xb)} mm : la ligne ${k} vient sous le poinçon.`) : S2.s === 0 ? 'Tôle posée sur la matrice, la ligne 1 sous le poinçon.' : `On sort la tôle et on la tourne : la ligne ${k} vient sous le poinçon${pair ? ` (même réglage que la ligne ${pair})` : ''}.`) : ph === 'de' ? 'Descente du coulisseau jusqu\'à la tôle.' : ph === 'pl' ? `${J.mot || 'Croquage'} : le poinçon enfonce la tôle dans le vé de ${f1(V*1000)} mm, ${f1(J.dv[k - 1])}° de déviation.` : 'Remontée du coulisseau.'; }
+    return {s:S2.s, k, ph, tip};
   }
   setTimeout(() => { anim = null; const cx = J.bout ? XE521 - 0.04 : 0; camera.position.set(cx + 0.30, DIE_TOP + 0.62, 0.52); controls.target.set(cx, DIE_TOP, -0.02); controls.update(); requestAnimationFrame(step); }, 600);
-  window.__fig521 = {J, shape, poseFor, state, order, LS, FAC, TOT};
+  window.__fig521 = {J, shape, poseFor, state, order, LS, FAC, TOT, at:t => { off = true; return frame(t); }, play:() => { off = false; }};
 })();
 
 window.__presse = { outil, portes, get but(){ return BUT[S.k]; }, setBut(o){ Object.assign(BUT[S.k], o); setBut(); }, get scene(){ return scene; }, get rend(){ return renderer; }, get cam(){ return camera; }, choose, vue(p, t){ camera.position.set(...p); controls.target.set(...t); anim = null; }, get etat(){ return S && {k:S.k, tipY:S.tipY, ram:S.P.ram.position.y, but:S.P.butee.position.z, tx:S.P.tx, tW:S.P.tW}; }, calc(s){ if(!A) btnAnim.click(); A.fix = s; animate(performance.now()); S.P.tole.updateMatrixWorld(true); return S.P.tm; }, start(){ if(!A) btnAnim.click(); }, stop(){ if(A) btnAnim.click(); }, figer(s){ if(!A) btnAnim.click(); A.fix = s; anim = null; }, duree:TA, get pre(){ return PRE; } };

@@ -126,7 +126,7 @@ ol li em{font-style:normal;color:var(--muted);font-size:12px}
 // Plaque : 1 590 (X, du carter à la poignée de manivelle) × 690 (Z) × 1 160 (Y, haut du carter).
 const Q518 = /fig518/.test(location.hash) ? new URLSearchParams(location.hash.slice(1)) : null, n518 = (k, d, lo, hi) => { const v = Q518 ? parseFloat(String(Q518.get(k) || '').replace(',', '.')) : NaN; return v > 0 ? Math.min(hi, Math.max(lo, v)) : d; };   /* V518 : virole de la pièce (mode figure) */
 const E = n518('e', 2, 0.5, 3)/1000;                                  // épaisseur de la tôle de démonstration
-const RU = 0.045, RL = 0.045, RR = 0.0375;        // rayons des rouleaux supérieur, inférieur, arrière (estimés)
+const RU = 0.045, RL = 0.045, RR = 0.045;         // rayons des rouleaux supérieur, inférieur, arrière : Ø 90 tous les trois (Pep, 08/12/2026 ; V529)
 const YU = 0.985;                                 // axe du rouleau supérieur
 const YP = YU - RU - E/2;                         // fibre moyenne de la tôle au pincement
 const YL = YP - E/2 - RL;                         // axe du rouleau inférieur (pincement)
@@ -134,7 +134,9 @@ const XB = 0.505;                                 // demi-longueur utile (1 000 
 const XF0 = 0.52, XF1 = 0.585;                    // faces intérieure et extérieure des flasques (|x|)
 const GRV = [[0.355, 0.010, 0.006], [0.385, 0.014, 0.008], [0.420, 0.010, 0.006], [0.450, 0.018, 0.009]];  // gorges : x, largeur, profondeur
 // rouleau arrière : son palier glisse sur une coulisse inclinée (point de départ Q0, direction DD), poussé par une vis (volants)
-const Q0 = [-0.135, 0.845], DD = (() => { const a = [0.42, 0.906], n = Math.hypot(...a); return [a[0]/n, a[1]/n]; })();
+// V530 : Q0 estimé (entraxes non mesurés, Pep « fait au mieux ») : rouleau arrière aligné avec le rouleau inférieur à 116 mm de son axe,
+// ce qui loge la cornière du cône (aile basse sur l'épaulement avant du rouleau arrière, dessus de l'aile au niveau du dessous de la tôle)
+const Q0 = [-0.138, 0.845], DD = (() => { const a = [0.42, 0.906], n = Math.hypot(...a); return [a[0]/n, a[1]/n]; })();
 const rearAt = t => [Q0[0] + DD[0]*t, Q0[1] + DD[1]*t];
 const DANG = Math.atan2(DD[0], DD[1]);            // inclinaison de la coulisse (rotation autour de X)
 // virole de démonstration : Ø extérieur 300, fibre moyenne R = 149 mm, largeur 800
@@ -753,17 +755,78 @@ const KG = Math.hypot(KH, (KD - Kd)/2), KSB = (KD - Kd)/2/KG, KCB = KH/KG;      
 const KRI = Kd/2/KSB, KRE = KD/2/KSB, KPHI = Math.PI*KSB*(KFULL ? 2 : 1),   /* V520 : cône entier = flanc de 2π sin β */ KTB = KSB/KCB;            // rayons du flanc (secteur), angle du demi-flanc, tan β
 const KXL = -0.30, KXS = KXL + KG, KXA = KXS + KRI;                                // grande base (gauche), petite base, sommet du cône
 // cornière : aile verticale de 5 mm entre z = 50 et 55 mm devant le pincement ; son bout touche l'arc de la petite base en z = 55 mm
+// (V527 : par l'arrière, la cornière est derrière le rouleau arrière, à 25 mm de la génératrice de contact, sous le flanc : KZF2, KZT2)
 const KZF = 0.05, KTF = 0.005, KZT = KZF + KTF, KXF = KXA - Math.sqrt(KRI*KRI - KZT*KZT) + 0.0003, KSF = Math.asin(KZT/KRI), KXC = -0.14;   // + plan de coupe
+const KZF2 = 0.025, KZT2 = KZF2 + KTF, KXF2 = KXA - Math.sqrt(KRI*KRI - KZT2*KZT2) + 0.0003, KSF2 = Math.asin(KZT2/KRI);   /* V527 */
 const KNR = 8, KNF = 120;
 const KA = new THREE.Vector3(-KCB, KSB, 0), KAP = () => new THREE.Vector3(KXA, YP, 0);
+/* V530 (Pep, 08/12/2026) : le cône se roule en passes alternées (manivelle dans un sens, puis dans l'autre), le rouleau arrière monté un peu
+   plus à chaque passe. Passe de courbure λ (part de la courbure finale) : la partie roulée est un cône de même sommet, de demi-angle β' tel que
+   cot β' = λ cot β (λ = 1 : cône fini). Toute la tôle déjà passée devant prend la courbure de la passe en cours (simplification : l'écart
+   avec la passe précédente ne se voit pas). Derrière le pincement, la zone de pliage (jusqu'au rouleau arrière) a sa propre courbure λb : le
+   flanc repose sur l'aile basse de la cornière, que le rouleau arrière soulève ; λb est la plus petite courbure (au moins λ) qui le fait passer
+   au-dessus d'elle (kBend). */
+let KSBf = KSB, KCBf = KCB, KSBb = KSB, KCBb = KCB;
+const kSC = l => { const b = Math.atan2(KTB, Math.max(1e-6, l)); return [Math.sin(b), Math.cos(b)]; };
+function kLam(l){ [KSBf, KCBf] = kSC(l); }      // partie roulée (devant)
+function kLamB(l){ [KSBb, KCBb] = kSC(l); }     // zone de pliage et partie déjà roulée (derrière)
 // point de la fibre moyenne du flanc (ρ, φ) quand l'angle φp du flanc est déjà passé ; normale vers l'extérieur (côté tendu)
-function conePt(rho, phi, php){
+// (V396 : flanc engagé par l'avant ; V527 : ce calcul sert de base au roulage par l'arrière, voir conePt plus bas)
+function conePtF(rho, phi, php, sb = KSBb, cb = KCBb){   /* V530 : demi-angle donné (derrière par défaut) */
   const s = php - phi, A = KAP();
   if(s <= 0) return {p:new THREE.Vector3(KXA - rho*Math.cos(s), YP, -rho*Math.sin(s)), n:new THREE.Vector3(0, -1, 0), k:0};
-  const ps = -s/KSB, c = Math.cos(ps), sn = Math.sin(ps);
-  const gv = new THREE.Vector3(-c - KCB*KCB*(1 - c), KSB*KCB*(1 - c), KSB*sn);
-  const t = new THREE.Vector3().crossVectors(KA, gv), n = new THREE.Vector3().crossVectors(gv, t).normalize().multiplyScalar(-1);
-  return {p:A.add(gv.multiplyScalar(rho)), n, k:1/(rho*KTB)};
+  const ps = -s/sb, c = Math.cos(ps), sn = Math.sin(ps);
+  const gv = new THREE.Vector3(-c - cb*cb*(1 - c), sb*cb*(1 - c), sb*sn);
+  const t = new THREE.Vector3().crossVectors(new THREE.Vector3(-cb, sb, 0), gv), n = new THREE.Vector3().crossVectors(gv, t).normalize().multiplyScalar(-1);
+  return {p:A.add(gv.multiplyScalar(rho)), n, k:cb/(rho*sb)};
+}
+/* V527 : roulage par l'arrière (Pep, 08/12/2026 : « la pièce se met de l'autre côté (à l'intérieur de la rouleuse) et pareil pour la
+   cornière » ; choix : flanc et cornière derrière les rouleaux, côté rouleau arrière). La partie roulée sort devant : image en miroir (z → −z)
+   de la partie roulée par l'avant, toujours autour du rouleau supérieur. La partie qui reste derrière suit le cône jusqu'à sa génératrice de
+   contact avec le rouleau arrière (angle KAL du flanc), puis le plan tangent au cône le long de cette génératrice : le flanc repose sur le
+   rouleau arrière. Rouleau arrière en bas (avant son inclinaison) : KAL = 0, le flanc est à plat derrière le pincement. */
+let KAL = 0, KTC = null;
+const KMZ = v => new THREE.Vector3(v.x, v.y, -v.z);
+function kTan(al){   // plan tangent au cône le long de la génératrice d'angle al : sommet A, génératrice g, direction w (vers l'arrière), normale n (côté tendu)
+  if(KTC && KTC.al === al && KTC.sb === KSBb) return KTC;
+  const A = KAP(), g = conePtF(1, 0, al).p.sub(A).normalize(), d = conePtF(1, 0, al + 1e-4).p.sub(A).normalize().sub(g);
+  const w = d.addScaledVector(g, -d.dot(g)).normalize(), n = conePtF(1, 0, al).n.clone().normalize();
+  KTC = {al, sb:KSBb, A, g, w, n}; return KTC;
+}
+/* V530 : derrière le pincement, au-delà de la zone de pliage (KAL), la partie déjà roulée lors d'une passe précédente (jusqu'à KAL2) garde la
+   courbure de la passe (cône de même sommet, tangent à la zone de pliage le long de la génératrice KAL), puis le reste du flanc est plan.
+   Sur la sphère unité de centre le sommet, une génératrice décrit un cercle : rotation autour de l'axe cos β'·g + sin β'·m (m : normale
+   vers le centre de courbure), d'un angle (arc de flanc) / sin β' ; plan : rotation autour de m. */
+let KAL2 = 0, KF2 = null;
+function kFrame2(){
+  const key = KAL.toFixed(6) + '|' + KAL2.toFixed(6) + '|' + KSBb.toFixed(6) + '|' + KSBf.toFixed(6); if(KF2 && KF2.key === key) return KF2;
+  const A = KAP(), g = conePtF(1, 0, KAL).p.sub(A).normalize(), d = conePtF(1, 0, KAL + 1e-5).p.sub(A).normalize().sub(g);
+  const t = d.addScaledVector(g, -d.dot(g)).normalize(), m = new THREE.Vector3().crossVectors(t, g);
+  const ax = g.clone().multiplyScalar(KCBf).addScaledVector(m, KSBf), L2 = KAL2 - KAL, q = new THREE.Quaternion().setFromAxisAngle(ax, -L2/KSBf);
+  KF2 = {key, A, g, m, ax, L2, g2:g.clone().applyQuaternion(q), m2:m.clone().applyQuaternion(q)}; return KF2;
+}
+function kBack2(rho, u){ const F = kFrame2();
+  if(u <= KAL + F.L2){ const q = new THREE.Quaternion().setFromAxisAngle(F.ax, -(u - KAL)/KSBf); return {p:F.A.clone().addScaledVector(F.g.clone().applyQuaternion(q), rho), n:F.m.clone().applyQuaternion(q).negate(), k:KCBf/(rho*KSBf)}; }
+  const q = new THREE.Quaternion().setFromAxisAngle(F.m2, -(u - KAL - F.L2)); return {p:F.A.clone().addScaledVector(F.g2.clone().applyQuaternion(q), rho), n:F.m2.clone().negate(), k:0}; }
+function conePt(rho, phi, php){
+  const s = php - phi;
+  if(s > 0){ const q = conePtF(rho, phi, php, KSBf, KCBf); return {p:KMZ(q.p), n:KMZ(q.n), k:q.k}; }   // partie roulée, devant (V530 : courbure de la passe)
+  const u = -s; if(u <= KAL) return conePtF(rho, 0, u);                                       // derrière : cône jusqu'au rouleau arrière
+  if(KAL2 > KAL) return kBack2(rho, u);                                                       // V530 : partie déjà roulée, puis plan
+  const T = kTan(KAL), sg = u - KAL;                                                          // puis plan tangent (flanc posé sur le rouleau arrière)
+  return {p:T.A.clone().addScaledVector(T.g, rho*Math.cos(sg)).addScaledVector(T.w, rho*Math.sin(sg)), n:T.n.clone(), k:0};
+}
+// angle KAL : le plus petit angle du flanc dont le plan tangent passe au-dessus du rouleau arrière (axe à RR + E/2 au moins, côté tendu),
+// contrôlé aux deux bouts du flanc le long des rouleaux (position du rouleau incliné : tl côté grande base, ts côté petite base). Le jeu croît
+// avec l'angle jusqu'à la génératrice où le rouleau touche le cône, puis décroît : on cherche sur la partie croissante (au pire, le jeu maximal).
+function kAlpha(tl, ts){
+  const tAt = xx => tl + (ts - tl)*(xx - KXL)/(KXS - KXL), Q = [KXL - 0.02, KXS + 0.02].map(xx => { const r = rearAt(tAt(xx)); return new THREE.Vector3(xx, r[1], r[0]); });
+  const LG = kLeg(tl), f = al => { const T = kTan(al); return Math.min(Math.min(...Q.map(q => q.clone().sub(T.A).dot(T.n))) - RR - E/2, ...LG.map(q => q.clone().sub(T.A).dot(T.n) - E/2 - 0.0002)); };   /* V530 : et sur l'aile basse de la cornière */
+  if(f(0) >= 0) return 0;
+  const N = 160, H = KPHI*0.9; let im = 0, fm = -1e9; for(let i = 0; i <= N; i++){ const v = f(H*i/N); if(v > fm){ fm = v; im = i; } }
+  if(fm < 0) return H*im/N;
+  let a = 0, b = H*im/N; for(let i = 0; i < 40; i++){ const m = (a + b)/2; if(f(m) >= 0) b = m; else a = m; }
+  return b;
 }
 const KMAT = std({color:0xaeb3b7, roughness:0.38, metalness:0.85, side:THREE.DoubleSide}); KMAT.color.convertSRGBToLinear();
 const KGEO = new THREE.BufferGeometry();
@@ -776,7 +839,7 @@ const KCONE = new THREE.Mesh(KGEO, KMAT); KCONE.castShadow = true; KCONE.userDat
 const KG3 = new THREE.Group(); KG3.userData.demo = true; KG3.matrixAutoUpdate = false; KG3.visible = false; KG3.add(KCONE); root.add(KG3);
 let KKEY = '';
 function coneMesh(php){
-  const key = php.toFixed(6); if(key === KKEY) return; KKEY = key;
+  const key = php.toFixed(6) + '|' + KAL.toFixed(6) + '|' + KAL2.toFixed(6) + '|' + KSBf.toFixed(6) + '|' + KSBb.toFixed(6); if(key === KKEY) return; KKEY = key;   /* V527 : KAL compris ; V530 : courbures */
   const pos = KGEO.attributes.position, nv = (KNR + 1)*(KNF + 1);
   for(let i = 0; i <= KNR; i++) for(let j = 0; j <= KNF; j++){ const rho = KRI + (KRE - KRI)*i/KNR, q = conePt(rho, KPHI*j/KNF, php);
     [1, -1].forEach((sg, k) => { const v = q.p.clone().addScaledVector(q.n, sg*E/2); pos.setXYZ(k*nv + i*(KNF + 1) + j, v.x, v.y, v.z); }); }
@@ -790,48 +853,120 @@ function coneSec(X){
     out.push({w:q.p.applyMatrix4(Mw), n:q.n.transformDirection(Mw), k:q.k}); }
   return out.length > 1 ? out : null;
 }
-// cornière 50 × 50 × 5 couchée devant le pincement, parallèle aux rouleaux, côté petite base (de son bout KXF jusqu'au bout des rouleaux) :
-// aile verticale côté rouleaux, dont le bout freine l'arc de la petite base ; aile horizontale vers l'opérateur, sous le plan du flanc
-// (0,3 mm de jeu dessiné) ; sa fixation n'est pas dessinée
+// (V396) cornière 50 × 50 × 5 couchée devant le pincement, parallèle aux rouleaux, côté petite base (de son bout KXF jusqu'au bout des rouleaux) ;
+// V528 : posée sur le rouleau arrière ; V529 : couchée dans le creux rouleau inférieur / rouleau arrière (remplacée).
+// V530 (Pep, 08/12/2026, croquis) : cornière en L 50 × 50 × 5, parallèle aux rouleaux, droite tout le cycle (elle ne tourne pas) : aile
+// verticale contre le rouleau supérieur (face avant à 0,3 mm de lui), aile basse vers l'arrière, sous le flanc, qui repose dessus ; le rouleau
+// arrière la porte (épaulement avant sous l'aile basse) et la fait monter quand il monte. Le bord de la petite base se cale dans l'angle de la
+// cornière : son bout est là où ce bord traverse la face arrière de l'aile verticale ; il y glisse pendant les passes, et l'aile verticale
+// l'empêche d'avancer droit : le flanc pivote autour du sommet du cône. Fixation non dessinée.
 const KFEN = new THREE.Group(); KFEN.visible = false; KFEN.userData.demo = true; root.add(KFEN);
-{ const mt = std({color:0x4a4d50, roughness:0.55, metalness:0.7}); mt.color.convertSRGBToLinear(); const L = XB - KXF, xc = (KXF + XB)/2, yb = YP - E/2 - 0.0003;
-  const v = shadow(new THREE.Mesh(new THREE.BoxGeometry(L, 0.050, KTF), mt)); v.position.set(xc, yb - 0.005 + 0.025, KZF + KTF/2); v.userData.demo = true; v.userData.fen = 1; KFEN.add(v);
-  const hz = shadow(new THREE.Mesh(new THREE.BoxGeometry(L, 0.005, 0.050), mt)); hz.position.set(xc, yb - 0.0025, KZF + 0.025); hz.userData.demo = true; hz.userData.fen = 1; KFEN.add(hz); }
+const KCL = 0.050, KZFc = -(RU + 0.0003), KZCc = KZFc - KTF, KZBc = KZFc - KCL;   // face avant de l'aile verticale, sa face arrière (angle), bout de l'aile basse
+{ const mt = std({color:0x4a4d50, roughness:0.55, metalness:0.7}); mt.color.convertSRGBToLinear();
+  const v = shadow(new THREE.Mesh(new THREE.BoxGeometry(1, KCL, KTF), mt)); v.userData.demo = true; v.userData.fen = 1; KFEN.add(v);    /* aile verticale (longueur par scale.x) */
+  const hz = shadow(new THREE.Mesh(new THREE.BoxGeometry(1, KTF, KCL), mt)); hz.userData.demo = true; hz.userData.fen = 1; KFEN.add(hz); }   /* aile basse */
+let KCX = null;
+// hauteur du dessous de la cornière : point le plus haut du rouleau arrière sous l'aile basse (z de KZBc à KZFc), + 0,3 mm
+function kY0(tl){ const r = rearAt(tl), dz = r[0] < KZBc ? KZBc - r[0] : r[0] > KZFc ? r[0] - KZFc : 0; return dz >= RR ? null : r[1] + Math.sqrt(RR*RR - dz*dz) + 0.0003; }
+const kY0d = () => YP - E/2 - KTF - 0.0003;
+// points du dessus de l'aile basse qui sont sous le flanc (bande entre le bord de la petite base et le bout de l'aile) : appuis du flanc
+function kLeg(tl){ const y = (kY0(tl) || kY0d()) + KTF, xa = KXA - Math.sqrt(KRI*KRI - KZCc*KZCc), xb = KXA - Math.sqrt(KRI*KRI - KZBc*KZBc);
+  return [[xa, KZCc], [xa, KZBc], [(xa + xb)/2, KZBc], [xb, KZBc]].map(([x, z]) => new THREE.Vector3(x, y, z)); }
+// zone de pliage derrière le pincement pour une hauteur tl du rouleau arrière, une passe λ et une partie déjà roulée k2 (au plus) : courbure
+// λb (au moins λ) et angle KAL du contact avec le rouleau arrière ou l'aile basse de la cornière (kAlpha). Le flanc suit le cône λb jusqu'à KAL, puis la partie déjà roulée
+// (courbure λ), puis le plan tangent. λb : la plus petite courbure (par pas de 4 %) pour laquelle le flanc recouvre bien l'aile basse de la
+// cornière (bord de la petite base au-dessus d'elle), passe partout à 0,2 mm au moins au-dessus d'elle et ne touche ni les rouleaux ni l'aile verticale.
+const KBC = new Map();
+function kBend(tl, lam, k2 = 0){
+  const key = tl.toFixed(5) + '|' + lam.toFixed(4) + '|' + k2.toFixed(4); if(KBC.has(key)) return KBC.get(key); if(KBC.size > 300) KBC.clear();
+  const y0 = kY0(tl) || kY0d(), rr = rearAt(tl), top = y0 + KTF + 0.0002, xa = KXA - Math.sqrt(KRI*KRI - KZCc*KZCc) - 0.001, sv = [KAL, KAL2, KSBb, KCBb, KSBf, KCBf]; kLam(lam);
+  const test = lb => { kLamB(lb); const kal = kAlpha(tl, tl); KAL = kal; KAL2 = k2; let n = 0;
+    for(let i = 0; i <= 6; i++) for(let j = 0; j <= 80; j++){ const q = conePt(KRI + 0.006*i, 0.4*j/80, 0), p = q.p.clone().addScaledVector(q.n, E/2);
+      if(p.z <= KZCc + 1e-4 && p.z >= KZBc - 1e-4 && p.x >= xa){ n++; if(p.y < top) return {ok:false, kal}; } }
+    for(let i = 0; i <= 4; i++) for(let j = 1; j <= 90; j++){ const q = conePt(KRI + (KRE - KRI)*i/4, KPHI*j/90, 0);
+      for(const sg of [1, -1]){ const p = q.p.clone().addScaledVector(q.n, sg*E/2); if(Math.hypot(p.z, p.y - YU) - RU < -0.0002 || Math.hypot(p.z, p.y - YL) - RL < -0.0002 || Math.hypot(p.z - rr[0], p.y - rr[1]) - RR < -0.0003) return {ok:false, kal};
+        if(p.y > y0 + KTF + 0.01 && p.y < y0 + KCL + 0.0003 && p.z > KZCc - 0.0003 && p.z < KZFc + 0.0003 && p.x > xa) return {ok:false, kal}; } }
+    return {ok:n > 0, kal}; };
+  let lb = lam, r = null;
+  for(let k = 0; k <= 70; k++){ lb = lam*Math.pow(1.04, k); r = test(lb); if(r.ok) break; }
+  if(!r.ok){ lb = lam; r = test(lam); }
+  [KAL, KAL2, KSBb, KCBb, KSBf, KCBf] = sv; const R = {lb, kal:r.kal, ok:r.ok}; KBC.set(key, R); return R;
+}
+// bout de la cornière : point le plus loin (fibre moyenne et faces) où le bord de la petite base, derrière le pincement, traverse la face
+// arrière de l'aile verticale (z = KZCc), + 0,3 mm ; u = angle de flanc de ce point compté depuis le pincement
+const KSEC = new Map();
+function kCorn(tl){
+  const key = tl.toFixed(5) + '|' + KAL.toFixed(5) + '|' + KAL2.toFixed(5) + '|' + KSBb.toFixed(5) + '|' + KSBf.toFixed(5); if(KSEC.has(key)) return KSEC.get(key); if(KSEC.size > 300) KSEC.clear();
+  const y0 = kY0(tl) || kY0d(); let best = null, prev = null, best0 = {x:-1e9};
+  for(let i = 0; i <= 600; i++){ const u = KPHI*i/600, q = conePt(KRI, u, 0), L = [0, 1, -1].map(sg => q.p.clone().addScaledVector(q.n, sg*E/2));
+    if(prev) for(let j = 0; j < 3; j++){ const a = prev.L[j], b = L[j]; if(a.z !== b.z && (a.z - KZCc)*(b.z - KZCc) <= 0){ const f = (KZCc - a.z)/(b.z - a.z), x = a.x + f*(b.x - a.x);
+      if(!best || x > best.x) best = {x, y:a.y + f*(b.y - a.y), u:prev.u + f*(u - prev.u)}; } }
+    for(const q of L) if(q.z >= KZCc - 0.0003 && q.z <= KZFc + 0.0003 && best0 && q.x > best0.x) best0.x = q.x;   /* V530 : points du bord dans l'épaisseur de l'aile verticale */
+    prev = {u, L}; if(best && L.every(q => q.z < KZCc - 0.0003)){ if(best.x > best0.x) best0 = Object.assign({}, best); break; } }
+  if(best && best0.x > best.x) best.x = best0.x;
+  const C = {y0, x:best ? best.x + 0.0005 : null, y:best ? best.y : null, z:KZCc, u:best ? best.u : null}; KSEC.set(key, C); return C;
+}
+function kFen(tl){ const C = kCorn(tl); KCX = C.x === null ? null : C; const [v, hz] = KFEN.children;
+  const x0 = C.x === null ? KXS + 0.02 : C.x, L = Math.max(0.05, XB - x0), xm = x0 + L/2;
+  v.visible = hz.visible = true; v.scale.set(L, 1, 1); hz.scale.set(L, 1, 1);
+  v.position.set(xm, C.y0 + KCL/2, KZFc - KTF/2); hz.position.set(xm, C.y0 + KTF/2, KZFc - KCL/2); }
+// angle de flanc où la petite base quitte la cornière, réglage final (pour KFL)
+function kUc(){ const k0 = KAL, k2 = KAL2, s0 = KSBb, c0 = KCBb; kLamB(kBend(KTL, 1).lb); KAL = KALF; KAL2 = 0; const C = kCorn(KTL); KAL = k0; KAL2 = k2; KSBb = s0; KCBb = c0; return C.x !== null ? C.u : KSF2; }
 const KCT = new THREE.Mesh(new THREE.SphereGeometry(0.007, 14, 10), new THREE.MeshBasicMaterial({color:0xf0a020})); KCT.userData.demo = true; KCT.visible = false; root.add(KCT);
 // maillet (tête caoutchouc, manche bois) : petits coups sur la petite base quand l'arc ne touche plus la cornière
 const KMAL = new THREE.Group(); KMAL.visible = false; KMAL.userData.demo = true; root.add(KMAL);
 { const mh = std({color:0x1c1c1c, roughness:0.85}), mb = std({color:0xb98d4e, roughness:0.8}); mh.color.convertSRGBToLinear(); mb.color.convertSRGBToLinear();
   const hd = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.10, 24), mh); hd.rotation.z = Math.PI/2; hd.position.x = 0.05; hd.userData.demo = true; KMAL.add(hd);
   const ma = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.30, 12), mb); ma.position.set(0.05, 0.18, 0); ma.userData.demo = true; KMAL.add(ma); }
-// déroulé du demi-cône sur le même curseur (0 à TT)
+// déroulé du demi-cône sur le même curseur (0 à TT) ; V530 : trois passes alternées
 const KPH = [
-  ['k1', 0, 3, 'Demi-cône Ø 500 / Ø 300 × 300 (génératrice 316 mm) : poser le flanc devant, la génératrice du bord parallèle aux rouleaux, la petite courbe (petite base) contre le bout de la cornière 50 × 50 couchée parallèle aux rouleaux.'],
+  ['k1', 0, 3, 'Demi-cône Ø 500 / Ø 300 × 300 (génératrice 316 mm) : le rouleau arrière, aligné avec le rouleau inférieur, porte la cornière 50 × 50 × 5, droite : aile verticale contre le rouleau supérieur, aile basse vers l\'arrière, posée sur le rouleau arrière. Poser le flanc derrière les rouleaux (côté rouleau arrière), sur l\'aile basse, la génératrice du bord parallèle aux rouleaux, engagée jusqu\'au pincement ; le bord de la petite base calé dans l\'angle de la cornière.'],
   ['k2', 3, 4, 'Pincer le flanc.'],
-  ['k3', 4, 7, 'Incliner le rouleau arrière : plus haut côté petite base (rayon 150 mm), moins haut côté grande base (rayon 250 mm).'],
-  ['k4', 7, 36, 'Rouler : la petite courbe frotte contre le bout de la cornière, qui la freine : le flanc pivote autour du sommet du cône et chaque génératrice reste parallèle aux rouleaux (sinon il faudra beaucoup redresser).'],
-  ['k5', 36, 44, 'La courbe ne touche plus la cornière : freiner la petite base par petits coups de maillet, génératrices toujours parallèles aux rouleaux.'],
+  ['k3', 4, 6, 'Monter le rouleau arrière, à la même hauteur des deux côtés, d\'un premier cran (passe 1) : la cornière, posée sur lui, monte droite.'],
+  ['k4', 6, 15, 'Passe 1, manivelle dans un sens : la partie roulée sort devant ; le bord de la petite base glisse dans l\'angle de la cornière, qui l\'empêche d\'avancer droit : le flanc pivote autour du sommet du cône, chaque génératrice reste parallèle aux rouleaux.'],
+  ['k4b', 15, 17, 'Passe 2 : monter encore un peu le rouleau arrière, à la même hauteur des deux côtés.'],
+  ['k4c', 17, 26, 'Passe 2, manivelle dans l\'autre sens : le flanc repart vers l\'arrière, la petite base toujours calée dans l\'angle de la cornière.'],
+  ['k4d', 26, 28, 'Passe 3 : monter le rouleau arrière au réglage final, à la même hauteur des deux côtés.'],
+  ['k4e', 28, 37, 'Passe 3, manivelle de nouveau dans le premier sens : même conduite, le cône prend sa courbure finale.'],
+  ['k5', 37, 44, 'La petite base ne touche plus la cornière : la freiner par petits coups de maillet, génératrices toujours parallèles aux rouleaux.'],
   ['k6', 44, 47, 'Fin du roulage : le demi-cône est formé ; contrôler au gabarit.'],
-  ['k7', 47, 50, 'Redescendre le rouleau arrière' + (typeof CAP !== 'undefined' ? ' (l\'épaisseur reste réglée).' : ', desserrer.')],
-  ['k8', 50, TT, 'Dégager le demi-cône vers l\'arrière, puis le soulever.']];
+  ['k7', 47, 50, 'Redescendre le rouleau arrière à sa position de départ' + (typeof CAP !== 'undefined' ? ' (l\'épaisseur reste réglée).' : ', desserrer.')],
+  ['k8', 50, TT, 'Dégager le demi-cône vers l\'avant, puis le soulever.']];
 const kph = k => KPH.find(p => p[0] === k), kOfK = (k, t) => { const p = kph(k); return Math.min(1, Math.max(0, (t - p[1])/(p[2] - p[1]))); };
-// rouleau arrière : droite tangente au milieu de la génératrice (la position voulue t(x) n'est pas linéaire en x : une droite par les deux
-// bouts entrerait de 1 mm dans la tôle au milieu), moins 0,5 mm de marge ; part roulée tant que l'arc touche la cornière
-const KTX = xx => tFor((KXA - xx)*KTB), KXM = (KXL + KXS)/2, KSL = (KTX(KXM + 0.001) - KTX(KXM - 0.001))/0.002, KMG = 0.0005;
-const KTL = KTX(KXM) + KSL*(KXL - KXM) - KMG, KTS = KTX(KXM) + KSL*(KXS - KXM) - KMG, KFL = (1 - KSF/KPHI)*(KFULL ? 0.93 : 1);   /* V520 : cône entier, la cornière est retirée avant que le cône se referme */
+// rouleau arrière pour une passe de courbure λ : droite tangente au milieu de la génératrice (la position voulue t(x) n'est pas linéaire en x),
+// moins 0,5 mm de marge ; parallèle aux autres rouleaux (V528)
+const KXM = (KXL + KXS)/2, KMG = 0.0005;
+function kTLof(l){ const tb = KTB/l, X = xx => tFor((KXA - xx)*tb), s = (X(KXM + 0.001) - X(KXM - 0.001))/0.002; return X(KXM) + s*(KXL - KXM) - KMG; }
+// départ : rouleau arrière aligné avec le rouleau inférieur, le dessus de l'aile basse de la cornière à 0,3 mm sous la tôle
+function kT0(){ let a = T_REST, b = T_FLAT + 0.01; const g = kY0d(); for(let i = 0; i < 50; i++){ const m = (a + b)/2, y = kY0(m); if(y !== null && y > g) b = m; else a = m; } return a; }
+const KLAM = [0.4, 0.7, 1], KTLp = KLAM.map(kTLof), KT0 = kT0();
+const KTL = KTLp[2], KTS = KTL, KALF = kBend(KTL, 1).kal, KFL = Math.max(0.2, 1 - kUc()/KPHI)*(KFULL ? 0.93 : 1);   /* V528 (Pep) : rouleau arrière à la même hauteur des deux côtés ; contact tant que la petite base passe au bout de la cornière */   /* V520 : cône entier, la cornière est retirée avant que le cône se referme */
+// V530 : retour de la passe 2 jusqu'au bout du flanc si la partie déjà roulée, repartie derrière, ne touche rien (rouleaux, cornière) ;
+// sinon (cône entier qui se referme autour du rouleau supérieur) aussi loin que possible : retour jusqu'à l'angle de flanc KPR
+function kRev(){ const P = KPHI*KFL, ok = d => kBend(KTLp[1], KLAM[1], d).ok && kBend(KTLp[2], 1, d).ok; if(ok(P)) return 0;
+  let a = 0, b = P; for(let i = 0; i < 14; i++){ const m = (a + b)/2; if(ok(m)) a = m; else b = m; } return P - a; }
+const KPR = kRev();
+if(KPR > 1e-3) kph('k4c')[3] = 'Passe 2, manivelle dans l\'autre sens : le flanc repart vers l\'arrière, la petite base toujours calée dans l\'angle de la cornière ; s\'arrêter avant que la partie déjà roulée, qui fait le tour du rouleau supérieur, arrive sur la cornière.';
 const pasK = k => (typeof pas === 'function' ? pas(k) : ease(k));
 function coneCmd(t){
-  const c = {}, b = k => kph(k)[1], g0 = cmd(0).gap, keep = typeof CAP !== 'undefined';   // Bombled : épaisseur réglée une seule fois
+  const c = {}, b = k => kph(k)[1], g0 = cmd(0).gap, keep = typeof CAP !== 'undefined', P = KPHI*KFL;   // Bombled : épaisseur réglée une seule fois
   c.gap = t < b('k2') ? g0 : t < b('k7') || keep ? lerp(g0, 0, kOfK('k2', t)) : lerp(0, g0, kOfK('k7', t));
-  const up = t < b('k3') ? 0 : t < b('k7') ? pasK(kOfK('k3', t)) : 1 - ease(kOfK('k7', t));
-  c.tl = lerp(T_REST, KTL, up); c.ts = lerp(T_REST, KTS, up);
-  c.php = t < b('k4') ? 0 : t < b('k5') ? KPHI*KFL*kOfK('k4', t) : t < b('k6') ? KPHI*(KFL + (1 - KFL)*kOfK('k5', t)) : KPHI;
-  // approche : le flanc est descendu sur la cornière 100 mm devant sa place, puis glissé vers le pincement (arc libre jusqu'au contact)
+  // hauteur du rouleau arrière et courbure de la passe : départ aligné, puis un cran par passe
+  const L = KLAM, T = KTLp, rise = (k, i) => { const u = pasK(kOfK(k, t)); return [lerp(i ? T[i - 1] : KT0, T[i], u), lerp(i ? L[i - 1] : L[0], L[i], u)]; };
+  const [tl, lam] = t < b('k3') ? [KT0, L[0]] : t < b('k4') ? rise('k3', 0) : t < b('k4b') ? [T[0], L[0]] : t < b('k4c') ? rise('k4b', 1) : t < b('k4d') ? [T[1], L[1]]
+    : t < b('k4e') ? rise('k4d', 2) : t < b('k7') ? [T[2], 1] : [lerp(T[2], KT0, ease(kOfK('k7', t))), 1];
+  c.tl = tl; c.ts = tl; c.lam = lam;
+  // passes : 1 vers l'avant (0 → P), 2 vers l'arrière (P → 0), 3 vers l'avant (0 → P), puis maillet jusqu'au bout du flanc
+  c.php = t < b('k4') ? 0 : t < b('k4b') ? P*kOfK('k4', t) : t < b('k4c') ? P : t < b('k4d') ? P - (P - KPR)*kOfK('k4c', t) : t < b('k4e') ? KPR
+    : t < b('k5') ? KPR + (P - KPR)*kOfK('k4e', t) : t < b('k6') ? P + (KPHI - P)*kOfK('k5', t) : KPHI;
+  c.pm = t < b('k4b') ? c.php : t < b('k5') ? P : c.php; c.k2 = t >= b('k4b') && t < b('k5') ? P - KPR : 0;                                       // plus grand angle déjà passé (partie déjà roulée)
+  // approche : le flanc est descendu 100 mm derrière sa place (V527), puis glissé sur l'aile basse jusqu'au pincement
   const ap = t < b('k2') ? 1 - ease(kOfK('k1', t)) : 0; c.app = ap; c.dy = ap > 0.5 ? 0.08*(ap - 0.5)/0.5 : 0; c.dz = ap > 0.5 ? 0.10 : 0.10*ap/0.5;
   c.back = t < b('k8') ? 0 : ease(Math.min(1, kOfK('k8', t)/0.55));                           // recul, puis levée
   c.lift = t < b('k8') ? 0 : ease(Math.max(0, kOfK('k8', t) - 0.55)/0.45);
-  c.contact = c.dz < 1e-6 && t < b('k5') && c.php < KPHI*KFL - 1e-6;
+  c.cp = c.dz < 1e-6 && t < b('k5');                                                            // contact possible avec la cornière (vérifié par la géométrie)
   c.mal = t >= b('k5') && t < b('k6') ? kOfK('k5', t) : -1;
-  c.roll = t >= b('k4') && t < b('k6');
+  c.roll = (t >= b('k4') && t < b('k4b')) || (t >= b('k4c') && t < b('k4d')) || (t >= b('k4e') && t < b('k6'));
   return c;
 }
 let MODE396 = 'v';
@@ -864,12 +999,15 @@ function applyCone(t){
   if(typeof CRK !== 'undefined'){ CRK.rotation.x = -F/RL*(typeof CAP !== 'undefined' ? 0.25 : 1); if(typeof ARB !== 'undefined') ARB.rotation.x = CRK.rotation.x; if(typeof ARBM !== 'undefined') ARBM.rotation.x = CRK.rotation.x; }
   if(typeof PED !== 'undefined'){ PED[1].rotation.x = c.roll ? 0.15 : 0; PED[0].rotation.x = 0; }
   // flanc / demi-cône, cornière, maillet
+  kLam(c.ex ? 1 : c.lam); const KB = c.ex ? {lb:1, kal:0} : kBend(c.tl, c.lam, c.k2 || 0); kLamB(KB.lb); c.lb = KB.lb;
+  KAL = c.ex ? 0 : KB.kal; KAL2 = c.ex ? 0 : (c.pm || 0) - c.php; kFen(c.tl);   /* V527 : flanc posé sur le rouleau arrière ; V530 : et sur l'aile basse de la cornière ; partie déjà roulée gardée courbe derrière */
+  c.contact = ST.s.contact = !!c.cp && !!KCX && KPHI - c.php >= KCX.u - 1e-6; ST.s.lb = c.lb; ST.s.lbok = KB.ok !== false;
   coneMesh(c.php); KG3.visible = true; KFEN.visible = true;
-  if(KFULL){ const off = c.php > KPHI*KFL + 1e-6 ? 1 : 0; KFEN.position.set(0, -0.35*off, 0.55*off); KFEN.visible = !off; }   /* V520 : cornière retirée (écartée et posée plus bas) */
+  if(KFULL){ const off = c.php > KPHI*KFL + 1e-6 ? 1 : 0; KFEN.position.set(0, -0.35*off, -0.55*off); KFEN.visible = !off; }   /* V520 : cornière retirée (écartée et posée plus bas) ; V527 : vers l'arrière */
   if(c.ex) KG3.matrix.makeTranslation(PIVX, YU, 0).multiply(new THREE.Matrix4().makeRotationY(-YAWMAX*c.ex.yaw)).multiply(new THREE.Matrix4().makeTranslation(-PIVX, -YU, 0)).multiply(new THREE.Matrix4().makeTranslation(c.ex.slide, -0.02*c.ex.yaw*c.ex.yaw, 0));
-  else KG3.matrix.makeTranslation(0, c.dy + 0.25*c.lift, c.dz - 0.36*c.back);
+  else KG3.matrix.makeTranslation(0, c.dy + 0.25*c.lift, -c.dz + 0.36*c.back);   /* V527 : approche par l'arrière, dégagement vers l'avant */
   KG3.matrixWorldNeedsUpdate = true;
-  KCT.visible = c.contact; if(c.contact) KCT.position.set(KXF - 0.0003, YP + E/2 + 0.007, KZT);
+  KCT.visible = c.contact && !!KCX; if(KCT.visible) KCT.position.set(KCX.x - 0.0003, KCX.y + E/2 + 0.007, KCX.z - 0.007);   /* V528, V529, V530 : dans l'angle de la cornière */
   KMAL.visible = c.mal >= 0;
   if(c.mal >= 0){ const nb = 4, u = c.mal*nb, f = u - Math.floor(u), hit = f < 0.25 ? f/0.25 : f < 0.4 ? 1 : 1 - (f - 0.4)/0.6;   // levée, coup, retour
     const P = conePt(KRI, Math.max(0, c.php - 0.22), c.php).p;                                     // bord de la petite base, juste après le pincement
@@ -907,6 +1045,26 @@ function colCone(dt = 0.1){
   }
   setMode396(keep);
   return {pas:dt, points:n, contacts:hits.length, jeuMini_mm:+(min*1000).toFixed(2), corniere_mm:+(minF*1000).toFixed(2), premiers:hits.slice(0, 8)};
+}
+
+/* V530 : contrôle de la cornière du cône contre la machine, lancé par __rouleuse.colCorn(pas) : points de la cornière (grille dans les deux ailes)
+   contre les rouleaux (repère de chaque rouleau, pénétration > 0,2 mm = contact) et contre les autres pièces (moins de 0,2 mm d'un triangle). */
+function colCorn(dt = 0.1){
+  const keep = MODE396; setMode396('c'); const hits = [], tmp = new THREE.Vector3(); let n = 0, minR = 1, minU = 1;
+  const inRoll = o => { let q = o; while(q){ if(ROLLS.some(R => R.g === q)) return true; q = q.parent; } return false; };
+  const obs = []; root.traverse(o => { if(o.isMesh && !o.userData.demo && !o.userData.barrel && o.geometry.attributes.position && !inRoll(o)) obs.push(o); });
+  for(let t = 0; t <= TT + 1e-9; t += dt){
+    apply(t); root.updateMatrixWorld(true); if(!KFEN.visible) continue;
+    const P = []; KFEN.children.forEach(m => { const g = m.geometry.parameters; for(let i = 0; i <= 60; i++) for(let j = 0; j <= 4; j++) for(let k = 0; k <= 4; k++) P.push(new THREE.Vector3(-0.5 + i/60, (-0.5 + j/4)*g.height, (-0.5 + k/4)*g.depth).applyMatrix4(m.matrixWorld)); });
+    const sb = new THREE.Box3().setFromPoints(P).expandByScalar(0.005);
+    const near = obs.map(m => ({m, b:new THREE.Box3().setFromObject(m)})).filter(o => o.b.intersectsBox(sb)).map(o => ({b:o.b.expandByScalar(0.001), T:triList(o.m), m:o.m}));
+    const RI = ROLLS.map(R => ({R, inv:new THREE.Matrix4().copy(R.g.matrixWorld).invert()}));
+    for(const pt of P){ n++;
+      for(const {R, inv} of RI){ const l = pt.clone().applyMatrix4(inv); for(const [a, b, rr] of R.segs) if(l.x >= a && l.x <= b){ const d = Math.hypot(l.y, l.z) - rr; if(d < minR) minR = d; if(R.name === 'sup' && d < minU) minU = d; if(d < -0.0002) hits.push({t:+t.toFixed(2), what:'rouleau ' + R.name, pen:+(-d*1000).toFixed(2)}); } }
+      for(const o of near){ if(!o.b.containsPoint(pt)) continue; for(const tr of o.T){ tr.closestPointToPoint(pt, tmp); if(tmp.distanceTo(pt) < 0.0002){ hits.push({t:+t.toFixed(2), what:o.m.name || o.m.geometry.type, at:pt.toArray().map(v => +v.toFixed(3))}); break; } } } }
+    if(hits.length > 40) break; }
+  setMode396(keep);
+  return {pas:dt, points:n, contacts:hits.length, rouleauxMini_mm:+(minR*1000).toFixed(2), rouleauSup_mm:+(minU*1000).toFixed(2), premiers:hits.slice(0, 8)};
 }
 
 /* ---------- contrôle de collision (tôle contre machine, tôle contre elle-même), lancé par __rouleuse.col(pas) ----------
@@ -991,7 +1149,12 @@ html.fig518 .anim{position:fixed!important;left:8px!important;right:auto!importa
 
 /* ---------- V520 : mode figure « cône » (gamme animée d'une pièce) : #fig520&cd=<Ø grande base>&cs=<Ø petite base>&ch=<hauteur>&full=1 ----------
    Cotes sur la fibre moyenne, en mm. full=1 : tronc de cône entier roulé d'un seul flanc (secteur de 360° × sin β) ; sinon demi-cône.
-   Même déroulé que le demi-cône de la V396 : flanc posé devant, petite base freinée par la cornière, rouleau arrière incliné, maillet. */
+   Même déroulé que le demi-cône de la V396 : petite base freinée par la cornière, rouleau arrière incliné, maillet.
+   V527 (Pep) : flanc et cornière derrière les rouleaux (côté rouleau arrière), la partie roulée sort devant.
+   V528 (Pep) : rouleau arrière à la même hauteur des deux côtés, cornière posée sur lui.
+   V529 (Pep) : cornière tournée de 90°, faces extérieures en appui sur le rouleau inférieur et le rouleau arrière (remplacé).
+   V530 (Pep) : cornière en L droite (aile verticale contre le rouleau supérieur, aile basse sous le flanc, portée par le rouleau arrière aligné
+   au départ avec le rouleau inférieur), bord de la petite base calé dans son angle, trois passes alternées. */
 if(K520) (function(){
   document.documentElement.classList.add('fig518');
   const st = document.createElement('style'); st.textContent = `
@@ -1005,18 +1168,20 @@ html.fig518 .anim{position:fixed!important;left:8px!important;right:auto!importa
   document.head.appendChild(st);
   const f = v => (Math.round(v*10)/10).toLocaleString('fr-FR').replace(/ /g, ' ');
   const D = KD*1000, d = Kd*1000, H = KH*1000, nom = KFULL ? 'Tronc de cône' : 'Demi-cône';
-  const t1 = `${nom} Ø ${f(D)} / Ø ${f(d)} × ${f(H)} (fibre moyenne ; génératrice ${f(KG*1000)} mm, flanc de R ${f(KRI*1000)} à R ${f(KRE*1000)}, secteur ${f(KPHI*180/Math.PI)}°) : poser le flanc devant, la génératrice du bord parallèle aux rouleaux, la petite courbe (petite base) contre le bout de la cornière 50 × 50 couchée parallèle aux rouleaux.`;
+  const t1 = `${nom} Ø ${f(D)} / Ø ${f(d)} × ${f(H)} (fibre moyenne ; génératrice ${f(KG*1000)} mm, flanc de R ${f(KRI*1000)} à R ${f(KRE*1000)}, secteur ${f(KPHI*180/Math.PI)}°) : poser le flanc derrière les rouleaux (côté rouleau arrière), la génératrice du bord parallèle aux rouleaux, engagée jusqu'au pincement, sur l'aile basse de la cornière 50 × 50 × 5 ; la cornière est droite, aile verticale contre le rouleau supérieur, posée sur le rouleau arrière, qui est aligné avec le rouleau inférieur ; le bord de la petite base calé dans l'angle de la cornière.`;
   KPH[0][3] = t1;
   KPH.forEach(p => { p[3] = p[3].replace(/rayon 150 mm/, `rayon ${f(d/2)} mm`).replace(/rayon 250 mm/, `rayon ${f(D/2)} mm`).replace(/le demi-cône est formé/, `le ${nom.toLowerCase()} est formé${KFULL ? ', les deux bords se rejoignent pour la soudure' : ''}`).replace(/Dégager le demi-cône/, `Dégager le ${nom.toLowerCase()}`); });
-  if(KFULL) KPH[4][3] = 'Avant que le cône se referme, retirer la cornière : finir de freiner la petite base par petits coups de maillet, génératrices toujours parallèles aux rouleaux.';
-  if(KFULL){ KPH[6][3] = 'Desserrer le rouleau inférieur, ouvrir le capot du palier (plaque noire).'; KPH[7][3] = 'Le cône est fermé autour du rouleau supérieur : tirer le rouleau vers soi (son palier reste dans le flasque), puis sortir le cône par la droite, le long du rouleau.'; }
+  if(KFULL) kph('k5')[3] = 'Avant que le cône se referme, retirer la cornière : finir de freiner la petite base par petits coups de maillet, génératrices toujours parallèles aux rouleaux.';
+  if(KFULL){ kph('k7')[3] = 'Redescendre le rouleau arrière à sa position de départ ; desserrer le rouleau inférieur, ouvrir le capot du palier (plaque noire).'; kph('k8')[3] = 'Le cône est fermé autour du rouleau supérieur : tirer le rouleau vers soi (son palier reste dans le flasque), puis sortir le cône par la droite, le long du rouleau.'; }
   window.FIG520 = {D, d, H, G:KG*1000, RI:KRI*1000, RE:KRE*1000, sect:KPHI*180/Math.PI, full:KFULL};
-  setTimeout(() => { setMode396('c'); anim = null; camera.position.set(0.55, 1.40, 1.05); controls.target.set(-0.22, 0.93, -0.05); controls.update(); apply(0); ST.play = true; playLbl(); }, 700);
+  setTimeout(() => { setMode396('c'); anim = null; camera.position.set(0.55, 1.95, 0.62); controls.target.set(-0.22, 0.98, -0.16); controls.update(); apply(0); ST.play = true; playLbl(); }, 700);
   setInterval(() => { if(!ST.play && ST.t >= TT - 1e-6 && !FIG520.att){ FIG520.att = 1; setTimeout(() => { FIG520.att = 0; if(!ST.play){ apply(0); ST.play = true; } }, 4000); } }, 800);
 })();
 
 /* ---------- crochet de test ---------- */
 window.__rouleuse = {
+  get kal(){ return KAL; }, conePt, kAlpha,   /* V527 */
+  colCorn, k530:() => ({KT0, KTLp, KLAM, KFL, KPHI, faceAvant:KZFc, angle:KZCc, boutAile:KZBc, y0:t => kY0(t), corn:() => KCX && {x:KCX.x, y:KCX.y, u:KCX.u, y0:KCX.y0}}),   /* V530 */
   v:396, PH, TT, T_BEND, T_FLAT, T_REST, T_R1, LD, RV, YP, aOf, rOf, apply:x => apply(x), cmd, simTo, shapeOf, fitMove, col, colMach, view, cwSnap, CW, setMode396, colCone, coneSec, coneCmd,
   etat:() => ({t:ST.t, play:ST.play, ...ST.s, up:SIM.up, kmin:Math.min(...SIM.kap), kmax:Math.max(...SIM.kap)}), start(){ apply(0); ST.play = true; playLbl(); }, stop(){ ST.play = false; playLbl(); },
   pas(dt = 0.1, n = 1){ ST.play = false; for(let i = 0; i < n; i++) apply(Math.min(TT, ST.t + dt)); draw(); return ST.t; },
