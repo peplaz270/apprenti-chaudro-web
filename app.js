@@ -5036,8 +5036,8 @@ const canTeach = () => store.mode === 'db' ? store.canEdit : (/^(localhost|127\.
 const PRINT_BIG = 'body{font-family:Verdana,Arial,sans-serif;font-size:13pt;line-height:1.6}h1{font-size:19pt}h2{font-size:16pt}h3{font-size:14pt}';
 const prExtra = D411.prExtra;
 const prHead = () => `<div class="nom"><span>Nom : ………………………………………</span><span>Date : ………………</span></div>`;
-const prCorr = c => { const Z = SEANCE[c.id] || { td: [] }, Q = QB.filter(q => q.id === c.id).slice(0, 6); return `<h3>Corrigés : ${esc(c.titre)}</h3><ol>${Z.td.map(t => `<li>${esc(t[1])}</li>`).join('')}</ol><p><b>QCM :</b> ${Q.map((q, i) => `${i + 1}) ${esc(q.o[q.r])}`).join(' · ')}</p>`; };
-function prExos(c) { const Z = SEANCE[c.id] || { td: [] }, Q = QB.filter(q => q.id === c.id).slice(0, 6), P = PEDA[c.id] || {}; return `${prHead()}<h1>Exercices : ${esc(c.titre)}</h1>${(P.obj || []).length ? `<p><b>Objectifs :</b> ${P.obj.map(esc).join(' ; ')}.</p>` : ''}<h3>Exercices</h3>${Z.td.map((t, i) => `<p><b>Exercice ${i + 1}.</b> ${esc(t[0])}</p>${'<div class="exl"></div>'.repeat(4)}`).join('')}<h3>À l'atelier</h3><p>${esc(Z.at || '')}</p><h3>Étude de cas</h3><p>${esc(Z.cas || '')}</p>${'<div class="exl"></div>'.repeat(5)}<h3>Questionnaire</h3><ol>${Q.map(q => `<li>${esc(q.q)}<br>${q.o.map(o => '☐ ' + esc(o)).join(' &nbsp; ')}</li>`).join('')}</ol>`; }
+const prCorr = c => { const Z = SEANCE[c.id] || { td: [] }, Q = QB.filter(q => q.id === c.id).slice(0, 6); return `<h3>Corrigés : ${esc(c.titre)}</h3><ol>${Z.td.map(t => `<li>${htm553(t[1])}</li>`).join('')}</ol><p><b>QCM :</b> ${Q.map((q, i) => `${i + 1}) ${esc(q.o[q.r])}`).join(' · ')}</p>`; };
+function prExos(c) { const Z = SEANCE[c.id] || { td: [] }, Q = QB.filter(q => q.id === c.id).slice(0, 6), P = PEDA[c.id] || {}; return `${prHead()}<h1>Exercices : ${esc(c.titre)}</h1>${(P.obj || []).length ? `<p><b>Objectifs :</b> ${P.obj.map(esc).join(' ; ')}.</p>` : ''}<h3>Exercices</h3>${Z.td.map((t, i) => pex553(t[0], i)).join('')}${Z.at ? `<h3>À l'atelier</h3><p>${esc(Z.at)}</p>` : ''}${Z.cas ? `<h3>Étude de cas</h3><p>${esc(Z.cas)}</p>${'<div class="exl"></div>'.repeat(5)}` : ''}<h3>Questionnaire</h3><ol>${Q.map(q => `<li>${esc(q.q)}<br>${q.o.map(o => '☐ ' + esc(o)).join(' &nbsp; ')}</li>`).join('')}</ol>`; }
 function prCours(c) { const d = document.createElement('div'); d.innerHTML = coursPrintBody(c); d.querySelectorAll('.td details').forEach(x => x.remove()); if (window.capNum) window.capNum(d); d.querySelectorAll('p').forEach(p => { if (/^Corrigé :/.test(p.textContent)) p.remove(); }); return prHead() + d.innerHTML; }
 function prFiche(c) { const Z = SEANCE[c.id] || { ess: [] }, P = PEDA[c.id] || {}; return `<h1>Fiche : ${esc(c.titre)}</h1>${(P.obj || []).length ? `<h3>Je dois savoir</h3><ul>${P.obj.map(o => `<li>☐ ${esc(o)}</li>`).join('')}</ul>` : ''}<h3>L'essentiel</h3><ul>${(Z.ess || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${Z.ex ? `<h3>Exemple : ${esc(Z.ex[0])}</h3><ol>${Z.ex[1].map(x => `<li>${esc(x)}</li>`).join('')}</ol><p><b>Résultat :</b> ${esc(Z.ex[2])}</p>` : ''}<h3>Mes questions pour le formateur</h3>${'<div class="exl"></div>'.repeat(3)}`; }
 function prDoc(ids, mode, corr, big) { const L = ids.map(id => COURS.find(c => c.id === id)).filter(Boolean), part = mode === 'exos' ? prExos : mode === 'fiche' ? prFiche : mode === 'tout' ? c => prCours(c) : prCours; const body = L.map((c, i) => `<div class="${i ? 'pb' : ''}">${part(c)}</div>`).join('') + (corr && mode !== 'fiche' ? `<div class="pb"><h2>Corrigés</h2>${L.map(prCorr).join('')}</div>` : '') + `<p class="foot" style="font-size:8pt;margin-top:6mm">L'Apprenti Chaudro, ${esc(parcCur().lib)}. ${esc(DISC)}</p>`; return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(L.length === 1 ? L[0].titre : 'Cours et exercices')}</title><style>${DOC_CSS}${PRINT_CSS}${prExtra}${big ? PRINT_BIG : ''}</style></head><body>${body}</body></html>`; }
@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V552';
+const APP_VER = 'V553';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -50557,6 +50557,34 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V552 = { v: V552N };
+
+/* ===== V553 : impression des exercices et des corrigés des séances refaites (V533 à V546) =====
+   Les énoncés et les corrigés des séances USCN0Q, USME3K et USMC8A sont écrits en HTML (paragraphes, listes, gras) ; prExos et
+   prCorr les passaient dans esc() : les balises <b>, <p>, <ol>, <li> sortaient en clair dans « Imprimer les exercices », les
+   corrigés et le PDF. htm553 garde le HTML (sans script, style, cadre ni attribut on…) et échappe toujours le texte simple.
+   Rubriques « À l'atelier » et « Étude de cas » vides : plus imprimées. Montage : V553_apply.py. */
+const V553N = 'V553';
+function htm553(s) { s = String(s ?? ''); if (!/<\/?[a-z][a-z0-9]*[\s>\/]/i.test(s)) return esc(s); const t = document.createElement('template'); t.innerHTML = s;
+  t.content.querySelectorAll('script,style,iframe,object,embed,link,meta').forEach(x => x.remove());
+  t.content.querySelectorAll('*').forEach(el => [...el.attributes].forEach(a => { if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) el.removeAttribute(a.name); }));
+  return t.innerHTML; }
+function pex553(q, i) { const h = htm553(q), bl = /<(p|ol|ul|table|div|figure|h[1-6])\b/i.test(h); return (bl ? `<div class="ex553"><b>Exercice ${i + 1}.</b> ${h}</div>` : `<p><b>Exercice ${i + 1}.</b> ${h}</p>`) + '<div class="exl"></div>'.repeat(4); }
+CHG94.unshift([V553N, '09/12/2026', 'Impression des exercices et des corrigés : plus de balises de code dans le texte', [
+  ['« Imprimer les exercices », les corrigés et le PDF des séances refaites (USCN0Q, USME3K, USMC8A) : les énoncés gardent leurs paragraphes, listes et mots en gras au lieu d\'afficher les balises <b>, <p>, <ol>, <li>.', 'Cours › Devoirs sur table de l\'UE (soudage)', ['cours', 'so13']],
+  ['Les rubriques « À l\'atelier » et « Étude de cas » vides ne sont plus imprimées.', 'Imprimer › Exercices']]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), L0 = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => L0.push({ grp: 'Version 553', ok: !!ok, lib, det: det || '' });
+  try {
+    const rx = /&lt;\/?(p|b|i|ol|ul|li|br|strong|em|table|tr|td|th|sub|sup|div|span|small|h[1-6]|code)\b/i, bad = [];
+    COURS.forEach(c => ['exos', 'tout', 'fiche'].forEach(m => { let h = ''; try { h = prDoc([c.id], m, true, false); } catch (e) { h = ''; } if (rx.test(h)) bad.push(c.id + '/' + m); }));
+    add(!bad.length, 'Impressions (exercices, cours, fiche, corrigés) : aucune balise HTML affichée en clair', bad.slice(0, 12).join(', '));
+    add(htm553('a < b et <b>c</b>') === 'a < b et <b>c</b>' || htm553('a < b et <b>c</b>').includes('<b>c</b>'), 'htm553 garde le gras');
+    add(htm553('σ < 235 MPa') === 'σ &lt; 235 MPa', 'htm553 échappe le texte simple');
+    add(!/onclick|<script/i.test(htm553('<p onclick="x()">a</p><script>y()<\/script>')), 'htm553 retire scripts et attributs on…');
+  } catch (e) { add(false, 'Contrôle V553', String(e && e.stack || e)); }
+  return R;
+});
+window.V553 = { v: V553N, htm553, pex553 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
