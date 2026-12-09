@@ -439,7 +439,7 @@ function setRam(tipY){ S.P.ram.position.y = tipY + PUNCH; S.tipY = tipY; } /* po
 function pose(t){ /* t = 0 : ouvert, sans tôle */ setRam(DIE_TOP + OPEN); S.P.tole.visible = false; setBut(); if(S.P.laser) S.P.laser.visible = true; }
 
 /* ---------- animation : chéneau à trois plis, avec retournement et demi-tour (V335) ----------
-   La tôle est un vrai profil d'épaisseur E (faces intérieure et extérieure, plis en arc de rayon intérieur ri = V/6, longueur de la
+   La tôle est un vrai profil d'épaisseur E (faces intérieure et extérieure, plis en arc de rayon intérieur lu au calculateur THIBIER de l'appli (V554 ; sinon 1,5 × e), longueur de la
    fibre moyenne conservée), refait à chaque image : plus d'ailes qui se chevauchent. Pendant le pliage en l'air, le pli est centré sur
    le vé, les deux ailes symétriques, la face extérieure posée sur les épaulements de la matrice ; la pointe du poinçon touche la face
    intérieure. Entre deux plis, on sort la pièce vers l'avant, on la lève, on la tourne (retournement autour de la longueur ou
@@ -447,7 +447,8 @@ function pose(t){ /* t = 0 : ouvert, sans tôle */ setRam(DIE_TOP + OPEN); S.P.t
    V336 (retours de Pep) : la pièce est centrée et appuie sur les deux doigts ; les bras supports avant sont écartés aux bouts de la
    presse (inutiles pour une pièce courte, ils gêneraient le retournement) ; ordre des plis choisi pour que l'opérateur tienne
    toujours la grande partie de la pièce, côté avant (jamais une petite partie en main avec le gros de la pièce derrière). */
-const PIECE = {L:[0.035, 0.050, 0.180, 0.050], s:[-1, 1, 1], ri:V/6, a:Math.PI/2}; /* ailes (m) dans l'ordre de la tôle, sens des plis */
+const riV554 = v => { try { const f = window.parent && window.parent !== window && window.parent.riOf549; if (typeof f === 'function') { const r = +f(Math.round(E * 1000), Math.round(v * 1000)); if (r > 0) return r / 1000; } } catch (e) { } return 1.5 * E; }; /* V554 : Ri du calculateur THIBIER de l'appli, sinon 1,5 × e */
+const PIECE = {L:[0.035, 0.050, 0.180, 0.050], s:[-1, 1, 1], ri:riV554(V), a:Math.PI/2}; /* ailes (m) dans l'ordre de la tôle, sens des plis */
 const SEQ = [{b:0, d:1}, {b:2, d:-1}, {b:1, d:1}]; /* pli à faire ; d = +1 : le début de la tôle est contre la butée.
    Pli 1 : bord tombé de 35 derrière, 280 mm tenus devant ; pli 2 : aile de 50 du bout derrière, 265 mm tenus devant ;
    pli 3 : aile de 50 et bord tombé derrière, fond de 180 et aile relevée tenus devant. Avec un fond de 90, l'aile relevée
@@ -484,8 +485,11 @@ function place(al, j, d){ /* profil posé sur la matrice, pli j au milieu du vé
   const rho = -beta - hb, cr = Math.cos(rho), sr = Math.sin(rho), cm = mir(b.c);
   const T = q => { const m = mir(q), x = m[0] - cm[0], y = m[1] - cm[1]; return [x*cr - y*sr, x*sr + y*cr + yc]; };
   const w = 0.0012, ri = PIECE.ri; /* demi-largeur du plat de la pointe : ses coins touchent la face intérieure */
-  return {pts:[...P.Lf.map(T), ...P.Rf.slice().reverse().map(T)], tip:ri*Math.sin(beta) >= w ? yc - Math.sqrt(ri*ri - w*w) : yc - ri/Math.cos(beta) + w*Math.tan(beta)};
+  const tip0 = ri*Math.sin(beta) >= w ? yc - Math.sqrt(ri*ri - w*w) : yc - ri/Math.cos(beta) + w*Math.tan(beta);
+  return {pts:[...P.Lf.map(T), ...P.Rf.slice().reverse().map(T)], tip:Math.max(tip0, tip554(beta, yc, ri))};
 }
+/* V554 : hauteur mini de la pointe pour qu'aucun sommet du profil du poinçon ne rentre dans la face intérieure (pli de rayon ri, ailes tangentes) */
+function tip554(beta, yc, ri){ const po = ((POI[OUT.pz] || {}).poly || []).filter(q => q[1] < 15).map(q => [q[0]/1000, q[1]/1000]); const ok = t => po.every(([x0, y]) => [x0, -x0].every(x => { const dx = x, dy = t + y - yc, ph = Math.atan2(dx, -dy); if(Math.abs(ph) <= beta) return Math.hypot(dx, dy) <= ri + 1e-6; const s = ph > 0 ? 1 : -1; return dx*s*Math.sin(beta) - dy*Math.cos(beta) <= ri + 1e-6; })); let lo = yc - ri - 0.02, hi = yc + 0.05; if(!po.length || ok(lo)) return lo; for(let i = 0; i < 40; i++){ const m = (lo + hi)/2; if(ok(m)) hi = m; else lo = m; } return hi + 0.00005; }
 const cen = pts => pts.reduce((a, p) => [a[0] + p[0]/pts.length, a[1] + p[1]/pts.length], [0, 0]);
 const zmin = pts => Math.min(...pts.filter(p => p[1] < DIE_TOP + 0.035).map(p => p[0]));
 const hang = pts => Math.max(0, DIE_TOP - Math.min(...pts.map(p => p[1])));
@@ -625,7 +629,7 @@ function outUI(){ const ve = VES.find(o => o.V === OUT.v), r = V/E, c = COL340[S
   R_('s-pz').value = OUT.pz; R_('s-ve').value = OUT.v;
   R_('o-out').textContent = `Vé de ${OUT.v} mm (${ve.ref}, hauteur ${ve.H} mm) : ${String(r.toFixed(1)).replace('.', ',')} × e pour la tôle de 3 mm de l'animation (règle de l'atelier : premier vé à partir de 8 × e, soit 25 mm).`;
   const o = R_('o-col'); o.className = c ? 'ko' : ''; o.textContent = c === undefined ? '' : c ? `Avec cet outillage, le chéneau de l'animation touche ${c} : outillage à éviter pour cette pièce.` : 'Contrôle 3D : le chéneau de l\'animation passe sans toucher l\'outillage.'; }
-function outil(pz, v){ if(A) btnAnim.click(); OUT.pz = POI[pz] ? pz : 'p1027'; OUT.v = VES.some(o => o.V === +v) ? +v : 16; PUNCH = POI[OUT.pz].H/1000; V = OUT.v/1000; PIECE.ri = V/6; PRE = null;
+function outil(pz, v){ if(A) btnAnim.click(); OUT.pz = POI[pz] ? pz : 'p1027'; OUT.v = VES.some(o => o.V === +v) ? +v : 16; PUNCH = POI[OUT.pz].H/1000; V = OUT.v/1000; PIECE.ri = riV554(V); PRE = null;
   build(S.k); linear(); reperes(); cartouche(); outUI(); }
 R_('s-pz').addEventListener('change', e => outil(e.target.value, OUT.v)); R_('s-ve').addEventListener('change', e => outil(OUT.pz, e.target.value));
 R_('t-out').addEventListener('click', () => { if(panneau('outl')){ outUI(); const [p, t] = VIEWS.outils; flyTo(new THREE.Vector3(...p), t.clone()); } });
