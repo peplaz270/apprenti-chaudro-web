@@ -862,7 +862,7 @@ D192.CONS39 = [
 /* QB67 (index.html V191, ligne 11383) */
 D192.QB67 = [
   ['metallo', 'Le temps t8/5 mesure :', ['la durée de passage de la ZAT de 800 à 500 °C', 'la durée totale de la passe de racine', 'le temps d\'attente imposé avant le contrôle'], 0, 'C\'est dans cet intervalle que l\'austénite se transforme : plus il est court, plus la ZAT est dure.'],
-  ['metallo', 'À réglage identique, quel procédé transmet le plus d\'énergie à la pièce ?', ['le TIG (k = 0,6)', 'le MAG (k = 0,8)', 'l\'arc submergé (k = 1,0)'], 2, 'L\'arc est noyé sous le flux : presque rien ne se perd en rayonnement.'],
+  ['metallo', 'À réglage identique, quel procédé transmet le plus d\'énergie à la pièce ?', ['le TIG (k = 0,6)', 'le MAG (k = 0,85)', 'l\'arc submergé (k = 1,0)'], 2, 'L\'arc est noyé sous le flux : presque rien ne se perd en rayonnement.'],
   ['metallo', 'Au-dessus de l\'épaisseur de transition, t8/5 :', ['diminue comme 1/d²', 'ne dépend plus de l\'épaisseur', 'augmente avec l\'épaisseur'], 1, 'La chaleur part dans trois directions : le régime est dit 3D.'],
   ['metallo', 'Pour une même énergie, une soudure d\'angle refroidit :', ['plus vite qu\'un bout à bout', 'moins vite qu\'un bout à bout', 'à la même vitesse'], 0, 'La chaleur a trois voies d\'évacuation au lieu de deux.'],
   ['metallo', 'Dans la méthode du CET, passer d\'électrodes H10 à H5 :', ['augmente le préchauffage', 'n\'a aucun effet', 'diminue le préchauffage'], 2, 'Moins d\'hydrogène diffusible, moins de risque de fissuration à froid.'],
