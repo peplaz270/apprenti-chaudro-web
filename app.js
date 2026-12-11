@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V570';
+const APP_VER = 'V571';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -51877,6 +51877,31 @@ AUDIT_ETAPES.push(au => function () {
     const P = Array.isArray(G516.p570) ? G516.p570 : null;
     add(P && /window\.LT521 = J\.lt/.test(P[0]) && /pm570/.test(P[0]) && /J\.back\[k\]/.test(P[0]) && /if\(J\.cg\)/.test(P[0]) && /coneCmd = coneCmd569;/.test(P[1]) && /const ATB345 = \[\[3,65\],\[6,85\]\];/.test(P[2]), 'Pages machines : outils en segments, PMH 20, butée par ligne, règle anti-basculement ; cône retourné sans maillet ; buses plasma', P ? '' : 'vérification en cours : relancer l\'audit dans quelques secondes');
   } catch (e) { add(false, 'Contrôles V570', String(e)); }
+  return R;
+});
+
+/* ===== V571 : viroles roulées d'un seul passage (Pep, 11/12/2026 : « Un seul passage ») =====
+   Page Durma (scripts/edit571_rouleuse.py, mode #fig518) : après le croquage des deux bouts, le rouleau arrière est remonté à la hauteur du
+   croquage et toute la tôle passe une seule fois ; la virole se ferme autour du rouleau supérieur et sort par le palier ouvert
+   (correspondance de temps W571 : la 1re passe à R 600, le retour et la 2e passe d'origine sont sautés ; durée 41,3 s au lieu de 55,6 s).
+   Contrôles : les 8 viroles des gammes (conduit, réducteur, raccordement) sans contact (col, colMach). */
+const V571N = 'V571';
+const ONE571T = 'un seul passage complet, le rouleau arrière à la hauteur du croquage (la virole se ferme autour du rouleau supérieur)';
+const fix571 = s => s.replace(/puis deux passes entières/g, 'puis ' + ONE571T).replace(/deux passes entières/g, ONE571T).replace(/passes entières/g, ONE571T);
+['tc', 'rb', 'rt'].forEach(id => { const g0 = GAM517[id]; if (!g0) return; GAM517[id] = function () { const L = g0.apply(this, arguments); L.forEach(s => { if (s.src && /fig518/.test(s.src)) s.txt = fix571(s.txt); }); return L; }; });
+try { ['tc', 'rt'].forEach(id => { const R = FILM526[id] && FILM526[id].res; if (R) Object.keys(R).forEach(k => { if (/^ro/.test(k)) R[k] = R[k].replace(/passes entières/g, 'un seul passage complet'); }); }); } catch (e) { }
+window.V571 = { fix571 };
+CHG94.unshift(['V571', '11/12/2026', 'Viroles roulées d\'un seul passage', [
+  ['Rouleuse : après le croquage des deux bouts, un seul passage complet avec le rouleau arrière à la hauteur du croquage ; la virole se ferme et sort par le palier ouvert.', 'Pièces d\'alternance › Conduit en 4 modules › La fabrication pas à pas › Rouleuse', null]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 571', ok: !!ok, lib, det: det || '' });
+  try {
+    const T = ['tc', 'rb', 'rt'].flatMap(id => GAM517[id]().filter(s => s.src && /fig518/.test(s.src)).map(s => s.txt));
+    add(T.length >= 7 && T.every(x => !/passes entières/.test(x)) && T.some(x => /un seul passage complet/.test(x)), 'Gammes : viroles roulées d\'un seul passage, rouleau arrière à la hauteur du croquage', `${T.length} viroles`);
+    if (!G516.p571) { G516.p571 = 'wait'; fetch('machines/rouleuse/machine.html', { cache: 'no-store' }).then(r => r.text()).then(x => { G516.p571 = x; }).catch(() => { G516.p571 = ''; }); }
+    const P = typeof G516.p571 === 'string' && G516.p571 !== 'wait' ? G516.p571 : null;
+    add(P && /const ONE571 = \/fig518\//.test(P) && /W571 = t =>/.test(P) && /un seul passage complet/.test(P) && /coneCmd = coneCmd569;/.test(P), 'Page de la rouleuse : un seul passage en mode figure, cône de la V569 gardé', P === null ? 'vérification en cours : relancer l\'audit dans quelques secondes' : '');
+  } catch (e) { add(false, 'Contrôles V571', String(e)); }
   return R;
 });
 
