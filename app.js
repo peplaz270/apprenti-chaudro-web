@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V567';
+const APP_VER = 'V568';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -51478,6 +51478,210 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V567 = { v: V567N };
+
+/* ===== V568 : Conduit en 4 modules — fabrication pas à pas sur les machines 3D, soudage à plat, film =====
+   Pep (11/12/2026) : « Oui, V568 Conduit avec 16 plis par demi trémie » ; ordre des pièces « programmes d'abord », une version par pièce,
+   postes sans machine jouable en préparation. Plans « Thème Conduit 2023 » (19 feuilles A3, rendus privés _outils/out/v454) relus :
+   - module 1 : cadre cornière □ 270 / 220, demi-trémies □ 220 → Ø 220 (bande droite 15), virole Ø 220 × 57, bride 221-290 ;
+     soudures : bride 8 × 25 135 (angle), virole sur trémie 8 × 25 141, joints des demi-trémies 3 × 30 141, trémie sur cadre 8 × 25 135,
+     rainure de la virole 141 ; le tableau de pliage du plan donne 10 plis, Pep retient 16 plis par demi-trémie (8 par angle) ;
+   - module 2 : cadre cornière □ 210 / 160 (angles 135, bout à bout), prisme □ 160, corps Ø 220 × 294, piquage Ø 135 excentré de 30,
+     brides 221-290 (2) et 136-180 ; soudures : brides 6 × 25 135, piquage sur corps 6 × 25 135, prisme sur corps et sur cadre 8 × 20 135 ;
+   - module 3 : viroles Ø 220 et Ø 150, réducteur 220 → 150 (H 125), brides ; brides 6 × 25 135, virole sur réducteur 6 × 25 141,
+     rainures 141 ;
+   - module 4 : coude Ø 150 R 250 en ½ + 1 + ½ éléments ; AUCUNE soudure désignée sur le plan : 141 pour les rainures et les joints
+     (6 × 25), 135 pour les brides (6 × 25), comme le module 3 (supposé, dit dans la page).
+   Non désignés et supposés (dits dans la page) : angles du cadre de trémie (135, comme le cadre du prisme), joints des deux U du prisme (141),
+   rainures du corps et du piquage (141) ; place de la rainure du piquage (non cotée, côté module 1).
+   Plasma : programme calculé par l'appli (V514), demi-trémies recalculées à 16 plis. Scie : 8 cornières 25 × 25 d'onglet (cadres 270 et 210).
+   Presse : demi-trémies croquées (16 plis, butée reculée : X1 500 du plan), prismes U 80 + 160 + 80 au vé de 12 contre la butée.
+   Rouleuse Durma : corps, viroles Ø 220, Ø 150, piquage Ø 135, éléments du coude, réducteur conique (#fig520). */
+const V568N = 'V568';
+const TR568 = { hs: 'rond', A: 220, bs: 'carre', a: 220, H: 175, ep: 1.5, ct: 'ext', npd: 16, rn: 0.2, sd: 'g' };
+/* ---------- plasma : demi-trémies recalculées à 16 plis (même contour que le croquage) ---------- */
+{ const p0 = PCS514.tc; PCS514.tc = function () { const L = p0.apply(this, arguments), tm = demi514(TR568, 15); return L.map(p => p.rep === '1.3' ? Object.assign({}, p, { o: tm.o }) : p); };
+  try { delete SH514.tc; } catch (e) { } }
+try { window.FIG517 = window.FIG517 || {}; const S = shs514('tc');
+  window.FIG517.tc15 = Object.assign(job513(S[0]), { lab: 'Conduit 1,5 mm', src: 'programme Conduit en 4 modules (V514, demi-trémies à 16 plis)' });
+  window.FIG517.tc6 = Object.assign(job513(S[1]), { lab: 'Conduit 6 mm', src: 'programme Conduit en 4 modules (V514)' }); } catch (e) { }
+/* ---------- scie : 8 cornières 25 × 25 d'onglet, cadres □ 270 (trémie) et □ 210 (prisme), coupes communes tête-bêche ---------- */
+function job568c() {
+  const k = SAI97, o = cbO(25, 45), P = [270, 270, 270, 270, 210, 210, 210, 210].map(tip => ({ tip, oL: o, oR: o, al: 45, ar: 45, pl: 'h', pr: 'h' })), c = []; let rest = BAR97;
+  P.forEach((x, i) => { const lp = c[i - 1], gain = lp && lp.pr === x.pl ? Math.min(lp.oR, x.oL) : 0; c.push(Object.assign({}, x, { gain, flip: lp ? !lp.flip : false })); rest -= i ? x.tip + k - gain : x.tip; });
+  return { prof: { type: 'man', fam: 'corn', name: 'Cornière 25 × 25 × 2,5', h: 25, b: 25, t: 2.5 }, side: 'h', k, df: 'h', bars: [{ L: BAR97, rest: Math.round(rest), c }], nom: 'Cornière' };
+}
+/* ---------- presse : demi-trémie croquée (16 plis) ; prisme U 80 + 160 + 80 au vé de 12 ---------- */
+function job568t() { const T = make217(TR568), d = T.h216.h1, n = d.bends.length, order = [], pairs = {};
+  for (let j = 1; j <= n / 2; j++) order.push(j); for (let j = n; j > n / 2; j--) order.push(j); for (let j = 1; j <= n; j++) pairs[j] = n + 1 - j;   /* comme V527 : 1 à 8, demi-tour à plat, 16 à 9 */
+  return { TT: d.TT, BB: d.BB, dv: d.bends.map(b => b.dv), e: TR568.ep, order, pairs, pz: 'p1027', v: vStd62(TR568.ep), half: n / 2, nom: 'Demi-trémie', L: d.L, bout: true,
+    fin: 'Les 16 déviations s\'additionnent : la demi-trémie passe du carré 220 au rond Ø 220 ; on la contrôle au gabarit.' }; }
+const SQ568 = { sqn: 2, sqc0: 80, sqc1: 160, sqc2: 80, sqa1: 90, sqa2: 90, sqs1: 1, sqs2: 1, sqe: 1.5, sqL: 130, sqpn: 'p1027', sqv: 12 };
+function seq568() { const s0 = CV.st, s = {}; Object.keys(s0).forEach(k => { if (!/^sq/.test(k)) s[k] = s0[k]; }); Object.assign(s, SQ568); CV.st = s;
+  try { const c = seqCfg(), p = seqPlan(c, seqKey(c)); return p && p.ok ? p.seq.map(x => ({ j: x.j, X: x.X, adj: x.adj })) : null; } finally { CV.st = s0; } }
+function job568p() { const P = prisme514(), [f1, f2] = P.plis, L = P.L, h = x => P.o.reduce((m, q) => Math.abs(q[0] - x) < 0.6 ? Math.max(m, q[1]) : m, 0), q = seq568() || [{ j: 1, X: 78 }, { j: 2, X: 238 }];
+  return { TT: [[0, h(0)], [f1, h(f1)], [f2, h(f2)], [L, h(L)]], BB: [[0, 0], [f1, 0], [f2, 0], [L, 0]], dv: [90, 90], e: 1.5, order: q.map(x => x.j), X: q.map(x => x.X), back: 'lo', pz: 'p1027', v: 12,
+    nom: 'Prisme', mot: 'Pliage', fait: 'plié', dl: P.dl, f1, f2, Lt: L, fin: 'Deux plis à 90° : le U du prisme (80 + 160 + 80 extérieur). Le deuxième U se plie de la même façon ; les deux U soudés ferment le prisme □ 160.' }; }
+try { window.FIGJ525 = window.FIGJ525 || {}; window.FIGJ525.tcc = job568c(); } catch (e) { }
+/* J.bx : coin de l'éventail placé à 20 mm au-delà du bout du poinçon (à 8 mm, le coin entrait de 0,3 à 0,8 mm sous la bride de serrage du bout aux plis 8 et 9 ; contrôle de collision de la presse) ; aussi pour la demi-transformation du Raccordement (même frôlement, jusqu'à 0,7 mm) */
+try { window.FIG521 = window.FIG521 || {}; window.FIG521.tct = Object.assign(job568t(), { bx: 0.02 }); window.FIG521.tcp = job568p(); if (window.FIG521.rtt) window.FIG521.rtt.bx = 0.02; } catch (e) { }
+/* rouleuse : flancs (fibre moyenne) */
+const RO568 = { ro: 'machines/rouleuse/machine.html#fig518&d=220&e=1.5&w=294', ro2: 'machines/rouleuse/machine.html#fig518&d=220&e=1.5&w=57',
+  ro3: 'machines/rouleuse/machine.html#fig518&d=135&e=1.5&w=147', ro4: 'machines/rouleuse/machine.html#fig518&d=150&e=1.5&w=270',
+  rc: 'machines/rouleuse/machine.html#fig520&cd=218.5&cs=148.5&ch=125&full=1' };
+const fr568 = v => String(Math.round(v * 10) / 10).replace('.', ',');
+GAM517.tc = () => { const S = shs514('tc'), J = window.FIGJ525.tcc, T = window.FIG521.tct, P = window.FIG521.tcp; return [
+  { k: 'pl15', ab: 'Plasma 1,5 mm', task: 'bes', mac: 'Table plasma ThunderCut + Powermax85', tit: `Découpe plasma : tôle ${S[0].W} × ${S[0].H} × ${fr568(S[0].e)}`, src: 'machines/plasma/machine.html#nestfig&fig517&k=tc15',
+    txt: `Les ${S[0].parts.length} flancs de 1,5 mm du programme calculé par l'appli (ce n'est pas un programme de l'atelier) : corps percé (Ø 132 et □ 157), deux demi-trémies avec leur bande droite de 15, deux U du prisme, piquage, viroles, réducteur et les trois éléments du coude. L'opérateur prend l'origine sur la tôle (coins A et B), lit l'écran des paramètres, monte la buse conseillée par l'abaque, puis lance la découpe sous surveillance.` },
+  { k: 'pl6', ab: 'Plasma 6 mm', task: 'bes', mac: 'Table plasma ThunderCut + Powermax85', tit: `Découpe plasma des brides : tôle ${S[1].W} × ${S[1].H} × ${S[1].e}`, src: 'machines/plasma/machine.html#nestfig&fig517&k=tc6',
+    txt: `Les ${S[1].parts.length} brides de 6 mm, trous compris (221-290 à 6 trous Ø 13, 151-200 et 136-180 à 6 trous Ø 10) : percées au plasma, rien à faire à la perceuse. Même prise d'origine, buse et abaque pour 6 mm.` },
+  { k: 'sc', ab: 'Scie : cornières', task: 'cad', mac: 'Scie à ruban FMB Calipso', tit: 'Débit des deux cadres : 8 cornières 25 × 25 coupées d\'onglet à 45°', src: 'machines/scie/machine.html#fig516&job=tcc',
+    txt: `Longueurs pointe à pointe ${J ? J.bars[0].c.map(c => c.tip).join(', ') : '270 × 4, 210 × 4'} mm : cadre de la trémie □ 270 extérieur (□ 220 intérieur), cadre du prisme □ 210 (□ 160). Saignée ${J ? J.k : 2} mm, barre de ${J ? J.bars[0].L : 6000}. Une première coupe à 45° fait le bout de la barre ; ensuite une pièce sur deux est retournée bout pour bout : deux pièces voisines partagent la même coupe (${J ? fr568(J.bars[0].c[1].gain) : 25} mm gagnés à chaque fois). L'épaisseur de la cornière n'est pas écrite sur le plan : 2,5 mm, celle de la maquette.` },
+  { k: 'pr', ab: 'Presse : demi-trémies', task: 'm1', mac: 'Presse plieuse Jean Perrot 60 t', tit: 'Croquage des deux demi-trémies (16 plis chacune)', src: 'machines/presse/machine.html#fig521&k=tct',
+    txt: `Demi-trémie (carré 220 → rond Ø 220, hauteur 175, tôle de 1,5 mm), poinçon P1027, vé de ${T ? T.v : 12} mm, butée reculée (X1 500 du plan : la tôle n'appuie pas sur les doigts). 16 plis par demi-trémie, 8 par angle du carré (le tableau du plan en donne 10 ; 16 retenus par le formateur). Avant chaque pli, on sort la tôle et on la tourne pour que la ligne tracée soit sous le poinçon, au milieu du vé. Ordre : plis 1 à 8, de l'extérieur vers l'intérieur ; demi-tour à plat de la tôle (même face dessus) ; plis 16 à 9. Les lignes 1 et 16, 2 et 15… ont la même déviation (${T ? T.dv.slice(0, 8).map(fr568).join(' ; ') : ''} degrés). Le coin d'où partent les lignes est placé à 20 mm au-delà du bout du poinçon. La deuxième demi-trémie se croque de la même façon.${BOUT525} La bande droite de 15 n'est pas dessinée sur la presse.` },
+  { k: 'pp', ab: 'Presse : prisme', task: 'm2', mac: 'Presse plieuse Jean Perrot 60 t', tit: 'Pliage des deux U du prisme (80 + 160 + 80 extérieur)', src: 'machines/presse/machine.html#fig521&k=tcp',
+    txt: `Flanc de ${P ? fr568(P.Lt) : 314} mm (320 − 2 × ${P ? fr568(P.dl) : 3} : ΔL de l'abaque pour 1,5 mm au vé de 12), haut découpé en selle pour épouser le corps Ø 220 (le haut est dessiné droit entre deux plis sur la presse). Pli 1 : l'aile de 80 contre les doigts, X = ${P ? P.X[0] : 78} mm ; pli 2 : la pièce retournée, X = ${P ? P.X[1] : 238} mm (ordre et butées de l'outil Séquence de pliage). Le deuxième U se plie de la même façon.` },
+  { k: 'ro', ab: 'Rouleuse : corps', task: 'm2', mac: 'Rouleuse manuelle Durma RB 1003', tit: 'Roulage du corps Ø 220 × 1,5 (294 de large)', src: RO568.ro,
+    txt: 'Flanc de 686,4 × 294 (fibre moyenne Ø 218,5), trous Ø 132 et □ 157 déjà découpés au plasma (non dessinés sur la rouleuse). Croquage des deux bouts par l\'arrière, passes entières, puis la virole sort par le palier ouvert ; diamètre contrôlé avant la soudure de la rainure.' },
+  { k: 'ro2', ab: 'Rouleuse : viroles Ø 220', task: 'm1', mac: 'Rouleuse manuelle Durma RB 1003', tit: 'Roulage des deux viroles Ø 220 × 57 (trémie et module 3)', src: RO568.ro2,
+    txt: 'Même méthode pour les viroles étroites de 57 : la virole de la trémie (module 1) et celle du module 3.' },
+  { k: 'ro3', ab: 'Rouleuse : piquage', task: 'm2', mac: 'Rouleuse manuelle Durma RB 1003', tit: 'Roulage du piquage Ø 135 × 1,5', src: RO568.ro3,
+    txt: 'Ø 135 : au-dessus du Ø 120 mini de la rouleuse. Le flanc a un bord découpé en selle (excentré de 30) : il est dessiné ici rectangulaire, à sa plus grande hauteur (147).' },
+  { k: 'ro4', ab: 'Rouleuse : Ø 150', task: 'm4', mac: 'Rouleuse manuelle Durma RB 1003', tit: 'Roulage des éléments du coude et de la virole Ø 150', src: RO568.ro4,
+    txt: 'Montré : l\'élément entier du coude (bords coupés à 22,5°, dessiné rectangulaire à sa plus grande hauteur, 270). Les deux demi-éléments et la virole Ø 150 × 57 se roulent de la même façon.' },
+  { k: 'rc', ab: 'Rouleuse : réducteur', task: 'm3', mac: 'Rouleuse manuelle Durma RB 1003', tit: 'Roulage du réducteur conique Ø 220 → Ø 150 (H 125)', src: RO568.rc,
+    txt: 'Cône entier roulé sur la Durma : la cornière posée sur le rouleau arrière freine la petite base, passes alternées, génératrices parallèles aux rouleaux (méthode V530). La tôle est dessinée en 2 mm sur la rouleuse (1,5 mm en vrai).' },
+  { k: 'so', ab: 'Soudage', task: 'sou', mac: 'Postes TIG (141) et MAG (135)', tit: 'Soudage : cadres, puis les 4 modules, brides en dernier', w523: 'tc',
+    txt: 'Soudures relevées sur les plans. Module 1 : joints des demi-trémies 3 × 30 (141), rainure de la virole (141), virole sur trémie 8 × 25 (141), trémie sur cadre 8 × 25 (135), bride 8 × 25 (135). Module 2 : angles du cadre (135), prisme sur cadre et sur corps 8 × 20 (135), piquage sur corps 6 × 25 (135), brides 6 × 25 (135). Module 3 : viroles sur réducteur 6 × 25 (141), rainures (141), brides 6 × 25 (135). Module 4 : aucune soudure désignée sur le plan, 141 pour les joints et les rainures, 135 pour les brides, comme le module 3 (supposé). Supposés aussi : angles du cadre de la trémie, joints des deux U du prisme, rainures du corps et du piquage. Chaque assemblage est pointé d\'abord ; pour chaque cordon, la pièce est tournée pour souder à plat (PA ou PB), tenue sur un vireur ou un montage (non dessiné). « 8 × 25 » = 8 cordons de 25 mm. Réglages : outil « Réglages de soudage ».' },
+  { k: 'mt', ab: 'Assemblage', task: 'ass', mac: 'Marbre et établi', tit: 'Modules soudés, puis boulonnés par leurs brides', p3d: 1, txt: 'Chaque module est monté et pointé sur le marbre, sa bride en dernier pour rattraper les cotes (1 055, 685, 630, 450) ; les 4 modules sont ensuite boulonnés : la maquette de la pièce, plus bas dans cette page (« Montage »).' }
+]; };
+/* ---------- soudage ---------- */
+function seams568tc() {
+  const V = (x, y, z) => new THREE.Vector3(x, y, z), F = 1.2, deg = Math.PI / 180, Y = V(0, 1, 0), X = V(1, 0, 0), Z = V(0, 0, 1), H = 250;
+  const NM = rep => P3D478.tc.parts.filter(p => p.rep === rep).map(p => p.nom), N = r => NM(r)[0];
+  const line = (a, b, n) => { const d = b.clone().sub(a).normalize(); return u => ({ p: a.clone().lerp(b, u).addScaledVector(n, F), n: n.clone(), d: d.clone() }); };
+  const cut = (f, c, L) => { const [a, b] = span526(f, c, L); return u => f(a + (b - a) * u); };
+  const rad = t => V(0, Math.cos(t), Math.sin(t));
+  /* cercle autour de l'axe X (y = H) en x, rayon r ; s = côté de la face (-1, 0, +1) pour un cordon d'angle */
+  const ring = (x, r, s, k) => t => { const n = rad(t).multiplyScalar(k || 1).addScaledVector(X, s).normalize(); return { p: V(x, H, 0).addScaledVector(rad(t), r).addScaledVector(n, F), n, d: V(0, -Math.sin(t), Math.cos(t)) }; };
+  const cords = (g, angs, L) => angs.map(a => cut(g, a * deg, L));
+  const S = [], M1 = [].concat(NM('1.1'), NM('1.3'), NM('1.2'), NM('1.4')), M2 = [].concat(NM('2.2'), NM('2.1'), NM('2.3'), NM('2.4'), NM('2.6'), NM('2.5')), M3 = [].concat(NM('3.2'), NM('3.3'), NM('3.4'), NM('3.1')), M4 = [].concat(NM('4.1'), NM('4.2'), NM('4.3'), NM('4.4'));
+  const A8 = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5], A6 = [30, 90, 150, 210, 270, 330];
+  /* 1. cadres cornière : angles d'onglet sur la face de l'aile qui ne touche pas la contre-bride */
+  /* soudés de l'extérieur vers l'aile qui entoure le tube (torche poussée penchée vers l'extérieur), comme la bride du Raccordement */
+  { const cs = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([sy, sz]) => line(V(2.5, H + 135 * sy, 135 * sz), V(2.5, H + 112.5 * sy, 112.5 * sz), X));
+    S.push({ m: 1, g: 'c1', proc: 135, pos: 'PA (à plat)', nom: 'Cadre de la trémie : les 4 angles d\'onglet', vis: NM('1.1'), own: N('1.1'), cords: cs, L: cs.map(() => 22.5 * Math.SQRT2), tacks: cs.map(f => f(0.5)), hors: 'soudure des angles non désignée sur le plan : 135 supposé, comme le cadre du prisme' }); }
+  { const cs = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([sx, sz]) => line(V(425 + 105 * sx, 2.5, 105 * sz), V(425 + 82.5 * sx, 2.5, 82.5 * sz), Y));
+    S.push({ m: 1, g: 'c2', proc: 135, pos: 'PA (à plat)', nom: 'Cadre du prisme : les 4 angles d\'onglet', vis: NM('2.2'), own: N('2.2'), cords: cs, L: cs.map(() => 22.5 * Math.SQRT2), tacks: cs.map(f => f(0.5)) }); }
+  /* 2. module 1 */
+  [1, -1].forEach((s, k) => { const f = line(V(10, H + 110 * s, 0), V(200, H + 110 * s, 0), V(0, s, 0)), cs = [0.2, 0.5, 0.8].map(c => cut(f, c, 30 / 190));
+    S.push({ m: 2, g: 'tj', proc: 141, pos: 'PA (à plat)', nom: `Demi-trémies, joint ${k + 1} : 3 × 30`, vis: NM('1.3'), own: N('1.3'), cords: cs, L: cs.map(() => 30), tacks: [0.04, 0.96].map(f) }); });
+  { const f = line(V(200, H, 110), V(257, H, 110), Z); S.push({ m: 2, g: 'v1', proc: 141, pos: 'PA (à plat)', nom: 'Rainure de la virole de trémie', vis: NM('1.2'), own: N('1.2'), cords: [f], L: [57], tacks: [0.1, 0.9].map(f) }); }
+  { const g = ring(200, 110, 0); S.push({ m: 2, g: 'vt', proc: 141, pos: 'PA (à plat)', nom: 'Virole sur trémie : 8 × 25', vis: NM('1.3').concat(NM('1.2')), own: N('1.2'), cords: cords(g, A8, 25), L: A8.map(() => 25), tacks: [0, 90, 180, 270].map(a => g(a * deg)) }); }
+  { const SD = [[Y, Z, 'y'], [Y.clone().negate(), Z.clone().negate(), 'y'], [Z, Y.clone().negate(), 'z'], [Z.clone().negate(), Y, 'z']], cs = [], tk = [];
+    SD.forEach(([o, s]) => { const n = o.clone().add(X).normalize(), g = t => ({ p: V(25, H, 0).addScaledVector(o, 110).addScaledVector(s, t).addScaledVector(n, F), n: n.clone(), d: s.clone() });
+      [-55, 55].forEach(c => cs.push(cut(g, c, 25))); tk.push(g(-55)); });
+    S.push({ m: 2, g: 'tc', proc: 135, pos: 'PB (en angle)', nom: 'Trémie sur cadre : 8 × 25', vis: NM('1.3').concat(NM('1.2'), NM('1.1')), own: N('1.1'), cords: cs, L: cs.map(() => 25), tacks: tk }); }
+  { const g = ring(254, 110, -1); S.push({ m: 2, g: 'b1', proc: 135, pos: 'PB (en angle)', nom: 'Bride 221-290 sur virole : 8 × 25', vis: M1, own: N('1.4'), cords: cords(g, A8, 25), L: A8.map(() => 25), tacks: [0, 90, 180, 270].map(a => g(a * deg)) }); }
+  /* 3. module 2 */
+  { const f = line(V(263, H - 110, 0), V(346, H - 110, 0), Y.clone().negate()), f2 = line(V(504, H - 110, 0), V(557, H - 110, 0), Y.clone().negate());
+    S.push({ m: 3, g: 'vc', proc: 141, pos: 'PA (à plat)', nom: 'Rainure du corps (de part et d\'autre du trou du prisme)', vis: NM('2.3'), own: N('2.3'), cords: [f, f2], L: [83, 53], tacks: [f(0.1), f(0.9), f2(0.1), f2(0.9)], hors: 'procédé non désigné sur le plan : 141 supposé' }); }
+  { const yb = H + Math.sqrt(110 * 110 - 30 * 30), f = line(V(302.5, yb, 30), V(302.5, 447, 30), X.clone().negate());
+    S.push({ m: 3, g: 'vp', proc: 141, pos: 'PA (à plat)', nom: 'Rainure du piquage', vis: NM('2.4'), own: N('2.4'), cords: [f], L: [447 - yb], tacks: [0.1, 0.5, 0.9].map(f), hors: 'procédé et place de la rainure non donnés sur le plan : 141, côté module 1' }); }
+  [1, -1].forEach((s, k) => { const f = line(V(425 + 80 * s, 10, 0), V(425 + 80 * s, H - 110, 0), V(s, 0, 0));
+    S.push({ m: 3, g: 'pj', proc: 141, pos: 'PA (à plat)', nom: `Prisme : joint ${k + 1} des deux U`, vis: NM('2.1'), own: N('2.1'), cords: [f], L: [H - 110 - 10], tacks: [0.1, 0.5, 0.9].map(f), hors: 'soudure non désignée sur le plan : 141 supposé' }); });
+  { const cs = [], tk = [];
+    [[V(0, 0, 1), X, 80, 80], [V(0, 0, -1), X.clone().negate(), 80, 80], [X, Z.clone().negate(), 80, 80], [X.clone().negate(), Z, 80, 80]].forEach(([o, s, r]) => { const n = o.clone().add(Y).normalize(), g = t => ({ p: V(425, 25, 0).addScaledVector(o, r).addScaledVector(s, t).addScaledVector(n, F), n: n.clone(), d: s.clone() });
+      [-40, 40].forEach(c => cs.push(cut(g, c, 20))); tk.push(g(-40)); });
+    S.push({ m: 3, g: 'pc', proc: 135, pos: 'PB (en angle)', nom: 'Prisme sur cadre : 8 × 20', vis: NM('2.1').concat(NM('2.2')), own: N('2.2'), cords: cs, L: cs.map(() => 20), tacks: tk }); }
+  { const cs = [], tk = [], yc = z => H - Math.sqrt(110 * 110 - z * z), cr = (y, z) => V(0, (y - H) / 110, z / 110);
+    [1, -1].forEach(s => { const g = t => { const p = V(425 + t, yc(80), 80 * s), n = V(0, 0, s).add(cr(p.y, p.z)).normalize(); return { p: p.addScaledVector(n, F), n, d: X.clone() }; }; [-40, 40].forEach(c => cs.push(cut(g, c, 20))); tk.push(g(0)); });
+    [1, -1].forEach(s => { const g = t => { const p = V(425 + 80 * s, yc(t), t), n = V(s, 0, 0).add(cr(p.y, p.z)).normalize(), q = V(425 + 80 * s, yc(t + 0.01), t + 0.01); return { p: p.addScaledVector(n, F), n, d: q.sub(V(425 + 80 * s, yc(t), t)).normalize() }; }; [-40, 40].forEach(c => cs.push(cut(g, c, 20))); tk.push(g(0)); });
+    S.push({ m: 3, g: 'pk', proc: 135, pos: 'PB (en angle)', nom: 'Prisme sur corps : 8 × 20', vis: NM('2.1').concat(NM('2.2'), NM('2.3')), own: N('2.1'), cords: cs, L: cs.map(() => 20), tacks: tk }); }
+  { const at = t => V(370 + 67.5 * Math.cos(t), H + Math.sqrt(110 * 110 - (30 + 67.5 * Math.sin(t)) ** 2), 30 + 67.5 * Math.sin(t));
+    const g = t => { const b = at(t), n = V(Math.cos(t), 0, Math.sin(t)).add(V(0, (b.y - H) / 110, b.z / 110)).normalize(), d = at(t + 1e-3).sub(at(t - 1e-3)).normalize(); return { p: b.addScaledVector(n, F), n, d }; };
+    S.push({ m: 3, g: 'pq', proc: 135, pos: 'PB (en angle)', nom: 'Piquage sur corps : 6 × 25', vis: NM('2.1').concat(NM('2.2'), NM('2.3'), NM('2.4')), own: N('2.4'), cords: cords(g, A6, 25), L: A6.map(() => 25), tacks: [0, 90, 180, 270].map(a => g(a * deg)) }); }
+  /* brides du corps : torche plus dressée (le prisme et le piquage sont déjà en place) ; cordons hors du dessus et du dessous */
+  { const ga = ring(266, 110, 1, 2), gb = ring(554, 110, -1, 2), AB = [45, 90, 135, 225, 270, 315];
+    S.push({ m: 3, g: 'b2', proc: 135, pos: 'PB (en angle)', nom: 'Brides 221-290 sur corps : 2 × 6 × 25', vis: M2.filter(n => n !== N('2.5')), own: N('2.6'), cords: cords(ga, AB, 25).concat(cords(gb, AB, 25)), L: AB.concat(AB).map(() => 25), tacks: [90, 270].map(a => ga(a * deg)).concat([90, 270].map(a => gb(a * deg))) }); }
+  { const g = t => { const r = V(Math.cos(t), 0, Math.sin(t)), n = r.clone().multiplyScalar(3).addScaledVector(Y, -1).normalize(); return { p: V(370, 444, 30).addScaledVector(r, 67.5).addScaledVector(n, F), n, d: V(-Math.sin(t), 0, Math.cos(t)) }; };
+    S.push({ m: 3, g: 'b3', proc: 135, pos: 'PB (en angle)', nom: 'Bride 136-180 sur piquage : 6 × 25', vis: M2, own: N('2.5'), cords: cords(g, A6, 25), L: A6.map(() => 25), tacks: [0, 90, 180, 270].map(a => g(a * deg)) }); }
+  /* 4. module 3 */
+  { const f = line(V(563, H, 110), V(620, H, 110), Z), f2 = line(V(745, H, 75), V(802, H, 75), Z), nc = V(35 / 125, 0, 1).normalize(), f3 = line(V(620, H, 110), V(745, H, 75), nc);
+    S.push({ m: 4, g: 'v3', proc: 141, pos: 'PA (à plat)', nom: 'Rainures des viroles et du réducteur', vis: NM('3.2').concat(NM('3.3'), NM('3.4')), own: N('3.3'), cords: [f, f3, f2], L: [57, Math.hypot(125, 35), 57], tacks: [f(0.5), f3(0.5), f2(0.5)], hors: 'procédé de la génératrice du réducteur non écrit (« I 3 ») : 141 supposé' }); }
+  { const ga = ring(620, 110, 0), gb = ring(745, 75, 0);
+    S.push({ m: 4, g: 'vr', proc: 141, pos: 'PA (à plat)', nom: 'Viroles sur réducteur : 2 × 6 × 25', vis: NM('3.2').concat(NM('3.3'), NM('3.4')), own: N('3.3'), cords: cords(ga, A6, 25).concat(cords(gb, A6, 25)), L: A6.concat(A6).map(() => 25), tacks: [0, 120, 240].map(a => ga(a * deg)).concat([0, 120, 240].map(a => gb(a * deg))) }); }
+  { const ga = ring(566, 110, 1), gb = ring(799, 75, -1);
+    S.push({ m: 4, g: 'b4', proc: 135, pos: 'PB (en angle)', nom: 'Brides du module 3 : 2 × 6 × 25', vis: M3, own: N('3.1'), cords: cords(ga, A6, 25).concat(cords(gb, A6, 25)), L: A6.concat(A6).map(() => 25), tacks: [0, 180].map(a => ga(a * deg)).concat([0, 180].map(a => gb(a * deg))) }); }
+  /* 5. module 4 : coude R 250, ½ + 1 + ½ éléments (aucune soudure désignée : supposé) */
+  { const c45 = Math.SQRT1_2, P0 = V(808, H, 0), P1 = V(908.5533905932738, H, 0), d1 = V(c45, -c45, 0), P2 = P1.clone().addScaledVector(d1, 207.10678118654752), P3 = V(1055, 6, 0), R = 75, hs = '141 supposé (aucune soudure désignée sur le plan du module 4)';
+    const fr = [line(P0.clone().addScaledVector(Z, R), P1.clone().addScaledVector(Z, R), Z), line(P1.clone().addScaledVector(Z, R), P2.clone().addScaledVector(Z, R), Z), line(P2.clone().addScaledVector(Z, R), P3.clone().addScaledVector(Z, R), Z)];
+    S.push({ m: 5, g: 'v4', proc: 141, pos: 'PA (à plat)', nom: 'Rainures des trois éléments du coude', vis: M4.filter(n => !NM('4.4').includes(n)), own: N('4.2'), cords: fr, L: [100.55, 207.11, 103.55], tacks: fr.map(f => f(0.5)), hors: hs });
+    const joint = (P, da, db) => { const nj = da.clone().add(db).normalize(), w = V(-nj.y, nj.x, 0).normalize(), k = 1 / Math.cos(22.5 * deg);
+      return t => { const q = w.clone().multiplyScalar(R * k * Math.cos(t)).addScaledVector(Z, R * Math.sin(t)), n = w.clone().multiplyScalar(Math.cos(t)).addScaledVector(Z, Math.sin(t)).normalize(), q2 = w.clone().multiplyScalar(R * k * Math.cos(t + 1e-3)).addScaledVector(Z, R * Math.sin(t + 1e-3));
+        return { p: P.clone().add(q).addScaledVector(n, F), n, d: q2.sub(q).normalize() }; }; };
+    const ja = joint(P1, X, d1), jb = joint(P2, d1, V(0, -1, 0));
+    S.push({ m: 5, g: 'cj', proc: 141, pos: 'PA (à plat)', nom: 'Joints du coude : 2 × 6 × 25', vis: M4.filter(n => !NM('4.4').includes(n)), own: N('4.2'), cords: cords(ja, A6, 25).concat(cords(jb, A6, 25)), L: A6.concat(A6).map(() => 25), tacks: [0, 120, 240].map(a => ja(a * deg)).concat([0, 120, 240].map(a => jb(a * deg))), hors: hs });
+    const ga = ring(811, 75, 1), gb = t => { const r = V(Math.cos(t), 0, Math.sin(t)), n = r.clone().add(Y).normalize(); return { p: V(1055, 6, 0).addScaledVector(r, 75).addScaledVector(n, F), n, d: V(-Math.sin(t), 0, Math.cos(t)) }; };
+    S.push({ m: 5, g: 'b5', proc: 135, pos: 'PB (en angle)', nom: 'Brides 151-200 du coude : 2 × 6 × 25', vis: M4, own: N('4.4'), cords: cords(ga, A6, 25).concat(cords(gb, A6, 25)), L: A6.concat(A6).map(() => 25), tacks: [0, 180].map(a => ga(a * deg)).concat([0, 180].map(a => gb(a * deg))), hors: '135 supposé (aucune soudure désignée sur le plan du module 4)' }); }
+  return S;
+}
+W526.tc = { seams: seams568tc, center: [578, 225, 0], nom: 'Conduit en 4 modules',
+  ph: { 1: 'Cadres : 8 cornières d\'onglet', 2: 'Module 1 : trémie', 3: 'Module 2 : corps, prisme, piquage', 4: 'Module 3 : réduction', 5: 'Module 4 : coude' },
+  pose5: 'Les trois éléments du coude sont ajustés et pointés sur le marbre (angle de 90° et cote 250 contrôlés), les brides en dernier ; puis chaque soudure est faite.',
+  fin: ['Conduit soudé', 'Les 4 modules sont soudés. Nettoyage, contrôle visuel des cordons, cotes 1 055, 685, 630 et 450 après boulonnage, puis fiche de conformité.'] };
+/* ---------- film ---------- */
+window.FILM526.tc = { nom: 'Conduit en 4 modules', dur: { pl15: 18, pl6: 12, sc: 14, pr: 16, pp: 12, ro: 12, ro2: 9, ro3: 9, ro4: 10, rc: 14, so: 28 },
+  res: { pl15: 'Les 13 flancs de 1,5 mm : prise d\'origine sur la tôle (coins A et B), buse conseillée par l\'abaque, puis découpe (accélérée).',
+    pl6: 'Les 8 brides de 6 mm, trous compris (accéléré).',
+    sc: 'Les 8 cornières des deux cadres, coupées d\'onglet à 45° ; la barre est tournée d\'un demi-tour entre deux pièces (accéléré).',
+    pr: 'Les premiers plis : la tôle est tournée pour chaque ligne ; les 16 plis se font ainsi, de l\'extérieur vers l\'intérieur.',
+    pp: 'Deux plis à 90° contre la butée : un U du prisme.',
+    ro: 'Corps Ø 220 : croquage des deux bouts, passes entières, sortie de la virole (accéléré).',
+    ro2: 'Même méthode pour les viroles Ø 220 × 57.', ro3: 'Le piquage Ø 135.', ro4: 'Un élément du coude Ø 150.',
+    rc: 'Le réducteur conique : cornière sur le rouleau arrière, passes alternées (accéléré).',
+    so: 'Montré : un angle de cadre, un joint des demi-trémies, la trémie sur son cadre, le piquage sur le corps, le prisme sur le corps, un joint du coude et une bride ; chaque cordon est soudé à plat.' },
+  fin: ['Conduit terminé', 'Quatre modules soudés puis boulonnés par leurs brides, contrôle des cotes 1 055, 685, 630 et 450, du parallélisme et de la perpendicularité, puis fiche de conformité.', 'Le montage pas à pas est dans la maquette 3D, plus bas dans la page.'],
+  so: V => { const E = V.PL.E, S = V.S, gi = g => S.findIndex(s => s.g === g), ev = (type, si, n) => E.filter(x => x.type === type && x.si === si)[n || 0], fin = E[E.length - 1];
+    return [['c2', 0], ['tj', 0], ['tc', 0], ['pq', 0], ['pk', 0], ['cj', 0], ['b5', 0]].map(([g], i) => { const si = gi(g); return [ev(i ? 'appr' : 'tmove', si).t0, ev('lift', si).t1, i ? 1.1 : 1.4]; }).sort((a, b) => a[0] - b[0]).concat([[fin.t0, fin.t1, 1]]); } };
+{ const g0 = GAM517.rt; GAM517.rt = function () { const L = g0.apply(this, arguments), s = L.find(x => x.k === 'pr'); if (s && s.txt.indexOf('20 mm au-delà') < 0) s.txt = s.txt.replace('Point d\'arrêt', 'Le coin est placé à 20 mm au-delà du bout du poinçon. Point d\'arrêt'); return L; }; }
+window.V568 = { TR568, job568c, job568t, job568p, seq568, seams568tc };
+
+CHG94.unshift([V568N, '11/12/2026', 'Conduit en 4 modules : fabrication pas à pas sur les machines 3D, soudage et film', [
+  ['Page de la pièce « Conduit en 4 modules » : bloc « La fabrication pas à pas » ; plasma (1,5 et 6 mm), débit des 8 cornières des cadres à la scie, croquage des demi-trémies (16 plis) et pliage des U du prisme à la presse, roulage du corps, des viroles, du piquage, du coude et du réducteur conique, soudage des 4 modules (pointage puis cordons, soudé à plat), assemblage.', 'Pièces d\'alternance › Première › Conduit en 4 modules › « La fabrication pas à pas »', ['parcours']],
+  ['Bouton « Film de la fabrication » du conduit : les étapes à la suite sur les vraies machines 3D.', 'Pièces d\'alternance › Première › Conduit en 4 modules › La fabrication pas à pas › Film de la fabrication', ['parcours']],
+  ['À valider : soudures supposées (module 4, angles du cadre de trémie, joints du prisme, rainures du corps et du piquage) ; demi-trémies à 16 plis (le plan en donne 10) ; épaisseur des cornières (2,5).', null, null]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), add = (ok, lib, det) => (Array.isArray(R) ? R : R.res || []).push({ grp: 'Version 568', ok: !!ok, lib, det: det || '' });
+  try {
+    /* le contrôle V527 lisait « XE521 + 0.008 » dans la page : repris avec le recul réglable (J.bx, 8 mm par défaut) */
+    const RL = Array.isArray(R) ? R : R.res || [], i527 = RL.findIndex(x => x.grp === 'Version 527' && /coin à 8 mm au-delà/.test(x.lib)); if (i527 >= 0) RL.splice(i527, 1);
+    const p521 = typeof G516.p521 === 'string' && G516.p521 !== 'wait' ? G516.p521 : null;
+    add(p521 !== null && /const hf = J\.half && S2\.s === J\.half;/.test(p521) && /XE521 \+ \(J\.bx \|\| 0\.008\)/.test(p521) && /function frame\(t\)\{/.test(p521), 'Page de la presse : demi-tour à plat entre les deux moitiés, coin à 8 mm au-delà du bout de l\'outil (réglable par pièce)', p521 === null ? 'vérification en cours : relancer l\'audit dans quelques secondes' : '');
+    const T0 = job568t(); add(T0.half === 8 && T0.order.join() === '1,2,3,4,5,6,7,8,16,15,14,13,12,11,10,9', 'Presse : demi-trémie croquée de 1 à 8, demi-tour à plat, puis de 16 à 9 (méthode V527)');
+    const L = GAM517.tc(), tasks = pie418('tc').parts.flatMap(x => x.k).map(k => k.id);
+    add(L.every(s => tasks.includes(s.task)) && L.filter(s => s.src).length === 10 && L.find(s => s.k === 'so').w523 === 'tc' && L[L.length - 1].p3d, 'Gamme du conduit : 10 étapes jouées sur les machines, soudage et assemblage, chacune reliée à une tâche d\'atelier', L.map(s => s.k).join(' '));
+    const S = shs514('tc'), tm = PCS514.tc().filter(p => p.rep === '1.3'), T = job568t();
+    add(T.dv.length === 16 && tm.length === 2 && Math.abs(bb513(tm[0].o)[2] - bb513(demi514(TR568, 15).o)[2]) < 1e-6 && window.FIG517.tc15.shapes.length === S[0].parts.length && window.FIG517.tc6.shapes.length === 8, 'Demi-trémies à 16 plis : même flanc au plasma et à la presse ; tôles 1,5 et 6 mm jouées', `${T.dv.length} plis ; ${S.map(s => s.parts.length).join(' + ')} pièces`);
+    const F = fold521(T), n = T.dv.length, Lx = T.L, d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), d2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+    const e1 = Math.abs(d2(F.b0, F.b11) - d3(Lx[0][1], Lx[n + 1][1])), e2 = Math.abs(d2(F.t0, F.t11) - d3(Lx[0][0], Lx[n + 1][0]));
+    add(e1 < 0.05 && e2 < 0.05 && T.order.every(k => Math.abs(T.dv[k - 1] - T.dv[T.pairs[k] - 1]) < 1e-9), 'Presse : demi-trémie pliée ligne par ligne = forme 3D de l\'appli, même déviation par paire', `écarts ${e1.toFixed(3)} / ${e2.toFixed(3)} mm`);
+    const P = job568p(), w = bb513(PCS514.tc().find(p => p.rep === '2.1').o); add(Math.abs(P.Lt - (w[2] - w[0])) < 0.01 && P.order.length === 2 && P.back === 'lo' && P.v === 12, 'Presse : U du prisme du programme plasma (314 de flanc) plié au vé de 12 aux butées de l\'outil Séquence', `${fr568(P.Lt)} mm ; X ${P.X.join(' / ')}`);
+    const J = job568c(), c = J.bars[0].c; add(c.map(x => x.tip).join() === '270,270,270,270,210,210,210,210' && c.slice(1).every(x => Math.abs(x.gain - 25) < 1e-6) && J.bars[0].rest > 0, 'Scie : 8 cornières 25 × 25 d\'onglet tête-bêche (cadres □ 270 et □ 210)', `reste ${J.bars[0].rest} mm`);
+    const SS = seams568tc(), procs = SS.map(s => s.proc), nb = SS.reduce((a, s) => a + s.cords.length, 0);
+    add(SS.length === 23 && SS.filter(s => /^b\d/.test(s.g)).every(s => s.proc === 135) && nb >= 120, 'Soudage du conduit : 23 soudures, brides en 135', `${SS.length} soudures, ${nb} cordons`);
+    const byM = [2, 3, 4, 5].map(m => SS.filter(s => s.m === m)), last = byM.every(a => /^b/.test(a[a.length - 1].g));
+    add(last, 'Brides soudées en dernier dans chaque module', byM.map(a => a[a.length - 1].g).join(' '));
+    const cl = clearW526('tc'); add(cl && !cl.length, 'Torche : son axe (150 mm) ne traverse pas la pièce, à chaque pointage et sur chaque cordon', cl ? cl.slice(0, 3).join(' ; ') : 'maquette absente');
+    const fl = flatW526('tc'); add(fl.w <= 20, 'Soudage à plat (PA / PB) : sur chaque cordon, la normale du joint reste à moins de 20° de la verticale', `${fl.w.toFixed(1)}° (${fl.g})`);
+    const Fm = film524('tc'); add(Fm.S.length === 11 && Fm.T >= 120 && Fm.T <= 240 && film524('rt').S.length === 7 && film524('rb').S.length === 9, 'Film du conduit : 11 étapes dans l\'ordre de la gamme ; films du Réducteur et du Raccordement inchangés', `${Math.round(Fm.T)} s`);
+    add(window.FIG521.tct.bx === 0.02 && window.FIG521.rtt.bx === 0.02 && !window.FIG521.rbt.bx, 'Presse : coin de l\'éventail à 20 mm au-delà du bout du poinçon pour la demi-trémie du conduit et la demi-transformation du raccordement (0 contact au contrôle de collision)');
+    if (!G516.p568) { G516.p568 = 'wait'; fetch('machines/presse/machine.html', { cache: 'no-store' }).then(r => r.text()).then(x => { G516.p568 = x; }).catch(() => { G516.p568 = ''; }); }
+    add(typeof G516.p568 === 'string' && G516.p568 !== 'wait' && /XE521 \+ \(J\.bx \|\| 0\.008\)/.test(G516.p568), 'Page de la presse : recul du coin réglable par pièce (J.bx)', G516.p568 === 'wait' ? 'vérification en cours : relancer l\'audit dans quelques secondes' : '');
+    const h = blk517(pie418('tc')); add(/data-f524="tc"/.test(h) && /data-g517="tc\|so"/.test(h), 'Bloc « La fabrication pas à pas » du conduit : onglet Soudage et bouton du film');
+  } catch (e) { add(false, 'Contrôles V568', String(e)); }
+  return R;
+});
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
