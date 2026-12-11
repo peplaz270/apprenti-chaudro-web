@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V572';
+const APP_VER = 'V573';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -51938,6 +51938,37 @@ AUDIT_ETAPES.push(au => function () {
     const G = Array.isArray(G516.p572) ? G516.p572 : null;
     add(G && /lastX572/.test(G[0]) && /cmd = cmd572;/.test(G[1]) && /function ride572\(/.test(G[1]) && /c\.gap < 1e-6 && !c\.nb/.test(G[1]) && /\['cy4', 36\.6, 39\.1,/.test(G[1]), 'Pages machines : butée qui recule au pliage ; virole : rouleau fixe, sortie par-dessus le rouleau arrière, 4 cycles aller-retour', G ? '' : 'vérification en cours : relancer l\'audit dans quelques secondes');
   } catch (e) { add(false, 'Contrôles V572', String(e)); }
+  return R;
+});
+
+/* ===== V573 : rouleuse, rouleau arrière monté peu à peu et croquage B corrigé (11/12/2026) =====
+   Pep : « bug d'affichage sur croquage b. tu n'as pas compris le cycle que je t'ai expliqué, il faut que tu montes progressivement le rouleau
+   après chaque cycle pour que le dernier cycle ferme parfaitement le cylindre » (scripts/edit573_rouleuse.py, mode #fig518) :
+   croquage des deux bouts et 1er cycle à une première hauteur (60 % de la courbure finale) ; au début de chaque cycle suivant, le rouleau
+   arrière monte un peu (70, 80, 90 %), le 5e cycle ferme la virole (joint de 3 mm) ; chaque cycle s'arrête quand le bout B arrive au rouleau
+   arrière. Croquage B : la tôle poussée ou tirée par l'arrière glisse sur le rouleau arrière (levée 26 mm et bascule 6° au plus, trajet
+   calculé d'un seul tenant) au lieu de sauter de 9 cm ; le bout B prend peu à peu la forme du croquage. 8 viroles : 0 contact. */
+const V573N = 'V573';
+const RO573 = 'Croquage des deux bouts par l\'arrière : le rouleau arrière est monté à une première hauteur au croquage du bout A et n\'en bouge plus pendant le croquage du bout B et le 1er cycle ; l\'épaisseur est réglée une seule fois. Entre les deux croquages, on recule à la manivelle puis on tire la tôle par-dessus le rouleau arrière. Ensuite un cycle complet à la hauteur du croquage, puis 4 cycles en alternant le sens de la manivelle, en montant un peu le rouleau arrière au début de chaque cycle : le dernier cycle ferme parfaitement la virole ; on desserre seulement pour sortir la virole par le palier ouvert.';
+const fix573 = s => s.split(RO572.replace(/\.$/, '')).join(RO573.replace(/\.$/, ''))
+  .replace(/un cycle complet à la hauteur du croquage \(la virole se ferme\), puis 4 cycles en alternant le sens de la manivelle, épaisseur réglée une seule fois/g,
+    'un cycle complet à la hauteur du croquage, puis 4 cycles en alternant le sens de la manivelle et en montant un peu le rouleau arrière à chaque cycle (le dernier ferme la virole), épaisseur réglée une seule fois');
+['tc', 'rb', 'rt'].forEach(id => { const g0 = GAM517[id]; if (!g0) return; GAM517[id] = function () { const L = g0.apply(this, arguments);
+  L.forEach(s => { if (s.src && /fig518/.test(s.src)) s.txt = fix573(s.txt); }); return L; }; });
+try { ['tc', 'rt'].forEach(id => { const R = FILM526[id] && FILM526[id].res; if (R) Object.keys(R).forEach(k => { if (/^ro/.test(k)) R[k] = R[k].replace(/un cycle complet puis 4 cycles aller-retour/g, 'un cycle complet puis 4 cycles aller-retour, rouleau monté un peu à chaque cycle'); }); }); } catch (e) { }
+window.V573 = { fix573 };
+CHG94.unshift(['V573', '11/12/2026', 'Rouleuse : rouleau monté un peu à chaque cycle, croquage du bout B corrigé', [
+  ['Viroles : croquage et 1er cycle à une première hauteur du rouleau arrière, puis le rouleau monte un peu au début de chaque cycle ; le dernier cycle ferme la virole.', 'Pièces d\'alternance › Conduit en 4 modules › La fabrication pas à pas › Rouleuse', null],
+  ['Croquage du bout B : la tôle glisse par-dessus le rouleau arrière sans sauter, le bout prend la forme du croquage en arrivant au pincement.', 'Pièces d\'alternance › Conduit en 4 modules › La fabrication pas à pas › Rouleuse', null]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 573', ok: !!ok, lib, det: det || '' });
+  try {
+    const T = ['tc', 'rb', 'rt'].flatMap(id => GAM517[id]().filter(s => s.src && /fig518/.test(s.src)).map(s => s.txt));
+    add(T.length >= 7 && T.every(x => !/ne bouge plus jusqu|la virole se ferme\)/.test(x)) && T.filter(x => /Croquage des deux bouts/.test(x)).every(x => /montant un peu le rouleau arrière/.test(x)), 'Gammes : viroles, rouleau arrière monté un peu à chaque cycle', `${T.length} viroles`);
+    if (!G516.p573) { G516.p573 = 'wait'; fetch('machines/rouleuse/machine.html', { cache: 'no-store' }).then(r => r.text()).then(x => { G516.p573 = x; }).catch(() => { G516.p573 = ''; }); }
+    const G = typeof G516.p573 === 'string' && G516.p573 !== 'wait' ? G516.p573 : null;
+    add(G && /const FR573 = \[0\.6, 0\.7, 0\.8, 0\.9, 1\]/.test(G) && /function rtCy573\(/.test(G) && /function path573\(/.test(G) && /c\.pv = E\(u\/0\.85\)/.test(G), 'Page de la rouleuse : rouleau monté à chaque cycle, croquage B sans saut', G ? '' : 'vérification en cours : relancer l\'audit dans quelques secondes');
+  } catch (e) { add(false, 'Contrôles V573', String(e)); }
   return R;
 });
 

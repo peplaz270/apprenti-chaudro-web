@@ -377,6 +377,7 @@ function shapeOf(kap, up){
 }
 let sheetKey = '';
 function setSheet(kap, up, ver){
+  if(ONE571 && ST.s && ST.s.pv > 0){ kap = pv573(ST.s); ver = 'pv' + ST.s.pv.toFixed(4); }
   SHEET.position.x = -WV/2;
   const key = ver + ':' + up.toFixed(5); if(key === sheetKey) return; sheetKey = key;
   const P = shapeOf(kap, up), A = P.map(p => [p[0] + p[2]*E/2, p[1] + p[3]*E/2]), B = P.map(p => [p[0] - p[2]*E/2, p[1] - p[3]*E/2]), v = [];
@@ -505,18 +506,18 @@ if(ONE571){
   PH.splice(0, PH.length, ['mv3', 48, 49, ''],
     ['app', 0, 2.2, '1. Croquage par l\'arrière : présenter la tôle derrière la machine, bout A entre les rouleaux supérieur et inférieur, juste devant le pincement.'],
     ['pin', 2.2, 3.2, '2. Pincer : régler l\'épaisseur de la tôle avec le rouleau inférieur, une seule fois pour toute la virole.'],
-    ['cr1', 3.2, 5.2, '3. Croquer le bout A : monter le rouleau arrière avec les deux volants, de la même valeur à gauche et à droite. Il ne bougera plus jusqu\'à la fin.'],
+    ['cr1', 3.2, 5.2, '3. Croquer le bout A : monter le rouleau arrière avec les deux volants, de la même valeur à gauche et à droite, à une première hauteur. Il ne bougera plus pendant le croquage du bout B et le 1er cycle.'],
     ['so1', 5.2, 7.2, '4. Reculer à la manivelle jusqu\'à ce que le bout A sorte du pincement, puis tirer la tôle par l\'arrière : elle passe par-dessus le rouleau arrière, laissé à sa hauteur.'],
     ['mv1', 7.2, 11.7, '5. Retourner la tôle bout pour bout.'],
     ['ap2', 11.7, 14.2, '6. Pousser le bout B par l\'arrière, par-dessus le rouleau arrière, jusqu\'au pincement, puis l\'engager à la manivelle : il se croque en passant, à la même hauteur de rouleau.'],
     ['so2', 14.2, 16.2, '7. Reculer à la manivelle jusqu\'au pincement, puis ressortir la tôle par l\'arrière, par-dessus le rouleau arrière.'],
     ['mv2', 16.2, 21.2, '8. Faire le tour de la machine et présenter la tôle devant, bout A vers les rouleaux.'],
     ['ap3', 21.2, 22.6, '9. Engager le bout A par l\'avant.'],
-    ['ps1', 22.6, 29.1, '10. 1er cycle complet, rouleau arrière à la hauteur du croquage : rouler toute la tôle, la virole se ferme autour du rouleau supérieur.'],
-    ['cy1', 29.1, 31.6, '11. Cycle 2, manivelle dans l\'autre sens.'],
-    ['cy2', 31.6, 34.1, '12. Cycle 3, manivelle dans le premier sens.'],
-    ['cy3', 34.1, 36.6, '13. Cycle 4, dans l\'autre sens.'],
-    ['cy4', 36.6, 39.1, '14. Cycle 5, dans le premier sens : la virole est bien ronde (contrôle au gabarit).'],
+    ['ps1', 22.6, 29.1, '10. 1er cycle complet, rouleau arrière à la hauteur du croquage : rouler toute la tôle autour du rouleau supérieur, elle se cintre sans encore se fermer.'],
+    ['cy1', 29.1, 31.6, '11. Cycle 2, manivelle dans l\'autre sens : au début du cycle, monter un peu le rouleau arrière (même valeur aux deux volants).'],
+    ['cy2', 31.6, 34.1, '12. Cycle 3, manivelle dans le premier sens : monter encore un peu le rouleau arrière au début.'],
+    ['cy3', 34.1, 36.6, '13. Cycle 4, dans l\'autre sens : monter encore un peu au début.'],
+    ['cy4', 36.6, 39.1, '14. Cycle 5, dans le premier sens : dernière montée jusqu\'au rayon final au début du cycle, la virole se ferme parfaitement (contrôle au gabarit).'],
     ['lac', 39.1, 39.7, '15. Desserrer le rouleau inférieur pour libérer la virole.'],
     ['ouv', 39.7, 40.9, '16. Ouvrir le capot du palier (plaque noire).'],
     ['piv', 40.9, 42.5, '17. Tirer le rouleau supérieur vers soi : il pivote avec son palier et sort de l\'encoche du flasque.'],
@@ -526,7 +527,7 @@ if(ONE571){
   const cmd572 = t => {
     const c = {}, b = k => ph(k)[1], g0 = 0.004, K = k => kOf(k, t), I = k => inP(k, t), E = ease;
     c.gap = t < b('pin') ? g0 : t < b('cr1') ? lerp(g0, 0, K('pin')) : t < b('lac') ? 0 : t < b('fer') ? lerp(0, 0.003, K('lac')) : lerp(0.003, g0, K('fer'));
-    c.rt = t < b('cr1') ? T_REST : t < b('so1') ? lerp(T_REST, T_BEND, pas(K('cr1'))) : t < b('fer') ? T_BEND : lerp(T_BEND, T_REST, E(K('fer')));
+    c.rt = t < b('cr1') ? T_REST : t < b('so1') ? lerp(T_REST, TC573, pas(K('cr1'))) : t < b('cy1') ? TC573 : t < b('lac') ? rtCy573(t) : t < b('fer') ? T_BEND : lerp(T_BEND, T_REST, E(K('fer')));
     c.ex = 0; c.nb = false; c.crank = false;
     /* sortie : la manivelle ramène le bout au pincement, puis la tôle est tirée à la main par l'arrière (c.ex, m), soulevée juste assez pour passer
        par-dessus le rouleau arrière (ride572) ; c.nb : la tôle n'est plus pincée, rien ne se cintre */
@@ -536,15 +537,15 @@ if(ONE571){
     else if(t < b('so1')) up = 0.005;
     else if(t < b('mv1')) up = out('so1');
     else if(t < b('ap2')){ up = 0; c.nb = true; }
-    else if(t < b('so2')){ const u = K('ap2'); if(u < 0.85){ up = 0; c.ex = EX572*(1 - E(u/0.85)); c.nb = true; } else { up = lerp(0, 0.005, (u - 0.85)/0.15); c.crank = true; } }
+    else if(t < b('so2')){ const u = K('ap2'); if(u < 0.85){ up = 0; c.ex = EX572*(1 - E(u/0.85)); c.nb = true; c.pv = E(u/0.85); } else { up = lerp(0, 0.005, (u - 0.85)/0.15); c.crank = true; } }
     else if(t < b('mv2')) up = out('so2');
     else if(t < b('ap3')){ up = t < ph('mv2')[2] ? 0 : LD + 0.10; c.nb = t < ph('mv2')[2]; }
     else if(t < b('ps1')) up = lerp(LD + 0.10, LD - 0.01, E(K('ap3')));
     else if(t < b('cy1')){ up = lerp(LD - 0.01, 0, K('ps1')); c.crank = true; }
-    else if(t < b('cy2')){ up = lerp(0, LD - 0.01, K('cy1')); c.crank = true; }
-    else if(t < b('cy3')){ up = lerp(LD - 0.01, 0, K('cy2')); c.crank = true; }
-    else if(t < b('cy4')){ up = lerp(0, LD - 0.01, K('cy3')); c.crank = true; }
-    else if(t < b('lac')){ up = lerp(LD - 0.01, 0, K('cy4')); c.crank = true; }
+    else if(t < b('cy2')) up = cyc573(c, K('cy1'), 0, LE573(1));
+    else if(t < b('cy3')) up = cyc573(c, K('cy2'), LE573(1), 0);
+    else if(t < b('cy4')) up = cyc573(c, K('cy3'), 0, LE573(3));
+    else if(t < b('lac')) up = cyc573(c, K('cy4'), LE573(3), 0);
     else up = 0;
     c.up = up;
     c.mv = null; for(const k of ['mv1', 'mv2']) if(I(k)) c.mv = [k, K(k)];
@@ -559,23 +560,59 @@ if(ONE571){
 /* V572 (Pep : « à la manivelle ») : hors du pincement, la tôle croquée est tirée ou poussée à la main par-dessus le rouleau arrière resté en haut :
    on la soulève du plus petit h qui laisse 0,5 mm de jeu avec les trois rouleaux */
 const EX572 = 0.40, SR572 = Math.sign(rearAt(T_BEND)[0]) || -1;
-function lift572(ex, P, rt, gap){
-  const q = rearAt(rt), R = [[0, YU, RU], [0, YL - gap, RL], [q[0], q[1], RR]], m = ex < 0.003 ? E/2 - 0.00015 : E/2 + 0.0005, dz = SR572*ex;
-  const ok = h => { for(const p of P){ const z = p[0] + dz, y = p[1] + h; for(const r of R) if(Math.hypot(z - r[0], y - r[1]) < r[2] + m) return false; } return true; };
-  for(let k = 0; k <= 600; k++) if(ok(k*0.0005)) return k*0.0005;
-  return 0.3;
+/* V573 : rouleau arrière monté peu à peu : croquage et 1er cycle à 60 % de la courbure finale, puis 70, 80, 90 et 100 % (le dernier cycle ferme) */
+const FR573 = [0.6, 0.7, 0.8, 0.9, 1], TR573 = FR573.map(k => tFor(RV/k)), TC573 = TR573[0], UP573 = 0.15;
+function rtCy573(t){ const L = ['cy1', 'cy2', 'cy3', 'cy4']; for(let i = 0; i < 4; i++){ const p = ph(L[i]); if(t >= p[1] && t < p[2]) return lerp(TR573[i], TR573[i + 1], ease(kOf(L[i], t)/UP573)); } return T_BEND; }
+/* bout du cycle côté bout B : arrêté quand le bout B arrive au contact du rouleau arrière (le bout A de la virole encore ouverte ne revient pas sur le rouleau) */
+const LE573 = i => LD - aOf(rOf(TR573[i + 1]));
+function cyc573(c, u, a, b2){ if(u < UP573){ c.crank = false; return a; } c.crank = true; return lerp(a, b2, (u - UP573)/(1 - UP573)); }   /* montée du rouleau à l'arrêt, puis manivelle */
+/* V573 : sortie / entrée par l'arrière : pose {h, a} de la tôle (bout à dz derrière le pincement, levé de h, basculé de a autour du bout).
+   Le trajet entier est calculé une fois par phase (grille de 120 positions, 24 bascules de 0 à 69°, levée la plus petite pour chacune),
+   puis on garde le chemin le plus régulier (programmation dynamique) : pas de saut d'une position à l'autre. */
+const C573 = {};
+function ok573(P, e, h, a, rt, gap){
+  const q = rearAt(rt), R = [[0, YU, RU], [0, YL - gap, RL], [q[0], q[1], RR]], m = E/2 - 0.00015 + 0.00065*Math.min(1, e/0.03), dz = SR572*e, ca = Math.cos(a), sa = Math.sin(a);
+  for(const p of P){ const y0 = p[1] - YP, z = y0*sa + p[0]*ca + dz, y = YP + h + y0*ca - p[0]*sa; for(const r of R) if(Math.hypot(z - r[0], y - r[1]) < r[2] + m) return false; } return true;
+}
+function path573(key, shp, rt, gap){
+  if(C573[key]) return C573[key];
+  const N = 120, NA = 24, DA = 3*Math.PI/180, L = [];
+  for(let i = 0; i <= N; i++){ const e = EX572*i/N, P = shp(e).filter((p, j, A) => j % 2 === 0 || j === A.length - 1), cand = [];
+    for(let j = 0; j < NA; j++){ if((i === 0 || i === N) && j > 0) break; const a = -SR572*j*DA;
+      for(let k = 0; k <= 150; k++){ const h = k*0.001; if(ok573(P, e, h, a, rt, gap)){ cand.push([h, a]); break; } } }
+    if(!cand.length) cand.push([0.15, 0]); L.push(cand); }
+  const cost = L.map(c => c.map(() => 0)), from = L.map(c => c.map(() => 0));
+  cost[0] = L[0].map(([h, a]) => (h/0.004)**2 + (a/DA)**2);
+  for(let i = 1; i <= N; i++) L[i].forEach(([h, a], j) => { let best = 1e18, bj = 0;
+    L[i - 1].forEach(([h1, a1], k) => { const c = cost[i - 1][k] + ((h - h1)/0.002)**2 + ((a - a1)/DA)**2*4; if(c < best){ best = c; bj = k; } });
+    cost[i][j] = best + 0.02*(h/0.004 + Math.abs(a)/DA); from[i][j] = bj; });
+  const H = new Array(N + 1), A = new Array(N + 1); let j = 0;
+  for(let i = N; i >= 0; i--){ H[i] = L[i][j][0]; A[i] = L[i][j][1]; j = from[i][j]; }
+  return C573[key] = {N, H, A};
+}
+function lift572(ex, P, rt, gap, key, shp){
+  const G = path573(key, shp || (() => P), rt, gap), x = Math.min(G.N, Math.max(0, ex/EX572*G.N)), i = Math.min(G.N - 1, Math.floor(x)), f = x - i;
+  return {h: G.H[i] + (G.H[i + 1] - G.H[i])*f, a: G.A[i] + (G.A[i + 1] - G.A[i])*f};
+}
+const KEY573 = t => t < ph('mv1')[1] ? 'so1' : t < ph('so2')[1] ? 'ap2' : 'so2';
+const SHP573 = t => KEY573(t) === 'ap2' ? (e => shapeOf(pv573({pv: Math.max(1e-6, 1 - e/EX572), rt: TC573}), 0)) : (() => shapeOf(SIM.kap, SIM.up));
+function pv573(c){   /* courbure du croquage (rouleau à la hauteur c.rt) prise peu à peu par le bout poussé : c.pv de 0 à 1 */
+  const K0 = SIM.kap; if(!c || !(c.pv > 0)) return K0; const Rr = rOf(c.rt); if(!isFinite(Rr)) return K0;
+  const ks = c.pv/Rr, a = aOf(Rr), K1 = Float64Array.from(K0);
+  for(let i = 0; i <= NN; i++){ const s = i*DU - SIM.up; if(s >= -1e-9 && s <= a + 1.5*DU && K1[i] < ks) K1[i] = ks; } return K1;
 }
 let INIT572 = false;
 function init572(){   /* points de passage des manutentions : tôle déjà tirée de 0,40 m et soulevée */
-  INIT572 = true; const h = tt => { simTo(tt); return lift572(EX572, shapeOf(SIM.kap, SIM.up), T_BEND, 0); };
+  INIT572 = true; const h = tt => { simTo(tt); return lift572(EX572, null, TC573, 0, KEY573(tt), SHP573(tt)).h; };
   const H1 = h(ph('mv1')[1] - 0.01), HB = h(ph('mv1')[2] + 0.01), H2 = h(ph('mv2')[1] - 0.01), z = SR572*EX572; simReset();
   MV.mv1.p0 = [H1, z]; MV.mv1.way = [['a', Math.max(0.45, H1 + 0.05), -0.55], ['b', Math.max(0.45, HB + 0.05), -0.55], ['b', HB, z]]; MV.mv1.rot = 2;
   MV.mv2.p0 = [H2, z]; MV.mv2.rot = 3; MV.mv2.way = [['a', Math.max(0.25, H2 + 0.05), z], ['a', Math.max(0.25, H2 + 0.05), z, 1.45], ['b', 0.25, 0.35, 1.45], ['b', 0.25, 0.35], ['b', 0, 0.35], ['b', 0, 0]];
 }
-function ride572(){
+function ride572(t){
   const c = ST.s; if(!ONE571 || !c || !c.ride || c.mv) return 0;
-  const h = lift572(c.ex, shapeOf(SIM.kap, SIM.up), c.rt, c.gap);
-  SHG.matrix.makeTranslation(0, h, SR572*c.ex); window.__ride572 = h; return h;
+  const L = lift572(c.ex, null, c.rt, c.gap, KEY573(t), SHP573(t));
+  SHG.matrix.makeTranslation(0, YP + L.h, SR572*c.ex).multiply(new THREE.Matrix4().makeRotationX(L.a)).multiply(new THREE.Matrix4().makeTranslation(0, -YP, 0));
+  window.__ride572 = L.h; window.__tilt573 = L.a; return L.h;
 }
 const ST = {t:0, play:false};
 function apply(t){
@@ -598,7 +635,7 @@ function apply(t){
   SHEET.visible = c.vis;
   if(c.vis){ const pk = c.mv ? mvPick(c.mv[0], c.mv[1]) : null; setSheet(pk ? pk.kap : S.kap, pk ? pk.up : S.up, pk ? pk.key : S.ver); }
   const p = PH.find(x => t >= x[1] && t < x[2]) || PH[PH.length - 1];
-  document.getElementById('ph').textContent = t <= 0 ? 'Tôle d\'acier 2 × 800 mm, longueur développée 936 mm (fibre moyenne Ø 298). Croquage des deux bouts par l\'arrière, puis ' + (ONE571 ? 'un cycle complet à la hauteur du croquage et 4 cycles aller-retour.' : 'deux passes entières.') : p[3];
+  document.getElementById('ph').textContent = t <= 0 ? 'Tôle d\'acier 2 × 800 mm, longueur développée 936 mm (fibre moyenne Ø 298). Croquage des deux bouts par l\'arrière, puis ' + (ONE571 ? 'un cycle complet à la hauteur du croquage puis 4 cycles aller-retour, le rouleau arrière monté un peu avant chaque cycle.' : 'deux passes entières.') : p[3];
   document.getElementById('r-t').value = t;
 }
 const vals = document.getElementById('vals');
@@ -753,7 +790,7 @@ function cwSheet(){
   const s = ST.s; if(!s) return null;
   if(s.cone) return coneSec(CW.x);
   if(!s.vis) return null;
-  const pk = s.mv ? mvPick(s.mv[0], s.mv[1]) : null, kap = pk ? pk.kap : SIM.kap, up = pk ? pk.up : SIM.up;
+  const pk = s.mv ? mvPick(s.mv[0], s.mv[1]) : null, kap = pk ? pk.kap : (ONE571 && s.pv > 0 ? pv573(s) : SIM.kap), up = pk ? pk.up : SIM.up;
   const P = shapeOf(kap, up), Mw = SHG.matrixWorld;
   return P.map((p, i) => ({w:new THREE.Vector3(CW.x, p[1], p[0]).applyMatrix4(Mw), n:new THREE.Vector3(0, p[3], p[2]).transformDirection(Mw), k:kap[Math.min(i, kap.length - 1)]}));
 }
@@ -1153,7 +1190,7 @@ function applyCone(t){
 apply = function(t){
   if(MODE396 === 'c') return applyCone(t);
   KG3.visible = false; KFEN.visible = false; KCT.visible = false; KMAL.visible = false; RRe.g.quaternion.identity();
-  if(ONE571){ if(!INIT572) init572(); const r = applyV396(W571(t)); ride572(); ST.t = t; document.getElementById('r-t').value = t; return r; }   /* V571 */
+  if(ONE571){ if(!INIT572) init572(); const r = applyV396(W571(t)); ride572(t); ST.t = t; document.getElementById('r-t').value = t; return r; }   /* V571 */
   return applyV396(t);
 };
 const playLblV396 = playLbl;
@@ -1213,7 +1250,7 @@ function col(dt = 0.05){
   const obs = []; root.traverse(o => { if(o.isMesh && !o.userData.demo && !o.userData.barrel && o.geometry.attributes.position) obs.push(o); });
   for(let t = 0; t <= TT + 1e-9; t += dt){
     apply(t); root.updateMatrixWorld(true); const s = ST.s; if(!s.vis) continue;
-    const pk = s.mv ? mvPick(s.mv[0], s.mv[1]) : null, kap = pk ? pk.kap : SIM.kap, up = pk ? pk.up : SIM.up;
+    const pk = s.mv ? mvPick(s.mv[0], s.mv[1]) : null, kap = pk ? pk.kap : (ONE571 && s.pv > 0 ? pv573(s) : SIM.kap), up = pk ? pk.up : SIM.up;
     const P0 = shapeOf(kap, up), xs = []; for(let i = 0; i <= 8; i++) xs.push(-WV/2 + WV*i/8);
     const Mw = SHG.matrixWorld, W = x => P0.map(p => new THREE.Vector3(x, p[1], p[0]).applyMatrix4(Mw));
     const C0 = W(0);
