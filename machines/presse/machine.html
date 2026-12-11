@@ -746,9 +746,9 @@ html.fig521 #stage canvas{width:100%!important;height:100%!important;display:blo
     /* V525 : J.bout : croquage en bout de poinçon. Les lignes d'un éventail partent du même coin (BB) : la partie déjà croquée dépasse le bout
        de la ligne de ce côté et passerait dans le poinçon, continu sur toute la presse. L'éventail est tourné vers l'arrière (creux du col de cygne) et son coin placé au bout de l'outil, 4 mm au-delà : la
        partie formée dépasse dans le vide. */
-    let sx = 0; if(J.bout){ const fk = k <= n/2 ? k - 1 : k, c = FAC[fk].pts.reduce((s, p) => s.add(p.clone()), new THREE.Vector3()).multiplyScalar(1/FAC[fk].pts.length).applyMatrix4(T[fk]).sub(mid);
+    let sx = 0; if(J.bout || J.fan){ const fk = k <= n/2 ? k - 1 : k, c = FAC[fk].pts.reduce((s, p) => s.add(p.clone()), new THREE.Vector3()).multiplyScalar(1/FAC[fk].pts.length).applyMatrix4(T[fk]).sub(mid);
       if(c.dot(z) > 0){ x.negate(); z.negate(); }   /* éventail vers l'arrière, côté du col de cygne du poinçon */
-      const xa = A.clone().sub(mid).dot(x); sx = Math.sign(xa)*(XE521 + (J.bx || 0.008)) - xa; }   /* V527 : 8 mm au-delà (à 4 mm, le coin de la demi-transformation entrait de 0,8 mm sous la bride de serrage du bout, plis 8 et 9) */
+      if(J.bout){ const xa = A.clone().sub(mid).dot(x); sx = Math.sign(xa)*(XE521 + (J.bx || 0.008)) - xa; } }   /* V569 : J.fan = croquage au milieu de la machine, éventail vers le col de cygne (Pep : poinçon P-12.043 au milieu) */   /* V527 : 8 mm au-delà (à 4 mm, le coin de la demi-transformation entrait de 0,8 mm sous la bride de serrage du bout, plis 8 et 9) */
     const R = new THREE.Matrix4().makeBasis(x, y, z).transpose(), b = Math.abs(al[k])/2;
     const yl = DIE_TOP - (V/2)*Math.tan(b) + (e/2)/Math.cos(b);
     const W = new THREE.Matrix4().makeTranslation(sx, yl, 0).multiply(R).multiply(new THREE.Matrix4().makeTranslation(-mid.x, -mid.y, -mid.z));

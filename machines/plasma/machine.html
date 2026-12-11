@@ -873,6 +873,7 @@ const BUSE345 = {
   65: {lib:'65 A', ref:'220819', pts:[[3,65,5200,0.2],[4,65,4250,0.5],[6,65,2550,0.5],[8,65,1700,0.5],[10,65,1100,0.7],[12,65,850,1.2],[16,65,560,2.0]]},
   85: {lib:'85 A', ref:'220816', pts:[[3,85,6800,0.1],[4,85,5650,0.2],[6,85,3600,0.5],[8,85,2500,0.5],[10,85,1680,0.5],[12,85,1280,0.7],[16,85,870,1.0],[20,85,570,1.5]]}};
 const ATL345 = [[1.5,3600],[2,3000],[3,2400],[6,1500]];   // avances des programmes TopSolid de l'atelier (75 fichiers .iso, ressources-prog plasma)
+const ATB345 = [[3,65],[6,85]];   // V569 : règle de l'atelier (Pep, 11/12/2026) : 65 A pour 3 mm, 85 A pour 6 mm ; sinon la plus petite buse dont l'abaque couvre l'épaisseur
 const TOL345 = 3, AM345 = 4;                                  // tolérance de prise des coins (mm) ; secondes par amorçage (comme la fiche Remo cut de l'appli)
 function abaque345(k, e){
   const P = BUSE345[k].pts; if(e < P[0][0] - 1e-9 || e > P[P.length - 1][0] + 1e-9) return null;
@@ -887,7 +888,7 @@ function job345(){
   const L = CONTOURS.reduce((t, c) => t + per(c.pts), 0), n = CONTOURS.length, e = JOB ? JOB.e : Math.round(SH.e * 10000) / 10;
   const lab = JOB ? JOB.lab : 'Platine de démonstration · S235 · 600 x 400 x 6';
   const rows = [35, 45, 65, 85].map(k => { const a = abaque345(k, e); return a ? Object.assign({k}, a, {t: L / a.v * 60 + n * AM345}) : {k}; });
-  const r = rows.find(x => x.v);
+  const ab = ATB345.find(([ee]) => Math.abs(ee - e) < 1e-9), ra = ab && rows.find(x => x.k === ab[1] && x.v), r = ra || rows.find(x => x.v);
   const atl = ATL345.find(([ee]) => Math.abs(ee - e) < 1e-9);
   return {L, n, e, lab, rows, rec: r ? r.k : null, atl: atl ? atl[1] : null};
 }
@@ -1010,7 +1011,7 @@ function ecran345(){
 <p>${esc345(J.lab)} · épaisseur ${fmt(J.e)} mm · ${(J.L / 1000).toLocaleString('fr-FR', {maximumFractionDigits:2})} m de coupe · <b>${J.n} amorçages</b> · origine A : X ${fmt(O345.A[0])}, Y ${fmt(O345.A[1])} · tôle tournée de ${deg(O345.tm)}°</p>
 ${rec ? `<p class="reg">Régler la source Powermax85 sur <b>${rec.A} A</b> et monter la buse <b>${BUSE345[rec.k].lib}</b> (réf. ${BUSE345[rec.k].ref}) : temps de coupe ${mmss(rec.t)}.</p>` : `<p class="alerte">Épaisseur de ${fmt(J.e)} mm hors des abaques de coupe du Powermax85 : découpe impossible à cette épaisseur.</p>`}
 <div class="tw"><table><thead><tr><th></th><th>Buse</th><th>Ampérage à régler</th><th>Abaque</th><th>Vitesse de coupe</th><th>Délai de perçage</th><th>Temps de coupe</th><th>Amorçages</th></tr></thead><tbody>${rowsHtml345(J)}</tbody></table></div>
-<p class="note">Abaques du manuel Powermax65/85 (réf. 806652 R4), torche machine, consommables protégés, acier doux, réglages de meilleure qualité${J.rows.some(r => r.interp) ? ' ; * entre deux épaisseurs du manuel : valeur intermédiaire' : ''}. Temps = longueur ÷ vitesse + ${AM345} s par amorçage (descente, perçage, remontée), sans les déplacements rapides. Buse conseillée : la plus petite dont l'abaque couvre l'épaisseur. Buse 35 A de l'atelier = buse FineCut du manuel (abaque « vitesse faible »).${J.atl ? ` Avance des programmes TopSolid de l'atelier pour ${fmt(J.e)} mm : ${J.atl.toLocaleString('fr-FR')} mm/min.` : ''}</p>
+<p class="note">Abaques du manuel Powermax65/85 (réf. 806652 R4), torche machine, consommables protégés, acier doux, réglages de meilleure qualité${J.rows.some(r => r.interp) ? ' ; * entre deux épaisseurs du manuel : valeur intermédiaire' : ''}. Temps = longueur ÷ vitesse + ${AM345} s par amorçage (descente, perçage, remontée), sans les déplacements rapides. Buse conseillée : règle de l'atelier (65 A pour 3 mm, 85 A pour 6 mm), sinon la plus petite dont l'abaque couvre l'épaisseur. Buse 35 A de l'atelier = buse FineCut du manuel (abaque « vitesse faible »).${J.atl ? ` Avance des programmes TopSolid de l'atelier pour ${fmt(J.e)} mm : ${J.atl.toLocaleString('fr-FR')} mm/min.` : ''}</p>
 <div class="act">${rec ? '<button class="go" data-a="monter">Monter la buse choisie</button>' : ''}<button data-a="fermer">Fermer</button></div></div>`;
   } else {
     const lcd = !O345.src ? ['off', '— —'] : O345.def ? ['def', '0-30'] : ['', O345.amp + ' A'];

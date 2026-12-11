@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V568';
+const APP_VER = 'V569';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -51573,7 +51573,7 @@ function seams568tc() {
   { const cs = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([sx, sz]) => line(V(425 + 105 * sx, 2.5, 105 * sz), V(425 + 82.5 * sx, 2.5, 82.5 * sz), Y));
     S.push({ m: 1, g: 'c2', proc: 135, pos: 'PA (à plat)', nom: 'Cadre du prisme : les 4 angles d\'onglet', vis: NM('2.2'), own: N('2.2'), cords: cs, L: cs.map(() => 22.5 * Math.SQRT2), tacks: cs.map(f => f(0.5)) }); }
   /* 2. module 1 */
-  [1, -1].forEach((s, k) => { const f = line(V(10, H + 110 * s, 0), V(200, H + 110 * s, 0), V(0, s, 0)), cs = [0.2, 0.5, 0.8].map(c => cut(f, c, 30 / 190));
+  [1, -1].forEach((s, k) => { const f = line(V(10, H + 110 * s, 0), V(200, H + 110 * s, 0), V(0, s, 0)), cs = [0.2, 0.5, 0.8].map(c => cut(f, c, 30));   /* V569 : longueur en mm (span526) */
     S.push({ m: 2, g: 'tj', proc: 141, pos: 'PA (à plat)', nom: `Demi-trémies, joint ${k + 1} : 3 × 30`, vis: NM('1.3'), own: N('1.3'), cords: cs, L: cs.map(() => 30), tacks: [0.04, 0.96].map(f) }); });
   { const f = line(V(200, H, 110), V(257, H, 110), Z); S.push({ m: 2, g: 'v1', proc: 141, pos: 'PA (à plat)', nom: 'Rainure de la virole de trémie', vis: NM('1.2'), own: N('1.2'), cords: [f], L: [57], tacks: [0.1, 0.9].map(f) }); }
   { const g = ring(200, 110, 0); S.push({ m: 2, g: 'vt', proc: 141, pos: 'PA (à plat)', nom: 'Virole sur trémie : 8 × 25', vis: NM('1.3').concat(NM('1.2')), own: N('1.2'), cords: cords(g, A8, 25), L: A8.map(() => 25), tacks: [0, 90, 180, 270].map(a => g(a * deg)) }); }
@@ -51683,6 +51683,85 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 
+/* ===== V569 : retours de Pep sur la V568 (11/12/2026) =====
+   « pour la découpe plasma en 6, on utilise 85A. 65A pour de la 3 ; le croquage de demi trémie se fait avec notre poinçon 12.043 au milieu
+   de la machine avec un séquençage cohérent des outils. Le roulage des cônes se fait sur le même principe qu'une virole, enlève aussi le maillet.
+   Les soudures ne sont pas au bon endroit sur le film de fabrication » ; puis « garde la cornière mais c'était pour le retournement après
+   passage dans la rouleuse ».
+   - Plasma (machines/plasma/machine.html, ATB345) : buse de la règle de l'atelier, 65 A pour 3 mm, 85 A pour 6 mm ; sinon la plus petite buse
+     dont l'abaque couvre l'épaisseur.
+   - Presse (scripts/fig521_presse.js, J.fan) : demi-trémies du conduit et du réducteur croquées au milieu de la presse avec le P-12.043
+     (P1062 dans l'appli), l'éventail tourné vers le col de cygne ; prismes du conduit avec le même outillage (un seul montage : P-12.043 et vé
+     de 12, demi-trémies d'abord, puis prismes). Contrôle de collision (scripts/col568.js) : 0 contact. La demi-transformation du raccordement
+     touche le P-12.043 au dernier pli (8 mm) : elle reste au P1027, en bout de poinçon.
+   - Rouleuse (scripts/edit569_rouleuse.py) : cône avec la cornière, sans maillet ; après chaque passe, la pièce est sortie et retournée comme
+     une virole (plus de passe « manivelle dans l'autre sens ») ; cône entier : la cornière est retirée avant la passe 3. colCone et colCorn : 0.
+   - Soudage (film) : les 2 × 3 cordons des joints des demi-trémies du conduit avaient une longueur nulle (longueur passée en fraction à
+     span526) : corrigés dans le bloc V568 par V569_apply.py (30 mm). */
+const V569N = 'V569';
+try {
+  const F = window.FIG521;
+  ['tct', 'rbt'].forEach(k => { if (F[k]) { F[k].pz = 'p1062'; F[k].bout = false; F[k].fan = 1; delete F[k].bx; } });
+  if (F.tcp) F.tcp.pz = 'p1062';
+} catch (e) { }
+const PZ569 = 'P-12.043 (P1062 dans l\'appli)';
+const MID569 = ' Croquage au milieu de la presse : l\'éventail des lignes est tourné vers le col de cygne du poinçon P-12.043, la partie déjà formée passe dans son creux.';
+const fixPr569 = s => s.replace('poinçon P1027', 'poinçon ' + PZ569).replace(/ Le coin d'où partent les lignes est placé à 20 mm au-delà du bout du poinçon\./, '')
+  .replace(/ On croque en bout de poinçon : le coin d'où partent les lignes est au bout de l'outil, la partie déjà formée dépasse dans le vide \(sinon elle buterait contre le poinçon\)\./, MID569);
+const BUSE569 = ' Buse : règle de l\'atelier, 65 A pour 3 mm, 85 A pour 6 mm ; sinon la plus petite buse dont l\'abaque couvre l\'épaisseur.';
+const CONE569 = 'La cornière 50 × 50 × 5, droite, posée sur le rouleau arrière (aligné au départ avec le rouleau inférieur), freine la petite base : le flanc pivote autour du sommet du cône, génératrices parallèles aux rouleaux. Comme pour une virole, après chaque passe la pièce est sortie et retournée : le bord qui vient de sortir rentre en premier ; le rouleau arrière est remonté d\'un cran à chaque passe, à la même hauteur des deux côtés. Pas de maillet : quand la petite base quitte la cornière, on finit la passe en guidant le flanc à la main. Cône entier : la cornière est retirée avant la passe 3 (le cône déjà bien fermé la toucherait) ; le cône fermé entoure le rouleau supérieur et sort comme une virole.';
+{ const g0 = GAM517.tc; GAM517.tc = function () { const L = g0.apply(this, arguments);
+    L.forEach(s => {
+      if (s.k === 'pr') s.txt = fixPr569(s.txt) + ' Outillage monté une seule fois pour toute la presse : P-12.043 et vé de 12 ; les deux demi-trémies d\'abord, puis les deux U du prisme, sans changer d\'outil.';
+      if (s.k === 'pp') s.txt = 'Même outillage que les demi-trémies (P-12.043, vé de 12), pas de changement d\'outil. ' + s.txt;
+      if (s.k === 'pl15' || s.k === 'pl6') s.txt = s.txt.replace('monte la buse conseillée par l\'abaque', 'monte la buse').replace('Même prise d\'origine, buse et abaque pour 6 mm.', 'Même prise d\'origine ; buse de 85 A pour 6 mm.') + BUSE569;
+      if (s.k === 'rc') s.txt = 'Cône entier roulé sur la Durma. ' + CONE569 + ' La tôle est dessinée en 2 mm sur la rouleuse (1,5 mm en vrai).';
+    });
+    return L; }; }
+{ const g0 = GAM517.rb; GAM517.rb = function () { const L = g0.apply(this, arguments);
+    L.forEach(s => {
+      if (s.k === 'pr') s.txt = fixPr569(s.txt);
+      if (s.k === 'pl2' || s.k === 'pl6') s.txt = s.txt.replace('monte la buse conseillée par l\'abaque', 'monte la buse').replace('l\'abaque conseille une autre buse pour cette épaisseur', 'buse de 85 A pour cette épaisseur') + BUSE569;
+      if (s.k === 'ro3') s.txt = s.txt.replace(/ Le flanc est engagé par l'arrière[\s\S]*$/, ' Le flanc est engagé par l\'arrière (côté rouleau arrière). ' + CONE569);
+    });
+    return L; }; }
+{ const g0 = GAM517.rt; GAM517.rt = function () { const L = g0.apply(this, arguments);
+    L.forEach(s => {
+      if (s.k === 'pr') s.txt += ' Ici le poinçon P1027 reste en bout de poinçon : avec le P-12.043 au milieu, la demi-transformation toucherait le poinçon au dernier pli (contrôle de collision de la presse).';
+      if (s.k === 'pl2') s.txt += BUSE569;
+    });
+    return L; }; }
+try { const R = FILM526.tc.res; R.pl15 = 'Les 13 flancs de 1,5 mm : prise d\'origine sur la tôle (coins A et B), buse montée, puis découpe (accélérée).'; R.pl6 = 'Les 8 brides de 6 mm, trous compris, buse de 85 A (accéléré).';
+  R.pr = 'Croquage au milieu de la presse avec le P-12.043 : la tôle est tournée pour chaque ligne ; les 16 plis se font ainsi, de l\'extérieur vers l\'intérieur.'; R.pp = 'Même outillage : deux plis à 90° contre la butée, un U du prisme.';
+  R.rc = 'Le réducteur conique : cornière sur le rouleau arrière, la pièce retournée après chaque passe, comme une virole (accéléré).'; } catch (e) { }
+window.V569 = { fixPr569, CONE569, BUSE569 };
+CHG94.unshift(['V569', '11/12/2026', 'Plasma, presse, rouleuse et soudage corrigés après la V568', [
+  ['Plasma : buse de 65 A pour 3 mm et de 85 A pour 6 mm (règle de l\'atelier), dans l\'écran des paramètres de la table.', 'Machines 3D › Table plasma › écran des paramètres d\'une tôle de 6 mm : « 85 A »', null],
+  ['Presse : les demi-trémies du conduit et du réducteur sont croquées au milieu de la presse avec le poinçon P-12.043 ; le conduit garde le même outillage pour les prismes.', 'Pièces d\'alternance › Conduit en 4 modules › La fabrication pas à pas › Presse', null],
+  ['Rouleuse : cône roulé avec la cornière, sans maillet ; la pièce est sortie et retournée après chaque passe, comme une virole.', 'Pièces d\'alternance › Conduit en 4 modules › La fabrication pas à pas › Rouleuse : réducteur conique', null],
+  ['Soudage : les cordons des joints des demi-trémies du conduit sont à leur place (ils étaient réduits à un point).', 'Pièces d\'alternance › Conduit en 4 modules › Soudage', null]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 569', ok: !!ok, lib, det: det || '' });
+  try {
+    /* contrôles remplacés : V525 (croquage en bout de poinçon du Réducteur), V568 (coin à 20 mm du conduit), V530 (passes alternées du cône) */
+    [['Version 525', /croquage en bout de poinçon/], ['Version 568', /coin de l'éventail à 20 mm/], ['Version 530', /passes alternées/]].forEach(([g, re]) => { const i = RL.findIndex(x => x.grp === g && re.test(x.lib)); if (i >= 0) RL.splice(i, 1); });
+    const F = window.FIG521;
+    add(F.tct.pz === 'p1062' && F.rbt.pz === 'p1062' && F.tct.fan && F.rbt.fan && !F.tct.bout && !F.rbt.bout && F.tcp.pz === 'p1062' && F.rtt.bout && F.rtt.pz === 'p1027' && F.rtt.bx === 0.02 && !F.rtp.bout,
+      'Presse : demi-trémies du conduit et du réducteur au milieu, poinçon P-12.043 ; prismes du conduit au même outil ; demi-transformation du raccordement au P1027 en bout (0 contact au contrôle de collision)');
+    const tc = GAM517.tc(), pr = tc.find(s => s.k === 'pr').txt, rb = GAM517.rb().find(s => s.k === 'pr').txt;
+    add(/P-12\.043/.test(pr) && /milieu de la presse/.test(pr) && !/bout de poinçon/.test(pr) && /P-12\.043/.test(rb) && !/bout de poinçon/.test(rb) && /sans changer d'outil/.test(pr) && /Même outillage/.test(tc.find(s => s.k === 'pp').txt), 'Gamme : croquage au milieu au P-12.043, un seul montage d\'outils pour la presse du conduit');
+    const rc = tc.find(s => s.k === 'rc').txt + GAM517.rb().find(s => s.k === 'ro3').txt;
+    add(!/maillet/.test(rc.replace(/Pas de maillet/g, '')) && /retournée/.test(rc) && !/passes alternées/.test(rc), 'Gamme : cône roulé avec la cornière, retourné après chaque passe, sans maillet');
+    const pl = tc.filter(s => /^pl/.test(s.k)).map(s => s.txt).join(' '); add(/65 A pour 3 mm, 85 A pour 6 mm/.test(pl) && /85 A pour 6 mm/.test(GAM517.rb().find(s => s.k === 'pl6').txt), 'Gamme : buse plasma de 65 A en 3 mm, 85 A en 6 mm');
+    const SS = seams568tc(), tj = SS.filter(s => s.g === 'tj'), len = f => { let L = 0, p = f(0).p; for (let i = 1; i <= 20; i++) { const q = f(i / 20).p; L += q.distanceTo(p); p = q; } return L; };
+    const bad = []; ['tc', 'rt'].forEach(id => W526[id].seams().forEach(s => s.cords.forEach((f, ci) => { const L = len(f); if (L < 5 || (s.L && Math.abs(L - s.L[ci]) > 6)) bad.push(`${id} ${s.g} ${ci} : ${L.toFixed(1)} mm`); })));
+    add(tj.length === 2 && tj.every(s => s.cords.every(f => Math.abs(len(f) - 30) < 0.5)) && !bad.length, 'Soudage : chaque cordon du film a sa longueur (joints des demi-trémies du conduit : 3 × 30 mm)', bad.slice(0, 3).join(' ; '));
+    if (!G516.p569) { G516.p569 = 'wait'; Promise.all(['machines/presse/machine.html', 'machines/rouleuse/machine.html', 'machines/plasma/machine.html'].map(u => fetch(u, { cache: 'no-store' }).then(r => r.text()))).then(x => { G516.p569 = x; }).catch(() => { G516.p569 = ''; }); }
+    const P = Array.isArray(G516.p569) ? G516.p569 : null;
+    add(P && /if\(J\.bout \|\| J\.fan\)/.test(P[0]) && /coneCmd = coneCmd569;/.test(P[1]) && /c\.mal = -1;/.test(P[1]) && /\['kr1', 13, 17,/.test(P[1]) && /const ATB345 = \[\[3,65\],\[6,85\]\];/.test(P[2]), 'Pages machines : croquage au milieu (J.fan), cône retourné entre les passes sans maillet, règle des buses plasma', P ? '' : 'vérification en cours : relancer l\'audit dans quelques secondes');
+  } catch (e) { add(false, 'Contrôles V569', String(e)); }
+  return R;
+});
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
