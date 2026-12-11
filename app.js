@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V565';
+const APP_VER = 'V566';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -51390,6 +51390,68 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V565 = { v: V565N };
+
+/* ===== V566 — Licence : « Sur votre projet » dans les séances (11/12/2026) =====
+   Pep : « Les liens ». Chaque tâche d'un projet d'affaire (V562) nomme déjà les séances et cours qui lui servent de méthode
+   (champ r). V566 fait le lien dans l'autre sens : dans la rubrique « À l'atelier » d'une séance ou d'un cours de licence,
+   un bloc « Sur votre projet » montre la ou les tâches du projet en cours de l'apprenti qui s'appuient sur cette séance
+   (état, livrable, durée), avec un bouton vers le projet. Sans projet choisi, ou en mode formateur : les tâches de chaque projet.
+   Écran seulement : posé après l'affichage, il n'entre ni dans l'impression, ni dans le PDF, ni dans la mesure des durées. */
+const V566N = 'V566';
+const G566 = { off: 0 };
+/* tâches des projets qui s'appuient sur la séance ou le cours id : [{ P, t }] */
+function uses566(id, P) { return (P ? [P] : PRJ562).flatMap(Q => tasks562(Q).filter(t => (t.r || []).includes(id)).map(t => ({ P: Q, t }))); }
+const IC566 = { ok: '✓', ask: '⏳', open: '○', lock: '🔒' };
+function blk566(id) {
+  if (!lp562() || !uses566(id).length) return '';
+  const k = key562(), cur = cur562(k), P = cur && prj562(cur), prof = teach417();
+  const li = (Q, t, st) => `<li><b>${esc(t.t)}</b>${t.li ? ` <small>· livrable : ${esc(t.li)}</small>` : ''} <small>· ${hm562(t.d)}</small>${st ? ` <small class="s566 s-${st.s}">${IC566[st.s]} ${esc(st.s === 'ok' ? st.why : st.s === 'ask' ? 'visa demandé' : st.s === 'lock' ? st.why : 'à faire')}</small>` : ''}</li>`;
+  let body;
+  if (P && !prof) {
+    const U = uses566(id, P), cx = cx562(k, P);
+    body = U.length
+      ? `<p>Dans votre projet <b>${esc(P.titre)}</b>, cette séance sert de méthode pour :</p><ul>${U.map(u => li(P, u.t, st562(P, u.t, cx))).join('')}</ul><div class="row"><button class="btn sm pri" type="button" data-a562="open" data-p="${P.id}">Ouvrir mon projet</button></div>`
+      : `<p>Votre projet <b>${esc(P.titre)}</b> ne s'appuie pas directement sur cette séance. Elle sert dans d'autres projets :</p><ul>${uses566(id).map(u => `<li>${esc(u.P.titre)} : ${esc(u.t.t)}</li>`).join('')}</ul>`;
+  } else {
+    const G = PRJ562.map(Q => ({ Q, U: uses566(id, Q) })).filter(g => g.U.length);
+    body = `<p>${prof ? 'Tâches des projets d\'affaire qui s\'appuient sur cette séance :' : 'Cette séance sert de méthode dans les projets d\'affaire de l\'atelier. Choisissez un projet pour suivre vos tâches.'}</p>${G.map(g => `<div class="g566"><p><b>${esc(g.Q.titre)}</b> <button class="btn sm" type="button" data-a562="open" data-p="${g.Q.id}">Voir le projet</button></p><ul>${g.U.map(u => li(g.Q, u.t)).join('')}</ul></div>`).join('')}`;
+  }
+  return `<div class="blk svp566"><h3><span class="tt">Sur votre projet d'affaire</span><span class="sub">appliquer la séance</span></h3><div class="b566">${body}</div></div>`;
+}
+const CSS566 = '.svp566{margin:14px 0}.svp566 .b566{padding:4px 14px 12px}.svp566 ul{margin:4px 0 8px;padding-left:20px}.svp566 li{margin:3px 0}.svp566 .g566+.g566{border-top:1px solid var(--line,#ccd);padding-top:6px}.s566.s-ok{color:var(--ok)}.s566.s-lock{opacity:.7}';
+MAIN_ETAPES.push(_rm566 => function () {
+  const r = _rm566.apply(this, arguments);
+  try {
+    if (S.view === 'cours' && !G566.off) { const m = document.getElementById('main'), id = CV.mod; if (m && id && !m.querySelector('.svp566')) { const h = blk566(id); if (h) {
+      if (!document.getElementById('st566')) document.head.insertAdjacentHTML('beforeend', `<style id="st566">${CSS566}</style>`);
+      const at = m.querySelector('section.r467[data-r467="4"]'), aft = m.querySelector('section.ret531, section.quiz');
+      if (at) at.insertAdjacentHTML('beforeend', h); else if (aft) aft.insertAdjacentHTML('beforebegin', h);
+    } } }
+  } catch (e) { console.warn('V566', e); }
+  return r;
+});
+CHG94.unshift([V566N, '11/12/2026', 'Licence : « Sur votre projet » dans les séances', [
+  ['Dans la rubrique « À l\'atelier » des séances et cours de licence qui servent un projet d\'affaire, un bloc « Sur votre projet d\'affaire » montre les tâches de votre projet qui s\'appuient sur cette séance (état, livrable, durée) et ouvre le projet. Sans projet choisi, ou en mode formateur, il montre les tâches de chaque projet.', 'Cours › séance cn13 (coût de revient) ou cn01 (cahier des charges) › rubrique 4 « À l\'atelier » : bloc « Sur votre projet d\'affaire ».', ['cours', 'cn13']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), ok = (l, c, d = '') => R.push({ grp: 'Version 566', lib: l, ok: !!c, det: c ? '' : d });
+  ok('Numéro de version V566 en tête des nouveautés', APP_VER === V566N && CHG94[0][0] === V566N, APP_VER + ' / ' + CHG94[0][0]);
+  if (!lp562()) { ok('Bloc « Sur votre projet » absent hors licence', blk566('cn13') === '', ''); return R; }
+  const ids = [...new Set(PRJ562.flatMap(P => tasks562(P).flatMap(t => t.r || [])))], bad = ids.filter(id => !COURS.find(c => c.id === id));
+  ok('Chaque séance ou cours cité par une tâche de projet existe', !bad.length, bad.join());
+  ok('Séance cn13 : coût matière et coût de revient des 3 projets', uses566('cn13').length === 6 && PRJ562.every(P => uses566('cn13', P).length === 2), String(uses566('cn13').length));
+  ok('Séance sans tâche de projet (cn02) : pas de bloc', blk566('cn02') === '', '');
+  const s0 = S.suivi, u0 = store.uid, e0 = S.el417;
+  try {
+    S.el417 = 1; const nm = myName(); S.suivi = { x: { type: 'prj', module: 'prj562', prj: 'silo', act: 'choix', date: '2026-12-11', nom: nm, uid: u0 } };
+    const h = blk566('cn11');
+    ok('Apprenti avec le silo : séance cn11 montre la tâche d\'imbrication du silo et le bouton du projet', (/Ouvrir mon projet/.test(h) && h.includes(esc(tasks562(prj562('silo')).find(t => t.id === 'imb').t))), '');
+    const h2 = blk566('cn12');
+    ok('Apprenti avec le silo : séance cn12 (détail de la mezzanine) renvoie aux autres projets', (/ne s'appuie pas directement/.test(h2) && /Mezzanine/.test(h2)), '');
+  } finally { S.suivi = s0; S.el417 = e0; }
+  { const c = COURS.find(x => x.id === 'cn13'); ok('Bloc posé à l\'écran seulement (absent du texte du cours)', !!c && !/svp566/.test(typeof c.html === 'function' ? c.html() : String(c.html || '')), ''); }
+  return R;
+});
+window.V566 = { v: V566N, blk566, uses566 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
