@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V569';
+const APP_VER = 'V570';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -51762,6 +51762,124 @@ AUDIT_ETAPES.push(au => function () {
   } catch (e) { add(false, 'Contrôles V569', String(e)); }
   return R;
 });
+/* ===== V570 : retours de Pep sur la V569 (11/12/2026) =====
+   Presse (scripts/edit570_presse.py ; page : J.lt / J.lts outils en segments, J.dx, J.back par ligne, J.cg, J.pmh) :
+   - demi-trémies (conduit, réducteur) : poinçon P-12.043, coin fixe de la trémie au bout de l'outil court (20 mm au-delà pour le conduit),
+     PMH de 20 mm au-dessus de la tôle après le pli 1, remontée complète à la fin de la pièce ; la tôle glisse et tourne sur la matrice ;
+     le plus long côté est tenu devant (centre de gravité devant le vé : rien ne bascule dans le vide, règle de la cisaille V352).
+     Le P1084 droit (choix d'abord demandé) touche les pinces du tablier aux plis 7 et 8 (6 à 10 mm) : Pep a retenu le P-12.043.
+   - prismes : pli 2 avec le côté 3 contre la butée (on tient la pièce par le côté déjà plié, le plus long devant) ; conduit au P1084
+     (au P-12.043 le U touche les pinces, 5,8 mm) ; raccordement au P1027, même outil que sa demi-transformation.
+   - longueur d'outils : la plus petite longueur de segments qui couvre la plus longue ligne de la pièce + 2 × 10 mm, gardée pour toutes
+     les pièces du même poinçon (pas de changement) ; raccordement : 380 mm, pour que le coin tombe entre deux pinces du tablier.
+     Segments : 200, 100, 50, 40, 20, 15, 10 mm (longueurs estimées : catalogue de l'atelier non fourni).
+   Soudage (préconisations du dossier ressources-soudage, note soudage-sequence-preconisations.md ; plans du Thème Conduit, note
+   conduit-raccordements-plans.md) : cordons d'un même joint du milieu vers les bouts en alternant les deux joints opposés ; soudures
+   circulaires par secteurs en vis-à-vis ; angles des cadres soudés en diagonale ; raccordements des plans : génératrice du corps 135 bout
+   à bout 3 × 30 (feuille 9), joints du prisme 141 3 × 20 (feuille 10), génératrice du piquage 141 continue (feuille 8), angles du cadre du
+   prisme : cordon d'angle intérieur + bout à bout arasé (feuille 7), même chose supposée pour le cadre de la trémie. */
+const V570N = 'V570';
+const SEG570 = [200, 100, 50, 40, 20, 15, 10];
+function seg570(need) { const n = Math.ceil(need / 5) * 5; for (let L = n; L < n + 200; L += 5) { const dp = { 0: [] }; for (let v = 5; v <= L; v += 5) SEG570.forEach(s => { if (v - s >= 0 && dp[v - s] && (!dp[v] || dp[v - s].length + 1 < dp[v].length)) dp[v] = dp[v - s].concat([s]); }); if (dp[L]) return { lt: L, lts: dp[L].slice().sort((a, b) => b - a) }; } return { lt: n, lts: [n] }; }
+const lmax570 = J => Math.max(...J.TT.map((t, i) => Math.hypot(t[0] - J.BB[i][0], t[1] - J.BB[i][1])));
+const segTxt570 = s => `${s.lt} mm (segments ${s.lts.join(' + ')})`;
+try {
+  const F = window.FIG521, st = seg570(lmax570(F.tct) + 20), sb = seg570(lmax570(F.rbt) + 20), sp = seg570(lmax570(F.tcp) + 20), sr = seg570(380);
+  Object.assign(F.tct, { pz: 'p1062', bout: true, fan: 0, cg: 1, bx: 0.02, pmh: 20, lt: st.lt, lts: st.lts });
+  Object.assign(F.rbt, { pz: 'p1062', bout: true, fan: 0, cg: 1, bx: 0.008, pmh: 20, lt: sb.lt, lts: sb.lts });
+  Object.assign(F.rtt, { pz: 'p1027', bout: true, cg: 1, bx: 0.02, pmh: 20, lt: sr.lt, lts: sr.lts });
+  [['tcp', 'p1084', sp], ['rtp', 'p1027', sr]].forEach(([k, pz, s]) => { const P = F[k]; Object.assign(P, { pz, back: { 1: 'lo', 2: 'hi' }, X: [P.X[0], Math.round((P.Lt - P.f2) * 10) / 10], lt: s.lt, lts: s.lts }); });
+  window.SEG570 = { st, sb, sp, sr };
+} catch (e) { }
+const PMH570 = ' PMH : 20 mm au-dessus de la tôle après le pli 1 (la tôle glisse et tourne sur la matrice), remontée complète à la fin de la pièce.';
+const CG570 = ' On tient toujours devant la plus grande longueur, jamais une longueur plus courte que celle contre la butée : la tôle ne bascule pas dans le vide derrière la matrice (même règle qu\'à la cisaille).';
+{ const g0 = GAM517.tc; GAM517.tc = function () { const L = g0.apply(this, arguments), S = window.SEG570 || {}, F = window.FIG521;
+    L.forEach(s => {
+      if (s.k === 'pr') s.txt = s.txt.replace(MID569, '').replace(/ Outillage monté une seule fois[\s\S]*$/, '')
+        + ` Le coin fixe de la trémie, d'où partent les lignes, est au bout de l'outil (20 mm au-delà) : la partie déjà formée dépasse dans le vide. Outil : P-12.043 et vé de 12 sur ${S.st ? segTxt570(S.st) : '230 mm'}, au milieu de la presse, gardé pour les deux demi-trémies.` + PMH570 + CG570;
+      if (s.k === 'pp') s.txt = `Changement d'outil, une seule fois, après les deux demi-trémies : poinçon P1084 droit, vé de 12, ${S.sp ? segTxt570(S.sp) : '185 mm'} (au P-12.043, le U toucherait les pinces du tablier). `
+        + s.txt.replace('Même outillage que les demi-trémies (P-12.043, vé de 12), pas de changement d\'outil. ', '').replace(/pli 2 : la pièce retournée, X = [\d.,]+ mm/, `pli 2 : la pièce tournée, le côté 3 (80) contre la butée, X = ${F.tcp.X[1]} mm ; on tient la pièce par le côté déjà plié, le plus long`) + CG570;
+    });
+    return L; }; }
+{ const g0 = GAM517.rb; GAM517.rb = function () { const L = g0.apply(this, arguments), S = window.SEG570 || {};
+    L.forEach(s => { if (s.k === 'pr') s.txt = s.txt.replace(MID569, '') + ` Le coin fixe de la trémie est au bout de l'outil (P-12.043, vé de 16, ${S.sb ? segTxt570(S.sb) : '190 mm'}).` + PMH570 + CG570; });
+    return L; }; }
+{ const g0 = GAM517.rt; GAM517.rt = function () { const L = g0.apply(this, arguments), S = window.SEG570 || {}, F = window.FIG521;
+    L.forEach(s => {
+      if (s.k === 'pr') s.txt = s.txt.replace(/ Ici le poinçon P1027 reste en bout de poinçon[^.]*\./, '').replace(/ Le coin est placé à 20 mm au-delà du bout du poinçon\./, '')
+        + ` Outil : P1027 et vé de 16 sur ${S.sr ? segTxt570(S.sr) : '380 mm'} ; le coin fixe est 20 mm au-delà du bout de l'outil, entre deux pinces du tablier. Même outil ensuite pour les prismes.` + PMH570 + CG570;
+      if (s.k === 'pp') s.txt = s.txt.replace(/pli 2 : la pièce retournée, l'aile de 50 déjà pliée contre la butée, X = [\d.,]+ mm/, `pli 2 : la pièce tournée, le côté de 100 contre la butée, X = ${F.rtp.X[1]} mm ; on tient la pièce par le côté déjà plié, le plus long`) + ' Même outil que la demi-transformation (P1027).' + CG570;
+    });
+    return L; }; }
+try { FILM526.tc.res.pr = 'Croquage au P-12.043, le coin fixe de la trémie au bout de l\'outil : la tôle glisse et tourne sur la matrice entre deux plis (PMH de 20 mm) ; les 16 plis se font ainsi, de l\'extérieur vers l\'intérieur.';
+  FILM526.tc.res.pp = 'Changement d\'outil (P1084) : deux plis à 90°, le pli 2 avec le côté 3 contre la butée.'; } catch (e) { }
+/* ---------- soudage du conduit : ordre préconisé et raccordements des plans ---------- */
+const opp570 = n => { const r = [], seen = new Set(), add = i => { i = ((i % n) + n) % n; if (!seen.has(i)) { seen.add(i); r.push(i); } };
+  for (let q = 1; r.length < n && q <= 64; q *= 2) for (let j = 0; j < q; j++) { const i = Math.round(j * n / q); add(i); add(i + Math.round(n / 2)); } for (let i = 0; i < n; i++) add(i); return r; };   /* secteurs en vis-à-vis : 0, 4, 2, 6, 1, 5, 3, 7 */
+const perm570 = (s, idx) => { s.cords = idx.map(i => s.cords[i]); if (s.L) s.L = idx.map(i => s.L[i]); };
+const alt570 = (A, B, ord) => { const ca = ord.map(i => [A.cords[i], A.L[i]]), cb = ord.map(i => [B.cords[i], B.L[i]]), C = [], L = [];
+  ca.forEach((x, i) => { C.push(x[0], cb[i][0]); L.push(x[1], cb[i][1]); }); return { C, L }; };
+function seams570tc() {
+  const S = seams568tc(), V = (x, y, z) => new THREE.Vector3(x, y, z), H = 250, F = 1.2, g = k => S.filter(s => s.g === k);
+  const line = (a, b, n) => { const d = b.clone().sub(a).normalize(); return u => ({ p: a.clone().lerp(b, u).addScaledVector(n, F), n: n.clone(), d: d.clone() }); };
+  const cut = (f, c, L) => { const [a, b] = span526(f, c, L); return u => f(a + (b - a) * u); };
+  /* cadres : cordon d'angle intérieur des ailes verticales (côté flèche, feuille 7), puis bout à bout de l'onglet arasé (autre côté) ; angles en diagonale */
+  const frame = (s, pts) => { const ins = pts.map(([p, q, n]) => line(p, q, n)), ord = [0, 2, 1, 3];
+    s.cords = ord.map(i => ins[i]).concat(ord.map(i => s.cords[i])); s.L = ord.map(() => 22.5).concat(ord.map(i => s.L[i])); s.tacks = ord.map(i => s.tacks[i]);
+    s.nom = s.nom.replace('les 4 angles d\'onglet', 'les 4 angles d\'onglet, cordon d\'angle intérieur puis bout à bout arasé, en diagonale'); };
+  const c2 = g('c2')[0]; if (c2) frame(c2, [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([sx, sz]) => [V(425 + 80 * sx, 2.5, 80 * sz), V(425 + 80 * sx, 25, 80 * sz), V(-sx, 0, -sz).normalize()]));
+  const c1 = g('c1')[0]; if (c1) frame(c1, [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([sy, sz]) => [V(2.5, H + 110 * sy, 110 * sz), V(25, H + 110 * sy, 110 * sz), V(0, -sy, -sz).normalize()]));
+  /* deux joints opposés d'un même sous-ensemble : un seul passage, du milieu vers les bouts, en alternant les deux joints */
+  const merge = (k, nom, ord) => { const [A, B] = g(k); if (!A || !B) return; const m = alt570(A, B, ord);
+    A.cords = m.C; A.L = m.L; A.tacks = [A.tacks[0], B.tacks[0], A.tacks[A.tacks.length - 1], B.tacks[B.tacks.length - 1]]; A.nom = nom; S.splice(S.indexOf(B), 1); };
+  merge('tj', 'Demi-trémies : les 2 joints, 2 × 3 × 30, du milieu vers les bouts en alternant les joints', [1, 0, 2]);
+  /* joints du prisme : 141, 3 × 20 par joint (feuille 10) */
+  g('pj').forEach(s => { const f = s.cords[0]; s.cords = [0.2, 0.5, 0.8].map(c => cut(f, c, 20)); s.L = [20, 20, 20]; s.proc = 141; delete s.hors; });
+  merge('pj', 'Prisme : les 2 joints des deux U, 2 × 3 × 20, du milieu vers les bouts en alternant les joints', [1, 0, 2]);
+  /* génératrice du corps : 135, bout à bout, 3 × 30 (feuille 9), sur la génératrice opposée à l'excentration du piquage */
+  const vc = g('vc')[0]; if (vc) { const f = line(V(263, H, -110), V(557, H, -110), V(0, 0, -1)); vc.cords = [0.5, 0.2, 0.8].map(c => cut(f, c, 30)); vc.L = [30, 30, 30]; vc.proc = 135; vc.tacks = [0.03, 0.97].map(f);
+    vc.nom = 'Génératrice du corps : 3 × 30 bout à bout, du milieu vers les bouts'; delete vc.hors; }
+  const vp = g('vp')[0]; if (vp && vp.hors) vp.hors = 'côté de la génératrice (vers le module 1) non coté sur le plan';
+  [['v3', 'génératrice de la virole Ø 220 non désignée sur le plan : supposé'], ['vr', 'joint virole Ø 220 / réducteur non désigné sur le plan : supposé'], ['b4', 'bride 221-290 sur la virole Ø 220 non désignée sur le plan : supposé']].forEach(([k, t]) => { const s = g(k)[0]; if (s) s.hors = s.hors ? s.hors + ' ; ' + t : t; });
+  /* soudures circulaires : secteurs en vis-à-vis, jamais d'un trait en tournant (préconisations IWT partie 5 et guide d'auto-apprentissage) */
+  S.forEach(s => { if (['tj', 'pj', 'vc', 'c1', 'c2'].includes(s.g) || s.cords.length < 4) return; const n = s.cords.length, k = s.tacks.length; perm570(s, opp570(n)); if (k >= 4) s.tacks = opp570(k).map(i => s.tacks[i]); });
+  return S;
+}
+W526.tc.seams = seams570tc;
+{ const g0 = GAM517.tc; GAM517.tc = function () { const L = g0.apply(this, arguments), s = L.find(x => x.k === 'so');
+    if (s) s.txt = 'Ordre de soudage (dossier ressources-soudage) : chaque assemblage est d\'abord pointé (points répartis, en vis-à-vis) ; les cordons d\'un joint se font du milieu vers les bouts, en alternant les deux joints opposés ; les soudures circulaires par secteurs en vis-à-vis, jamais d\'un trait en tournant ; les génératrices des viroles avant les soudures circulaires ; les brides en dernier (règle de l\'atelier). Raccordements des plans : brides emboîtées, bout de virole en retrait de 3 mm ; trémie et prisme emboîtés dans les cadres cornière ; piquage et prisme posés sur le corps ; génératrice du corps 135 bout à bout 3 × 30 ; joints du prisme 141 3 × 20 ; génératrice du piquage 141 continue ; angles des cadres : cordon d\'angle intérieur puis bout à bout arasé (cadre du prisme, feuille 7 ; cadre de la trémie supposé pareil). Non désignés sur les plans, supposés : module 4, virole Ø 220 du module 3, procédé du réducteur. ' + s.txt.replace(/^Soudures relevées[^]*?Chaque assemblage/, 'Chaque assemblage');
+    return L; }; }
+window.V570 = { seg570, seams570tc, opp570 };
+CHG94.unshift(['V570', '11/12/2026', 'Presse, prismes et soudage du conduit refaits après la V569', [
+  ['Presse : demi-trémies au P-12.043, le coin fixe de la trémie au bout d\'un outil court en segments, PMH de 20 mm après le pli 1, remontée complète à la fin.', 'Pièces d\'alternance › Conduit en 4 modules › La fabrication pas à pas › Presse', null],
+  ['Prismes : pli 2 avec le côté 3 contre la butée ; on tient toujours le côté le plus long devant (rien ne bascule derrière la matrice).', 'Pièces d\'alternance › Conduit en 4 modules › La fabrication pas à pas › Presse (prisme)', null],
+  ['Soudage du conduit : ordre du dossier ressources-soudage (du milieu vers les bouts, secteurs en vis-à-vis) et raccordements des plans (corps 3 × 30 en 135, prisme 3 × 20 en 141, angles des cadres).', 'Pièces d\'alternance › Conduit en 4 modules › Soudage', null]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 570', ok: !!ok, lib, det: det || '' });
+  try {
+    /* contrôles remplacés : V568 (23 soudures du conduit), V569 (croquage au milieu, gamme de la presse, page) */
+    [['Version 568', /23 soudures/], ['Version 569', /demi-trémies du conduit et du réducteur au milieu/], ['Version 569', /croquage au milieu au P-12\.043/], ['Version 569', /Pages machines/]].forEach(([gr, re]) => { const i = RL.findIndex(x => x.grp === gr && re.test(x.lib)); if (i >= 0) RL.splice(i, 1); });
+    const F = window.FIG521, S = window.SEG570;
+    add(F.tct.pz === 'p1062' && F.tct.bout && F.tct.pmh === 20 && F.tct.cg && F.rbt.pz === 'p1062' && F.rbt.bout && F.rtt.pz === 'p1027' && F.rtt.lt === 380 && F.rtp.lt === 380 && F.rtp.pz === 'p1027' && F.tcp.pz === 'p1084',
+      'Presse : demi-trémies au P-12.043, coin au bout de l\'outil court, PMH 20 ; raccordement au P1027 sur 380 mm pour sa demi-transformation et ses prismes ; prisme du conduit au P1084 (0 contact au contrôle de collision)');
+    add(S && S.st.lt >= lmax570(F.tct) + 20 && S.st.lts.reduce((a, b) => a + b, 0) === S.st.lt && F.tct.lt === F.tct.lts.reduce((a, b) => a + b, 0) && S.sp.lt >= lmax570(F.tcp), 'Longueur d\'outils : segments qui couvrent la plus longue ligne + 2 × 10 mm', S ? `conduit ${S.st.lt} / ${S.sp.lt}, réducteur ${S.sb.lt}, raccordement ${S.sr.lt}` : '');
+    add(F.tcp.back[2] === 'hi' && Math.abs(F.tcp.X[1] - (F.tcp.Lt - F.tcp.f2)) < 0.1 && F.rtp.back[2] === 'hi' && F.tcp.Lt - F.tcp.f2 <= F.tcp.f2 && F.rtp.Lt - F.rtp.f2 <= F.rtp.f2, 'Prismes : pli 2 avec le côté 3 contre la butée, la longueur tenue devant jamais plus courte que celle en butée', `X ${F.tcp.X.join(' / ')} ; ${F.rtp.X.join(' / ')}`);
+    const pr = GAM517.tc().find(s => s.k === 'pr').txt, pp = GAM517.tc().find(s => s.k === 'pp').txt;
+    add(/coin fixe de la trémie/.test(pr) && /PMH : 20 mm/.test(pr) && /P1084/.test(pp) && /côté 3 \(80\) contre la butée/.test(pp) && /jamais une longueur plus courte/.test(pp), 'Gamme du conduit : coin au bout de l\'outil, PMH 20, changement d\'outil unique, butée du prisme');
+    const SS = seams570tc(), len = f => { let L = 0, p = f(0).p; for (let i = 1; i <= 20; i++) { const q = f(i / 20).p; L += q.distanceTo(p); p = q; } return L; };
+    const vc = SS.find(s => s.g === 'vc'), pj = SS.find(s => s.g === 'pj'), c2 = SS.find(s => s.g === 'c2'), bad = [];
+    SS.forEach(s => s.cords.forEach((f, i) => { const L = len(f); if (L < 5 || Math.abs(L - s.L[i]) > 6) bad.push(`${s.g} ${i} : ${L.toFixed(1)}`); }));
+    add(SS.length === 21 && vc.proc === 135 && vc.cords.length === 3 && pj.proc === 141 && pj.cords.length === 6 && c2.cords.length === 8 && !bad.length, 'Soudage du conduit : raccordements des plans (corps 3 × 30 en 135, prisme 2 × 3 × 20 en 141, angles des cadres doublés)', bad.slice(0, 3).join(' ; ') || `${SS.length} soudures, ${SS.reduce((a, s) => a + s.cords.length, 0)} cordons`);
+    const o = opp570(8); add(o.join() === '0,4,2,6,1,5,3,7' && SS.filter(s => /^b\d/.test(s.g)).every(s => s.proc === 135), 'Soudage : secteurs en vis-à-vis (0, 4, 2, 6, 1, 5, 3, 7), brides en 135', o.join(', '));
+    const cl = clearW526('tc'); add(cl && !cl.length, 'Torche : son axe ne traverse pas la pièce (ordre et cordons V570)', cl ? cl.slice(0, 3).join(' ; ') : '');
+    const fl = flatW526('tc'); add(fl.w <= 20, 'Soudage à plat (PA / PB) avec les cordons V570', `${fl.w.toFixed(1)}° (${fl.g})`);
+    if (!G516.p570) { G516.p570 = 'wait'; Promise.all(['machines/presse/machine.html', 'machines/rouleuse/machine.html', 'machines/plasma/machine.html'].map(u => fetch(u, { cache: 'no-store' }).then(r => r.text()))).then(x => { G516.p570 = x; }).catch(() => { G516.p570 = ''; }); }
+    const P = Array.isArray(G516.p570) ? G516.p570 : null;
+    add(P && /window\.LT521 = J\.lt/.test(P[0]) && /pm570/.test(P[0]) && /J\.back\[k\]/.test(P[0]) && /if\(J\.cg\)/.test(P[0]) && /coneCmd = coneCmd569;/.test(P[1]) && /const ATB345 = \[\[3,65\],\[6,85\]\];/.test(P[2]), 'Pages machines : outils en segments, PMH 20, butée par ligne, règle anti-basculement ; cône retourné sans maillet ; buses plasma', P ? '' : 'vérification en cours : relancer l\'audit dans quelques secondes');
+  } catch (e) { add(false, 'Contrôles V570', String(e)); }
+  return R;
+});
+
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
