@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V571';
+const APP_VER = 'V572';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -51902,6 +51902,42 @@ AUDIT_ETAPES.push(au => function () {
     const P = typeof G516.p571 === 'string' && G516.p571 !== 'wait' ? G516.p571 : null;
     add(P && /const ONE571 = \/fig518\//.test(P) && /W571 = t =>/.test(P) && /un seul passage complet/.test(P) && /coneCmd = coneCmd569;/.test(P), 'Page de la rouleuse : un seul passage en mode figure, cône de la V569 gardé', P === null ? 'vérification en cours : relancer l\'audit dans quelques secondes' : '');
   } catch (e) { add(false, 'Contrôles V571', String(e)); }
+  return R;
+});
+
+/* ===== V572 : retours de Pep sur la V570-V571 (11/12/2026) =====
+   « pas de butée en pliage » : la butée sert à placer la tôle puis recule pendant la descente, le pliage et la remontée (recul = longueur posée
+   contre la butée, au moins 20 mm) ; elle revient à sa cote pour le pli suivant (scripts/edit572_presse.py).
+   « le rouleau doit rester fixe après le premier croquage … même hauteur pour le premier cycle entier de roulage … au moins 3/4 cycles dans un
+   sens et dans l'autre … l'épaisseur de tôle ne se règle qu'une fois » ; sortie de la tôle croquée « à la manivelle » (scripts/edit572_rouleuse.py,
+   mode #fig518) : pincement réglé une fois ; rouleau arrière monté au croquage du bout A puis fixe ; la manivelle ramène le bout au pincement,
+   la tôle est tirée par l'arrière par-dessus le rouleau arrière (soulevée du strict nécessaire, 0,5 mm de jeu) ; bout B poussé jusqu'au
+   pincement puis croqué en l'engageant à la manivelle ; 1er cycle complet à la même hauteur (la virole se ferme), puis 4 cycles en alternant le
+   sens ; desserrage seulement pour sortir la virole par le palier. Les 8 viroles des gammes : 0 contact (col, colMach). */
+const V572N = 'V572';
+const RO572 = 'Croquage des deux bouts par l\'arrière : le rouleau arrière, monté une fois au croquage du bout A, ne bouge plus ; l\'épaisseur est réglée une seule fois. Entre les deux croquages, on recule à la manivelle puis on tire la tôle par-dessus le rouleau arrière. Ensuite un cycle complet à la même hauteur (la virole se ferme autour du rouleau supérieur), puis 4 cycles en alternant le sens de la manivelle pour un cercle parfait ; on desserre seulement pour sortir la virole par le palier ouvert.';
+const fix572 = s => s.replace(/Croquage des deux bouts par l'arrière, (puis )?un seul passage complet, le rouleau arrière à la hauteur du croquage \(la virole se ferme autour du rouleau supérieur\)/g, RO572.replace(/\.$/, ''))
+  .replace(/(puis )?un seul passage complet, le rouleau arrière à la hauteur du croquage \(la virole se ferme autour du rouleau supérieur\)/g, 'un cycle complet à la hauteur du croquage (la virole se ferme), puis 4 cycles en alternant le sens de la manivelle, épaisseur réglée une seule fois');
+const BUT572 = ' La butée sert seulement à placer la tôle : dès que le poinçon la tient, elle recule pendant le pliage, puis revient à sa cote pour le pli suivant.';
+['tc', 'rb', 'rt'].forEach(id => { const g0 = GAM517[id]; if (!g0) return; GAM517[id] = function () { const L = g0.apply(this, arguments);
+  L.forEach(s => { if (s.src && /fig518/.test(s.src)) s.txt = fix572(s.txt); if (s.k === 'pp' && s.txt.indexOf('butée sert seulement') < 0) s.txt += BUT572; }); return L; }; });
+try { ['tc', 'rt'].forEach(id => { const R = FILM526[id] && FILM526[id].res; if (R) Object.keys(R).forEach(k => { if (/^ro/.test(k)) R[k] = R[k].replace(/un seul passage complet/g, 'un cycle complet puis 4 cycles aller-retour'); }); }); } catch (e) { }
+window.V572 = { fix572 };
+CHG94.unshift(['V572', '11/12/2026', 'Butée qui recule au pliage, viroles : rouleau fixe et cycles aller-retour', [
+  ['Presse : la butée place la tôle puis recule pendant le pliage.', 'Pièces d\'alternance › Conduit en 4 modules › La fabrication pas à pas › Presse (prisme)', null],
+  ['Rouleuse : rouleau arrière fixe dès le croquage du bout A, épaisseur réglée une fois, sortie de la tôle à la manivelle par-dessus le rouleau, un cycle complet puis 4 cycles en alternant le sens.', 'Pièces d\'alternance › Conduit en 4 modules › La fabrication pas à pas › Rouleuse', null]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 572', ok: !!ok, lib, det: det || '' });
+  try {
+    /* contrôles V571 remplacés (texte « un seul passage complet ») */
+    ['Gammes : viroles roulées d\'un seul passage', 'Page de la rouleuse : un seul passage'].forEach(l => { const i = RL.findIndex(x => x.grp === 'Version 571' && x.lib.indexOf(l) === 0); if (i >= 0) RL.splice(i, 1); });
+    const T = ['tc', 'rb', 'rt'].flatMap(id => GAM517[id]().filter(s => s.src && /fig518/.test(s.src)).map(s => s.txt));
+    add(T.length >= 7 && T.every(x => !/passes entières|un seul passage/.test(x)) && T.filter(x => /Croquage des deux bouts/.test(x)).length >= 3 && T.filter(x => /Croquage des deux bouts/.test(x)).every(x => /4 cycles/.test(x)), 'Gammes : viroles, rouleau arrière fixe dès le croquage, 1 cycle complet puis 4 cycles aller-retour', `${T.length} viroles`);
+    const P = ['tc', 'rt'].map(id => GAM517[id]().find(s => s.k === 'pp').txt); add(P.every(x => /butée sert seulement à placer/.test(x)), 'Gammes : la butée recule pendant le pliage des prismes');
+    if (!G516.p572) { G516.p572 = 'wait'; Promise.all(['machines/presse/machine.html', 'machines/rouleuse/machine.html'].map(u => fetch(u, { cache: 'no-store' }).then(r => r.text()))).then(x => { G516.p572 = x; }).catch(() => { G516.p572 = ''; }); }
+    const G = Array.isArray(G516.p572) ? G516.p572 : null;
+    add(G && /lastX572/.test(G[0]) && /cmd = cmd572;/.test(G[1]) && /function ride572\(/.test(G[1]) && /c\.gap < 1e-6 && !c\.nb/.test(G[1]) && /\['cy4', 36\.6, 39\.1,/.test(G[1]), 'Pages machines : butée qui recule au pliage ; virole : rouleau fixe, sortie par-dessus le rouleau arrière, 4 cycles aller-retour', G ? '' : 'vérification en cours : relancer l\'audit dans quelques secondes');
+  } catch (e) { add(false, 'Contrôles V572', String(e)); }
   return R;
 });
 

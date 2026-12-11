@@ -772,7 +772,7 @@ html.fig521 #stage canvas{width:100%!important;height:100%!important;display:blo
     const al = new Array(n + 1).fill(0); let s = Math.min(order.length - 1, Math.floor(t/CY)), u = t - s*CY; if(t >= order.length*CY){ s = order.length; u = 0; }
     for(let j = 0; j < Math.min(s, order.length); j++) al[order[j]] = DV[order[j] - 1];
     return {s, u, al}; }
-  let t0 = performance.now(), off = false, lastS = -1, man521 = 0; try { controls.addEventListener('start', () => { man521 = performance.now(); }); } catch(err){}
+  let lastX572 = null; let t0 = performance.now(), off = false, lastS = -1, man521 = 0; try { controls.addEventListener('start', () => { man521 = performance.now(); }); } catch(err){}
   addEventListener('message', ev => { const d = ev.data; if(d && d.t === 'vis516') off = !d.on; });
   function step(now){
     requestAnimationFrame(step); if(off) return;
@@ -810,6 +810,10 @@ html.fig521 #stage canvas{width:100%!important;height:100%!important;display:blo
     if(ph === 'fin'){ roB.textContent = `${J.nom || 'Pièce'} ${J.fait || 'croquée'} : ${n} plis`; roS.textContent = J.fin || 'Les déviations s\'additionnent : la demi-trémie prend sa forme, on la contrôle au gabarit.'; }
     else { const hf = J.half && S2.s === J.half;   /* V527 : demi-tour à plat avant la deuxième moitié */
       roB.textContent = `Pli ${i} / ${order.length} · ligne ${k} · ${f1(J.dv[k - 1])}°${xb ? ` · butée X = ${f1(xb)} mm` : ''}`; roS.textContent = ph === 'tr' && hf ? `Lignes 1 à ${J.half} faites. Demi-tour à plat de la tôle (même face dessus) : on attaque l'autre moitié par son bord extérieur, ligne ${k}${pair ? ` (même réglage que la ligne ${pair})` : ''}.` : ph === 'tr' ? (xb ? (S2.s === 0 ? `Tôle posée sur la matrice, poussée contre les doigts de butée (X = ${f1(xb)} mm) : la ligne 1 est sous le poinçon.` : `On retourne la pièce et on la repousse contre la butée, réglée à ${f1(xb)} mm : la ligne ${k} vient sous le poinçon.`) : S2.s === 0 ? 'Tôle posée sur la matrice, la ligne 1 sous le poinçon.' : `On sort la tôle et on la tourne : la ligne ${k} vient sous le poinçon${pair ? ` (même réglage que la ligne ${pair})` : ''}.`) : ph === 'de' ? 'Descente du coulisseau jusqu\'à la tôle.' : ph === 'pl' ? `${J.mot || 'Croquage'} : le poinçon enfonce la tôle dans le vé de ${f1(V*1000)} mm, ${f1(J.dv[k - 1])}° de déviation.` : 'Remontée du coulisseau.'; }
+    /* V572 : la butée recule dès que la tôle est tenue (descente, pliage, remontée), puis revient à sa cote */
+    if(J.X && J.rc !== 0 && S2.s < order.length){ const x0 = J.X[Math.min(S2.s, J.X.length - 1)], rc = J.rc || Math.max(20, x0), u = S2.u,
+      g = ph === 'de' ? ease(Math.min(1, (u - D.tr)/D.de)) : ph === 'pl' ? 1 : ph === 'mo' ? 1 - ease(Math.min(1, (u - D.tr - D.de - D.pl)/D.mo)) : 0, xt = Math.round((x0 + rc*g)*10)/10;
+      if(xt !== lastX572){ lastX572 = xt; try { BUT[S.k].X = xt; setBut(); } catch(e){} } }
     return {s:S2.s, k, ph, tip};
   }
   setTimeout(() => { anim = null; const cx = J.bout ? XE521 - 0.04 : 0; camera.position.set(cx + 0.30, DIE_TOP + 0.62, 0.52); controls.target.set(cx, DIE_TOP, -0.02); controls.update(); requestAnimationFrame(step); }, 600);
