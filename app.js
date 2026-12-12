@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V579';
+const APP_VER = 'V580';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -52791,6 +52791,28 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V579 = { TR579, job579t, shs579, bilan579, RO579 };
+
+/* ===== V580 : rouleuse Durma, viroles Ø 120 roulées sans contact (Pep, 12/12/2026 : « Oui, corrige-le ») =====
+   Cause : rOf (rayon de cintrage d'après la position du rouleau arrière) cherchait entre 60 mm et 50 m ; une virole Ø 120 (R 59,25 sur la fibre
+   moyenne) restait à R 60 pendant que le rouleau montait : 0,32 mm dans la tôle au début du dernier cycle. Borne basse à 30 mm
+   (scripts/edit580_rouleuse.py). Contrôle : les 9 viroles des gammes à 0 contact. */
+const V580N = 'V580';
+GAM517.tc = (g0 => function () { const L = g0.apply(this, arguments), s = L.find(x => x.k === 'ro5');
+  if (s) s.txt = s.txt.replace(/ Limite de la maquette : [^]*?en vrai, il la cintre\./, ' Le dernier cycle ferme la virole au Ø 120 sans que le rouleau arrière entre dans la tôle.');
+  return L; })(GAM517.tc);
+CHG94.unshift([V580N, '12/12/2026', 'Rouleuse : viroles Ø 120 roulées sans contact', [
+  ['Rouleuse Durma : le rayon de cintrage descend maintenant sous 60 mm ; les piquages D120 du Conduit (Ø 120) se ferment au dernier cycle sans que le rouleau arrière entre dans la tôle.', 'Pièces d\'alternance › Terminale › Conduit en 4 modules › La fabrication pas à pas › Rouleuse : piquages D120', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 580', ok: !!ok, lib, det: det || '' });
+  try {
+    if (!window.__t580) { window.__t580 = 'attente'; fetch('machines/rouleuse/machine.html', { cache: 'no-store' }).then(r => r.text()).then(t => { window.__t580 = t; }).catch(() => { window.__t580 = ''; }); }
+    const t = window.__t580; if (t === 'attente') add(false, 'Rouleuse : borne basse du rayon de cintrage', 'vérification en cours : relancer l\'audit dans quelques secondes');
+    else add(/function rOf\(t\)\{[^\n]*let a = 0\.03, b = 50;/.test(t), 'Rouleuse : rayon de cintrage cherché jusqu\'à 30 mm (viroles Ø 120 sans contact)', '');
+    const s = GAM517.tc().find(x => x.k === 'ro5'); add(s && !/Limite de la maquette/.test(s.txt) && /sans que le rouleau arrière entre/.test(s.txt), 'Gamme du Conduit : étape des piquages D120 sans réserve de contact', '');
+  } catch (e) { add(false, 'Contrôles V580', String(e && e.stack || e)); }
+  return R;
+});
+window.V580 = { V580N };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);

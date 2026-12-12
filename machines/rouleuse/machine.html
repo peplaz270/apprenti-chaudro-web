@@ -148,7 +148,7 @@ function tFor(R){
   return D2 < 0 ? null : (-b - Math.sqrt(D2))/2;
 }
 const T_FLAT = (YP - E/2 - RR - Q0[1]) / DD[1], T_REST = T_FLAT - 0.04, T_BEND = tFor(RV), T_R1 = tFor(R1);
-function rOf(t){ if(!(t > T_FLAT + 1e-6)) return Infinity; let a = 0.06, b = 50; for(let i = 0; i < 60; i++){ const m = Math.sqrt(a*b); if(tFor(m) > t) a = m; else b = m; } return Math.sqrt(a*b); }
+function rOf(t){ if(!(t > T_FLAT + 1e-6)) return Infinity; let a = 0.03, b = 50;   /* V580 : borne basse 30 mm (Ø 120 = R 59,25) */ for(let i = 0; i < 60; i++){ const m = Math.sqrt(a*b); if(tFor(m) > t) a = m; else b = m; } return Math.sqrt(a*b); }
 function aOf(R){ if(!isFinite(R)) return 0; const q = rearAt(tFor(R)); return R*Math.atan2(-q[0], YP + R - q[1]); }
 // rouleau supérieur : pivote autour de son bout gauche (dans le carter) pour venir vers l'opérateur
 const PIVX = -XF1, YAWMAX = 18*Math.PI/180;
