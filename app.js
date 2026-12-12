@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V583';
+const APP_VER = 'V584';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -52958,6 +52958,56 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V583 = { all583, raw583, SZ583 };
+
+/* ===== V584 : Conduit — tâches, fiche de lecture, QCM, ressources et fiche de conformité aux cotes 2024 (Pep, 13/12/2026 : « Oui, mets-les à jour ») =====
+   Sources : mise en plan d'ensemble « Ass-Complet Conduit » 2024 (cotes 1 110, 705, 450, 425, 370, 270, 250, 153 ; lues dans le DXF du paquet),
+   STEP 2024 (cadres : cornière 20 × 20 × 3, 4 × 260 d'onglet et 2 × 200 + 2 × 160 coupées droit ; piquages D120 des modules 3 et 4),
+   développé TopSolid de la demi-trémie (10 plis par angle : 175° aux deux bouts, 170,2° à 170,3° entre les deux), mises à plat des brides
+   (221-290 : 6 lumières sur Ø 254 ; 151-200 : 6 lumières sur Ø 174). Les tolérances (parallélisme, perpendicularité, planéité 1) restent
+   celles relevées sur les plans 2023 : pas de cadre de tolérance lu dans le DXF d'ensemble 2024. */
+const V584N = 'V584';
+const TK584 = {
+  cao: 'Volumiques du module 3 (réducteur 150-220, deux viroles, piquage D120, trois brides) dans TopSolid',
+  mep: 'Mise en plan de la bride 221-290 (vues, cotes, 6 lumières sur Ø 254), validation du formateur',
+  cad: 'Mes deux cadres en cornière 20 × 20 × 3 débités à la scie (trémie : 4 × 260 d\'onglet ; prisme : 2 × 200 et 2 × 160 coupées droit), assemblés d\'équerre et soudés',
+  m1: 'Module 1 : mes deux demi-trémies croquées suivant le développé (20 plis, 10 par angle) et ma virole Ø 220 roulée',
+  m3: 'Module 3 : mon réducteur 150-220, mes deux viroles et mon piquage D120 roulés',
+  m4: 'Module 4 : les trois éléments de mon coude Ø 150 et son piquage D120 roulés et soudés',
+  cnf: 'Notre fiche de conformité remplie (cotes 1 110, 705, 450, 425, 370, 270, 250 ; parallélisme, planéité, perpendicularité)'
+};
+const FI584 = [
+  [/cadre en cornière 25 × 25 de 270/, 'cadre en cornière 20 × 20 × 3, □ 260'],
+  [/\(prisme de 160, cadre de 210\)/, '(prisme de 160, cadre de 200)'],
+  [/<b>réducteur 150-220<\/b> entre deux viroles\./, '<b>réducteur 150-220</b> entre deux viroles, avec un piquage D120 et sa bride.'],
+  [/<b>coude à 90°<\/b> Ø 150 en trois éléments\./, '<b>coude à 90°</b> Ø 150 en trois éléments, avec un piquage D120 sur l\'élément entier.'],
+  [/<b>1 055 mm<\/b> de long/, '<b>1 110 mm</b> de long'],
+  [/<b>10 plis, butée X1 à 500<\/b>, angles de 175° aux deux bouts et de 170,2° à 170,3° entre les deux\./, '<b>20 plis par demi-trémie</b>, 10 par angle du carré : angles de pliage de 175° aux deux bouts et de 170,2° à 170,3° entre les deux (développé TopSolid 2024).'],
+  [/6 trous Ø 13 sur Ø 256 ; 151-200 = Ø 151 et Ø 200, 6 trous Ø 10 sur Ø 175\./, '6 lumières sur Ø 254 ; 151-200 = Ø 151 et Ø 200, 6 lumières sur Ø 174 ; 136-180 et D120 : Ø 180 extérieur.']
+];
+(() => {
+  const P = pie418('tc'); if (!P || P.v584) return; P.v584 = 1;
+  (P.parts || []).forEach(g => (g.k || []).forEach(k => { if (TK584[k.id]) k.t = TK584[k.id]; }));
+  try { FICHE419.tc.forEach(s => { s[2] = s[2].map(l => FI584.reduce((a, [re, to]) => a.replace(re, to), l)); }); } catch (e) { }
+  (P.app || []).forEach(q => { if (/combien de plis compte le tableau de pliage/.test(q.q)) { q.q = 'D\'après « Ce qui vous est fourni », combien de plis compte chaque demi-trémie ?'; q.o = ['20', '16', '10']; q.r = 0; q.kw = '20 plis par demi-trémie'; } });
+  try { const r = RES421.tc.find(x => x[0] === 'cnfr'); if (r) r[1] = 'Fiche de conformité du conduit : cotes 1 110, 705, 450, 425, 370, 270, 250 du plan d\'ensemble 2024 et tolérances'; } catch (e) { }
+  try { CNF511.tc = [['Cote 1 110 du plan d\'ensemble 2024', '1 110', '', 'mètre ruban'], ['Cote 705', '705', '', 'mètre ruban'], ['Cote 450', '450', '', 'mètre ruban'], ['Cote 425', '425', '', 'mètre ruban'], ['Cote 370', '370', '', 'mètre ruban'], ['Cote 270', '270', '', 'mètre ruban'], ['Cote 250 (axe du conduit)', '250', '', 'trusquin sur le marbre'],
+    ['Parallélisme par rapport à A', '—', '1', 'marbre et comparateur'], ['Perpendicularité par rapport à A', '—', '1', 'équerre sur le marbre'], ['Planéité des brides', '—', '1', 'marbre et cales']]; } catch (e) { }
+  if (typeof C583 !== 'undefined') C583 = null;
+})();
+CHG94.unshift([V584N, '13/12/2026', 'Conduit : tâches, fiche de lecture et fiche de conformité aux cotes 2024', [
+  ['Conduit en 4 modules : les tâches, la fiche « Ce qui vous est fourni », la question sur le nombre de plis (20 par demi-trémie) et la fiche de conformité suivent le paquet 2024 : cornières 20 × 20 × 3 (□ 260 d\'onglet, □ 200 coupé droit), piquages D120, brides à lumières, cotes 1 110, 705, 450, 425, 370, 270, 250.', 'Pièces d\'alternance › Terminale › Conduit en 4 modules', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 584', ok: !!ok, lib, det: det || '' });
+  try {
+    const P = pie418('tc'), T = tasks418(P), all = T.map(k => k.t).join(' | ') + ' | ' + JSON.stringify(FICHE419.tc) + ' | ' + JSON.stringify(P.app) + ' | ' + JSON.stringify(CNF511.tc) + ' | ' + JSON.stringify(RES421.tc);
+    const old = ['25 × 25', '1 055', 'Ø 256', '270 et 210', '(10 plis'].filter(s => all.includes(s));
+    add(!old.length, 'Conduit : plus aucune cote 2023 dans les tâches, la fiche, le QCM, les ressources et la fiche de conformité', old.join(', '));
+    add(T.find(k => k.id === 'cad').t.includes('20 × 20 × 3') && T.find(k => k.id === 'm1').t.includes('20 plis') && CNF511.tc[0][1] === '1 110', 'Conduit : cadres 20 × 20 × 3, 20 plis, cote 1 110 du plan d\'ensemble 2024', '');
+    const q = P.app.find(x => /plis/.test(x.q)), fiche = JSON.stringify(FICHE419.tc); add(q && q.o[q.r] === '20' && fiche.includes(q.kw), 'QCM du Conduit : nombre de plis (20) lu dans la fiche « Ce qui vous est fourni »', q ? q.kw : '');
+  } catch (e) { add(false, 'Contrôles V584', String(e && e.stack || e)); }
+  return R;
+});
+window.V584 = { TK584 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
