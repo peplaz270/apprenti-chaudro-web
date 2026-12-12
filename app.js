@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V580';
+const APP_VER = 'V581';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -52084,7 +52084,20 @@ function seams575tc() {
     push({ m: 1, g: g + 'e', proc: 135, type: 'bout', pos: 'PA (à plat)', nom: nom.replace(/ : .*/, '') + ' : côté envers, 4 onglets soudés puis arasés', vis: NM(k), own: N(k), cords: ce, L: Le, grp: [{ i: [0, 1, 2, 3], c: 1 }], tacks: [], aras: 1,
       hors: 'côté envers = face d\'appui du cadre : cordons arasés à la meuleuse après soudage, la face reste plane comme sur le plan' }); };
   frame('1.1', 'c1', 'Cadre de la trémie : 4 angles soudés à l\'extérieur (onglet de l\'aile à plat, puis de l\'aile debout)', 'x', 0, 130, 110, 20, 'angles du cadre non désignés sur les plans : 135 supposé, comme le cadre du prisme (feuille 7 du thème 2023) ; aucun cordon à l\'intérieur du cadre, la trémie s\'y pose');
-  frame('2.2', 'c2', 'Cadre du prisme : 4 angles soudés à l\'extérieur (onglet de l\'aile à plat, puis de l\'aile debout)', 'y', 425, 100, 80, 20, 'désigné sur le plan 2023 (feuille 7) ; pas de symbole sur la mise en plan 2024 ; aucun cordon à l\'intérieur du cadre, le prisme y entre');
+  /* V581 (Pep, plan du cadre du prisme + vues TopSolid) : 2 cornières de 200 (selon X, z de 80 à 100 et de − 100 à − 80) et 2 de 160 (selon Z,
+     x de 325 à 345 et de 505 à 525) coupées droit, les 160 en bout contre l'aile debout des 200. Côté flèche : MAG 135, cordon d'angle qui suit
+     le profil en L du bout de la 160, dans le creux de la cornière (dessus de l'aile à plat, puis aile debout) ; côté opposé : bout à bout
+     « II » sous l'aile à plat, arasé. */
+  { const cs = [], Le = [], ce = [];
+    /* angles dans l'ordre vis-à-vis ; dans chaque angle, le L en deux cordons enchaînés (aile à plat puis aile debout), chacun soudé à plat en PB */
+    [[-1, 1], [1, -1], [1, 1], [-1, -1]].forEach(([sx, sz]) => { const xo = 425 + 100 * sx, xv = 425 + 83 * sx, zf = 80 * sz, nz = V(0, 0, -sz), nx = V(sx, 0, 0);
+      const a = V(xo, 3, zf), b = V(xv + 3 * sx, 3, zf), c = V(xv, 6, zf), d = V(xv, 20, zf);   /* chaque branche arrêtée à 3 mm du creux du L : la torche n'y touche pas l'autre aile */
+      cs.push(line(a, b, Y.clone().add(nz).normalize()), line(d, c, nx.clone().add(nz).normalize()));   /* branche debout soudée du haut vers le creux : la torche reste au-dessus de l'aile à plat */ Le.push(Math.abs(xo - xv) - 3, 14);
+      ce.push(line(V(xo, 0, zf), V(425 + 80 * sx, 0, zf), Y.clone().negate())); });
+    push({ m: 1, g: 'c2', proc: 135, type: 'angle', pos: 'PB (en angle)', nom: 'Cadre du prisme : 4 angles, cordon d\'angle en L au bout des cornières de 160 (aile à plat puis aile debout)', vis: NM('2.2'), own: N('2.2'), cords: cs, L: Le, Lcy: 1, o575: { n: 8, g: [0, 0, 1, 1, 2, 2, 3, 3], cc: 1, tc: 1 }, tacks: [0, 2, 4, 6].map(i => cs[i](0.5)),
+      hors: 'plan du cadre du prisme : 135 côté flèche (cordon d\'angle) ; cornières de 200 et de 160 coupées droit, les 160 en bout contre les 200' });
+    push({ m: 1, g: 'c2e', proc: 135, type: 'bout', pos: 'PA (à plat)', nom: 'Cadre du prisme : côté envers, 4 joints bout à bout soudés puis arasés', vis: NM('2.2'), own: N('2.2'), cords: ce, L: ce.map(() => 20), grp: [{ i: [0, 1, 2, 3], c: 1 }], tacks: [], aras: 1,
+      hors: 'plan : soudure bout à bout « II » côté opposé, arasée (face d\'appui plane)' }); }
   /* ----- 2. module 1 ----- */
   { const J = [1, -1].map(s => line(V(10, H, 110 * s), V(200, H, 110 * s), V(0, 0, s))), cs = [], L = [];
     J.forEach(f => third(f).forEach(c => { cs.push(cut(f, c, 30)); L.push(30); }));
@@ -52357,7 +52370,7 @@ function mountW575(box, id) {
     if (arc) { arcL.position.copy(pool.p).addScaledVector(pool.n, 8); glow.position.copy(pool.p).addScaledVector(pool.n, 2); glow.scale.setScalar(proc === 135 ? 30 : 24); }
     if (ei !== lastE) { const dir = C.position.clone().sub(O.target), L0 = dir.length(); if (e.type === 'fin') C.position.copy(O.target).addScaledVector(dir.normalize(), Math.max(L0, 1500)); else if (ei === 0 || E[lastE] && E[lastE].type === 'fin') { C.position.copy(CAM0); O.target.set(0, 0, 0); } lastE = ei; }
     O.update(); R.render(S3, C);
-    const o5 = s.o575 || {}, done = CORDS.filter(c => t >= c.ev.t1).length, alt = s.cords.length > 1 ? (o5.cc ? ' En quinconce : vis-à-vis sur le contour, jamais à côté du cordon précédent' + (o5.g && o5.g.some(x => x > 0) ? ' ; le deuxième cycle reprend le même ordre.' : '.') : ' Du bord de la pièce vers le milieu : un bord, l’autre bord, le milieu, puis le milieu de chaque moitié' + (s.alt ? ', en alternant d’un joint à l’autre.' : '.')) : '';
+    const o5 = s.o575 || {}, done = CORDS.filter(c => t >= c.ev.t1).length, alt = s.cords.length > 1 ? (s.Lcy ? ' Dans chaque angle, les deux branches du L se soudent à la suite (aile à plat, puis aile debout du haut vers le creux) ; les angles en vis-à-vis.' : o5.cc ? ' En quinconce : vis-à-vis sur le contour, jamais à côté du cordon précédent' + (o5.g && o5.g.some(x => x > 0) ? ' ; le deuxième cycle reprend le même ordre.' : '.') : ' Du bord de la pièce vers le milieu : un bord, l’autre bord, le milieu, puis le milieu de chaque moitié' + (s.alt ? ', en alternant d’un joint à l’autre.' : '.')) : '';
     const epS = (W526[id] && W526[id].ep) || EP577[id] || 1.5, flash = s.proc === 141 ? `point « flash » au TIG à l’intensité de soudage + 40 A, soit 30 × ${String(epS).replace('.', ',')} + 40 = ${Math.round(30 * epS + 40)} A, ` : '';
     const tkO = s.tacks.length < 3 ? 'points aux deux bouts' : o5.tc ? 'points en vis-à-vis pour que l’assemblage ne bouge pas' : 'un bord, l’autre bord, le milieu, puis le milieu de chaque moitié' + (s.nq ? ' ; un joint après l’autre, sans alterner, pour ne pas retourner la pièce pour rien' : s.tacks.length > 3 && s.alt ? ', en alternant d’un joint à l’autre' : '');
     if (e.type === 'pose') { cB.textContent = e.nm ? CF.ph[s.m] : s.nom; const ck = e.nm && CF.ctl && CF.ctl[s.m - 1] ? 'Contrôle avant de continuer, ' + CF.ctl[s.m - 1] + ' ' : ''; cS.textContent = ck + (e.nm ? (s.m === 5 ? CF.pose5 : 'Pièces ajustées, prêtes à pointer. Pour chaque point et chaque cordon, la pièce est tournée pour souder à plat (PA) ou en angle à plat (PB) ; à l’atelier, elle est tenue sur un vireur ou un montage (non dessiné) et soudée à la main par le soudeur (pas de robot). EPI : cagoule, gants, manches longues ; aspiration des fumées en marche.') : 'On présente la pièce pour le joint suivant.'); cI.textContent = `${done} / ${CORDS.length} cordons`; }
@@ -52394,7 +52407,7 @@ if (!W526.rb) W526.rb = { seams: () => seams523(), center: [0, 330, 0], nom: 'R�
 })();
 /* ---------- 7. gamme : texte de l'étape de soudage ---------- */
 { const g0 = GAM517.tc; GAM517.tc = function () { const L = g0.apply(this, arguments), s = L.find(x => x.k === 'so');
-    if (s) s.txt = 'Soudures d\'après le STEP 2024 et ses mises en plan (paquet « Step conduit ») : 26 soudures. Pointage : au TIG, points « flash » à l\'intensité de soudage + 40 A (30 × 1,5 + 40 = 85 A), toujours sur l\'axe du cordon pour repasser dessus ; sur un contour fermé, points en vis-à-vis (P1 puis P2 en face, puis à 90°) ; sur un joint droit, un bord de la pièce, l\'autre bord, le milieu, puis le milieu de chaque moitié ; la trémie et le prisme se pointent un joint après l\'autre, sans alterner (pas de retournement inutile) ; on contrôle le jeu après pointage. Cordons : sur un joint droit, même ordre (bord, bord, milieu…) ; en vis-à-vis sur un contour fermé, jamais à côté du précédent ; deux joints opposés soudés en alternance. Cadres cornière : aucun cordon à l\'intérieur du cadre (la trémie et le prisme y entrent ou s\'y posent) : onglets de l\'aile à plat, puis de l\'aile debout côté extérieur, dans le même ordre ; puis côté envers (face d\'appui), les 4 onglets soudés et arasés à la meuleuse pour respecter le plan. Tout le soudage se fait à la main, par le soudeur (pas de robot). Contrôle à la fin de chaque module, avant le suivant. Génératrices des viroles avant les soudures circulaires ; piquages avant leurs brides ; brides en dernier (règle de l\'atelier). Module 3 : viroles sur réducteur 141 6 × 30 / 6 × 20, piquage D120 135 6 × 20 ; module 4 : joints du coude 135 6 × 30, piquage D120 135 6 × 30, brides 135 6 × 30. Les numéros des points (P1…) et des cordons (1, 2…) s\'affichent sur la pièce pendant le soudage.';
+    if (s) s.txt = 'Soudures d\'après le STEP 2024 et ses mises en plan (paquet « Step conduit ») : 26 soudures. Pointage : au TIG, points « flash » à l\'intensité de soudage + 40 A (30 × 1,5 + 40 = 85 A), toujours sur l\'axe du cordon pour repasser dessus ; sur un contour fermé, points en vis-à-vis (P1 puis P2 en face, puis à 90°) ; sur un joint droit, un bord de la pièce, l\'autre bord, le milieu, puis le milieu de chaque moitié ; la trémie et le prisme se pointent un joint après l\'autre, sans alterner (pas de retournement inutile) ; on contrôle le jeu après pointage. Cordons : sur un joint droit, même ordre (bord, bord, milieu…) ; en vis-à-vis sur un contour fermé, jamais à côté du précédent ; deux joints opposés soudés en alternance. Cadre de la trémie (4 cornières de 260 d\'onglet) : aucun cordon à l\'intérieur du cadre (la trémie s\'y pose) : onglets de l\'aile à plat, puis de l\'aile debout côté extérieur, dans le même ordre ; puis côté envers (face d\'appui), les 4 onglets soudés et arasés à la meuleuse. Cadre du prisme (2 cornières de 200 et 2 de 160 coupées droit), d\'après son plan : cordon d\'angle 135 en L au bout de chaque 160, dans le creux de la cornière, puis côté envers les 4 joints bout à bout soudés et arasés. Tout le soudage se fait à la main, par le soudeur (pas de robot). Contrôle à la fin de chaque module, avant le suivant. Génératrices des viroles avant les soudures circulaires ; piquages avant leurs brides ; brides en dernier (règle de l\'atelier). Module 3 : viroles sur réducteur 141 6 × 30 / 6 × 20, piquage D120 135 6 × 20 ; module 4 : joints du coude 135 6 × 30, piquage D120 135 6 × 30, brides 135 6 × 30. Les numéros des points (P1…) et des cordons (1, 2…) s\'affichent sur la pièce pendant le soudage.';
     return L; }; }
 window.V575 = { seams575tc, ord575, seq575, closed575, torch575, mountW575 };
 CHG94.unshift([V575N, '12/12/2026', 'Conduit 2024 d\'après le STEP ; soudage : ordre de pointage, cordons en quinconce, torches MAG et TIG', [
@@ -52573,12 +52586,12 @@ AUDIT_ETAPES.push(au => function () {
     [['Version 514', /Conduit|1,5 mm du Conduit/], ['Version 568', /Demi-trémies à 16 plis|U du prisme/]].forEach(([gr, re]) => { for (let i = RL.length - 1; i >= 0; i--) if (RL[i].grp === gr && re.test(RL[i].lib) && !RL[i].ok) RL.splice(i, 1); });
     const SS = seams575tc(), g = k => SS.find(s => s.g === k);
     /* cadres : aucun cordon à l'intérieur (chaque cordon s'éloigne du centre du cadre ou est sur l'aile à plat), cycle 2 dans l'ordre du cycle 1 */
-    const fr = [['c1', new THREE.Vector3(10, 250, 0), 'x'], ['c2', new THREE.Vector3(425, 10, 0), 'y']].map(([k, c, ax]) => { const s = g(k); if (!s) return k + ' ?';
+    const fr = [['c1', new THREE.Vector3(10, 250, 0), 'x']].map(([k, c, ax]) => { const s = g(k); if (!s) return k + ' ?';
       const radial = q => { const r = q.p.clone().sub(c); if (ax === 'x') r.x = 0; else r.y = 0; return r.normalize(); };
       const ins = s.cords.filter(f => { const q = f(0.5); return q.n.dot(radial(q)) < -0.1; }).length, o = s.o575.g.join();
       const m = s.cords.map(f => radial(f(0.5))), same = [0, 1, 2, 3].every(i => m[i].dot(m[i + 4]) > 0.95);
       return ins || o !== '0,0,0,0,1,1,1,1' || !same ? `${k} : ${ins} à l'intérieur, groupes ${o}, même ordre ${same}` : ''; }).filter(Boolean);
-    add(!fr.length, 'Cadres cornière : 8 cordons à l\'extérieur, aucun à l\'intérieur du cadre ; le 2e cycle reprend l\'ordre du 1er', fr.join(' ; '));
+    add(!fr.length, 'Cadre de la trémie : 8 cordons à l\'extérieur, aucun à l\'intérieur du cadre ; le 2e cycle reprend l\'ordre du 1er', fr.join(' ; '));
     /* points de pointage sur l'axe des cordons */
     const off = []; SS.forEach(s => s.tacks.forEach((q, i) => { let d = 1e9; s.cords.forEach(f => { for (let k = 0; k <= 40; k++) d = Math.min(d, f(k / 40).p.distanceTo(q.p)); }); if (d > 0.7) off.push(`${s.g} P${i + 1} ${d.toFixed(1)} mm`); }));
     add(!off.length, 'Pointage : chaque point est sur l\'axe d\'un cordon (on repasse dessus en soudant)', off.slice(0, 4).join(' ; '));
@@ -52813,6 +52826,44 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V580 = { V580N };
+
+/* ===== V581 : cadre du prisme du Conduit d'après son plan (cornières coupées droit, cordon d'angle en L, envers bout à bout arasé) ; débit 2024 =====
+   Pep (12/12/2026) : « le cadre du prisme ne correspond pas au plan que je t'ai fourni. Tu réalise la même séquence que pour la cornière alors
+   que ce n'est pas les mêmes cadres » ; « là où j'ai dessiné » (vues TopSolid : cordon au bout de la cornière de 160, dans le creux du L ; dessous,
+   joints bout à bout). Plan : □ 200 extérieur, □ 160 intérieur, cornière 20, 135 côté flèche (cordon d'angle), « II » arasé côté opposé.
+   STEP : 2 cornières de 200 et 2 de 160 coupées droit (SE2) ; cadre de la trémie : 4 cornières de 260 d'onglet (SE1). Soudage : seams575tc
+   (scripts/v575.js, bloc « V581 »). Scie : job581c remplace job568c (cornières 25 × 25 de 2023, 270 et 210 d'onglet). */
+const V581N = 'V581';
+function job581c() {
+  const k = SAI97, o = cbO(20, 45), M = n => ({ tip: n, oL: o, oR: o, al: 45, ar: 45, pl: 'h', pr: 'h' }), D = n => ({ tip: n, oL: 0, oR: 0, al: 0, ar: 0, pl: 'h', pr: 'h' });
+  const P = [M(260), M(260), M(260), M(260), D(200), D(200), D(160), D(160)], c = []; let rest = BAR97;
+  P.forEach((x, i) => { const lp = c[i - 1], gain = lp && lp.pr === x.pl && x.al && lp.ar ? Math.min(lp.oR, x.oL) : 0; c.push(Object.assign({}, x, { gain, flip: lp && x.al ? !lp.flip : false })); rest -= i ? x.tip + k - gain : x.tip; });
+  return { prof: { type: 'man', fam: 'corn', name: 'Cornière 20 × 20 × 3', h: 20, b: 20, t: 3 }, side: 'h', k, df: 'h', bars: [{ L: BAR97, rest: Math.round(rest), c }], nom: 'Cornière' };
+}
+try { window.FIGJ525.tcc = job581c(); } catch (e) { }
+if (W526.tc && W526.tc.ph) W526.tc.ph[1] = 'Cadres : cornières 20 × 20 (trémie d\'onglet, prisme coupé droit)';
+GAM517.tc = (g0 => function () { const L = g0.apply(this, arguments), s = L.find(x => x.k === 'sc'), J = window.FIGJ525.tcc;
+  if (s) { s.tit = 'Débit des deux cadres : 4 cornières 20 × 20 × 3 d\'onglet (trémie), 4 coupées droit (prisme)';
+    s.txt = `Cadre de la trémie : 4 cornières de 260 pointe à pointe, coupées d'onglet à 45° (□ 260 extérieur, □ 220 intérieur) ; une pièce sur deux est retournée bout pour bout, deux pièces voisines partagent la même coupe (${J ? fr577(J.bars[0].c[1].gain) : 20} mm gagnés à chaque fois). Cadre du prisme : 2 cornières de 200 et 2 de 160, coupées droit (□ 200 extérieur, □ 160 intérieur), les 160 viennent en bout contre les 200. Cornière 20 × 20 × 3 (STEP 2024), saignée ${J ? J.k : 2} mm, barre de ${J ? J.bars[0].L : 6000}.`; }
+  return L; })(GAM517.tc);
+CHG94.unshift([V581N, '12/12/2026', 'Cadre du prisme du Conduit d\'après son plan ; débit des cornières 2024', [
+  ['Soudage : le cadre du prisme (2 cornières de 200 et 2 de 160 coupées droit) a son propre soudage, d\'après son plan : cordon d\'angle 135 en L au bout de chaque 160, dans le creux de la cornière, puis côté envers les 4 joints bout à bout soudés et arasés. Le cadre de la trémie garde le sien (onglets).', 'Pièces d\'alternance › Terminale › Conduit en 4 modules › La fabrication pas à pas › Soudage', ['parcours']],
+  ['Scie : cornières 20 × 20 × 3 ; 4 de 260 d\'onglet pour la trémie, 2 de 200 et 2 de 160 coupées droit pour le prisme.', 'Même page, onglet « Scie : cornières »', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 581', ok: !!ok, lib, det: det || '' });
+  try {
+    const SS = seams575tc(), c2 = SS.find(s => s.g === 'c2'), ce = SS.find(s => s.g === 'c2e');
+    /* chaque cordon : au bout d'une cornière de 160 (z = ± 80), de l'arête extérieure de l'aile à plat jusqu'en haut de l'aile debout */
+    const ok1 = c2 && c2.cords.length === 8 && [0, 2, 4, 6].every(k => { const h = c2.cords[k], v = c2.cords[k + 1], a = h(0).p, b = h(1).p, c = v(1).p, d = v(0).p;
+      return [a, b, c, d].every(p => Math.abs(Math.abs(p.z) - 80) < 2) && (Math.abs(a.x - 325) < 3 || Math.abs(a.x - 525) < 3) && a.y < 6 && b.distanceTo(c) < 6 && d.y > 19; });
+    const opp = c2 && c2.cords[0](0).p.distanceTo(c2.cords[2](0).p) > 250;
+    add(ok1 && opp && c2.L.every(l => Math.abs(l - 14) < 0.5), 'Cadre du prisme : au bout de chaque cornière de 160, cordon d\'angle en L en deux cordons enchaînés (2 × 14 mm, raccordés dans le creux du L), angles en vis-à-vis', c2 ? c2.L.join(' / ') : '?');    add(ce && ce.aras && ce.cords.every(f => f(0.5).n.y < -0.9 && Math.abs(Math.abs(f(0.5).p.z) - 80) < 2), 'Cadre du prisme : côté envers, 4 joints bout à bout dessous, arasés', '');
+    const J = job581c(), tips = J.bars[0].c.map(x => x.tip + (x.al ? '/' + x.al : '')).join(',');
+    add(tips === '260/45,260/45,260/45,260/45,200,200,160,160' && J.prof.t === 3 && J.prof.h === 20, 'Scie : cornières 20 × 20 × 3, 4 × 260 d\'onglet, 2 × 200 et 2 × 160 droites (STEP 2024)', tips);
+  } catch (e) { add(false, 'Contrôles V581', String(e && e.stack || e)); }
+  return R;
+});
+window.V581 = { job581c };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
