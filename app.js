@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V585';
+const APP_VER = 'V586';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -53033,6 +53033,131 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V585 = { IMG585 };
+
+/* ===== V586 : présentation animée de la pièce, comme une cinématique de jeu (Pep, 13/12/2026 : « ouvrir directement une petite vidéo de présentation de la pièce après avoir cliqué sur la pièce comme dans les jeux ») =====
+   Un clic sur une carte de pièce d'alternance ouvre la page de la pièce, puis, par-dessus, une séquence de 9,5 s jouée en 3D
+   avec la maquette de l'appli (build478, STEP compris) : vue d'ensemble qui tourne, éclaté, remontage, puis carte de titre
+   (étoiles de difficulté V583, repères, tâches, points). « Passer », Échap ou « Commencer » ferment ; bouton « Revoir la
+   présentation » sur la page de la pièce. Mouvement réduit demandé par le système : pas de rotation ni d'éclaté.
+   Pas de fichier vidéo : rien à publier en plus, et la séquence suit la maquette si elle change. */
+const V586N = 'V586';
+const T586 = 9.5;
+const G586 = { on: null };
+const ez586 = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+/* déroulé : éclaté de 3,6 à 5,2 s, tenu jusqu'à 6, remonté à 7,4 ; tour de 2,4 rad ; travelling avant pendant 3 s */
+function tl586(t) {
+  const ex = t < 3.6 ? 0 : t < 5.2 ? ez586((t - 3.6) / 1.6) : t < 6 ? 1 : t < 7.4 ? 1 - ez586((t - 6) / 1.4) : 0;
+  const ph = t < 3.6 ? 'ens' : t < 6 ? 'ecl' : t < 7.4 ? 'mon' : 'fin';
+  return { ex, ang: 2.4 * ez586(t / T586), dolly: 1.45 - 0.45 * ez586(t / 3), ph };
+}
+function rm586() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+function facts586(id, kt) {
+  const P = pie418(id), D = P3D478[id], d = (typeof all583 === 'function' && all583()[id]) || null, out = [];
+  if (d) out.push(`${stars583(d.note)} <span>difficulté ${fr583(d.note)} / 5</span>`);
+  if (D) out.push(`<b>${D.parts.length}</b> repères`);
+  const m = /(\d+)\s*tâches[^·]*·\s*\d+\s*\/\s*(\d+)\s*points/.exec(kt || '');
+  if (m) out.push(`<b>${m[1]}</b> tâches`, `<b>${m[2]}</b> points`);
+  else if (P) { const T = tasks418(P); out.push(`<b>${T.length}</b> tâches`, `<b>${T.reduce((s, x) => s + (x.d || 0), 0)}</b> points`); }
+  return out;
+}
+function close586() { const V = G586.on; if (!V) return; V.stop = true; try { V.R.dispose(); V.R.forceContextLoss(); } catch (e) { } V.el.remove(); G586.on = null; document.removeEventListener('keydown', V.key, true); }
+function play586(id, kt) {
+  const P = pie418(id), D = P3D478[id]; if (!P || !D || typeof THREE === 'undefined') return false;
+  close586();
+  const red = rm586(), yr = ['Seconde', 'Première', 'Terminale'][P.y] || '';
+  const el = document.createElement('div'); el.id = 'ci586'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Présentation de la pièce ' + P.titre);
+  el.innerHTML = `<div class="cv586"></div><i class="lb586 t"></i><i class="lb586 b"></i>
+  <button type="button" class="sk586" data-a586="x">Passer ▸▸</button>
+  <div class="hd586"><small>Pièce d'alternance${yr ? ' · ' + esc(yr) : ''}</small><h2>${esc(P.titre)}</h2></div>
+  <p class="cp586" aria-live="polite">Chargement de la maquette…</p>
+  <div class="fn586"><div class="ft586">${facts586(id, kt).map(x => `<span>${x}</span>`).join('')}</div><button type="button" class="btn pri go586" data-a586="x">Commencer ▶</button></div>`;
+  document.body.appendChild(el);
+  const V = { id, el, stop: false, t0: 0, R: null };
+  V.key = e => { if (e.key === 'Escape' || (e.key === 'Enter' && el.classList.contains('end'))) { e.preventDefault(); e.stopPropagation(); close586(); } };
+  document.addEventListener('keydown', V.key, true); G586.on = V;
+  el.addEventListener('click', e => { if (e.target.closest('[data-a586="x"]')) { e.preventDefault(); e.stopPropagation(); close586(); } });
+  requestAnimationFrame(() => el.classList.add('in'));
+  Promise.resolve(D.step ? load482(id) : null).then(() => {
+    if (V.stop) return; const G = build478(id); if (!G) { close586(); return; }
+    G.children.forEach(m => { m.visible = true; m.position.copy(m.userData.base); m.traverse(o => { if (o.isLineSegments) { o.material.color.setHex(0x0b1418); o.material.opacity = 0.35; } }); });
+    const cv = el.querySelector('.cv586'), R = new THREE.WebGLRenderer({ antialias: true, alpha: true }); V.R = R;
+    R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); cv.appendChild(R.domElement);
+    const S3 = new THREE.Scene(), C = new THREE.PerspectiveCamera(32, 1, 1, 80000);
+    S3.add(new THREE.HemisphereLight(0xffffff, 0x334455, 0.85)); const L = new THREE.DirectionalLight(0xfff4e0, 0.9); S3.add(L); const L2 = new THREE.DirectionalLight(0x9fd0ff, 0.35); S3.add(L2); S3.add(G);
+    const box = s => { G.children.forEach(m => m.position.copy(m.userData.base).addScaledVector(m.userData.ex, s)); G.updateMatrixWorld(true); return new THREE.Box3().setFromObject(G); };
+    const b1 = box(red ? 0 : 1), b0 = box(0), sA = b0.getBoundingSphere(new THREE.Sphere()), sE = b0.clone().union(b1).getBoundingSphere(new THREE.Sphere()), ce = b0.getCenter(new THREE.Vector3());
+    const size = () => { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); R.domElement.style.width = w + 'px'; R.domElement.style.height = h + 'px'; C.aspect = w / h; C.updateProjectionMatrix(); };
+    size(); V.size = size; addEventListener('resize', size);
+    /* cadrage : la pièce assemblée remplit l'écran, l'éclaté peut déborder un peu */
+    const fv = r => r / Math.sin(C.fov * Math.PI / 360) / Math.min(1, C.aspect), fit = Math.max(fv(sA.radius) * 0.95, fv(sE.radius) * 0.66), a0 = 0.75;
+    const cap = el.querySelector('.cp586'), CAP = { ens: 'Vue d\'ensemble', ecl: `Éclaté : ${D.parts.length} repères`, mon: 'Montage', fin: '' };
+    let last = '';
+    const loop = ts => {
+      if (V.stop || !document.body.contains(el)) { removeEventListener('resize', size); return; }
+      if (!V.t0) V.t0 = ts; const t = red ? T586 : (ts - V.t0) / 1000, k = tl586(Math.min(t, T586));
+      const ang = a0 + k.ang + (t > T586 ? (t - T586) * 0.12 : 0), dist = fit * (red ? 1 : k.dolly);
+      G.children.forEach(m => m.position.copy(m.userData.base).addScaledVector(m.userData.ex, red ? 0 : k.ex));
+      C.position.set(ce.x + Math.sin(ang) * dist * 0.88, ce.y + dist * 0.42, ce.z + Math.cos(ang) * dist * 0.88); C.lookAt(ce);
+      L.position.copy(C.position).add(new THREE.Vector3(0, dist * 0.6, 0)); L2.position.set(ce.x - dist, ce.y + dist * 0.2, ce.z - dist);
+      R.render(S3, C);
+      if (k.ph !== last) { last = k.ph; cap.textContent = CAP[k.ph]; if (k.ph === 'fin') { el.classList.add('end'); const g = el.querySelector('.go586'); g && g.focus({ preventScroll: true }); } }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }).catch(() => close586());
+  return true;
+}
+/* clic réel sur une carte de pièce : la page s'ouvre (V418), la présentation se joue par-dessus */
+window.addEventListener('click', e => {
+  if (!e.isTrusted) return; const b = e.target && e.target.closest && e.target.closest('button.hcard[data-a418="open"], [data-a586="re"]'); if (!b) return;
+  const id = b.dataset.p, k = b.querySelectorAll('.k'), kt = k.length ? k[k.length - 1].textContent : '';
+  if (b.dataset.a586 === 're') { e.preventDefault(); e.stopPropagation(); }
+  setTimeout(() => play586(id, kt), 30);
+}, true);
+/* bouton « Revoir la présentation » sur la page de la pièce */
+view418 = (v0 => function () { const h = v0.apply(this, arguments); try { const P = pie418(S.p418) || PIE418[0]; if (!P || !P3D478[P.id]) return h;
+  const btn = `<p class="re586"><button type="button" class="btn sm" data-a586="re" data-p="${esc(P.id)}">▶ Revoir la présentation</button></p>`;
+  const i = h.indexOf('<div class="ktiles">'); return i >= 0 ? h.slice(0, i) + btn + h.slice(i) : btn + h; } catch (e) { return h; } })(view418);
+(() => { const st = document.createElement('style'); st.id = 'st586'; st.textContent = `
+#ci586{position:fixed;inset:0;z-index:1600;background:radial-gradient(ellipse at 50% 42%,#2c3e48 0%,#121b20 62%,#070b0d 100%);color:#f3efe6;opacity:0;transition:opacity .35s;overflow:hidden;font-family:inherit}
+#ci586.in{opacity:1}
+#ci586 .cv586,#ci586 .cv586 canvas{position:absolute;inset:0;display:block}
+#ci586 .lb586{position:absolute;left:0;right:0;height:9vh;background:#000;transition:transform .7s ease;z-index:2}
+#ci586 .lb586.t{top:0;transform:translateY(-100%)}#ci586 .lb586.b{bottom:0;transform:translateY(100%)}
+#ci586.in .lb586{transform:none}#ci586.end .lb586{transform:translateY(-100%)}#ci586.end .lb586.b{transform:translateY(100%)}
+#ci586 .sk586{position:absolute;top:calc(9vh + 12px);right:16px;z-index:3;background:rgba(0,0,0,.45);color:#f3efe6;border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:6px 14px;font:inherit;font-size:.85rem;cursor:pointer}
+#ci586 .hd586{position:absolute;left:5vw;top:calc(9vh + 18px);z-index:3;max-width:70vw;opacity:0;transform:translateX(-20px);transition:all .8s ease .35s;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+#ci586.in .hd586{opacity:1;transform:none}
+#ci586 .hd586 small{letter-spacing:.14em;text-transform:uppercase;color:#e8a33d;font-weight:700;font-size:.78rem}
+#ci586 .hd586 h2{margin:.2em 0 0;font-size:clamp(1.4rem,4vw,2.6rem);line-height:1.1;color:#fff}
+#ci586 .cp586{position:absolute;left:5vw;bottom:calc(9vh + 16px);z-index:3;margin:0;font-size:1rem;letter-spacing:.06em;color:#dfe8ec;text-shadow:0 2px 10px #000}
+#ci586 .fn586{position:absolute;left:0;right:0;bottom:6vh;z-index:3;display:flex;flex-direction:column;align-items:center;gap:14px;opacity:0;transform:translateY(16px);transition:all .6s ease;pointer-events:none}
+#ci586.end .fn586{opacity:1;transform:none;pointer-events:auto}
+#ci586 .ft586{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;padding:0 12px}
+#ci586 .ft586>span{background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:6px 12px;display:inline-flex;gap:6px;align-items:center}
+#ci586 .go586{font-size:1.05rem;padding:10px 26px}
+#ci586 .ft586 .st583{display:inline-flex!important;flex-direction:row!important;background:none!important;padding:0!important;border:0!important;width:auto!important;height:auto!important;font-size:17px}
+#ci586 .ft586 .st583 i{display:inline!important}
+.re586{margin:6px 14px}
+@media (max-width:600px){#ci586 .hd586{max-width:88vw}#ci586 .sk586{top:calc(9vh + 8px)}}`; document.head.appendChild(st); })();
+CHG94.unshift([V586N, '13/12/2026', 'Présentation animée de chaque pièce d\'alternance', [
+  ['Un clic sur une pièce d\'alternance lance une courte présentation en 3D (vue d\'ensemble, éclaté, montage, titre avec difficulté, repères, tâches et points), comme une cinématique de jeu ; « Passer » ou Échap pour la sauter, « Revoir la présentation » sur la page de la pièce.', 'Pièces d\'alternance (Ma formation, Bac pro) : cliquer une carte', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 586', ok: !!ok, lib, det: det || '' });
+  try {
+    const a = tl586(0), b = tl586(4.4), c = tl586(5.6), d = tl586(T586);
+    add(a.ex === 0 && a.ph === 'ens' && b.ph === 'ecl' && c.ex === 1 && d.ex === 0 && d.ph === 'fin' && Math.abs(d.ang - 2.4) < 1e-9 && Math.abs(d.dolly - 1) < 1e-9, 'Présentation : vue d\'ensemble, éclaté, montage puis titre', `éclaté à 5,6 s : ${c.ex}`);
+    const ids = PIE418.map(P => P.id), miss = ids.filter(id => !P3D478[id]);
+    add(!miss.length, 'Présentation : chaque pièce a sa maquette 3D', miss.join(', '));
+    const f = facts586('tc', '0 / 28 tâches visées · 0 / 128 points');
+    add(f.some(x => /repères/.test(x)) && f.some(x => />28</.test(x)) && f.some(x => />128</.test(x)) && f.some(x => /difficulté/.test(x)), 'Présentation : carte de titre (difficulté, repères, tâches, points)', f.length + ' éléments');
+    const S0 = S.p418; S.p418 = 'tc'; const h = view418(); if (S0 === undefined) delete S.p418; else S.p418 = S0;
+    add(h.includes('data-a586="re"'), 'Page de la pièce : bouton « Revoir la présentation »', '');
+    add(!G586.on && !document.getElementById('ci586'), 'Aucune présentation ouverte pendant l\'audit (clic réel seulement)', '');
+  } catch (e) { add(false, 'Contrôles V586', String(e && e.stack || e)); }
+  return R;
+});
+window.V586 = { play586, tl586, close586 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
