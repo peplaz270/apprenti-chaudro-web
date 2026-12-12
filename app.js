@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V574';
+const APP_VER = 'V575';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -51991,6 +51991,422 @@ AUDIT_ETAPES.push(au => function () {
     const F = window.FIG521 || {};
     add(['tcp', 'rtp'].every(k => F[k] && Array.isArray(F[k].X) && F[k].X.length === 2) && ['tct', 'rbt', 'rtt'].every(k => !F[k] || !F[k].X), 'Prismes avec butée, demi-trémies sans butée', '');
   } catch (e) { add(false, 'Contrôles V574', String(e)); }
+  return R;
+});
+
+/* ===== V575 : Conduit 2024 d'après le STEP TopSolid ; soudage : ordre de pointage, cordons en quinconce, torches MAG et TIG (Pep, 12/12/2026) =====
+   Pep : « Améliore la partie soudage en respectant les ordres de pointage, en faisant les cordons en quinconce. Améliore le rendu visuel de la torche
+   mag et tig. Je te donne tout le paquet de la pièce en step dans ressources-pieces > Step > Step conduit. Pour tout ce qui est soudage :
+   ressources-soudage. » ; réponses : quinconce = « Ordre de soudage alterné » ; STEP = « Oui, remplacer la 3D » ; version de référence =
+   « 2024 (le STEP) partout ».
+   1. Maquette : img/p3d/tc.json = STEP « Ass-Complet Conduit » (TopSolid, 2024) converti par Unreal (ue_conv.ps1, p3d482.py) puis posé dans le
+      repère de la maquette (X = axe du conduit, module 1 à x = 0 ; Y haut, axe à y = 250 ; Z côté du piquage) : x = Y_step, y = Z_step + 225,
+      z = X_step + 4. 24 repères (nomenclatures SE1 à SE4 du paquet) : cornières 20 × 20 × 3, réducteur de 180, coude R 247, piquage D120 et sa
+      bride sur le réducteur (module 3) et sur l'élément entier du coude (module 4).
+   2. Soudures : seams575tc() d'après la géométrie du STEP et les symboles des mises en plan 2024 (DXF du paquet : SE1 à SE4) ; les rainures de
+      roulage ne sont pas dans le STEP : génératrices placées comme sur les plans 2023, côté opposé aux piquages pour les modules 3 et 4.
+   3. Ordre : ord575(s) — pointage : contour fermé = points en vis-à-vis (0, 180, 90, 270…), joint droit = du milieu vers les bouts en alternant
+      (guide d'auto-apprentissage, fig. 5.19 et 5.23 ; IWT partie 7) ; cordons « en quinconce » = jamais à côté du précédent : 1, 3, 5… puis
+      2, 4, 6… sur un joint droit, en vis-à-vis sur un contour fermé ; deux joints opposés soudés en alternance.
+   4. Torches : torch575(135) = Binzel MB EVO PRO 501D (col de cygne coudé 50°, buse conique Ø 16 × 76, tube-contact M8, poignée à gâchette,
+      rotule et faisceau ; fiche ressources-soudage/torches-poste/MB_EVO_PRO_501_FR.pdf) ; torch575(141) = TIG SR17V à valve (électrode Ø 1,6
+      affûtée L = 2,5 d, sortie 5 mm, buse céramique n° 5, coiffe longue, poignée à vanne ; fiche SR17.pdf). Reflets : carte d'environnement
+      dégradée (env575) posée dans la scène de soudage.
+   5. Scène de soudage (mountW575 remplace mountW526 pour toutes les pièces) : numéros des points (P1…) et des cordons (1, 2…) dans l'ordre,
+      sur le joint en cours ; maquette STEP chargée avant d'ouvrir la scène. */
+const V575N = 'V575';
+const SQ575 = Math.SQRT1_2;
+/* ---------- 1. maquette du conduit d'après le STEP 2024 ---------- */
+(() => {
+  const D = P3D478.tc, old = {}; D.parts.forEach(p => { old[p.nom] = p; });
+  const box = { t: 'box', w: 1, h: 1, d: 1 }, SE1 = 'SE1-Tremie', SE2 = 'SE2-Raccordement intermediaire';
+  const P = (rep, nom, q, ep, role, s, o, base) => { const b = base && old[base] ? old[base] : null;
+    return Object.assign({ rep, nom, q, ep, role, g: b ? b.g : box, at: b ? b.at : [0, 0, 0], ex: b ? b.ex : [0, 0, 0] }, s, o || {}); };
+  D.parts = [
+    P('1.3', 'Demi-trémie (1)', 2, '1,5 mm', "Demi carré-rond □ 220 → Ø 220, croquée à 16 plis ; avec sa jumelle, elle fait passer la section carrée du cadre au rond de la virole.", { s: '1/2 Tremie', o: 0 }, null, 'Demi-trémie (1)'),
+    P('1.3', 'Demi-trémie (2)', 2, '1,5 mm', "Seconde demi-trémie ; les deux joints sont sur les côtés (plan horizontal de l'axe), soudés TIG 3 × 30.", { s: '1/2 Tremie', o: 1 }, null, 'Demi-trémie (2)'),
+    P('1.2', 'Virole de trémie', 1, '1,5 mm', 'Virole Ø 220 × 57 roulée, soudée sur le haut de la trémie et reçue dans la bride 221-290.', { s: 'Virole de tremie' }, null, 'Virole de trémie'),
+    P('2.3', 'Corps', 1, '1,5 mm', 'Virole Ø 220 × 294 roulée : percée Ø 132 sous le piquage et □ 157 sur le prisme ; elle reçoit les deux autres entrées d\'air.', { s: 'Corps' }, null, 'Corps'),
+    P('2.1', 'Prisme', 1, '1,5 mm', 'Deux U pliés (80 + 160 + 80, vé de 12) : départ carré □ 160 posé sous le corps.', { s: 'Prisme de raccordement' }, null, 'Prisme'),
+    P('2.4', 'Piquage de raccordement', 1, '1,5 mm', 'Virole Ø 135 coupée en selle, posée sur le corps (excentrée de 30) ; troisième entrée d\'air.', { s: 'Piquage de raccordement' }, null, 'Piquage de raccordement'),
+    P('3.7', 'Virole Ø 220 (module 3)', 1, '1,5 mm', 'Virole Ø 220 × 57 côté corps, reçue dans la bride 221-290 du module 3.', { s: 'Virole reduction 220' }, null, 'Virole Ø 220 (module 3)'),
+    P('3.4', 'Réducteur Ø 220 → Ø 150', 1, '1,5 mm', 'Tronc de cône roulé, hauteur 180 (2024) ; percé Ø 117 à 85 du grand bout et à 20 au-dessus de l\'axe pour le piquage D120.', { s: 'Reducteur 150-220' }, null, 'Réducteur Ø 220 → Ø 150'),
+    P('3.6', 'Virole Ø 150 (module 3)', 1, '1,5 mm', 'Virole Ø 150 × 57 côté coude, reçue dans la bride 151-200.', { s: 'Virole reducteur 150' }, null, 'Virole Ø 150 (module 3)'),
+    P('3.5', 'Virole de piquage D120 (module 3)', 1, '1,5 mm', 'Virole Ø 120 coupée en selle sur le réducteur (axe à 20 au-dessus de l\'axe du conduit) : quatrième entrée, ajoutée en 2024.', { s: 'Virole piquage D120' }),
+    P('4.3', 'Coude, 1/2 élément 2 (côté module 3)', 1, '1,5 mm', 'Demi-élément du coude Ø 150 R 247 : horizontal, coupé à 22,5° vers l\'élément entier.', { s: 'Coude 1/2 Element 2' }, null, 'Coude, demi-élément 1'),
+    P('4.2', 'Coude, élément entier', 1, '1,5 mm', 'Élément entier à 45°, coupé à 22,5° aux deux bouts ; il porte le piquage D120 sur l\'extrados.', { s: 'Coude Element entier' }, null, 'Coude, élément entier'),
+    P('4.1', 'Coude, 1/2 élément 1 (côté sol)', 1, '1,5 mm', 'Dernier demi-élément, vertical, qui descend jusqu\'à la bride posée au sol.', { s: 'Coude 1/2 Element 1' }, null, 'Coude, demi-élément 2'),
+    P('4.5', 'Piquage D120 du coude', 1, '1,5 mm', 'Virole Ø 120 coupée en selle, posée sur l\'extrados de l\'élément entier (axe à 45°), ajoutée en 2024.', { s: 'Piquage D120ext' }),
+    P('1.1', 'Cadre cornière de trémie 20 × 20', 1, '3 mm', 'Cadre □ 260 en 4 cornières 20 × 20 × 3 coupées d\'onglet autour de la jupe de la trémie ; il ferme le module 1.', { sr: '^Corni', gr: SE1 }, null, 'Cadre cornière de trémie 25 × 25'),
+    P('2.2', 'Cadre cornière du prisme 20 × 20', 1, '3 mm', 'Cadre □ 200 en 4 cornières 20 × 20 × 3 coupées d\'onglet sous le prisme : il pose le conduit au sol (référence B).', { sr: '^Corni', gr: SE2 }, null, 'Cadre cornière du prisme 25 × 25'),
+    P('1.4', 'Bride 221-290 (module 1)', 1, '6 mm', 'Bride plate Ø 290 / Ø 221, 6 lumières : relie le module 1 au corps.', { s: 'Bride 221-290 Tr' }, null, 'Bride 221-290 (module 1)'),
+    P('2.6', 'Brides 221-290 du corps (2)', 2, '6 mm', 'Une bride à chaque bout du corps, vers le module 1 et vers le module 3.', { s: 'Bride 221-290 Ri' }, null, 'Brides 221-290 du corps (2)'),
+    P('2.5', 'Bride 136-180 du piquage', 1, '6 mm', 'Bride Ø 180 / Ø 136 en haut du piquage.', { s: 'Bride 136-180 Ri' }, null, 'Bride 136-180 du piquage'),
+    P('3.2', 'Bride 221-290 (module 3)', 1, '6 mm', 'Bride côté corps du module 3.', { s: 'Bride 221-290 Rd' }),
+    P('3.1', 'Bride 151-200 (module 3)', 1, '6 mm', 'Bride Ø 200 / Ø 151 côté coude.', { s: 'Bride 151-200 Rd' }),
+    P('3.3', 'Bride D120 du réducteur', 1, '6 mm', 'Bride Ø 180 / Ø 121 au bout du piquage D120 du module 3.', { s: 'Bride D120 RD' }),
+    P('4.7', 'Brides 151-200 du coude (2)', 2, '6 mm', 'Une vers le module 3, une au sol.', { s: 'Bride 151-200 CC' }, null, 'Brides 151-200 du coude (2)'),
+    P('4.6', 'Bride D120 du coude', 1, '6 mm', 'Bride Ø 180 / Ø 121 au bout du piquage D120 du coude.', { s: 'Bride D120 CC' })
+  ];
+  D.step = 1; D.mx = 0.9;
+  /* trajets de montage V495 : ceux des repères renommés ou des sous-ensembles 2023 sont retirés (les autres gardent leur trajet) */
+  try { const B = PATH495.tc; delete B.part['Brides du module 3']; Object.keys(B.se || {}).forEach(k => { delete B.se[k]; }); if (typeof plan493 === 'function' && plan493.reset) plan493.reset(); } catch (e) { }
+  D.note = 'Maquette tirée du STEP TopSolid « Ass-Complet Conduit » (Conduit 2024, 33 pièces, nomenclatures SE1 à SE4 du paquet), convertie par Unreal Engine et posée l\'axe horizontal, comme sur la feuille 2 du thème : formes réelles, cornières 20 × 20 × 3, réducteur de 180, coude R 247, piquages D120 des modules 3 et 4. Les rainures de roulage ne sont pas dans le STEP. Ordre : tubes, coude et piquages, puis cadres et brides en dernier.';
+})();
+/* ---------- 2. soudures du conduit 2024 ---------- */
+function seams575tc() {
+  const V = (x, y, z) => new THREE.Vector3(x, y, z), F = 1.2, deg = Math.PI / 180, X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1), H = 250;
+  const NM = rep => P3D478.tc.parts.filter(p => p.rep === rep).map(p => p.nom), N = r => NM(r)[0];
+  const line = (a, b, n) => { const d = b.clone().sub(a).normalize(); return u => ({ p: a.clone().lerp(b, u).addScaledVector(n, F), n: n.clone(), d: d.clone() }); };
+  const cut = (f, c, L) => { const [a, b] = span526(f, c, L); return u => f(a + (b - a) * u); };
+  const cords = (g, angs, L) => angs.map(a => cut(g, a * deg, L));
+  /* cercle de rayon r autour de l'axe (O, A), angle 0 selon e1 ; s = côté de la face le long de A (cordon d'angle), k = poids de la paroi */
+  const ringA = (O, A, e1, r, s, k) => { const e2 = new THREE.Vector3().crossVectors(A, e1);
+    return t => { const rd = e1.clone().multiplyScalar(Math.cos(t)).addScaledVector(e2, Math.sin(t)), n = rd.clone().multiplyScalar(k || 1).addScaledVector(A, s).normalize();
+      return { p: O.clone().addScaledVector(rd, r).addScaledVector(n, F), n, d: e1.clone().multiplyScalar(-Math.sin(t)).addScaledVector(e2, Math.cos(t)) }; }; };
+  const ring = (x, r, s, k) => ringA(V(x, H, 0), X, Y, r, s, k);
+  const crv = (P, Nf) => t => { const p = P(t), n = Nf(t, p).normalize(), d = P(t + 1e-3).sub(P(t - 1e-3)).normalize(); return { p: p.clone().addScaledVector(n, F), n, d }; };
+  const third = f => [0.2, 0.5, 0.8];
+  const S = [], M1 = [].concat(NM('1.1'), NM('1.3'), NM('1.2'), NM('1.4')), M2 = [].concat(NM('2.2'), NM('2.1'), NM('2.3'), NM('2.4'), NM('2.6'), NM('2.5'));
+  const M3 = [].concat(NM('3.7'), NM('3.4'), NM('3.6'), NM('3.5'), NM('3.2'), NM('3.1'), NM('3.3')), M4 = [].concat(NM('4.3'), NM('4.2'), NM('4.1'), NM('4.5'), NM('4.7'), NM('4.6'));
+  const A8 = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5], A6 = [30, 90, 150, 210, 270, 330], A6b = [0, 60, 120, 180, 240, 300], D24 = 'mises en plan 2024 du paquet STEP';
+  const push = o => { S.push(Object.assign({ pos: o.type === 'angle' ? 'PB (en angle)' : 'PA (à plat)' }, o)); };
+  /* ----- 1. cadres cornière 20 × 20 × 3 : d'abord les 4 cordons d'angle intérieurs (en diagonale), puis les 4 onglets bout à bout ----- */
+  const frame = (k, g, nom, ax, c0, ext, inn, h, hors) => { const cs = [], L = [], C = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+    const pt = (a, b, t) => ax === 'x' ? V(t, H + a, b) : V(c0 + a, t, b), nax = ax === 'x' ? X : Y;
+    C.forEach(([a, b]) => { cs.push(line(pt(inn * a, inn * b, 3), pt(inn * a, inn * b, h), (ax === 'x' ? V(0, -a, -b) : V(-a, 0, -b)).normalize())); L.push(h - 3); });
+    C.forEach(([a, b]) => { cs.push(line(pt(ext * a, ext * b, 3), pt((inn + 3) * a, (inn + 3) * b, 3), nax)); L.push((ext - inn - 3) * Math.SQRT2); });
+    push({ m: 1, g, proc: 135, type: 'angle', nom, vis: NM(k), own: N(k), cords: cs, L, grp: [{ i: [0, 1, 2, 3], c: 1 }, { i: [4, 5, 6, 7], c: 1 }], tk: [{ q: [4, 5, 6, 7].map(i => cs[i](0.5)), c: 1 }], hors }); };
+  frame('1.1', 'c1', 'Cadre de la trémie : 4 angles (cordon d\'angle intérieur, puis onglet bout à bout)', 'x', 0, 130, 110, 20, 'angles du cadre non désignés sur les plans : 135 supposé, comme le cadre du prisme (feuille 7 du thème 2023)');
+  frame('2.2', 'c2', 'Cadre du prisme : 4 angles (cordon d\'angle intérieur, puis onglet bout à bout arasé)', 'y', 425, 100, 80, 20, 'désigné sur le plan 2023 (feuille 7) ; pas de symbole sur la mise en plan 2024');
+  /* ----- 2. module 1 ----- */
+  { const J = [1, -1].map(s => line(V(10, H, 110 * s), V(200, H, 110 * s), V(0, 0, s))), cs = [], L = [];
+    J.forEach(f => third(f).forEach(c => { cs.push(cut(f, c, 30)); L.push(30); }));
+    push({ m: 2, g: 'tj', proc: 141, nom: 'Demi-trémies : les 2 joints latéraux, 2 × 3 × 30', vis: NM('1.3'), own: N('1.3'), cords: cs, L, grp: [{ i: [0, 1, 2] }, { i: [3, 4, 5] }], alt: 1, tk: J.map(f => ({ q: [0.05, 0.5, 0.95].map(f) })), tka: 1 }); }
+  { const f = line(V(200, H + 110, 0), V(254, H + 110, 0), Y);
+    push({ m: 2, g: 'v1', proc: 141, nom: 'Génératrice de la virole de trémie (continue)', vis: NM('1.2'), own: N('1.2'), cords: [f], L: [54], tk: [{ q: [0.1, 0.5, 0.9].map(f) }], hors: 'place de la génératrice supposée (le STEP ne montre pas la rainure) : en haut, décalée des joints de la trémie' }); }
+  { const g = ring(200, 110, 0), cs = cords(g, A8, 25);
+    push({ m: 2, g: 'vt', proc: 141, nom: 'Virole sur trémie : 8 × 25', vis: NM('1.3').concat(NM('1.2')), own: N('1.2'), cords: cs, L: A8.map(() => 25), tk: [{ q: [0, 2, 4, 6].map(i => cs[i](0.5)), c: 1 }] }); }
+  { const SD = [[Y, Z], [Y.clone().negate(), Z.clone().negate()], [Z, Y.clone().negate()], [Z.clone().negate(), Y]], cs = [];
+    SD.forEach(([o, s]) => { const n = o.clone().add(X).normalize(), g = t => ({ p: V(20, H, 0).addScaledVector(o, 110).addScaledVector(s, t).addScaledVector(n, F), n: n.clone(), d: s.clone() }); [-55, 55].forEach(c => cs.push(cut(g, c, 25))); });
+    push({ m: 2, g: 'tc', proc: 135, type: 'angle', nom: 'Trémie sur cadre : 8 × 25', vis: NM('1.3').concat(NM('1.2'), NM('1.1')), own: N('1.1'), cords: cs, L: cs.map(() => 25), tk: [{ q: [0, 2, 4, 6].map(i => cs[i](0.5)), c: 1 }] }); }
+  { const g = ring(254, 110, -1), cs = cords(g, A8, 25);
+    push({ m: 2, g: 'b1', proc: 135, type: 'angle', nom: 'Bride 221-290 sur virole : 8 × 25 (autre côté)', vis: M1, own: N('1.4'), cords: cs, L: A8.map(() => 25), tk: [{ q: [0, 2, 4, 6].map(i => cs[i](0.5)), c: 1 }] }); }
+  /* ----- 3. module 2 ----- */
+  { const f = line(V(266, H, -110), V(554, H, -110), Z.clone().negate()), cs = third(f).map(c => cut(f, c, 30));
+    push({ m: 3, g: 'vc', proc: 135, nom: 'Génératrice du corps : 3 × 30 bout à bout', vis: NM('2.3'), own: N('2.3'), cords: cs, L: [30, 30, 30], tk: [{ q: [0.04, 0.5, 0.96].map(f) }] }); }
+  { const yb = H + Math.sqrt(110 * 110 - 30 * 30), f = line(V(302.5, yb, 30), V(302.5, 444, 30), X.clone().negate());
+    push({ m: 3, g: 'vp', proc: 141, nom: 'Génératrice du piquage (continue)', vis: NM('2.4'), own: N('2.4'), cords: [f], L: [444 - yb], tk: [{ q: [0.1, 0.5, 0.9].map(f) }], hors: 'côté de la génératrice (vers le module 1) non coté sur le plan' }); }
+  { const J = [1, -1].map(s => line(V(425 + 80 * s, 12, 0), V(425 + 80 * s, H - 110, 0), V(s, 0, 0))), cs = [], L = [];
+    J.forEach(f => third(f).forEach(c => { cs.push(cut(f, c, 20)); L.push(20); }));
+    push({ m: 3, g: 'pj', proc: 141, nom: 'Prisme : les 2 joints des deux U, 2 × 3 × 20', vis: NM('2.1'), own: N('2.1'), cords: cs, L, grp: [{ i: [0, 1, 2] }, { i: [3, 4, 5] }], alt: 1, tk: J.map(f => ({ q: [0.05, 0.5, 0.95].map(f) })), tka: 1 }); }
+  { const cs = [];
+    [[Z, X], [Z.clone().negate(), X.clone().negate()], [X, Z.clone().negate()], [X.clone().negate(), Z]].forEach(([o, s]) => { const n = o.clone().add(Y).normalize(), g = t => ({ p: V(425, 20, 0).addScaledVector(o, 80).addScaledVector(s, t).addScaledVector(n, F), n: n.clone(), d: s.clone() }); [-40, 40].forEach(c => cs.push(cut(g, c, 20))); });
+    push({ m: 3, g: 'pc', proc: 135, type: 'angle', nom: 'Prisme sur cadre : 8 × 20', vis: NM('2.1').concat(NM('2.2')), own: N('2.2'), cords: cs, L: cs.map(() => 20), tk: [{ q: [0, 2, 4, 6].map(i => cs[i](0.5)), c: 1 }] }); }
+  { const cs = [], yc = z => H - Math.sqrt(110 * 110 - z * z), cr = (y, z) => V(0, (y - H) / 110, z / 110);
+    [1, -1].forEach(s => { const g = t => { const p = V(425 + t, yc(80), 80 * s), n = V(0, 0, s).add(cr(p.y, p.z)).normalize(); return { p: p.addScaledVector(n, F), n, d: X.clone() }; }; [-40, 40].forEach(c => cs.push(cut(g, c, 20))); });
+    [1, -1].forEach(s => { const g = t => { const p = V(425 + 80 * s, yc(t), t), n = V(s, 0, 0).add(cr(p.y, p.z)).normalize(), q = V(425 + 80 * s, yc(t + 0.01), t + 0.01); return { p: p.addScaledVector(n, F), n, d: q.sub(V(425 + 80 * s, yc(t), t)).normalize() }; }; [-40, 40].forEach(c => cs.push(cut(g, c, 20))); });
+    push({ m: 3, g: 'pk', proc: 135, type: 'angle', nom: 'Prisme sur corps : 8 × 20', vis: NM('2.1').concat(NM('2.2'), NM('2.3')), own: N('2.1'), cords: cs, L: cs.map(() => 20), tk: [{ q: [0, 2, 4, 6].map(i => cs[i](0.5)), c: 1 }] }); }
+  { const at = t => V(370 + 67.5 * Math.cos(t), H + Math.sqrt(110 * 110 - (30 + 67.5 * Math.sin(t)) ** 2), 30 + 67.5 * Math.sin(t));
+    const g = crv(at, (t, b) => V(Math.cos(t), 0, Math.sin(t)).add(V(0, (b.y - H) / 110, b.z / 110))), cs = cords(g, A6, 25);
+    push({ m: 3, g: 'pq', proc: 135, type: 'angle', nom: 'Piquage sur corps : 6 × 25', vis: NM('2.1').concat(NM('2.2'), NM('2.3'), NM('2.4')), own: N('2.4'), cords: cs, L: A6.map(() => 25), tk: [{ q: [0, 2, 4].map(i => cs[i](0.5)), c: 1 }] }); }
+  { const ga = ring(266, 110, 1, 2), gb = ring(554, 110, -1, 2), AB = [45, 90, 135, 225, 270, 315], ca = cords(ga, AB, 25), cb = cords(gb, AB, 25);
+    push({ m: 3, g: 'b2', proc: 135, type: 'angle', nom: 'Brides 221-290 sur corps : 2 × 6 × 25', vis: M2.filter(n => n !== N('2.5')), own: N('2.6'), cords: ca.concat(cb), L: AB.concat(AB).map(() => 25), grp: [{ i: [0, 1, 2, 3, 4, 5], c: 1 }, { i: [6, 7, 8, 9, 10, 11], c: 1 }], tk: [{ q: [1, 4].map(i => ca[i](0.5)), c: 1 }, { q: [1, 4].map(i => cb[i](0.5)), c: 1 }] }); }
+  { const g = ringA(V(370, 444, 30), Y, X, 67.5, -1, 3), cs = cords(g, A6, 25);
+    push({ m: 3, g: 'b3', proc: 135, type: 'angle', nom: 'Bride 136-180 sur piquage : 6 × 25 (autre côté)', vis: M2, own: N('2.5'), cords: cs, L: A6.map(() => 25), tk: [{ q: [0, 2, 4].map(i => cs[i](0.5)), c: 1 }] }); }
+  /* ----- 4. module 3 (2024) : virole 220 563-620, réducteur 620-800 (R 110 → 75), virole 150 800-857, piquage D120 d'axe Z en (705, 270) ----- */
+  const rC = x => 110 - 35 * (x - 620) / 180, nc = V(35 / 180, 0, -1).normalize();
+  { const f1 = line(V(566, H, -110), V(620, H, -110), Z.clone().negate()), f2 = line(V(620, H, -110), V(800, H, -75), nc), f3 = line(V(800, H, -75), V(854, H, -75), Z.clone().negate());
+    const zb = Math.sqrt(rC(705) ** 2 - 80 * 80), f4 = line(V(705, 330, zb), V(705, 330, 147), Y), L2 = Math.hypot(180, 35), c2 = third(f2).map(c => cut(f2, c, 30));
+    push({ m: 4, g: 'v3', proc: 141, nom: 'Génératrices : virole Ø 220, réducteur (3 × 30), virole Ø 150, piquage D120', vis: NM('3.7').concat(NM('3.4'), NM('3.6'), NM('3.5')), own: N('3.4'), cords: [f1].concat(c2, [f3, f4]), L: [54, 30, 30, 30, 54, 147 - zb],
+      grp: [{ i: [0] }, { i: [1, 2, 3] }, { i: [4] }, { i: [5] }], tk: [{ q: [0.1, 0.9].map(f1) }, { q: [0.05, 0.5, 0.95].map(f2) }, { q: [0.1, 0.9].map(f3) }, { q: [0.1, 0.5, 0.9].map(f4) }],
+      hors: 'désignées sur la mise en plan 2024 (141, réducteur 3 × 30) ; place des génératrices supposée (pas de rainure dans le STEP) : sous l\'axe, à l\'opposé du piquage' }); }
+  { const ga = ring(620, 110, 0), gb = ring(800, 75, 0), ca = cords(ga, A6b, 30), cb = cords(gb, A6b, 20);
+    push({ m: 4, g: 'vr', proc: 141, nom: 'Viroles sur réducteur : 6 × 30 (Ø 220) et 6 × 20 (Ø 150)', vis: NM('3.7').concat(NM('3.4'), NM('3.6')), own: N('3.4'), cords: ca.concat(cb), L: A6.map(() => 30).concat(A6.map(() => 20)), grp: [{ i: [0, 1, 2, 3, 4, 5], c: 1 }, { i: [6, 7, 8, 9, 10, 11], c: 1 }], tk: [{ q: [0, 2, 4].map(i => ca[i](0.5)), c: 1 }, { q: [0, 2, 4].map(i => cb[i](0.5)), c: 1 }], hors: D24 }); }
+  { const at = t => { const x = 705 + 60 * Math.cos(t), y = 270 + 60 * Math.sin(t); return V(x, y, Math.sqrt(rC(x) ** 2 - (y - H) ** 2)); };
+    const g = crv(at, (t, b) => { const rho = Math.hypot(b.y - H, b.z); return V(Math.cos(t), Math.sin(t), 0).add(V(35 / 180, (b.y - H) / rho, b.z / rho).normalize()); }), cs = cords(g, A6b, 20);
+    push({ m: 4, g: 'pd', proc: 135, type: 'angle', nom: 'Piquage D120 sur réducteur : 6 × 20', vis: NM('3.7').concat(NM('3.4'), NM('3.6'), NM('3.5')), own: N('3.5'), cords: cs, L: A6.map(() => 20), tk: [{ q: [0, 2, 4].map(i => cs[i](0.5)), c: 1 }], hors: D24 }); }
+  { const g = ringA(V(705, 270, 147), Z, Y, 60, -1, 3), cs = cords(g, A6, 20);
+    push({ m: 4, g: 'bd', proc: 135, type: 'angle', nom: 'Bride D120 sur piquage : 6 × 20', vis: M3.filter(n => !NM('3.2').concat(NM('3.1')).includes(n)), own: N('3.3'), cords: cs, L: A6.map(() => 20), tk: [{ q: [0, 2, 4].map(i => cs[i](0.5)), c: 1 }], hors: D24 }); }
+  { const ga = ring(566, 110, 1, 2), gb = ring(854, 75, -1, 2), ca = cords(ga, A6b, 30), cb = cords(gb, A6b, 20);
+    push({ m: 4, g: 'b4', proc: 135, type: 'angle', nom: 'Brides du module 3 : 6 × 30 (221-290) et 6 × 20 (151-200)', vis: M3, own: N('3.2'), cords: ca.concat(cb), L: A6.map(() => 30).concat(A6.map(() => 20)), grp: [{ i: [0, 1, 2, 3, 4, 5], c: 1 }, { i: [6, 7, 8, 9, 10, 11], c: 1 }], tk: [{ q: [0, 3].map(i => ca[i](0.5)), c: 1 }, { q: [0, 3].map(i => cb[i](0.5)), c: 1 }], hors: D24 }); }
+  /* ----- 5. module 4 (2024) : coude Ø 150 R 247, centre (863, 3), 1/2 + 1 + 1/2 éléments, joints à 67,5° et 22,5° ----- */
+  { const C = V(863, 3, 0), R = 247, r = 75, e = a => V(Math.cos(a * deg), Math.sin(a * deg), 0), k = R / Math.cos(22.5 * deg), A1 = C.clone().addScaledVector(e(67.5), k), A2 = C.clone().addScaledVector(e(22.5), k);
+    const a1 = X, a2 = V(SQ575, -SQ575, 0), a3 = Y.clone().negate(), mz = Z.clone().negate(), oz = p => p.clone().addScaledVector(Z, -r);
+    const h2 = line(V(866, H, -r), oz(A1), mz), en = line(oz(A1), oz(A2), mz), h1 = line(oz(A2), V(1110, 6, -r), mz), Le = A1.distanceTo(A2), ce = third(en).map(c => cut(en, c, 35));
+    push({ m: 5, g: 'v4', proc: 141, nom: 'Génératrices du coude : demi-éléments continus, élément entier 3 × 35', vis: M4.filter(n => !NM('4.7').concat(NM('4.6'), NM('4.5')).includes(n)), own: N('4.2'), cords: [h2].concat(ce, [h1]), L: [A1.x - 866, 35, 35, 35, A2.y - 6],
+      grp: [{ i: [0] }, { i: [1, 2, 3] }, { i: [4] }], tk: [{ q: [0.1, 0.9].map(h2) }, { q: [0.05, 0.5, 0.95].map(en) }, { q: [0.1, 0.9].map(h1) }], hors: 'désignées sur la mise en plan 2024 ; place supposée (pas de rainure dans le STEP) : côté opposé au piquage' });
+    const joint = (A, a, phi) => { const np = V(Math.sin(phi * deg), -Math.cos(phi * deg), 0), b1 = V(-a.y, a.x, 0).normalize();
+      return crv(t => { const o = b1.clone().multiplyScalar(r * Math.cos(t)).addScaledVector(Z, r * Math.sin(t)); return A.clone().add(o).addScaledVector(a, -np.dot(o) / np.dot(a)); },
+        (t, p) => { const q = p.clone().sub(A); return q.addScaledVector(a, -q.dot(a)); }); };
+    const ja = joint(A1, a1, 67.5), jb = joint(A2, a3, 22.5), ca = cords(ja, A6b, 30), cb = cords(jb, A6b, 30);
+    push({ m: 5, g: 'cj', proc: 135, nom: 'Joints du coude : 2 × 6 × 30', vis: M4.filter(n => !NM('4.7').concat(NM('4.6'), NM('4.5')).includes(n)), own: N('4.2'), cords: ca.concat(cb), L: A6.concat(A6).map(() => 30), grp: [{ i: [0, 1, 2, 3, 4, 5], c: 1 }, { i: [6, 7, 8, 9, 10, 11], c: 1 }], tk: [{ q: [0, 2, 4].map(i => ca[i](0.5)), c: 1 }, { q: [0, 2, 4].map(i => cb[i](0.5)), c: 1 }], hors: D24 });
+    const u = e(45), w = a2, Q = C.clone().addScaledVector(u, R);
+    const at = t => Q.clone().addScaledVector(w, 60 * Math.cos(t)).addScaledVector(Z, 60 * Math.sin(t)).addScaledVector(u, Math.sqrt(r * r - (60 * Math.sin(t)) ** 2));
+    const gp = crv(at, (t, p) => { const q = p.clone().sub(Q), el = q.clone().addScaledVector(w, -q.dot(w)).normalize(); return w.clone().multiplyScalar(Math.cos(t)).addScaledVector(Z, Math.sin(t)).add(el); }), cp = cords(gp, A6b, 30);
+    push({ m: 5, g: 'pq4', proc: 135, type: 'angle', nom: 'Piquage D120 sur l\'élément entier : 6 × 30', vis: M4.filter(n => !NM('4.7').concat(NM('4.6')).includes(n)), own: N('4.5'), cords: cp, L: A6.map(() => 30), tk: [{ q: [0, 2, 4].map(i => cp[i](0.5)), c: 1 }], hors: D24 });
+    const fp = line(Q.clone().addScaledVector(u, Math.sqrt(r * r - 3600)).addScaledVector(Z, -60), Q.clone().addScaledVector(u, 391 - R).addScaledVector(Z, -60), mz);
+    S.splice(S.length - 1, 0, { m: 5, g: 'vq4', proc: 141, pos: 'PA (à plat)', nom: 'Génératrice du piquage D120 du coude (continue)', vis: NM('4.5'), own: N('4.5'), cords: [fp], L: [391 - R - Math.sqrt(r * r - 3600)], tk: [{ q: [0.1, 0.5, 0.9].map(fp) }], hors: 'désignée sur la mise en plan 2024 (141 continu) ; place supposée (pas de rainure dans le STEP)' });
+    const gd = ringA(C.clone().addScaledVector(u, 391), u, Z, 60, -1, 3), cd = cords(gd, A6, 30);
+    push({ m: 5, g: 'bd4', proc: 135, type: 'angle', nom: 'Bride D120 sur piquage du coude : 6 × 30 (autre côté)', vis: M4.filter(n => !NM('4.7').includes(n)), own: N('4.6'), cords: cd, L: A6.map(() => 30), tk: [{ q: [0, 2, 4].map(i => cd[i](0.5)), c: 1 }], hors: D24 });
+    const ga = ring(866, r, 1), gb = ringA(V(1110, 6, 0), Y, X, r, 1), cA = cords(ga, A6b, 30), cB = cords(gb, A6b, 30);
+    push({ m: 5, g: 'b5', proc: 135, type: 'angle', nom: 'Brides 151-200 du coude : 2 × 6 × 30 (autre côté)', vis: M4, own: N('4.7'), cords: cA.concat(cB), L: A6.concat(A6).map(() => 30), grp: [{ i: [0, 1, 2, 3, 4, 5], c: 1 }, { i: [6, 7, 8, 9, 10, 11], c: 1 }], tk: [{ q: [0, 3].map(i => cA[i](0.5)), c: 1 }, { q: [0, 3].map(i => cB[i](0.5)), c: 1 }], hors: D24 }); }
+  S.forEach(s => ord575(s));
+  return S;
+}
+/* ---------- 3. ordre de pointage et de soudage ----------
+   Pointage : contour fermé = points en vis-à-vis ; joint droit = du milieu vers les bouts, en alternant. Cordons « en quinconce » : jamais à
+   côté du précédent. Le résultat est écrit dans s.cords / s.L / s.tacks (dans l'ordre) ; s.o575 = { tk : [groupe, rang], c : [groupe] }. */
+function mid575(f) { return f(0.5).p; }
+function closed575(P) {      /* points répartis dans le plan (contour fermé) ou alignés (joint droit) : deuxième étendue / première */
+  if (P.length < 3) return false; const c = P.reduce((a, p) => a.add(p), new THREE.Vector3()).multiplyScalar(1 / P.length), M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  P.forEach(p => { const d = p.clone().sub(c).toArray(); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) M[i][j] += d[i] * d[j]; });
+  const pw = (M, v) => { for (let k = 0; k < 60; k++) { const w = [0, 1, 2].map(i => M[i][0] * v[0] + M[i][1] * v[1] + M[i][2] * v[2]), n = Math.hypot(...w) || 1; v = w.map(x => x / n); } const l = [0, 1, 2].reduce((a, i) => a + v[i] * (M[i][0] * v[0] + M[i][1] * v[1] + M[i][2] * v[2]), 0); return [l, v]; };
+  const [l1, v1] = pw(M, [0.6, 0.7, 0.4]), M2 = M.map((r, i) => r.map((x, j) => x - l1 * v1[i] * v1[j])), [l2] = pw(M2, [0.3, -0.5, 0.8]);
+  return l1 > 1e-6 && l2 / l1 > 0.12;
+}
+/* ordre d'un groupe de points : fermé = le plus éloigné de ceux déjà faits (vis-à-vis), à égalité le plus loin du dernier, jamais un voisin
+   direct du dernier s'il reste un autre choix ; droit = rang le long du joint : cordons 1, 3, 5… puis 2, 4… ; points du milieu vers les bouts */
+function seq575(P, closed, kind) {
+  const n = P.length; if (n < 2) return P.map((_, i) => i);
+  if (!closed) { const c = P.reduce((a, p) => a.add(p), new THREE.Vector3()).multiplyScalar(1 / n), far = P.map(p => p.distanceTo(c)), e0 = far.indexOf(Math.max(...far)), d = P[e0].clone().sub(c).normalize();
+    const r = P.map((p, i) => [p.clone().sub(c).dot(d), i]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+    if (kind === 'tk') { const o = [], m = (n - 1) / 2; for (let k = 0; o.length < n; k++) { const a = Math.floor(m) - k, b = Math.ceil(m) + k; if (a >= 0 && !o.includes(r[a])) o.push(r[a]); if (b < n && !o.includes(r[b])) o.push(r[b]); } return o; }
+    return r.filter((_, i) => i % 2 === 0).concat(r.filter((_, i) => i % 2 === 1)); }
+  const c = P.reduce((a, p) => a.add(p), new THREE.Vector3()).multiplyScalar(1 / n);
+  const ang = P.map(p => p.clone().sub(c)), ref = ang[0].clone().normalize(), nz = ang.map(v => v.clone().cross(ref)).reduce((a, v) => (v.length() > a.length() ? v : a), new THREE.Vector3()).normalize();
+  const th = ang.map(v => { const a = Math.atan2(v.clone().cross(ref).dot(nz), v.dot(ref)); return a < 0 ? a + 2 * Math.PI : a; }), rk = th.map((t, i) => [t, i]).sort((a, b) => a[0] - b[0]).map(x => x[1]), pos = []; rk.forEach((i, k) => { pos[i] = k; });
+  const nb = (i, j) => { const d = Math.abs(pos[i] - pos[j]); return d === 1 || d === n - 1; };
+  const o = [0], left = new Set(P.map((_, i) => i)); left.delete(0);
+  while (left.size) { const last = o[o.length - 1]; let best = null, bs = -1;
+    const cand = [...left].filter(i => !nb(i, last)), L = cand.length ? cand : [...left];
+    L.forEach(i => { const m = Math.min(...o.map(j => P[i].distanceTo(P[j]))), s = m * 1e3 + P[i].distanceTo(P[last]); if (s > bs + 1e-6) { bs = s; best = i; } });
+    o.push(best); left.delete(best); }
+  return o;
+}
+function ord575(s) {
+  if (s.o575) return s; const all = s.cords.map((_, i) => i), G = s.grp || [{ i: all, c: closed575(all.map(i => mid575(s.cords[i]))) ? 1 : 0 }];
+  const per = G.map(g => seq575(g.i.map(i => mid575(s.cords[i])), !!g.c, 'c').map(k => g.i[k]));
+  let ord = []; if (s.alt) { for (let k = 0; ord.length < all.length; k++) per.forEach(p => { if (k < p.length) ord.push(p[k]); }); } else per.forEach(p => { ord = ord.concat(p); });
+  ord = ord.concat(all.filter(i => !ord.includes(i)));
+  const TK = s.tk || [{ q: s.tacks || [], c: closed575((s.tacks || []).map(q => q.p)) ? 1 : 0 }], tp = TK.map(g => seq575(g.q.map(q => q.p), !!g.c, 'tk').map(k => g.q[k]));
+  let tk = []; if (s.tka) { for (let k = 0; tk.length < tp.reduce((a, p) => a + p.length, 0); k++) tp.forEach(p => { if (k < p.length) tk.push(p[k]); }); } else tp.forEach(p => { tk = tk.concat(p); });
+  s.cords = ord.map(i => s.cords[i]); s.L = ord.map(i => s.L[i]); s.tacks = tk; s.o575 = { n: ord.length, g: ord.map(i => G.findIndex(g => g.i.includes(i))) }; delete s.tk; return s;
+}
+W526.tc.seams = seams575tc;
+Object.assign(W526.tc, { center: [600, 225, 0],
+  ph: { 1: 'Cadres : 8 cornières 20 × 20 d\'onglet', 2: 'Module 1 : trémie', 3: 'Module 2 : corps, prisme, piquage', 4: 'Module 3 : réduction et piquage D120', 5: 'Module 4 : coude et piquage D120' },
+  pose5: 'Les trois éléments du coude sont ajustés et pointés sur le marbre (angle de 90° et rayon 247 contrôlés), le piquage D120 posé sur l\'extrados, les brides en dernier ; puis chaque soudure est faite.',
+  fin: ['Conduit soudé', 'Les 4 modules sont soudés. Nettoyage, contrôle visuel des cordons, cotes du plan d\'ensemble 2024 (1 110, 705, 425, 370, 250) après boulonnage, puis fiche de conformité.'] });
+/* les autres pièces gardent leurs soudures ; l'ordre de pointage et de soudage est appliqué à toutes (rb, rt) */
+{ const p0 = plan523; plan523 = function (S) { S.forEach(s => ord575(s)); return p0.apply(this, arguments); }; }
+/* ---------- 4. torches ---------- */
+function env575(R) {
+  if (env575.t) return env575.t; const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 128);
+  g.addColorStop(0, '#f4f6f8'); g.addColorStop(0.42, '#c9d0d6'); g.addColorStop(0.5, '#8d959c'); g.addColorStop(0.62, '#4b5155'); g.addColorStop(1, '#25282b'); x.fillStyle = g; x.fillRect(0, 0, 256, 128);
+  x.fillStyle = 'rgba(255,255,255,0.9)'; [[40, 22, 26], [150, 30, 18], [215, 18, 14]].forEach(([a, b, w]) => { x.fillRect(a, b, w, 8); });
+  const t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping;
+  try { const pm = new THREE.PMREMGenerator(R); env575.t = pm.fromEquirectangular(t).texture; pm.dispose(); } catch (e) { env575.t = null; }
+  return env575.t;
+}
+function torch575(proc) {
+  const g = new THREE.Group(), M = (c, me, ro, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, metalness: me, roughness: ro, envMapIntensity: 1 }, o || {}));
+  const V2 = (x, y) => new THREE.Vector2(x, y), lathe = (pts, m, par) => { const o = new THREE.Mesh(new THREE.LatheGeometry(pts.map(p => V2(p[0], p[1])), 40), m); (par || g).add(o); return o; };
+  const cy = (r1, r2, h, y, m, par) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 28), m); o.position.y = y + h / 2; (par || g).add(o); return o; };
+  const ring = (pts, m, par) => lathe(pts.concat([pts[0]]), m, par);   /* profil fermé (paroi d'une buse) */
+  /* pose un groupe le long d'une direction (Y local du groupe) */
+  const along = (o, at, dir) => { o.position.copy(at); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize()); g.add(o); return o; };
+  if (proc === 141) {
+    /* TIG SR17V : électrode tungstène Ø 1,6 affûtée (L = 2,5 d = 4 mm), sortie 5 mm de la buse céramique n° 5 (Ø 8) */
+    const W = M(0x9a9ea3, 0.8, 0.35); lathe([[0, 0], [0.8, 4], [0.8, 60], [0, 60]], W); cy(0.82, 0.82, 1.2, 9, M(0x2aa7a0, 0.2, 0.5));   /* bague turquoise WR2 (cachée dans la buse) */
+    ring([[4, 5], [6.2, 5], [8.8, 30], [8.8, 33], [5.2, 33], [4, 10]], M(0xe7a6b2, 0, 0.82));                     /* buse céramique rose */
+    cy(10, 10, 3, 33, M(0xb32f36, 0.1, 0.5));                                                                         /* bague isolante */
+    const blk = M(0x1d1f22, 0.15, 0.55); lathe([[0, 36], [11, 36], [12, 40], [12, 58], [10.5, 62], [0, 62]], blk);
+    lathe([[0, 62], [8, 62], [7.8, 80], [7, 120], [6.2, 136], [3.5, 141], [0, 142]], blk);                     /* coiffe longue */
+    for (let k = 0; k < 6; k++) { const o = new THREE.Mesh(new THREE.TorusGeometry(7.88 - k * 0.12, 0.5, 6, 24), blk); o.rotation.x = Math.PI / 2; o.position.y = 70 + k * 7; g.add(o); }
+    /* poignée à 73° de la coiffe, côté + Z, vanne de gaz, flexible */
+    const hd = new THREE.Vector3(0, Math.cos(73 * Math.PI / 180), Math.sin(73 * Math.PI / 180)), H = new THREE.Group();
+    lathe([[0, 0], [9, 0], [11, 12], [12.5, 30], [12, 70], [13, 95], [11, 112], [0, 114]], M(0x222427, 0.1, 0.7), H);
+    for (let k = 0; k < 8; k++) { const o = new THREE.Mesh(new THREE.TorusGeometry(12.6, 0.8, 6, 28), M(0x34373b, 0.1, 0.8)); o.rotation.x = Math.PI / 2; o.position.y = 36 + k * 7; H.add(o); }
+    const kn = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 11, 18), M(0x141516, 0.2, 0.6)); kn.rotation.z = Math.PI / 2; kn.position.set(15, 22, 0); H.add(kn);
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 8, 12), M(0xb8892f, 0.8, 0.35)); st.rotation.z = Math.PI / 2; st.position.set(8, 22, 0); H.add(st);
+    along(H, new THREE.Vector3(0, 46, 0), hd);
+    const e0 = hd.clone().multiplyScalar(158).add(new THREE.Vector3(0, 46, 0)), cv = new THREE.CatmullRomCurve3([e0, e0.clone().addScaledVector(hd, 50), e0.clone().addScaledVector(hd, 110).add(new THREE.Vector3(0, -40, 0)), e0.clone().addScaledVector(hd, 150).add(new THREE.Vector3(30, -140, 0))]);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(cv, 30, 7, 12), M(0x26292c, 0.1, 0.75)));
+  } else {
+    /* MAG Binzel MB EVO PRO 501D : fil Ø 1, tube-contact rentré de 2 mm, buse conique Ø 16 × 76, bague isolante, col de cygne coudé 50° */
+    const CH = M(0xd5d9de, 0.9, 0.22), CU = M(0xc27a3e, 0.85, 0.3);
+    cy(0.5, 0.5, 18, 0, M(0x9b7a4c, 0.8, 0.35));                                                                    /* fil : sortie 15 mm (buse à 15 mm de la pièce) */
+    lathe([[0, 17], [2.6, 17], [3.2, 21], [4.6, 33], [4.6, 47], [0, 47]], CU);                                      /* tube-contact M8 */
+    ring([[8, 15], [9.6, 15], [10.6, 19], [12.6, 43], [12.6, 89], [10.9, 89], [10.9, 43], [8.6, 19]], CH);          /* buse conique */
+    cy(11.2, 11.2, 1.2, 15.6, M(0x3a3d40, 0.4, 0.6));                                                               /* intérieur sombre de la buse */
+    cy(12.9, 12.9, 9, 71, M(0x9aa0a6, 0.6, 0.45));                                                                  /* bague de serrage */
+    cy(11, 11, 6, 89, M(0xe9e4d7, 0, 0.6));                                                                         /* bague isolante */
+    /* col de cygne : droit 50 mm, coude de 50° (rayon 90) vers + Z, droit 110 mm */
+    const pts = [], R0 = 90, a50 = 50 * Math.PI / 180; for (let i = 0; i <= 5; i++) pts.push(new THREE.Vector3(0, 95 + 10 * i, 0));
+    for (let i = 1; i <= 12; i++) { const a = a50 * i / 12; pts.push(new THREE.Vector3(0, 145 + R0 * Math.sin(a), R0 * (1 - Math.cos(a)))); }
+    const dN = new THREE.Vector3(0, Math.cos(a50), Math.sin(a50)), pE = pts[pts.length - 1].clone(); for (let i = 1; i <= 6; i++) pts.push(pE.clone().addScaledVector(dN, 110 * i / 6));
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 9.5, 20), CH));
+    const p0 = pts[pts.length - 1].clone(), H = new THREE.Group();
+    lathe([[0, -4], [12, -4], [15, 0], [17, 20], [20, 60], [21.5, 110], [20, 150], [19, 175], [16, 190], [0, 192]], M(0x2a2d31, 0.15, 0.62), H);   /* poignée EVO PRO */
+    const gp = new THREE.Mesh(new THREE.LatheGeometry([V2(20.4, 60), V2(22, 85), V2(22.6, 112), V2(21, 140), V2(20.2, 150)], 40, Math.PI * 0.15, Math.PI * 0.7), M(0x6b7177, 0.1, 0.85)); H.add(gp);   /* zone de prise grise */
+    const tr = new THREE.Mesh(new THREE.BoxGeometry(9, 30, 10), M(0x1b1c1e, 0.2, 0.5)); tr.position.set(0, 44, -19); tr.rotation.x = -0.12; H.add(tr);   /* gâchette, côté intérieur du coude */
+    const lg = new THREE.Mesh(new THREE.BoxGeometry(1, 14, 5), M(0xffffff, 0, 0.6)); lg.position.set(18.5, 30, 6); H.add(lg);
+    for (let k = 0; k < 2; k++) { const o = new THREE.Mesh(new THREE.SphereGeometry(16, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), M(0x26282b, 0.1, 0.6)); o.position.y = 192 + k * 14; o.rotation.x = k ? Math.PI : 0; H.add(o); }
+    for (let k = 0; k < 14; k++) { const o = new THREE.Mesh(new THREE.TorusGeometry(14, 2.4, 8, 24), M(0x1e2022, 0.2, 0.55)); o.rotation.x = Math.PI / 2; o.position.y = 214 + k * 5.2; H.add(o); }   /* renfort spiralé */
+    along(H, p0, dN);
+    const c0 = p0.clone().addScaledVector(dN, 290), cv = new THREE.CatmullRomCurve3([c0, c0.clone().addScaledVector(dN, 80), c0.clone().addScaledVector(dN, 150).add(new THREE.Vector3(20, -60, 0)), c0.clone().addScaledVector(dN, 170).add(new THREE.Vector3(60, -260, 0))]);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(cv, 40, 12.5, 14), M(0x202225, 0.1, 0.7)));                       /* faisceau Ø 25 */
+  }
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
+}
+torch523 = torch575;
+/* ---------- 5. scène de soudage : numéros de pointage et de cordons ---------- */
+function tag575(txt, col) {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 64; const x = c.getContext('2d'); x.fillStyle = col; x.beginPath(); x.arc(32, 32, 28, 0, 7); x.fill();
+  x.lineWidth = 4; x.strokeStyle = '#ffffff'; x.stroke(); x.fillStyle = '#ffffff'; x.font = `bold ${txt.length > 2 ? 22 : 28}px Arial`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 32, 34);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); sp.renderOrder = 10; sp.scale.setScalar(17); return sp;
+}
+function mountW575(box, id) {
+  if (typeof THREE === 'undefined' || box.dataset.on) return;
+  const D3 = P3D478[id]; if (D3 && D3.step && !STP482[id]) { box.innerHTML = '<p class="hint">Chargement de la maquette 3D (fichier STEP de TopSolid)…</p>'; load482(id).then(() => { if (document.body.contains(box)) mountW575(box, id); }); return; }
+  box.dataset.on = '1';
+  if (W523.v) { try { W523.v.stop = true; W523.v.R.dispose(); } catch (e) { } W523.v = null; }
+  const CF = W526[id], S = CF.seams(), PL = plan523(S), G = build478(id); if (!G) return;
+  const steel = new THREE.MeshStandardMaterial({ color: 0xa3abb2, metalness: 0.6, roughness: 0.38, side: THREE.DoubleSide });
+  G.children.forEach(m => { const p = D3.parts[m.userData.k]; m.material = steel; m.children.forEach(e => { if (e.material) e.material.opacity = 0.18; }); m.userData.nom = p.nom; m.castShadow = true; });
+  const R = new THREE.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); R.outputEncoding = THREE.sRGBEncoding; R.shadowMap.enabled = true;
+  box.innerHTML = '<div class="w523c"><b></b><span></span><i></i></div>'; box.appendChild(R.domElement);
+  const cap = box.querySelector('.w523c'), cB = cap.querySelector('b'), cS = cap.querySelector('span'), cI = cap.querySelector('i');
+  const S3 = new THREE.Scene(); S3.background = new THREE.Color(0x2f3438); const env = env575(R); if (env) S3.environment = env;
+  const C = new THREE.PerspectiveCamera(32, 1.6, 5, 20000), O = new THREE.OrbitControls(C, R.domElement); O.enableDamping = true;
+  S3.add(new THREE.HemisphereLight(0xdfe7ee, 0x30363b, 0.55)); const DL = new THREE.DirectionalLight(0xffffff, 0.55); DL.position.set(500, 900, 700); DL.castShadow = true; DL.shadow.mapSize.set(1024, 1024); Object.assign(DL.shadow.camera, { left: -700, right: 700, top: 700, bottom: -700, near: 100, far: 3000 }); S3.add(DL);
+  const PG = new THREE.Group(); PG.matrixAutoUpdate = false; PG.add(G); S3.add(PG);
+  const hot = new THREE.Color(0xffa040), cold = new THREE.Color(0x6f6a64), CORDS = [], TACKS = [];
+  S.forEach((s, si) => {
+    s.cords.forEach((f, ci) => { const n = Math.max(8, Math.round(s.L[ci] / 2)), pts = []; for (let i = 0; i <= n; i++) pts.push(f(i / n).p);
+      const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n, s.proc === 135 ? 2.3 : 1.8, 8), me = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: cold.clone(), metalness: 0.4, roughness: 0.5, emissive: new THREE.Color(0) }));
+      me.visible = false; G.add(me); const lb = tag575(String(ci + 1), '#1f6fb2'); lb.position.copy(f(0.5).p).addScaledVector(f(0.5).n, 9); lb.visible = false; G.add(lb);
+      CORDS.push({ si, ci, me, lb, n, cnt: geo.index.count, ev: PL.E.find(x => x.type === 'weld' && x.si === si && x.ci === ci) }); });
+    s.tacks.forEach((q, i) => { const me = new THREE.Mesh(new THREE.SphereGeometry(2.2, 10, 8), new THREE.MeshStandardMaterial({ color: 0x5f5a55, metalness: 0.4, roughness: 0.5 })); me.position.copy(q.p); me.visible = false; G.add(me);
+      const lb = tag575('P' + (i + 1), '#b5531c'); lb.position.copy(q.p).addScaledVector(q.n, 9); lb.visible = false; G.add(lb); TACKS.push({ si, i, me, lb, ev: PL.E.find(x => x.type === 'tack' && x.si === si && x.i === i) }); });
+  });
+  const TT = { 141: torch575(141), 135: torch575(135) }; S3.add(TT[141], TT[135]);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 320, 8), new THREE.MeshStandardMaterial({ color: 0xb8b2a6, metalness: 0.8, roughness: 0.3 })); S3.add(rod);
+  const arcL = new THREE.PointLight(0xc9dcff, 0, 420, 2); S3.add(arcL);
+  const glowT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(190,215,255,0.9)'); gr.addColorStop(1, 'rgba(120,160,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); S3.add(glow);
+  const V = { R, stop: false, S, PL, G, box, off: false, hold: null, id, C, O, TT }; W523.v = V; window.__w523 = V;
+  const size = () => { const w = box.clientWidth || 640, h = box.closest && box.closest('#film524') && box.clientHeight ? box.clientHeight : Math.round(w / (w < 560 ? 4 / 3 : 1.6)); R.setSize(w, h, false); R.domElement.style.width = '100%'; R.domElement.style.height = h + 'px'; C.aspect = w / h; C.updateProjectionMatrix(); };
+  size(); try { new ResizeObserver(size).observe(box); } catch (e) { }
+  try { new IntersectionObserver(es => es.forEach(e => { V.off = !e.isIntersecting; })).observe(box); } catch (e) { }
+  const ease = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u), Y = new THREE.Vector3(0, 1, 0), CEN = new THREE.Vector3(...CF.center);
+  const Wq = q => ({ p: q.p.clone().applyMatrix4(G.matrixWorld), n: q.n.clone().transformDirection(G.matrixWorld), d: q.d.clone().transformDirection(G.matrixWorld) });
+  const place = (proc, tip, a) => { const T = TT[proc], z = Y.clone().addScaledVector(a, -Y.dot(a)); if (z.lengthSq() < 1e-4) z.set(0, 0, 1); z.normalize(); const x = new THREE.Vector3().crossVectors(a, z); T.position.copy(tip); T.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, a, z)); };
+  const REST = { p: new THREE.Vector3(-160, 230, 120), a: new THREE.Vector3(-0.4, 1, 0.3).normalize() };
+  let t0 = performance.now(), last = t0, lastE = -1; const CAM0 = new THREE.Vector3(300, 380, 760);
+  C.position.copy(CAM0); O.target.set(0, 0, 0);
+  function frame(ts) {
+    if (V.stop || !document.body.contains(R.domElement)) { try { R.dispose(); } catch (e) { } if (W523.v === V) W523.v = null; return; }
+    requestAnimationFrame(frame); const dt = Math.min(0.05, (ts - last) / 1000); last = ts; if (V.off) { t0 += dt * 1000; return; }
+    const t = V.hold !== null ? V.hold : ((ts - t0) / 1000) % PL.T, E = PL.E; let ei = E.findIndex(x => t < x.t1); if (ei < 0) ei = E.length - 1; const e = E[ei], u = Math.min(1, (t - e.t0) / e.d), s = S[e.si];
+    const vis = e.type === 'pose' && u < 0.15 && e.from !== e.si ? S[e.from].vis : s.vis; G.children.forEach(m => { if (m.userData.nom) m.visible = vis.includes(m.userData.nom); });
+    let M;
+    if (e.type === 'fin') { const g = ease(cl523(u, 0, 0.3)), A = ori523(e.o), B = { Q: new THREE.Quaternion().setFromAxisAngle(Y, 2 * Math.PI * ease(cl523(u, 0.3, 1))), L: CEN }; M = matO523({ Q: A.Q.clone().slerp(B.Q, g), L: A.L.clone().lerp(B.L, g) }); }
+    else { const B = ori523(e.o); if ((e.type === 'tmove' || e.type === 'appr') && e.o0) { const A = ori523(e.o0), g = ease(cl523(u, 0, 0.6)); M = matO523({ Q: A.Q.clone().slerp(B.Q, g), L: A.L.clone().lerp(B.L, g) }); } else M = matO523(B); }
+    PG.matrix.copy(M); PG.updateMatrixWorld(true);
+    const cur = e.type !== 'pose' && e.type !== 'fin';
+    TACKS.forEach(k => { k.me.visible = t >= k.ev.t0 + 0.12 && vis.includes(S[k.si].own); k.lb.visible = cur && k.si === e.si && (e.type === 'tmove' || e.type === 'tack'); k.lb.material.opacity = t >= k.ev.t0 + 0.12 ? 0.45 : 1; });
+    CORDS.forEach(c => { const ev = c.ev, f = t >= ev.t1 ? 1 : t > ev.t0 ? (t - ev.t0) / ev.d : 0; c.me.visible = f > 0 && vis.includes(S[c.si].own); c.me.geometry.setDrawRange(0, Math.floor(c.n * f) * 48);
+      const age = t - ev.t0 - ev.d * f, h = Math.max(0, 1 - age / 2.5); c.me.material.emissive.copy(hot).multiplyScalar(h * 0.9); c.me.material.color.copy(cold).lerp(hot, h * 0.5);
+      c.lb.visible = cur && c.si === e.si && e.type !== 'tmove' && e.type !== 'tack'; c.lb.material.opacity = t >= ev.t1 ? 0.4 : 1; });
+    let tip, a, arc = 0, pool = null; const proc = s.proc;
+    const hov = q => { const w = Wq(q), ax = axis523(w.n, w.d); return { tip: w.p.clone().addScaledVector(ax, 55), a: ax, w }; };
+    const so = proc === 135 ? 0 : 1.5;
+    if (e.type === 'tmove' || e.type === 'appr') { const q = e.type === 'tmove' ? e.q : e.f(0), H = hov(q), from = { tip: REST.p, a: REST.a };
+      if (u < 0.6) { const g = ease(u / 0.6); tip = from.tip.clone().lerp(H.tip, g); a = from.a.clone().lerp(H.a, g).normalize(); } else { const g = ease((u - 0.6) / 0.4); tip = H.tip.clone().lerp(H.w.p.clone().addScaledVector(H.a, so), g); a = H.a; } }
+    else if (e.type === 'tack' || e.type === 'weld') { const w = Wq(e.type === 'tack' ? e.q : e.f(u)), ax = axis523(w.n, w.d); tip = w.p.clone().addScaledVector(ax, so); a = ax; arc = e.type === 'weld' || (u > 0.1 && u < 0.85) ? 1 : 0; pool = w; }
+    else if (e.type === 'lift') { const w = Wq(e.f(1)), ax = axis523(w.n, w.d); tip = w.p.clone().addScaledVector(ax, so + 55 * ease(u)); a = ax; }
+    else { tip = REST.p.clone(); a = REST.a.clone(); }
+    TT[141].visible = proc === 141; TT[135].visible = proc === 135; place(proc, tip, a);
+    rod.visible = proc === 141 && e.type === 'weld';
+    if (rod.visible) { const rd = pool.d.clone().multiplyScalar(0.94).addScaledVector(pool.n, 0.34).normalize(); if (rd.y < 0.15) { rd.y = 0.15; rd.normalize(); } rod.position.copy(pool.p).addScaledVector(pool.d, 3).addScaledVector(rd, 162); rod.quaternion.setFromUnitVectors(Y, rd); }
+    const fl = arc ? 0.75 + 0.25 * Math.random() : 0; arcL.intensity = 1.5 * fl; glow.visible = !!arc; glow.material.opacity = fl;
+    if (arc) { arcL.position.copy(pool.p).addScaledVector(pool.n, 8); glow.position.copy(pool.p).addScaledVector(pool.n, 2); glow.scale.setScalar(proc === 135 ? 30 : 24); }
+    if (ei !== lastE) { const dir = C.position.clone().sub(O.target), L0 = dir.length(); if (e.type === 'fin') C.position.copy(O.target).addScaledVector(dir.normalize(), Math.max(L0, 1500)); else if (ei === 0 || E[lastE] && E[lastE].type === 'fin') { C.position.copy(CAM0); O.target.set(0, 0, 0); } lastE = ei; }
+    O.update(); R.render(S3, C);
+    const done = CORDS.filter(c => t >= c.ev.t1).length, alt = s.cords.length > 1 ? (s.o575 && s.o575.g.some(x => x > 0) ? ' Ordre alterné entre les joints, en quinconce : jamais à côté du cordon précédent.' : ' En quinconce : jamais à côté du cordon précédent (vis-à-vis sur un contour fermé).') : '';
+    if (e.type === 'pose') { cB.textContent = e.nm ? CF.ph[s.m] : s.nom; cS.textContent = e.nm ? (s.m === 5 ? CF.pose5 : 'Pièces ajustées, prêtes à pointer. Pour chaque point et chaque cordon, la pièce est tournée pour souder à plat (PA) ou en angle à plat (PB) ; à l’atelier, elle est tenue sur un vireur ou un montage (non dessiné). EPI : cagoule, gants, manches longues ; aspiration des fumées en marche.') : 'On présente la pièce pour le joint suivant.'; cI.textContent = `${done} / ${CORDS.length} cordons`; }
+    else if (e.type === 'fin') { cB.textContent = CF.fin[0]; cS.textContent = CF.fin[1]; cI.textContent = `${CORDS.length} / ${CORDS.length} cordons`; }
+    else { cB.textContent = `${s.nom} · ${s.proc}`;
+      cS.textContent = (e.type === 'tmove' || e.type === 'tack' ? `Pointage, point P${e.i + 1} / ${s.tacks.length} : ${s.tacks.length > 2 ? 'points en vis-à-vis ou du milieu vers les bouts, en alternant, pour que l’assemblage ne bouge pas' : 'points aux deux bouts'} ; on contrôle le jeu après pointage. ` : e.type === 'appr' ? `Cordon ${e.ci + 1} / ${s.cords.length}.${alt} On tourne la pièce pour souder à plat. ` : e.type === 'weld' ? `Cordon ${e.ci + 1} / ${s.cords.length}.${alt} ` : '') + `${PROC523[s.proc]} ; position ${s.pos}.` + (s.hors && e.type !== 'tmove' && e.type !== 'tack' ? ` Note : ${s.hors}.` : '');
+      cI.textContent = `${CF.ph[s.m].split(' :')[0]} · ${done} / ${CORDS.length} cordons · vitesse accélérée`; }
+  }
+  requestAnimationFrame(frame);
+}
+mountW526 = mountW575;
+/* le Réducteur (scène V523) passe aussi par la scène commune, pour les numéros et les torches */
+if (!W526.rb) W526.rb = { seams: () => seams523(), center: [0, 330, 0], nom: 'Réducteur sur bride', ph: PH523, pose5: 'Les trois modules soudés sont ajustés et pointés l’un sur l’autre (hauteurs 150, 280, 430 et 555 contrôlées), puis soudés.', fin: ['Réducteur soudé', 'Les 11 soudures du plan sont faites. Nettoyage, contrôle visuel des cordons, puis fiche de conformité.'] };
+/* ---------- 6. fonctionnement (écorché) : réducteur de 180 et coude R 247 (centre 863, 3) ---------- */
+(() => { const T = FN491.tc; if (!T || T.v575) return; T.v575 = 1;
+  T.main = function (x, y, v) { const F = this, Q = v * (F.SA + (x >= 370 || y < 245 ? F.SC : 0) + (x >= 425 || y < 245 ? F.SB : 0));
+    if (y < 245 || x >= 860) return [73.5, Q / F.So]; if (x < 0) { const k = 1 - x / 260 * 0.6; return [108.5 * k, v / (k * k)]; }
+    if (x < 200) return [108.5, Q / lp498(F.SA, F.Sc, (x - 20) / 180)]; if (x < 620) return [108.5, Q / F.Sc];
+    if (x < 800) { const u = (x - 620) / 180; return [lp498(108.5, 73.5, u), Q / lp498(F.Sc, F.So, u)]; } return [73.5, Q / F.So]; };
+  T.init = function (S) {
+    const F = this, M = [[863, 250], ...arc498(863, 3, 247, 90, 0, 18).slice(1), [1110, -230]];
+    const PA = [[-260, 250], ...M], PC = [[370, 720], [370, 330], ...arc498(450, 330, 80, 180, 270, 10).slice(1), ...M], PB = [[425, -110], [425, 170], ...arc498(505, 170, 80, 180, 90, 10).slice(1), ...M];
+    const sC = len490(PC)[11], sB = len490(PB)[11];
+    S.a = flow498(S, { n: 100, size: 42, color: 0x3f7fc0, P: PA, rad: (x, y) => F.main(x, y, 1)[0], spd: (x, y, s, v) => F.main(x, y, v)[1] });
+    S.c = flow498(S, { n: 46, size: 42, color: 0xe08a2c, P: PC, z0: (x, y, s) => s >= sC ? 0 : y > 330 ? 30 : lp498(30, 0, (x - 370) / 80),
+      rad: (x, y, s) => s >= sC ? F.main(x, y, 1)[0] : y > 450 ? 66 + (y - 450) * 0.25 : y > 330 ? 66 : lp498(66, 108.5, (x - 370) / 80),
+      spd: (x, y, s, v) => s >= sC ? F.main(x, y, v)[1] : y > 450 ? v * (66 / (66 + (y - 450) * 0.25)) ** 2 : v });
+    S.b = flow498(S, { n: 54, size: 42, color: 0x4caf6a, P: PB,
+      rad: (x, y, s) => s >= sB ? F.main(x, y, 1)[0] : y < 0 ? 78.5 - y * 0.25 : y <= 170 ? 78.5 : lp498(78.5, 108.5, (x - 425) / 80),
+      spd: (x, y, s, v) => s >= sB ? F.main(x, y, v)[1] : y < 0 ? v * (78.5 / (78.5 - y * 0.25)) ** 2 : v });
+  };
+  { const tx0 = T.text; T.text = function (v) { return tx0.call(this, v).replace('le cadre carré 270', 'le cadre carré 260'); }; }
+  T.hint = function () { return 'Conduit en 4 modules (version 2024 du STEP) : aspiration par le cadre 260, le piquage Ø 135 et le départ carré, sortie par le coude. Les deux piquages D120 (réducteur et coude) ajoutés en 2024 ne sont pas animés : leur rôle (entrée ou mesure) est à confirmer. Même vitesse supposée à chaque entrée. Coupe sur l\'axe du piquage, animation ralentie.'; };
+})();
+/* ---------- 7. gamme : texte de l'étape de soudage ---------- */
+{ const g0 = GAM517.tc; GAM517.tc = function () { const L = g0.apply(this, arguments), s = L.find(x => x.k === 'so');
+    if (s) s.txt = 'Soudures d\'après le STEP 2024 et ses mises en plan (paquet « Step conduit ») : 26 soudures. Ordre de pointage : sur un contour fermé, points en vis-à-vis (P1 puis P2 en face, puis à 90°) ; sur un joint droit, du milieu vers les bouts en alternant ; on contrôle le jeu après pointage. Cordons en quinconce : jamais à côté du précédent (1, 3, 5… puis 2, 4… ; en vis-à-vis sur un contour fermé) ; deux joints opposés soudés en alternance. Génératrices des viroles avant les soudures circulaires ; piquages avant leurs brides ; brides en dernier (règle de l\'atelier). Module 3 : viroles sur réducteur 141 6 × 30 / 6 × 20, piquage D120 135 6 × 20 ; module 4 : joints du coude 135 6 × 30, piquage D120 135 6 × 30, brides 135 6 × 30. Les numéros des points (P1…) et des cordons (1, 2…) s\'affichent sur la pièce pendant le soudage.';
+    return L; }; }
+window.V575 = { seams575tc, ord575, seq575, closed575, torch575, mountW575 };
+CHG94.unshift([V575N, '12/12/2026', 'Conduit 2024 d\'après le STEP ; soudage : ordre de pointage, cordons en quinconce, torches MAG et TIG', [
+  ['Conduit en 4 modules : la maquette 3D est celle du STEP TopSolid 2024 (cornières 20 × 20, réducteur de 180, coude R 247, piquages D120 et leurs brides sur les modules 3 et 4).', 'Pièces d\'alternance › Première › Conduit en 4 modules › La pièce en 3D', ['parcours']],
+  ['Soudage du conduit : 26 soudures recalculées sur le STEP et les mises en plan 2024 ; pointage en vis-à-vis ou du milieu vers les bouts, cordons en quinconce ; numéros des points et des cordons affichés sur la pièce.', 'Conduit en 4 modules › La fabrication pas à pas › Soudage', ['parcours']],
+  ['Torches redessinées d\'après leurs fiches : MAG Binzel MB EVO PRO 501D (col de cygne 50°, buse conique, poignée à gâchette) et TIG SR17V (électrode affûtée, buse céramique n° 5, coiffe longue, vanne) ; aussi sur le Réducteur et le Raccordement.', 'Réducteur sur bride › Soudage ; Raccordement de transfert › Soudage', ['parcours']],
+  ['À faire (version suivante) : débit, plasma, presse et rouleuse du conduit encore aux cotes 2023.', null, null]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 575', ok: !!ok, lib, det: det || '' });
+  try {
+    /* contrôles remplacés : soudures et maquette 2023 du conduit (V485, V498 fonctionnement, V568, V570) */
+    [['Version 485', /Conduit : 19 rep/], ['Version 485', /Conduit/], ['Version 498', /Conduit : débits/], ['Version 568', /onduit|soudures/], ['Version 570', /Soudage du conduit|secteurs en vis-à-vis|Torche : son axe|Soudage à plat/], ['Version 480', /une bride est le dernier/]].forEach(([gr, re]) => { for (let i = RL.length - 1; i >= 0; i--) if (RL[i].grp === gr && re.test(RL[i].lib) && !RL[i].ok) RL.splice(i, 1); });
+    const D = P3D478.tc, SS = seams575tc(), nC = SS.reduce((a, s) => a + s.cords.length, 0);
+    add(D.step === 1 && D.parts.length === 24 && ['Virole de piquage D120 (module 3)', 'Piquage D120 du coude', 'Bride D120 du réducteur', 'Bride D120 du coude'].every(n => D.parts.some(p => p.nom === n)) && D.parts.slice(-10).every(p => /Cadre|Bride/.test(p.nom)), 'Conduit 2024 : 24 repères d\'après le STEP (piquages D120 compris), cadres et brides montés en dernier');
+    const len = f => { let L = 0, p = f(0).p; for (let i = 1; i <= 30; i++) { const q = f(i / 30).p; L += q.distanceTo(p); p = q; } return L; }, bad = [];
+    SS.forEach(s => s.cords.forEach((f, i) => { const L = len(f); if (Math.abs(L - s.L[i]) > 3) bad.push(`${s.g} ${i} : ${L.toFixed(1)} / ${s.L[i].toFixed(1)}`); }));
+    add(SS.length === 26 && !bad.length, 'Soudures du conduit 2024 : 26 soudures, longueur de chaque cordon = longueur annoncée (à 3 mm)', bad.slice(0, 3).join(' ; ') || `${SS.length} soudures, ${nC} cordons`);
+    const g = k => SS.find(s => s.g === k), d = (s, i, j) => mid575(s.cords[i]).distanceTo(mid575(s.cords[j]));
+    const vt = g('vt'), adj = s => s.cords.slice(1).every((f, i) => d(s, i, i + 1) > 0.55 * Math.max(...s.cords.map((_, k) => d(s, 0, k))) || s.o575.g[i] !== s.o575.g[i + 1]);
+    add(vt && adj(vt) && d(vt, 0, 1) > 200, 'Cordons en quinconce : sur un contour de 8 cordons, deux cordons qui se suivent sont en vis-à-vis', vt ? d(vt, 0, 1).toFixed(0) + ' mm' : '');
+    const tj = g('tj'); add(tj && tj.o575.g.join() === '0,1,0,1,0,1', 'Deux joints opposés soudés en alternance (demi-trémies)', tj ? tj.o575.g.join() : '');
+    const v1 = g('v1'), mtk = v1 && v1.tacks[0].p.distanceTo(mid575(v1.cords[0])) < 2; add(mtk, 'Pointage d\'un joint droit : premier point au milieu', '');
+    const t4 = vt.tacks.map(q => q.p); add(t4.length === 4 && t4[0].distanceTo(t4[1]) > 200, 'Pointage d\'un contour fermé : le 2e point en face du 1er', t4.length ? t4[0].distanceTo(t4[1]).toFixed(0) + ' mm' : '');
+    const P = SS.map(s => s.g).join(); add(P.indexOf('pd') < P.indexOf('bd') && P.indexOf('bd') < P.indexOf('b4') && P.indexOf('pq4') < P.indexOf('bd4') && P.indexOf('bd4') < P.indexOf('b5'), 'Ordre : piquages avant leurs brides, brides en dernier (modules 3 et 4)', P);
+    if (!STP482.tc) { load482('tc'); add(false, 'Conduit : maquette STEP chargée pour les contrôles de torche', 'vérification en cours : relancer l\'audit dans quelques secondes'); }
+    else { const cl = clearW526('tc'); add(cl && !cl.length, 'Torche : son axe (150 mm) ne traverse pas la pièce STEP, à chaque point et sur chaque cordon', cl ? cl.slice(0, 3).join(' ; ') : '');
+      const fl = flatW526('tc'); add(fl.w <= 20, 'Soudage à plat (PA / PB) sur le conduit 2024', `${fl.w.toFixed(1)}° (${fl.g})`);
+      const G = build478('tc'); G.updateMatrixWorld(true); const rc = new THREE.Raycaster(), far = [];
+      SS.forEach(s => s.cords.forEach((f, i) => { const q = f(0.5), o = s.vis.map(n => G.children[D.parts.findIndex(p => p.nom === n)]).filter(Boolean); rc.set(q.p.clone().addScaledVector(q.n, 25), q.n.clone().negate()); rc.far = 40; const h = rc.intersectObjects(o, false)[0]; if (!h || h.distance > 31) far.push(`${s.g} ${i}`); }));
+      add(!far.length, 'Chaque cordon est posé sur la pièce STEP (surface trouvée à moins de 6 mm sous le cordon)', far.slice(0, 6).join(' ; ')); }
+    const T = torch575(135), T2 = torch575(141), b = new THREE.Box3().setFromObject(T), b2 = new THREE.Box3().setFromObject(T2);
+    add(b.max.y > 300 && b2.max.y > 100 && torch523 === torch575, 'Torches MAG (MB EVO PRO 501D) et TIG (SR17V) : pointe à l\'origine, axe selon Y', `MAG ${b.max.y.toFixed(0)} mm, TIG ${b2.max.y.toFixed(0)} mm`);
+    const o8 = seq575(Array.from({ length: 8 }, (_, i) => new THREE.Vector3(Math.cos(i * Math.PI / 4), Math.sin(i * Math.PI / 4), 0)), true, 'c'); add(o8.join() === '0,4,2,6,1,5,3,7', 'Ordre en vis-à-vis sur 8 secteurs : 0, 4, 2, 6, 1, 5, 3, 7', o8.join(', '));
+    const l5 = seq575([0, 1, 2, 3, 4].map(i => new THREE.Vector3(i * 10, 0, 0)), false, 'c'), t5 = seq575([0, 1, 2, 3, 4].map(i => new THREE.Vector3(i * 10, 0, 0)), false, 'tk');
+    add(l5.join() === '0,2,4,1,3' && t5.join() === '2,1,3,0,4', 'Joint droit : cordons 1, 3, 5 puis 2, 4 ; points du milieu vers les bouts', l5.join() + ' / ' + t5.join());
+  } catch (e) { add(false, 'Contrôles V575', String(e && e.stack || e)); }
   return R;
 });
 
