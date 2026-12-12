@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V578';
+const APP_VER = 'V579';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -52078,7 +52078,11 @@ function seams575tc() {
     const pt = (a, b, t) => ax === 'x' ? V(t, H + a, b) : V(c0 + a, t, b), nax = ax === 'x' ? X : Y;
     C.forEach(([a, b]) => { cs.push(line(pt(ext * a, ext * b, 3), pt((inn + 3) * a, (inn + 3) * b, 3), nax)); L.push((ext - inn - 3) * Math.SQRT2); });
     C.forEach(([a, b]) => { const o = (ax === 'x' ? V(0, a, b) : V(a, 0, b)).normalize(); cs.push(line(pt((inn + 3) * a, (inn + 3) * b, 4), pt((inn + 3) * a, (inn + 3) * b, h), o.addScaledVector(nax, 0.7).normalize())); L.push(h - 4); });
-    push({ m: 1, g, proc: 135, type: 'angle', nom, vis: NM(k), own: N(k), cords: cs, L, grp: [{ i: [0, 1, 2, 3], c: 1 }, { i: [4, 5, 6, 7], c: 1, same: 0 }], tk: [{ q: [0, 1, 2, 3].map(i => cs[i](0.5)), c: 1 }], hors }); };
+    push({ m: 1, g, proc: 135, type: 'angle', nom, vis: NM(k), own: N(k), cords: cs, L, grp: [{ i: [0, 1, 2, 3], c: 1 }, { i: [4, 5, 6, 7], c: 1, same: 0 }], tk: [{ q: [0, 1, 2, 3].map(i => cs[i](0.5)), c: 1 }], hors });
+    /* V579 (Pep) : côté envers (face d'appui de la cornière), les 4 onglets soudés à la main puis arasés à la meuleuse pour respecter le plan */
+    const ce = [], Le = []; C.forEach(([a, b]) => { ce.push(line(pt(ext * a, ext * b, 0), pt(inn * a, inn * b, 0), nax.clone().negate())); Le.push((ext - inn) * Math.SQRT2); });
+    push({ m: 1, g: g + 'e', proc: 135, type: 'bout', pos: 'PA (à plat)', nom: nom.replace(/ : .*/, '') + ' : côté envers, 4 onglets soudés puis arasés', vis: NM(k), own: N(k), cords: ce, L: Le, grp: [{ i: [0, 1, 2, 3], c: 1 }], tacks: [], aras: 1,
+      hors: 'côté envers = face d\'appui du cadre : cordons arasés à la meuleuse après soudage, la face reste plane comme sur le plan' }); };
   frame('1.1', 'c1', 'Cadre de la trémie : 4 angles soudés à l\'extérieur (onglet de l\'aile à plat, puis de l\'aile debout)', 'x', 0, 130, 110, 20, 'angles du cadre non désignés sur les plans : 135 supposé, comme le cadre du prisme (feuille 7 du thème 2023) ; aucun cordon à l\'intérieur du cadre, la trémie s\'y pose');
   frame('2.2', 'c2', 'Cadre du prisme : 4 angles soudés à l\'extérieur (onglet de l\'aile à plat, puis de l\'aile debout)', 'y', 425, 100, 80, 20, 'désigné sur le plan 2023 (feuille 7) ; pas de symbole sur la mise en plan 2024 ; aucun cordon à l\'intérieur du cadre, le prisme y entre');
   /* ----- 2. module 1 ----- */
@@ -52335,7 +52339,7 @@ function mountW575(box, id) {
     PG.matrix.copy(M); PG.updateMatrixWorld(true);
     const cur = e.type !== 'pose' && e.type !== 'fin';
     TACKS.forEach(k => { k.me.visible = t >= k.ev.t0 + 0.12 && vis.includes(S[k.si].own); k.lb.visible = cur && k.si === e.si && (e.type === 'tmove' || e.type === 'tack'); k.lb.material.opacity = t >= k.ev.t0 + 0.12 ? 0.45 : 1; });
-    CORDS.forEach(c => { const ev = c.ev, f = t >= ev.t1 ? 1 : t > ev.t0 ? (t - ev.t0) / ev.d : 0; c.me.visible = f > 0 && vis.includes(S[c.si].own); c.me.geometry.setDrawRange(0, Math.floor(c.n * f) * 48);
+    CORDS.forEach(c => { const ev = c.ev, f = t >= ev.t1 ? 1 : t > ev.t0 ? (t - ev.t0) / ev.d : 0, sa = S[c.si]; c.me.visible = f > 0 && vis.includes(sa.own) && !(sa.aras && t > (sa.tEnd577 || (sa.tEnd577 = Math.max(...PL.E.filter(x => x.si === c.si).map(x => x.t1)))) + 0.6); c.me.geometry.setDrawRange(0, Math.floor(c.n * f) * 48);
       const age = t - ev.t0 - ev.d * f, h = Math.max(0, 1 - age / 2.5); c.me.material.emissive.copy(hot).multiplyScalar(h * 0.9); c.me.material.color.copy(cold).lerp(hot, h * 0.5);
       c.lb.visible = cur && c.si === e.si && e.type !== 'tmove' && e.type !== 'tack'; c.lb.material.opacity = t >= ev.t1 ? 0.4 : 1; });
     let tip, a, arc = 0, pool = null; const proc = s.proc;
@@ -52356,7 +52360,7 @@ function mountW575(box, id) {
     const o5 = s.o575 || {}, done = CORDS.filter(c => t >= c.ev.t1).length, alt = s.cords.length > 1 ? (o5.cc ? ' En quinconce : vis-à-vis sur le contour, jamais à côté du cordon précédent' + (o5.g && o5.g.some(x => x > 0) ? ' ; le deuxième cycle reprend le même ordre.' : '.') : ' Du bord de la pièce vers le milieu : un bord, l’autre bord, le milieu, puis le milieu de chaque moitié' + (s.alt ? ', en alternant d’un joint à l’autre.' : '.')) : '';
     const epS = (W526[id] && W526[id].ep) || EP577[id] || 1.5, flash = s.proc === 141 ? `point « flash » au TIG à l’intensité de soudage + 40 A, soit 30 × ${String(epS).replace('.', ',')} + 40 = ${Math.round(30 * epS + 40)} A, ` : '';
     const tkO = s.tacks.length < 3 ? 'points aux deux bouts' : o5.tc ? 'points en vis-à-vis pour que l’assemblage ne bouge pas' : 'un bord, l’autre bord, le milieu, puis le milieu de chaque moitié' + (s.nq ? ' ; un joint après l’autre, sans alterner, pour ne pas retourner la pièce pour rien' : s.tacks.length > 3 && s.alt ? ', en alternant d’un joint à l’autre' : '');
-    if (e.type === 'pose') { cB.textContent = e.nm ? CF.ph[s.m] : s.nom; const ck = e.nm && CF.ctl && CF.ctl[s.m - 1] ? 'Contrôle avant de continuer, ' + CF.ctl[s.m - 1] + ' ' : ''; cS.textContent = ck + (e.nm ? (s.m === 5 ? CF.pose5 : 'Pièces ajustées, prêtes à pointer. Pour chaque point et chaque cordon, la pièce est tournée pour souder à plat (PA) ou en angle à plat (PB) ; à l’atelier, elle est tenue sur un vireur ou un montage (non dessiné). EPI : cagoule, gants, manches longues ; aspiration des fumées en marche.') : 'On présente la pièce pour le joint suivant.'); cI.textContent = `${done} / ${CORDS.length} cordons`; }
+    if (e.type === 'pose') { cB.textContent = e.nm ? CF.ph[s.m] : s.nom; const ck = e.nm && CF.ctl && CF.ctl[s.m - 1] ? 'Contrôle avant de continuer, ' + CF.ctl[s.m - 1] + ' ' : ''; cS.textContent = ck + (e.nm ? (s.m === 5 ? CF.pose5 : 'Pièces ajustées, prêtes à pointer. Pour chaque point et chaque cordon, la pièce est tournée pour souder à plat (PA) ou en angle à plat (PB) ; à l’atelier, elle est tenue sur un vireur ou un montage (non dessiné) et soudée à la main par le soudeur (pas de robot). EPI : cagoule, gants, manches longues ; aspiration des fumées en marche.') : 'On présente la pièce pour le joint suivant.'); cI.textContent = `${done} / ${CORDS.length} cordons`; }
     else if (e.type === 'fin') { cB.textContent = CF.fin[0]; const lm = CF.ctl && CF.ctl[Math.max(...S.map(x => x.m))]; cS.textContent = (lm ? 'Contrôle du dernier module, ' + lm + ' ' : '') + CF.fin[1]; cI.textContent = `${CORDS.length} / ${CORDS.length} cordons`; }
     else { cB.textContent = `${s.nom} · ${s.proc}`;
       cS.textContent = (e.type === 'tmove' || e.type === 'tack' ? `Pointage, point P${e.i + 1} / ${s.tacks.length} : ${flash}posé sur l’axe du cordon pour repasser dessus en soudant ; ${tkO}. On contrôle le jeu et l’alignement après pointage. ` : e.type === 'appr' ? `Cordon ${e.ci + 1} / ${s.cords.length}.${alt} On tourne la pièce pour souder à plat. ` : e.type === 'weld' ? `Cordon ${e.ci + 1} / ${s.cords.length}.${alt} ` : '') + `${PROC523[s.proc]} ; position ${s.pos}.` + (s.hors && e.type !== 'tmove' && e.type !== 'tack' ? ` Note : ${s.hors}.` : '');
@@ -52390,7 +52394,7 @@ if (!W526.rb) W526.rb = { seams: () => seams523(), center: [0, 330, 0], nom: 'R�
 })();
 /* ---------- 7. gamme : texte de l'étape de soudage ---------- */
 { const g0 = GAM517.tc; GAM517.tc = function () { const L = g0.apply(this, arguments), s = L.find(x => x.k === 'so');
-    if (s) s.txt = 'Soudures d\'après le STEP 2024 et ses mises en plan (paquet « Step conduit ») : 26 soudures. Pointage : au TIG, points « flash » à l\'intensité de soudage + 40 A (30 × 1,5 + 40 = 85 A), toujours sur l\'axe du cordon pour repasser dessus ; sur un contour fermé, points en vis-à-vis (P1 puis P2 en face, puis à 90°) ; sur un joint droit, un bord de la pièce, l\'autre bord, le milieu, puis le milieu de chaque moitié ; la trémie et le prisme se pointent un joint après l\'autre, sans alterner (pas de retournement inutile) ; on contrôle le jeu après pointage. Cordons : sur un joint droit, même ordre (bord, bord, milieu…) ; en vis-à-vis sur un contour fermé, jamais à côté du précédent ; deux joints opposés soudés en alternance. Cadres cornière : aucun cordon à l\'intérieur du cadre (la trémie et le prisme y entrent ou s\'y posent) : onglets de l\'aile à plat, puis de l\'aile debout côté extérieur, dans le même ordre. Contrôle à la fin de chaque module, avant le suivant. Génératrices des viroles avant les soudures circulaires ; piquages avant leurs brides ; brides en dernier (règle de l\'atelier). Module 3 : viroles sur réducteur 141 6 × 30 / 6 × 20, piquage D120 135 6 × 20 ; module 4 : joints du coude 135 6 × 30, piquage D120 135 6 × 30, brides 135 6 × 30. Les numéros des points (P1…) et des cordons (1, 2…) s\'affichent sur la pièce pendant le soudage.';
+    if (s) s.txt = 'Soudures d\'après le STEP 2024 et ses mises en plan (paquet « Step conduit ») : 26 soudures. Pointage : au TIG, points « flash » à l\'intensité de soudage + 40 A (30 × 1,5 + 40 = 85 A), toujours sur l\'axe du cordon pour repasser dessus ; sur un contour fermé, points en vis-à-vis (P1 puis P2 en face, puis à 90°) ; sur un joint droit, un bord de la pièce, l\'autre bord, le milieu, puis le milieu de chaque moitié ; la trémie et le prisme se pointent un joint après l\'autre, sans alterner (pas de retournement inutile) ; on contrôle le jeu après pointage. Cordons : sur un joint droit, même ordre (bord, bord, milieu…) ; en vis-à-vis sur un contour fermé, jamais à côté du précédent ; deux joints opposés soudés en alternance. Cadres cornière : aucun cordon à l\'intérieur du cadre (la trémie et le prisme y entrent ou s\'y posent) : onglets de l\'aile à plat, puis de l\'aile debout côté extérieur, dans le même ordre ; puis côté envers (face d\'appui), les 4 onglets soudés et arasés à la meuleuse pour respecter le plan. Tout le soudage se fait à la main, par le soudeur (pas de robot). Contrôle à la fin de chaque module, avant le suivant. Génératrices des viroles avant les soudures circulaires ; piquages avant leurs brides ; brides en dernier (règle de l\'atelier). Module 3 : viroles sur réducteur 141 6 × 30 / 6 × 20, piquage D120 135 6 × 20 ; module 4 : joints du coude 135 6 × 30, piquage D120 135 6 × 30, brides 135 6 × 30. Les numéros des points (P1…) et des cordons (1, 2…) s\'affichent sur la pièce pendant le soudage.';
     return L; }; }
 window.V575 = { seams575tc, ord575, seq575, closed575, torch575, mountW575 };
 CHG94.unshift([V575N, '12/12/2026', 'Conduit 2024 d\'après le STEP ; soudage : ordre de pointage, cordons en quinconce, torches MAG et TIG', [
@@ -52407,7 +52411,7 @@ AUDIT_ETAPES.push(au => function () {
     add(D.step === 1 && D.parts.length === 24 && ['Virole de piquage D120 (module 3)', 'Piquage D120 du coude', 'Bride D120 du réducteur', 'Bride D120 du coude'].every(n => D.parts.some(p => p.nom === n)) && D.parts.slice(-10).every(p => /Cadre|Bride/.test(p.nom)), 'Conduit 2024 : 24 repères d\'après le STEP (piquages D120 compris), cadres et brides montés en dernier');
     const len = f => { let L = 0, p = f(0).p; for (let i = 1; i <= 30; i++) { const q = f(i / 30).p; L += q.distanceTo(p); p = q; } return L; }, bad = [];
     SS.forEach(s => s.cords.forEach((f, i) => { const L = len(f); if (Math.abs(L - s.L[i]) > 3) bad.push(`${s.g} ${i} : ${L.toFixed(1)} / ${s.L[i].toFixed(1)}`); }));
-    add(SS.length === 26 && !bad.length, 'Soudures du conduit 2024 : 26 soudures, longueur de chaque cordon = longueur annoncée (à 3 mm)', bad.slice(0, 3).join(' ; ') || `${SS.length} soudures, ${nC} cordons`);
+    add(SS.length === 28 && !bad.length, 'Soudures du conduit 2024 : 26 soudures + côté envers des 2 cadres (V579), longueur de chaque cordon = longueur annoncée (à 3 mm)', bad.slice(0, 3).join(' ; ') || `${SS.length} soudures, ${nC} cordons`);
     const g = k => SS.find(s => s.g === k), d = (s, i, j) => mid575(s.cords[i]).distanceTo(mid575(s.cords[j]));
     const vt = g('vt'), adj = s => s.cords.slice(1).every((f, i) => d(s, i, i + 1) > 0.55 * Math.max(...s.cords.map((_, k) => d(s, 0, k))) || s.o575.g[i] !== s.o575.g[i + 1]);
     add(vt && adj(vt) && d(vt, 0, 1) > 200, 'Cordons en quinconce : sur un contour de 8 cordons, deux cordons qui se suivent sont en vis-à-vis', vt ? d(vt, 0, 1).toFixed(0) + ' mm' : '');
@@ -52522,7 +52526,7 @@ stepHtml517 = (f0 => function (id, s, P) { const h = f0.apply(this, arguments); 
 
 /* contrôles entre les modules du soudage (scène commune) : posés à la présentation du module suivant et à la fin */
 const CTLW577 = {
-  tc: { 1: 'cadres : diagonales égales (équerrage), cornières dans le même plan sur le marbre, cotes □ intérieures du plan ; aucun cordon dans le cadre.',
+  tc: { 1: 'cadres : diagonales égales (équerrage), cornières dans le même plan sur le marbre, cotes □ intérieures du plan ; aucun cordon dans le cadre ; face d\'appui plane après arasage du côté envers (règle posée à plat).',
     2: 'module 1 : hauteur trémie + cadre au réglet, virole ronde (deux diamètres croisés), cadre à l\'équerre sur l\'axe ; cordons sans caniveau.',
     3: 'module 2 : corps rond aux deux bouts, prisme et piquage à leur cote (x 425 et 370 du plan), brides à l\'équerre et parallèles ; cordons vus.',
     4: 'module 3 : diamètres aux deux bouts, longueur du module, piquage D120 à sa cote, bride D120 à l\'équerre sur son axe.',
@@ -52650,6 +52654,143 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V578 = { V578N, shsN578 };
+
+/* ===== V579 : presse et rouleuse du Conduit en 2024 ; imbrication pour n ensembles, avec ou sans sens de laminage =====
+   Pep (12/12/2026) : « Oui, lance la suite » (presse et rouleuse du Conduit en 2024) ; plis de la demi-trémie : « 20 plis, comme le 2024 » ;
+   « Nombre d'ensembles à imbriquer bloqué a 10 et proposer aussi une autre imbrication sans forcément suivre le sens de laminage pour avoir
+   un autre calcul, peut etre plus économique ».
+   Presse : demi-trémie 2024 = carré 220 → rond Ø 220, hauteur 180, 20 plis (10 par angle, comme le développé TopSolid « Developpement 1/2
+   Tremie » du paquet), outil Trémie de l'appli (make217) ; bande droite de 10 non dessinée.
+   Rouleuse : piquage Ø 135 (hauteur 144), élément entier du coude (267), réducteur Ø 220 → Ø 150 de 180 de long, et nouvelle étape pour les
+   deux viroles de piquage D120 (Ø 120, hauteur 105) : cotes des mises à plat du paquet 2024 (PLA577). */
+const V579N = 'V579';
+const TR579 = Object.assign({}, TR568, { npd: 20, H: 180 });
+function job579t() { const T = make217(TR579), d = T.h216.h1, n = d.bends.length, order = [], pairs = {};
+  for (let j = 1; j <= n / 2; j++) order.push(j); for (let j = n; j > n / 2; j--) order.push(j); for (let j = 1; j <= n; j++) pairs[j] = n + 1 - j;
+  return { TT: d.TT, BB: d.BB, dv: d.bends.map(b => b.dv), order, pairs, half: n / 2, L: d.L,
+    fin: 'Les 20 déviations s\'additionnent : la demi-trémie passe du carré 220 au rond Ø 220 ; on la contrôle au gabarit.' }; }
+try { const F = window.FIG521; Object.assign(F.tct, job579t()); const st = seg570(lmax570(F.tct) + 20); Object.assign(F.tct, { lt: st.lt, lts: st.lts }); if (window.SEG570) window.SEG570.st = st; } catch (e) { console.warn('V579 presse', e); }
+const H579 = k => { try { const p = PLA577[k]; return Math.max(...p.o.map(q => q[1])) - Math.min(...p.o.map(q => q[1])); } catch (e) { return null; } };
+const RO579 = { ro3: 'machines/rouleuse/machine.html#fig518&d=135&e=1.5&w=144', ro4: 'machines/rouleuse/machine.html#fig518&d=150&e=1.5&w=267',
+  ro5: 'machines/rouleuse/machine.html#fig518&d=120&e=1.5&w=105', rc: 'machines/rouleuse/machine.html#fig520&cd=218.5&cs=148.5&ch=180&full=1' };
+GAM517.tc = (g0 => function () { const L = g0.apply(this, arguments), T = window.FIG521.tct, f = v => String(Math.round(v * 10) / 10).replace('.', ',');
+  L.forEach(s => {
+    if (s.k === 'pr') { s.tit = 'Croquage des deux demi-trémies (20 plis chacune)';
+      s.txt = s.txt.replace('hauteur 175', 'hauteur 180').replace(/16 plis par demi-trémie, 8 par angle du carré \(le tableau du plan en donne 10 ; 16 retenus par le formateur\)/, '20 plis par demi-trémie, 10 par angle du carré, comme le développé TopSolid 2024')
+        .replace('plis 1 à 8', 'plis 1 à 10').replace('plis 16 à 9', 'plis 20 à 11').replace(/Les lignes 1 et 16, 2 et 15… ont la même déviation \([^)]*\)/, `Les lignes 1 et 20, 2 et 19… ont la même déviation (${T.dv.slice(0, 10).map(f).join(' ; ')} degrés ; le développé TopSolid écrit 5° aux deux lignes du bord et 9,8° aux autres)`)
+        .replace('La bande droite de 15 n\'est pas dessinée sur la presse.', 'La bande droite de 10 n\'est pas dessinée sur la presse.').replace(/sur \d+ mm \(segments [^)]*\)/, `sur ${T.lt} mm (segments ${T.lts.join(' + ')})`); }
+    if (s.k === 'ro3') { s.src = RO579.ro3; s.txt = s.txt.replace('(147)', '(144, mise à plat 2024)'); }
+    if (s.k === 'ro4') { s.src = RO579.ro4; s.txt = s.txt.replace('270)', '267, mise à plat 2024)'); }
+    if (s.k === 'rc') { s.src = RO579.rc; s.tit = 'Roulage du réducteur conique Ø 220 → Ø 150 (180 de long)'; s.txt = 'Réducteur 2024 : 180 de long, percé pour le piquage D120 (trou découpé au plasma, non dessiné). ' + s.txt; }
+  });
+  const i = L.findIndex(s => s.k === 'ro4');
+  if (i >= 0 && !L.some(s => s.k === 'ro5')) L.splice(i + 1, 0, { k: 'ro5', ab: 'Rouleuse : piquages D120', task: 'm3', mac: 'Rouleuse manuelle Durma RB 1003', tit: 'Roulage des deux piquages D120 (Ø 120 × 1,5)', src: RO579.ro5,
+    txt: `Les deux viroles de piquage D120 ajoutées en 2024 (module 3 sur le réducteur, module 4 sur l'élément entier du coude) : Ø 120, le plus petit diamètre que la rouleuse accepte. Le bord est découpé en selle : dessiné ici rectangulaire, à sa plus grande hauteur (${H579('Virole piquage D120') ? Math.ceil(H579('Virole piquage D120')) : 105} mm). Même méthode que les viroles : croquage des deux bouts, cycles en alternant le sens. Limite de la maquette : au début du dernier cycle, le rouleau arrière qui monte entre de 0,3 mm dans la tôle (Ø 120, le plus petit de la machine) ; en vrai, il la cintre.` });
+  return L; })(GAM517.tc);
+try { if (window.FILM526 && window.FILM526.tc && window.FILM526.tc.dur && window.FILM526.tc.dur.ro4) window.FILM526.tc.dur.ro5 = window.FILM526.tc.dur.ro4; } catch (e) { }
+
+/* ---------- imbrication : n ensembles (jusqu'à 100), deux calculs ----------
+   « Sens de laminage » : la plus grande cote de chaque flanc suit la longueur de la tôle (sens de laminage) : viroles et développés roulés dans
+   le même sens, aucune autre rotation. « Sans sens de laminage » : chaque flanc peut être tourné d'un quart de tour ; placement en rectangles libres (MaxRects) dans les deux cas, plusieurs ordres et largeurs de tôle essayés ; on garde le moins de tôle. */
+const NMAX579 = 100;
+function flank579(p, rot) { const f = q => [-q[1], q[0]]; const o = rot ? p.o.map(f) : p.o, h = rot ? (p.h || []).map(r => r.map(f)) : (p.h || []); return Object.assign({}, p, { o, h }); }
+function long579(p) { const b = bb513(p.o); return b[3] - b[1] > b[2] - b[0] ? flank579(p, 1) : p; }
+function packFix579(parts, W, gap) {   /* étagères sans rotation (pack514 tourne les pièces hautes : on lui donne des pièces déjà couchées) */
+  const norm = p => { const b = bb513(p.o), f = q => [q[0] - b[0], q[1] - b[1]]; return Object.assign({}, p, { o: p.o.map(f), h: (p.h || []).map(r => r.map(f)), w: b[2] - b[0], ht: b[3] - b[1] }); };
+  const Q = parts.map(norm), out = []; let x = gap, y = gap, rowH = 0;
+  Q.forEach(q => { if (x + q.w > W - gap + 1e-6) { x = gap; y += rowH + gap; rowH = 0; } const f = r => [r[0] + x, r[1] + y]; out.push({ rep: q.rep, n: q.n, o: ccw514(q.o.map(f)), h: (q.h || []).map(r => r.map(f)) }); x += q.w + gap; rowH = Math.max(rowH, q.ht); });
+  return { parts: out, H: y + rowH + gap, ok: Q.every(q => q.w <= W - 2 * gap + 1e-6) };
+}
+const area579 = p => Math.abs(area513(p.o)) - (p.h || []).reduce((a, r) => a + Math.abs(area513(r)), 0);
+/* remplit des tôles l'une après l'autre : à chaque tôle, le plus grand nombre de pièces (recherche par dichotomie) qui tient en W × 1 000 */
+function fill579(R, W, packer) {
+  const S = []; let rest = R.slice();
+  while (rest.length) { let lo = 0, hi = rest.length, best = null;
+    while (lo < hi) { const m = Math.ceil((lo + hi) / 2), pk = packer(rest.slice(0, m), W, 10), H = Math.ceil(pk.H / 50) * 50; if (pk.ok && H <= 1000) { lo = m; best = { W, H, parts: pk.parts }; } else hi = m - 1; }
+    if (!best) return null; S.push(best); rest = rest.slice(best.parts.length); }
+  return S;
+}
+/* placement en rectangles libres (MaxRects, meilleur côté court) sur une tôle W × H, écart g entre pièces et au bord ; rot = quart de tour permis */
+function mr579(items, W, H, g, rot) {
+  let free = [{ x: g, y: g, w: W - g, h: H - g }]; const placed = [], left = [];
+  items.forEach(it => {
+    let best = null;
+    [[it.w + g, it.h + g, 0], [it.h + g, it.w + g, 1]].forEach(([w, h, r]) => { if (r && !rot) return;
+      free.forEach(F => { if (w <= F.w + 1e-6 && h <= F.h + 1e-6) { const s = Math.min(F.w - w, F.h - h), l = Math.max(F.w - w, F.h - h), sc = F.y * 4 + s; if (!best || sc < best.sc || (sc === best.sc && l < best.l)) best = { x: F.x, y: F.y, w, h, r, sc, l }; } }); });
+    if (!best) { left.push(it); return; }
+    placed.push({ it, x: best.x, y: best.y, r: best.r });
+    const nf = []; free.forEach(F => {
+      if (best.x >= F.x + F.w || best.x + best.w <= F.x || best.y >= F.y + F.h || best.y + best.h <= F.y) { nf.push(F); return; }
+      if (best.x > F.x) nf.push({ x: F.x, y: F.y, w: best.x - F.x, h: F.h });
+      if (best.x + best.w < F.x + F.w) nf.push({ x: best.x + best.w, y: F.y, w: F.x + F.w - best.x - best.w, h: F.h });
+      if (best.y > F.y) nf.push({ x: F.x, y: F.y, w: F.w, h: best.y - F.y });
+      if (best.y + best.h < F.y + F.h) nf.push({ x: F.x, y: best.y + best.h, w: F.w, h: F.y + F.h - best.y - best.h }); });
+    free = nf.filter((A, k) => A.w > 1 && A.h > 1 && !nf.some((B, m) => m !== k && A.x >= B.x - 1e-6 && A.y >= B.y - 1e-6 && A.x + A.w <= B.x + B.w + 1e-6 && A.y + A.h <= B.y + B.h + 1e-6 && (m < k || A.x !== B.x || A.y !== B.y || A.w !== B.w || A.h !== B.h)));
+  });
+  return { placed, left };
+}
+/* vraies formes (moteur de l'imbrication V220, place220) : tôle 2 000 × 1 000, 10 mm entre pièces et au bord ; « sens de laminage » = 0° ou 180°
+   (la plus grande cote reste dans la longueur de la tôle), « sans sens de laminage » = quarts de tour, puis pas de 45° si le temps le permet.
+   Dernière tôle raccourcie à la longueur utilisée (pas de 50 mm). Repli : rectangles libres (mr579) si le calcul dépasse le temps. */
+const VF579 = 10;   /* au-delà de 10 ensembles : rectangles libres (calcul rapide), sinon la page se fige plusieurs dizaines de secondes */
+function sheets579(n, mode) {
+  const one = PCS514.tc(), P = []; for (let k = 1; k <= n; k++) one.forEach(p => P.push(Object.assign({}, p, { n: n > 1 ? p.n + ' — ensemble ' + k : p.n })));
+  const rot = mode !== 'lam', out = [];
+  [...new Set(P.map(p => p.e))].sort((a, b) => a - b).forEach(e => {
+    const E = P.filter(p => p.e === e).map(long579), items = E.map((p, i) => { const b = bb513(p.o), sh = { o: p.o, h: p.h || [] }; return { id: p.src + '|' + p.rep, rep: p.rep, n: p.n, sh, A: area579(p), L: Math.max(b[2] - b[0], b[3] - b[1]) }; });
+    const tries = rot ? [[[0, 90, 180, 270], 'area'], [[0, 90, 180, 270], 'len'], [[0, 45, 90, 135, 180, 225, 270, 315], 'area']] : [[[0, 180], 'area'], [[0, 180], 'len']];
+    const t0 = performance.now(), res = [];
+    if (n <= VF579) tries.forEach(([angles, order]) => { if (res.length && performance.now() - t0 > 6000) return; const r = place220(items, { W: 2000, H: 1000, k: 10, m: 10, c: 5, angles, mir: false, order, ms: res.length ? 4000 : 15000 }); if (r && !r.bad.length) res.push(r); });
+    let S;
+    if (res.length) { res.sort((a, b) => a.Sh.length - b.Sh.length || a.Sh[a.Sh.length - 1].used - b.Sh[b.Sh.length - 1].used);
+      S = res[0].Sh.map((sh, i, A) => ({ W: i === A.length - 1 ? Math.min(2000, Math.ceil((sh.used + 10) / 50) * 50) : 2000, H: 1000, parts: sh.sh.map(p => ({ rep: p.rep, n: p.n, o: ccw514(p.o), h: p.h })) })); }
+    else { S = []; let rest = E.map(p => { const b = bb513(p.o), f = q => [q[0] - b[0], q[1] - b[1]]; return { p: Object.assign({}, p, { o: p.o.map(f), h: (p.h || []).map(r => r.map(f)), hh: b[3] - b[1] }), w: b[2] - b[0], h: b[3] - b[1] }; });
+      while (rest.length) { const r = mr579(rest, 2000, 1000, 10, rot); if (!r.placed.length) throw new Error('mise en tôle impossible (' + e + ' mm)');
+        S.push({ W: 2000, H: 1000, parts: r.placed.map(q => { const pp = q.it.p, tf = q.r ? (v => [q.x + (pp.hh - v[1]), q.y + v[0]]) : (v => [q.x + v[0], q.y + v[1]]); return { rep: pp.rep, n: pp.n, o: ccw514(pp.o.map(tf)), h: (pp.h || []).map(h => h.map(tf)) }; }) }); rest = r.left; } }
+    S.forEach((s, i) => out.push(Object.assign(s, { e, nom: 'TC-EP' + String(e).replace('.', '_') + 'MM' + (n > 1 ? '-' + n + 'X' : '') + (rot ? '-LIBRE' : '') + (S.length > 1 ? '-T' + (i + 1) : '') })));
+  });
+  return out;
+}const SH579 = {};
+function shs579(n, mode) { const k = n + '|' + mode; return SH579[k] || (SH579[k] = sheets579(n, mode)); }
+function bilan579(S) { const sh = S.reduce((a, s) => a + s.W * s.H, 0), pc = S.reduce((a, s) => a + s.parts.reduce((b, p) => b + area579(p), 0), 0);
+  return { n: S.length, m2: sh / 1e6, ch: sh ? 1 - pc / sh : 0 }; }
+let M579 = 'lam'; try { M579 = localStorage.getItem('ac_m579') === 'libre' ? 'libre' : 'lam'; } catch (e) { }
+/* le programme (bloc, téléchargement, simulation) lit SH514.tc : on y pose les tôles choisies le temps de l'appel ; la gamme reste sur un conduit */
+try { N578 = Math.min(NMAX579, Math.max(1, parseInt(localStorage.getItem('ac_n578'), 10) || 1)); } catch (e) { }
+with578 = f0 => function () { if (arguments[0] !== 'tc') return f0.apply(this, arguments); shs514('tc'); const keep = SH514.tc; SH514.tc = shs579(N578, M579); try { return f0.apply(this, arguments); } finally { SH514.tc = keep; } };
+shsN578 = n => shs579(n, M579);
+files514 = with578(files514); readme514 = with578(readme514); sim514 = with578(sim514);
+blk514 = (b0 => function (id) { let h = with578(b0).apply(this, arguments); if (id !== 'tc' || !ok514(id)) return h;
+  h = h.replace(/max="10"/, `max="${NMAX579}"`);
+  const A = bilan579(shs579(N578, 'lam')), B = bilan579(shs579(N578, 'libre')), pc = x => String(Math.round(x * 1000) / 10).replace('.', ','), m = x => String(Math.round(x * 100) / 100).replace('.', ',');
+  const row = (k, lab, b) => `<label style="display:block;margin:2px 0"><input type="radio" name="m579" value="${k}" data-m579 ${M579 === k ? 'checked' : ''}> ${lab} : ${b.n} tôle${b.n > 1 ? 's' : ''}, ${m(b.m2)} m², chute ${pc(b.ch)} %</label>`;
+  const gain = A.m2 - B.m2, box = `<div style="margin:0 14px 8px;padding:6px 10px;border:1px solid var(--line);border-radius:8px"><b>Deux calculs d'imbrication pour ${N578} ensemble${N578 > 1 ? 's' : ''}</b>${row('lam', 'En suivant le sens de laminage (plus grande cote dans la longueur de la tôle)', A)}${row('libre', 'Sans sens de laminage (quart de tour permis)', B)}<small class="hint">${gain > 0.005 ? `Sans sens de laminage : ${m(gain)} m² de tôle en moins.` : 'Pas de gain sans sens de laminage pour ce nombre d\'ensembles.'} Le sens de laminage compte pour le roulage et le pliage : à décider avec le formateur avant de couper. Chute comptée sur la vraie surface des pièces (les alésages des brides en font partie). ${N578 <= VF579 ? 'Calcul aux vraies formes des pièces.' : 'Au-delà de ' + VF579 + ' ensembles : calcul rapide sur les rectangles qui entourent les pièces (un peu plus de chute qu\'aux vraies formes).'}</small></div>`;
+  return h.replace(/(<input type="number"[^>]*data-n578[^>]*><\/label>[^<]*<small[^>]*>[^<]*<\/small><\/p>)/, '$1' + box); })(blk514);
+document.addEventListener('change', e => { const t = e.target; if (!t || !t.matches) return;
+  if (t.matches('[data-m579]')) { M579 = t.value === 'libre' ? 'libre' : 'lam'; try { localStorage.setItem('ac_m579', M579); } catch (x) { } renderMain(); }
+  if (t.matches('[data-n578]')) { e.stopPropagation(); N578 = Math.min(NMAX579, Math.max(1, parseInt(t.value, 10) || 1)); try { localStorage.setItem('ac_n578', String(N578)); } catch (x) { } renderMain(); } }, true);
+
+CHG94.unshift([V579N, '12/12/2026', 'Conduit 2024 sur la presse et la rouleuse ; imbrication avec ou sans sens de laminage', [
+  ['Presse : demi-trémie 2024 (carré 220 → rond Ø 220, hauteur 180) croquée en 20 plis, 10 par angle comme le développé TopSolid ; ordre 1 à 10, demi-tour, 20 à 11.', 'Pièces d\'alternance › Terminale › Conduit en 4 modules › La fabrication pas à pas › Presse : demi-trémies', ['parcours']],
+  ['Rouleuse : piquage Ø 135, élément entier du coude et réducteur (180 de long) aux cotes des mises à plat 2024 ; nouvelle étape pour les deux piquages D120 (Ø 120).', 'Même page, onglets « Rouleuse »', ['parcours']],
+  ['Soudage des cadres cornière : côté envers (face d\'appui), les 4 onglets soudés à la main puis arasés à la meuleuse pour respecter le plan ; tout le soudage est manuel, pas de robot.', 'Pièces d\'alternance › Terminale › Conduit en 4 modules › La fabrication pas à pas › Soudage', ['parcours']],
+  ['Programme plasma du Conduit : jusqu\'à 100 ensembles ; deux calculs d\'imbrication (en suivant le sens de laminage, ou avec quart de tour permis) avec le nombre de tôles, la surface et le taux de chute.', 'Même pièce › Dossier de la pièce › Programme plasma (formateur)', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 579', ok: !!ok, lib, det: det || '' });
+  try {
+    [['Version 568', /demi-trémie croquée de 1 à 8/], ['Version 578', /nombre d'ensembles réglable/]].forEach(([gr, re]) => { for (let i = RL.length - 1; i >= 0; i--) if (RL[i].grp === gr && re.test(RL[i].lib) && !RL[i].ok) RL.splice(i, 1); });
+    const T = window.FIG521.tct; add(T.dv.length === 20 && T.order.join() === '1,2,3,4,5,6,7,8,9,10,20,19,18,17,16,15,14,13,12,11' && T.half === 10 && T.lt >= lmax570(T) + 20, 'Presse : demi-trémie 2024 à 20 plis (1 à 10, demi-tour, 20 à 11), outil assez long', `${T.dv.length} plis ; outil ${T.lt}`);
+    const d = make217(TR579).h216.h1, L = d.L[0]; add(Math.abs(L[0][1] - L[1][1] - 180) < 0.01, 'Demi-trémie : hauteur 180 (2024)', '');
+    const G = GAM517.tc(), g = k => G.find(s => s.k === k); add(g('ro5') && /d=120/.test(g('ro5').src) && /w=267/.test(g('ro4').src) && /ch=180/.test(g('rc').src) && /w=144/.test(g('ro3').src), 'Rouleuse : cotes 2024 (piquage 144, coude 267, réducteur 180) et étape des piquages D120', G.map(s => s.k).join(','));
+    const one = shs579(1, 'lam'), l4 = shs579(4, 'lam'), f4 = shs579(4, 'libre'), cnt = S => S.reduce((a, s) => a + s.parts.length, 0), fit = S => S.every(s => s.W <= 2000 && s.H <= 1000);
+    add(cnt(one) === 25 && cnt(l4) === 100 && cnt(f4) === 100 && fit(l4) && fit(f4) && bilan579(f4).m2 <= bilan579(l4).m2 + 1e-9, 'Imbrication : deux calculs pour n ensembles ; sans sens de laminage, jamais plus de tôle qu\'avec', `4 ensembles : ${bilan579(l4).m2.toFixed(2)} m² / ${bilan579(f4).m2.toFixed(2)} m²`);
+    const lam = l4.every(s => s.parts.every(p => { const b = bb513(p.o); return b[2] - b[0] >= b[3] - b[1] - 0.01; })); add(lam, 'Sens de laminage : plus grande cote de chaque flanc dans la longueur de la tôle', '');
+    const SS = seams575tc(), ce = ['c1e', 'c2e'].map(k => SS.find(s => s.g === k)); add(ce.every(s => s && s.aras && s.cords.length === 4 && s.cords.every(f => f(0.5).n.y < 0.5 || Math.abs(f(0.5).n.x) > 0.9)) && SS.findIndex(s => s.g === 'c1e') === SS.findIndex(s => s.g === 'c1') + 1, 'Cadres : côté envers soudé (4 onglets) puis arasé, juste après les 8 cordons extérieurs', ce.map(s => s ? s.g : '?').join(','));
+    const t0 = performance.now(), s10 = shs579(10, 'libre'); add(cnt(s10) === 250 && performance.now() - t0 < 60000, 'Imbrication de 10 ensembles calculée (250 flancs)', `${s10.length} tôles, ${Math.round(performance.now() - t0)} ms`);
+  } catch (e) { add(false, 'Contrôles V579', String(e && e.stack || e)); }
+  return R;
+});
+window.V579 = { TR579, job579t, shs579, bilan579, RO579 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
