@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V577';
+const APP_VER = 'V578';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -52101,7 +52101,7 @@ function seams575tc() {
     push({ m: 3, g: 'vp', proc: 141, nom: 'Génératrice du piquage (continue)', vis: NM('2.4'), own: N('2.4'), cords: [f], L: [444 - yb], tk: [{ q: [0.1, 0.5, 0.9].map(f) }], hors: 'place de la rainure relevée sur le STEP (côté module 1)' }); }
   { const J = [1, -1].map(s => line(V(425 + 80 * s, 12, 0), V(425 + 80 * s, H - 110, 0), V(s, 0, 0))), cs = [], L = [];
     J.forEach(f => third(f).forEach(c => { cs.push(cut(f, c, 20)); L.push(20); }));
-    push({ m: 3, g: 'pj', proc: 141, nom: 'Prisme : les 2 joints des deux U, 2 × 3 × 20', vis: NM('2.1'), own: N('2.1'), cords: cs, L, grp: [{ i: [0, 1, 2] }, { i: [3, 4, 5] }], alt: 1, tk: J.map(f => ({ q: [0.05, 0.5, 0.95].map(f) })), tka: 1 }); }
+    push({ m: 3, g: 'pj', proc: 141, nom: 'Prisme : les 2 joints des deux U, 2 × 3 × 20', vis: NM('2.1'), own: N('2.1'), cords: cs, L, grp: [{ i: [0, 1, 2] }, { i: [3, 4, 5] }], alt: 1, tk: J.map(f => ({ q: [0.05, 0.5, 0.95].map(f) })), nq: 1 }); }
   { const cs = [];
     [[Z, X], [Z.clone().negate(), X.clone().negate()], [X, Z.clone().negate()], [X.clone().negate(), Z]].forEach(([o, s]) => { const n = o.clone().add(Y).normalize(), g = t => ({ p: V(425, 20, 0).addScaledVector(o, 80).addScaledVector(s, t).addScaledVector(n, F), n: n.clone(), d: s.clone() }); [-40, 40].forEach(c => cs.push(cut(g, c, 20))); });
     push({ m: 3, g: 'pc', proc: 135, type: 'angle', nom: 'Prisme sur cadre : 8 × 20', vis: NM('2.1').concat(NM('2.2')), own: N('2.2'), cords: cs, L: cs.map(() => 20), tk: [{ q: [0, 2, 4, 6].map(i => cs[i](0.5)), c: 1 }] }); }
@@ -52390,7 +52390,7 @@ if (!W526.rb) W526.rb = { seams: () => seams523(), center: [0, 330, 0], nom: 'R�
 })();
 /* ---------- 7. gamme : texte de l'étape de soudage ---------- */
 { const g0 = GAM517.tc; GAM517.tc = function () { const L = g0.apply(this, arguments), s = L.find(x => x.k === 'so');
-    if (s) s.txt = 'Soudures d\'après le STEP 2024 et ses mises en plan (paquet « Step conduit ») : 26 soudures. Pointage : au TIG, points « flash » à l\'intensité de soudage + 40 A (30 × 1,5 + 40 = 85 A), toujours sur l\'axe du cordon pour repasser dessus ; sur un contour fermé, points en vis-à-vis (P1 puis P2 en face, puis à 90°) ; sur un joint droit, un bord de la pièce, l\'autre bord, le milieu, puis le milieu de chaque moitié ; la trémie se pointe un joint après l\'autre, sans alterner (pas de retournement inutile) ; on contrôle le jeu après pointage. Cordons : sur un joint droit, même ordre (bord, bord, milieu…) ; en vis-à-vis sur un contour fermé, jamais à côté du précédent ; deux joints opposés soudés en alternance. Cadres cornière : aucun cordon à l\'intérieur du cadre (la trémie et le prisme y entrent ou s\'y posent) : onglets de l\'aile à plat, puis de l\'aile debout côté extérieur, dans le même ordre. Contrôle à la fin de chaque module, avant le suivant. Génératrices des viroles avant les soudures circulaires ; piquages avant leurs brides ; brides en dernier (règle de l\'atelier). Module 3 : viroles sur réducteur 141 6 × 30 / 6 × 20, piquage D120 135 6 × 20 ; module 4 : joints du coude 135 6 × 30, piquage D120 135 6 × 30, brides 135 6 × 30. Les numéros des points (P1…) et des cordons (1, 2…) s\'affichent sur la pièce pendant le soudage.';
+    if (s) s.txt = 'Soudures d\'après le STEP 2024 et ses mises en plan (paquet « Step conduit ») : 26 soudures. Pointage : au TIG, points « flash » à l\'intensité de soudage + 40 A (30 × 1,5 + 40 = 85 A), toujours sur l\'axe du cordon pour repasser dessus ; sur un contour fermé, points en vis-à-vis (P1 puis P2 en face, puis à 90°) ; sur un joint droit, un bord de la pièce, l\'autre bord, le milieu, puis le milieu de chaque moitié ; la trémie et le prisme se pointent un joint après l\'autre, sans alterner (pas de retournement inutile) ; on contrôle le jeu après pointage. Cordons : sur un joint droit, même ordre (bord, bord, milieu…) ; en vis-à-vis sur un contour fermé, jamais à côté du précédent ; deux joints opposés soudés en alternance. Cadres cornière : aucun cordon à l\'intérieur du cadre (la trémie et le prisme y entrent ou s\'y posent) : onglets de l\'aile à plat, puis de l\'aile debout côté extérieur, dans le même ordre. Contrôle à la fin de chaque module, avant le suivant. Génératrices des viroles avant les soudures circulaires ; piquages avant leurs brides ; brides en dernier (règle de l\'atelier). Module 3 : viroles sur réducteur 141 6 × 30 / 6 × 20, piquage D120 135 6 × 20 ; module 4 : joints du coude 135 6 × 30, piquage D120 135 6 × 30, brides 135 6 × 30. Les numéros des points (P1…) et des cordons (1, 2…) s\'affichent sur la pièce pendant le soudage.';
     return L; }; }
 window.V575 = { seams575tc, ord575, seq575, closed575, torch575, mountW575 };
 CHG94.unshift([V575N, '12/12/2026', 'Conduit 2024 d\'après le STEP ; soudage : ordre de pointage, cordons en quinconce, torches MAG et TIG', [
@@ -52598,6 +52598,58 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V577 = { CTL577, CTLW577, PLA577, LST577, bis577, snap577, EP577 };
+
+/* ===== V578 : prisme du Conduit pointé un joint après l'autre, sans alterner (Pep, 12/12/2026 : « Oui, sans alterner ») =====
+   Changé dans scripts/v575.js (pj : nq au lieu de tka, texte de la gamme). */
+const V578N = 'V578';
+CHG94.unshift([V578N, '12/12/2026', 'Prisme pointé un joint après l\'autre ; plasma du Conduit pour n ensembles', [
+  ['Programme plasma du Conduit : nombre d\'ensembles à imbriquer au choix (1 par défaut), autant de tôles de 2 000 × 1 000 que nécessaire.', 'Pièces d\'alternance › Terminale › Conduit en 4 modules › Dossier de la pièce › Programme plasma', ['parcours']],
+  ['Soudage du Conduit : les deux joints du prisme (deux U) se pointent un joint après l\'autre, sans alterner, comme la trémie (pas de retournement inutile).', 'Pièces d\'alternance › Terminale › Conduit en 4 modules › La fabrication pas à pas › Soudage', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 578', ok: !!ok, lib, det: det || '' });
+  try { const pj = seams575tc().find(s => s.g === 'pj'), sx = q => Math.sign(q.p.x - 425);
+    add(pj && pj.nq && pj.tacks.length === 6 && pj.tacks.slice(0, 3).every(q => sx(q) === sx(pj.tacks[0])), 'Prisme : pointage sans quinconce, un joint après l\'autre', pj ? pj.tacks.map(sx).join(',') : '');
+  } catch (e) { add(false, 'Contrôles V578', String(e && e.stack || e)); }
+  return R;
+});
+/* ---------- nombre d'ensembles à imbriquer (Pep, 12/12/2026 : « reprend l'imbrication pour 1 seul ensemble ou donne la possibilité de déterminer
+   le nombre d'ensembles à imbriquer ») : 1 par défaut ; les flancs d'un conduit sont répétés n fois, puis mis en tôle (2 000 × 1 000 au plus,
+   autant de tôles que nécessaire). La gamme et la table plasma de la fabrication pas à pas restent sur un conduit. ---------- */
+let N578 = 1; try { N578 = Math.min(10, Math.max(1, parseInt(localStorage.getItem('ac_n578'), 10) || 1)); } catch (e) { }
+const SHN578 = {};
+function shsN578(n) {
+  if (n <= 1) return shs514('tc');
+  if (SHN578[n]) return SHN578[n];
+  const one = PCS514.tc(), P = []; for (let k = 1; k <= n; k++) one.forEach(p => P.push(Object.assign({}, p, { n: p.n + ' — ensemble ' + k })));
+  const S = [];
+  [...new Set(P.map(p => p.e))].sort((a, b) => a - b).forEach(e => {
+    const h = p => { const b = bb513(p.o); return Math.max(b[2] - b[0], b[3] - b[1]); };
+    let R = P.filter(p => p.e === e).sort((a, b) => h(b) - h(a)), i = 0;
+    while (R.length) {
+      let k = R.length, best = null;
+      while (k > 0) { const pk = pack514(R.slice(0, k), 2000, 10), H = Math.ceil(pk.H / 50) * 50; if (pk.ok && H <= 1000) { best = { W: 2000, H, parts: pk.parts }; break; } k--; }
+      if (!best) throw new Error('mise en tôle impossible (' + e + ' mm)');
+      i++; S.push({ W: best.W, H: best.H, e, nom: 'TC-EP' + String(e).replace('.', '_') + 'MM-' + n + 'X-T' + i, parts: best.parts }); R = R.slice(k);
+    }
+  });
+  return (SHN578[n] = S);
+}
+/* les fonctions du programme lisent SH514.tc : on y pose le jeu de tôles de n ensembles le temps de l'appel */
+function with578(f0) { return function () { if (arguments[0] !== 'tc' || N578 <= 1) return f0.apply(this, arguments); shs514('tc'); const keep = SH514.tc; SH514.tc = shsN578(N578); try { return f0.apply(this, arguments); } finally { SH514.tc = keep; } }; }
+files514 = with578(files514); readme514 = with578(readme514); sim514 = with578(sim514);
+blk514 = (b0 => function (id) { const h = with578(b0).apply(this, arguments); if (id !== 'tc' || !ok514(id)) return h;
+  const sel = `<p style="margin:0 14px 6px"><label>Nombre d'ensembles à imbriquer : <input type="number" min="1" max="10" step="1" value="${N578}" data-n578 style="width:4.5em"></label> <small class="hint">1 = un conduit ; les flancs sont répétés, autant de tôles que nécessaire.</small></p>`;
+  return h.replace('</h4>', '</h4>' + sel); })(blk514);
+document.addEventListener('change', e => { const t = e.target; if (!t || !t.matches || !t.matches('[data-n578]')) return; N578 = Math.min(10, Math.max(1, parseInt(t.value, 10) || 1)); try { localStorage.setItem('ac_n578', String(N578)); } catch (x) { } renderMain(); });
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 578', ok: !!ok, lib, det: det || '' });
+  try { const one = shsN578(1), four = shsN578(4), cnt = S => S.reduce((a, s) => a + s.parts.length, 0), fit = S => S.every(s => s.W <= 2000 && s.H <= 1000);
+    add(cnt(one) === 25 && cnt(four) === 100 && fit(four) && four.length > one.length, 'Plasma du Conduit : nombre d\'ensembles réglable (1 = 25 flancs, 4 = 100 flancs sur des tôles de 2 000 × 1 000 au plus)', four.map(s => `${s.e} mm ${s.W} × ${s.H} : ${s.parts.length}`).join(' ; '));
+    const k = N578; N578 = 3; const f = files514('tc'); N578 = k; add(Object.keys(f).some(x => /3X-T1\.iso$/.test(x)) && shs514('tc').length === 2, 'Programme téléchargé pour 3 ensembles ; la gamme reste sur un conduit', Object.keys(f).join(', ').slice(0, 160));
+  } catch (e) { add(false, 'Contrôles V578 (ensembles)', String(e && e.stack || e)); }
+  return R;
+});
+window.V578 = { V578N, shsN578 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
