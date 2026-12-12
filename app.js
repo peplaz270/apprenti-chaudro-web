@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V582';
+const APP_VER = 'V583';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -52886,6 +52886,78 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V582 = { V582N };
+
+/* ===== V583 : difficulté de chaque pièce d'alternance en étoiles (Pep, 12/12/2026 : « rajoute des étoiles pour donner la difficulté de chaque
+   pièce en fonction de sa complexité, sa taille, son nombre d'opérations, la mixité des différents éléments… ») =====
+   Cinq critères, tous lus dans les données de la pièce :
+   1. Formes : familles de formes à tracer et former (trémie ou transformation, cône, piquage, coude, pliage, virole, profilés), lues dans les
+      repères de la maquette 3D (P3D478 : nom et rôle) ;
+   2. Taille : plus grande cote de la maquette 3D assemblée (boîte englobante, mesurée le 12/12/2026 : SZ583 ; contrôlée par l'audit) ;
+   3. Opérations : temps de travail de la pièce (somme des tâches, 1 point = 1 quart d'heure) ;
+   4. Repères : nombre de pièces à fabriquer (repères × quantités de la maquette, visserie et rivets du commerce exclus) ;
+   5. Mixité : machines (plasma, cisaille, scie, presse, rouleuse, cintreuse, perceuse), procédés (TIG 141, MAG 135, électrode 111, rivetage),
+      épaisseurs et produits (tôle, tube, profilé, brides) différents.
+   Chaque critère est noté de 1 à 5 par rapport aux 12 pièces (la plus simple = 1, la plus chargée = 5) ; la note de la pièce est leur moyenne,
+   arrondie à la demi-étoile. */
+const V583N = 'V583';
+const SZ583 = { cdc: 1226, ce: 925, dc: 620, et: 399, pl: 556, rb: 745, rt: 415, so: 400, sp: 723, st: 580, tc: 1210, te: 325 };
+const FAM583 = [['trémie ou transformation', /trémie|transformation|carré-rond/i], ['cône', /cône|conique|réducteur|réduction/i], ['piquage', /piquage/i], ['coude', /coude/i],
+  ['pliage', /prisme|pli[ée]|en u\b|plié/i], ['virole', /virole|corps|tube/i], ['profilés', /cornière|cadre|upn|ipe|tube carré|profil/i]];
+const MAC583 = [['plasma', /plasma|flancs? découp|découpe/i], ['cisaille', /cisaill|guillotine/i], ['scie', /scie|débit/i], ['presse', /pli|croqu|presse/i], ['rouleuse', /roul/i], ['cintreuse', /cintr/i], ['perceuse', /perc|taraud/i]];
+const PRO583 = [['TIG 141', /\b141\b|tig/i], ['MAG 135', /\b135\b|mag\b/i], ['électrode 111', /\b111\b|électrode/i], ['rivetage', /rivet/i]];
+function raw583(id) {
+  const P = pie418(id), T = tasks418(P), D = P3D478[id] || { parts: [] }, txtP = D.parts.map(p => p.nom + ' ' + (p.role || '')).join(' \n '), txtT = T.map(k => k.t).join(' \n ') + ' ' + JSON.stringify(P.mission || '');
+  const fam = FAM583.filter(([, re]) => re.test(txtP)).map(([n]) => n);
+  const mac = MAC583.filter(([, re]) => re.test(txtT)).map(([n]) => n), pro = PRO583.filter(([, re]) => re.test(txtT + ' ' + txtP)).map(([n]) => n);
+  const ep = [...new Set(D.parts.map(p => String(p.ep || '').trim()).filter(e => /^\d+(,\d+)? mm$/.test(e)))], fab = D.parts.filter(p => !/\bvis\b|écrou|rondelle|boulon|goujon|rivet|iso 40\d\d/i.test(p.nom + ' ' + (p.ep || '')));
+  const prod = [['tôle', /./], ['tube', /tube|dn\s?\d/i], ['profilé', /cornière|cadre|upn|ipe|profil/i], ['brides ou visserie', /bride|vis\b|écrou|rivet/i]].filter(([, re], i) => i === 0 || re.test(txtP)).map(([n]) => n);
+  return { fam, size: SZ583[id] || 0, ops: T.reduce((a, k) => a + (+k.d || 0), 0), nt: T.length, reps: fab.reduce((a, p) => a + (+p.q || 1), 0), mac, pro, ep, prod, mix: mac.length + pro.length + ep.length + prod.length };
+}
+let C583 = null;
+function all583() {
+  if (C583) return C583;
+  const ids = PIE418.map(p => p.id), R = {}; ids.forEach(id => { R[id] = raw583(id); });
+  const keys = [['formes', r => r.fam.length], ['taille', r => r.size], ['operations', r => r.ops], ['reperes', r => r.reps], ['mixite', r => r.mix]], out = {};
+  const rng = keys.map(([, f]) => { const v = ids.map(id => f(R[id])); return [Math.min(...v), Math.max(...v)]; });
+  ids.forEach(id => { const r = R[id], sc = keys.map(([, f], i) => { const [a, b] = rng[i]; return b > a ? 1 + 4 * (f(r) - a) / (b - a) : 3; });
+    const m = sc.reduce((a, b) => a + b, 0) / sc.length; out[id] = { r, sc, note: Math.max(1, Math.min(5, Math.round(m * 2) / 2)), moy: m }; });
+  return (C583 = out);
+}
+const fr583 = x => String(Math.round(x * 10) / 10).replace('.', ',');
+function stars583(n, big) {
+  const full = Math.floor(n), half = n - full >= 0.5, s = [];
+  for (let i = 0; i < 5; i++) s.push(i < full ? '<i class="on">★</i>' : i === full && half ? '<i class="half">★</i>' : '<i>★</i>');
+  return `<span class="st583${big ? ' big' : ''}" role="img" aria-label="Difficulté ${fr583(n)} sur 5">${s.join('')}</span>`;
+}
+function badge583(id) { const d = all583()[id]; if (!d) return ''; return `<span class="dif583">${stars583(d.note)} <small>difficulté ${fr583(d.note)} / 5</small></span>`; }
+function block583(id) {
+  const d = all583()[id]; if (!d) return ''; const r = d.r, n = x => fr583(x);
+  const rows = [['Formes à tracer et former', r.fam.length + ' famille' + (r.fam.length > 1 ? 's' : '') + (r.fam.length ? ' : ' + r.fam.join(', ') : '')], ['Taille', 'plus grande cote ' + r.size + ' mm'],
+    ['Opérations', r.nt + ' tâches, ' + r.ops + ' quarts d\'heure de travail'], ['Repères à fabriquer', r.reps + ' pièces'], ['Mixité', [r.mac.join(', '), r.pro.join(', '), 'épaisseurs ' + r.ep.join(', '), r.prod.join(', ')].filter(Boolean).join(' · ')]];
+  return `<div class="blk dif583b"><h3><span class="tt">Difficulté de la pièce</span><span class="sub">${stars583(d.note, 1)} ${n(d.note)} / 5</span></h3>` +
+    `<table class="t dif583t"><thead><tr><th>Critère</th><th>Ce qui compte</th><th>Note</th></tr></thead><tbody>${rows.map((x, i) => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${stars583(Math.round(d.sc[i] * 2) / 2)}</td></tr>`).join('')}</tbody></table>` +
+    `<p class="hint" style="margin:4px 14px 10px">Chaque critère est noté de 1 à 5 par rapport aux 12 pièces d'alternance (la plus simple 1, la plus chargée 5) ; la difficulté est leur moyenne, arrondie à la demi-étoile.</p></div>`;
+}
+cards420 = (c0 => function () { const h = c0.apply(this, arguments); return h.replace(/(data-p="([a-z]+)"[^>]*>(?:(?!<\/h3>)[\s\S])*<\/h3>)/g, (m, all, id) => all + badge583(id)); })(cards420);
+view418 = (v0 => function () { const h = v0.apply(this, arguments); try { const P = pie418(S.p418) || PIE418[0]; const b = block583(P.id); if (!b) return h; const i = h.indexOf('<div class="ktiles">'); return i >= 0 ? h.slice(0, i) + b + h.slice(i) : h + b; } catch (e) { return h; } })(view418);
+{ const st = document.createElement('style'); st.id = 'st583'; st.textContent = '.st583{display:inline-flex;gap:1px;font-size:15px;line-height:1;vertical-align:-1px}.st583 i{font-style:normal;color:color-mix(in srgb,var(--mute) 45%,transparent)}.st583 i.on{color:#d99a00}.st583 i.half{background:linear-gradient(90deg,#d99a00 50%,color-mix(in srgb,var(--mute) 45%,transparent) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}.st583.big{font-size:20px}.dif583{display:block;margin:2px 0 6px}.dif583 small{color:var(--mute)}.dif583b .dif583t{display:table;width:calc(100% - 28px)!important;max-width:calc(100% - 28px)!important;box-sizing:border-box;margin:6px 14px!important;table-layout:auto}.dif583t td:last-child,.dif583t th:last-child{white-space:nowrap;width:1%}.dif583t .st583{font-size:12px}'; document.head.appendChild(st); }
+CHG94.unshift([V583N, '12/12/2026', 'Difficulté de chaque pièce d\'alternance en étoiles', [
+  ['Chaque pièce d\'alternance a sa difficulté de 1 à 5 étoiles, d\'après 5 critères lus dans ses données : formes à tracer et former, taille, opérations, repères, mixité (machines, procédés, épaisseurs, produits). Étoiles sur les cartes des pièces, détail des critères sur la page de la pièce.', 'Ma formation › Pièces d\'alternance', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 583', ok: !!ok, lib, det: det || '' });
+  try {
+    C583 = null; const A = all583(), ids = PIE418.map(p => p.id), notes = ids.map(id => A[id].note);
+    add(ids.length === 12 && ids.every(id => A[id] && A[id].note >= 1 && A[id].note <= 5 && A[id].sc.length === 5 && SZ583[id] > 0), 'Difficulté : 12 pièces notées de 1 à 5 sur 5 critères', ids.map(id => id + ' ' + fr583(A[id].note)).join(', '));
+    add(Math.max(...notes) - Math.min(...notes) >= 1.5, 'Difficulté : les notes séparent les pièces (au moins 1,5 étoile d\'écart)', '');
+    add(A.tc.note >= A.te.note && A.ce.note >= A.et.note, 'Difficulté : le Conduit (24 repères, 6 formes) est au moins aussi difficile que l\'Intersection murale ; le Coude d\'éjection que l\'Évacuation', `tc ${fr583(A.tc.note)}, te ${fr583(A.te.note)}, ce ${fr583(A.ce.note)}, et ${fr583(A.et.note)}`);
+    /* tailles mesurées sur les maquettes non STEP */
+    const bad = ids.filter(id => !P3D478[id].step).filter(id => { const G = build478(id); G.updateMatrixWorld(true); const s = new THREE.Box3().setFromObject(G).getSize(new THREE.Vector3()); return Math.abs(Math.max(s.x, s.y, s.z) - SZ583[id]) > 2; });
+    add(!bad.length, 'Difficulté : taille = plus grande cote de la maquette 3D', bad.join(', '));
+    const h = cards420(); add((h.match(/class="dif583"/g) || []).length === 12, 'Cartes des pièces : étoiles sur chaque carte', '');
+  } catch (e) { add(false, 'Contrôles V583', String(e && e.stack || e)); }
+  return R;
+});
+window.V583 = { all583, raw583, SZ583 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
