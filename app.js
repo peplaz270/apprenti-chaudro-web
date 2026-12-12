@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V581';
+const APP_VER = 'V582';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -52066,7 +52066,9 @@ function seams575tc() {
       return { p: O.clone().addScaledVector(rd, r).addScaledVector(n, F), n, d: e1.clone().multiplyScalar(-Math.sin(t)).addScaledVector(e2, Math.cos(t)) }; }; };
   const ring = (x, r, s, k) => ringA(V(x, H, 0), X, Y, r, s, k);
   const crv = (P, Nf) => t => { const p = P(t), n = Nf(t, p).normalize(), d = P(t + 1e-3).sub(P(t - 1e-3)).normalize(); return { p: p.clone().addScaledVector(n, F), n, d }; };
-  const third = f => [0.2, 0.5, 0.8];
+  /* V582 (Pep) : cordons discontinus d'un joint droit placés au bord de la pièce, au milieu, à l'autre bord (le 1er et le dernier partent du bord) */
+  const lenF = f => { let s = 0, p = f(0).p; for (let i = 1; i <= 40; i++) { const q = f(i / 40).p; s += q.distanceTo(p); p = q; } return s; };
+  const third = (f, L) => { const h = Math.min(0.5, (L / 2 + 0.5) / lenF(f)); return [h, 0.5, 1 - h]; };
   const S = [], M1 = [].concat(NM('1.1'), NM('1.3'), NM('1.2'), NM('1.4')), M2 = [].concat(NM('2.2'), NM('2.1'), NM('2.3'), NM('2.4'), NM('2.6'), NM('2.5'));
   const M3 = [].concat(NM('3.7'), NM('3.4'), NM('3.6'), NM('3.5'), NM('3.2'), NM('3.1'), NM('3.3')), M4 = [].concat(NM('4.3'), NM('4.2'), NM('4.1'), NM('4.5'), NM('4.7'), NM('4.6'));
   const A8 = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5], A6 = [30, 90, 150, 210, 270, 330], A6b = [0, 60, 120, 180, 240, 300], D24 = 'mises en plan 2024 du paquet STEP';
@@ -52100,7 +52102,7 @@ function seams575tc() {
       hors: 'plan : soudure bout à bout « II » côté opposé, arasée (face d\'appui plane)' }); }
   /* ----- 2. module 1 ----- */
   { const J = [1, -1].map(s => line(V(10, H, 110 * s), V(200, H, 110 * s), V(0, 0, s))), cs = [], L = [];
-    J.forEach(f => third(f).forEach(c => { cs.push(cut(f, c, 30)); L.push(30); }));
+    J.forEach(f => third(f, 30).forEach(c => { cs.push(cut(f, c, 30)); L.push(30); }));
     push({ m: 2, g: 'tj', proc: 141, nom: 'Demi-trémies : les 2 joints latéraux, 2 × 3 × 30', vis: NM('1.3'), own: N('1.3'), cords: cs, L, grp: [{ i: [0, 1, 2] }, { i: [3, 4, 5] }], alt: 1, tk: J.map(f => ({ q: [0.05, 0.5, 0.95].map(f) })), nq: 1 }); }
   { const f = line(V(200, H + 110, 0), V(254, H + 110, 0), Y);
     push({ m: 2, g: 'v1', proc: 141, nom: 'Génératrice de la virole de trémie (continue)', vis: NM('1.2'), own: N('1.2'), cords: [f], L: [54], tk: [{ q: [0.1, 0.5, 0.9].map(f) }], hors: 'place de la rainure relevée sur le STEP : en haut, décalée des joints de la trémie' }); }
@@ -52112,12 +52114,12 @@ function seams575tc() {
   { const g = ring(254, 110, -1), cs = cords(g, A8, 25);
     push({ m: 2, g: 'b1', proc: 135, type: 'angle', nom: 'Bride 221-290 sur virole : 8 × 25 (autre côté)', vis: M1, own: N('1.4'), cords: cs, L: A8.map(() => 25), tk: [{ q: [0, 2, 4, 6].map(i => cs[i](0.5)), c: 1 }] }); }
   /* ----- 3. module 2 ----- */
-  { const f = line(V(266, H, -110), V(554, H, -110), Z.clone().negate()), cs = third(f).map(c => cut(f, c, 30));
+  { const f = line(V(266, H, -110), V(554, H, -110), Z.clone().negate()), cs = third(f, 30).map(c => cut(f, c, 30));
     push({ m: 3, g: 'vc', proc: 135, nom: 'Génératrice du corps : 3 × 30 bout à bout', vis: NM('2.3'), own: N('2.3'), cords: cs, L: [30, 30, 30], tk: [{ q: [0.04, 0.5, 0.96].map(f) }] }); }
   { const yb = H + Math.sqrt(110 * 110 - 30 * 30), f = line(V(302.5, yb, 30), V(302.5, 444, 30), X.clone().negate());
     push({ m: 3, g: 'vp', proc: 141, nom: 'Génératrice du piquage (continue)', vis: NM('2.4'), own: N('2.4'), cords: [f], L: [444 - yb], tk: [{ q: [0.1, 0.5, 0.9].map(f) }], hors: 'place de la rainure relevée sur le STEP (côté module 1)' }); }
   { const J = [1, -1].map(s => line(V(425 + 80 * s, 12, 0), V(425 + 80 * s, H - 110, 0), V(s, 0, 0))), cs = [], L = [];
-    J.forEach(f => third(f).forEach(c => { cs.push(cut(f, c, 20)); L.push(20); }));
+    J.forEach(f => third(f, 20).forEach(c => { cs.push(cut(f, c, 20)); L.push(20); }));
     push({ m: 3, g: 'pj', proc: 141, nom: 'Prisme : les 2 joints des deux U, 2 × 3 × 20', vis: NM('2.1'), own: N('2.1'), cords: cs, L, grp: [{ i: [0, 1, 2] }, { i: [3, 4, 5] }], alt: 1, tk: J.map(f => ({ q: [0.05, 0.5, 0.95].map(f) })), nq: 1 }); }
   { const cs = [];
     [[Z, X], [Z.clone().negate(), X.clone().negate()], [X, Z.clone().negate()], [X.clone().negate(), Z]].forEach(([o, s]) => { const n = o.clone().add(Y).normalize(), g = t => ({ p: V(425, 20, 0).addScaledVector(o, 80).addScaledVector(s, t).addScaledVector(n, F), n: n.clone(), d: s.clone() }); [-40, 40].forEach(c => cs.push(cut(g, c, 20))); });
@@ -52136,7 +52138,7 @@ function seams575tc() {
   /* ----- 4. module 3 (2024) : virole 220 563-620, réducteur 620-800 (R 110 → 75), virole 150 800-857, piquage D120 d'axe Z en (705, 270) ----- */
   const rC = x => 110 - 35 * (x - 620) / 180, nc = V(35 / 180, 0, -1).normalize();
   { const f1 = line(V(566, H - 110, 0), V(620, H - 110, 0), Y.clone().negate()), f2 = line(V(620, H, -110), V(800, H, -75), nc), f3 = line(V(800, H + 75, 0), V(854, H + 75, 0), Y);
-    const zb = Math.sqrt(rC(765) ** 2 - 20 * 20), f4 = line(V(765, 270, 147), V(765, 270, zb), X), L2 = Math.hypot(180, 35), c2 = third(f2).map(c => cut(f2, c, 30));
+    const zb = Math.sqrt(rC(765) ** 2 - 20 * 20), f4 = line(V(765, 270, 147), V(765, 270, zb), X), L2 = Math.hypot(180, 35), c2 = third(f2, 30).map(c => cut(f2, c, 30));
     push({ m: 4, g: 'v3', proc: 141, nom: 'Génératrices : virole Ø 220, réducteur (3 × 30), virole Ø 150, piquage D120', vis: NM('3.7').concat(NM('3.4'), NM('3.6'), NM('3.5')), own: N('3.4'), cords: [f1].concat(c2, [f3, f4]), L: [54, 30, 30, 30, 54, 147 - zb],
       grp: [{ i: [0] }, { i: [1, 2, 3] }, { i: [4] }, { i: [5] }], tk: [{ q: [0.1, 0.9].map(f1) }, { q: [0.05, 0.5, 0.95].map(f2) }, { q: [0.1, 0.9].map(f3) }, { q: [0.1, 0.5, 0.9].map(f4) }],
       hors: 'désignées sur la mise en plan 2024 (141, réducteur 3 × 30) ; place des rainures relevée sur le STEP' }); }
@@ -52152,7 +52154,7 @@ function seams575tc() {
   /* ----- 5. module 4 (2024) : coude Ø 150 R 247, centre (863, 3), 1/2 + 1 + 1/2 éléments, joints à 67,5° et 22,5° ----- */
   { const C = V(863, 3, 0), R = 247, r = 75, e = a => V(Math.cos(a * deg), Math.sin(a * deg), 0), k = R / Math.cos(22.5 * deg), A1 = C.clone().addScaledVector(e(67.5), k), A2 = C.clone().addScaledVector(e(22.5), k);
     const a1 = X, a2 = V(SQ575, -SQ575, 0), a3 = Y.clone().negate(), mz = Z.clone().negate(), oz = p => p.clone().addScaledVector(Z, -r);
-    const pz = p => p.clone().addScaledVector(Z, r), h2 = line(V(866, H, r), pz(A1), Z), en = line(oz(A1), oz(A2), mz), h1 = line(pz(A2), V(1110, 6, r), Z), Le = A1.distanceTo(A2), ce = third(en).map(c => cut(en, c, 35));
+    const pz = p => p.clone().addScaledVector(Z, r), h2 = line(V(866, H, r), pz(A1), Z), en = line(oz(A1), oz(A2), mz), h1 = line(pz(A2), V(1110, 6, r), Z), Le = A1.distanceTo(A2), ce = third(en, 35).map(c => cut(en, c, 35));
     push({ m: 5, g: 'v4', proc: 141, nom: 'Génératrices du coude : demi-éléments continus, élément entier 3 × 35', vis: M4.filter(n => !NM('4.7').concat(NM('4.6'), NM('4.5')).includes(n)), own: N('4.2'), cords: [h2].concat(ce, [h1]), L: [A1.x - 866, 35, 35, 35, A2.y - 6],
       grp: [{ i: [0] }, { i: [1, 2, 3] }, { i: [4] }], tk: [{ q: [0.1, 0.9].map(h2) }, { q: [0.05, 0.5, 0.95].map(en) }, { q: [0.1, 0.9].map(h1) }], hors: 'désignées sur la mise en plan 2024 ; place des rainures relevée sur le STEP (demi-éléments + Z, élément entier − Z)' });
     const joint = (A, a, phi) => { const np = V(Math.sin(phi * deg), -Math.cos(phi * deg), 0), b1 = V(-a.y, a.x, 0).normalize();
@@ -52864,6 +52866,26 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V581 = { job581c };
+
+/* ===== V582 : cordons discontinus des joints droits placés bord, milieu, bord (Pep, 12/12/2026, capture du joint des demi-trémies :
+   « les soudures doivent être placées comme ça ») =====
+   Changé dans scripts/v575.js : third(f, L) place le 1er cordon au départ du joint, le 3e à son arrivée, le 2e au milieu (demi-trémies 3 × 30,
+   prisme 3 × 20, génératrice du corps 3 × 30, réducteur 3 × 30, élément entier du coude 3 × 35). */
+const V582N = 'V582';
+CHG94.unshift([V582N, '12/12/2026', 'Conduit : cordons discontinus au bord, au milieu, à l\'autre bord', [
+  ['Soudage du Conduit : sur les joints droits soudés en cordons discontinus (demi-trémies, prisme, corps, réducteur, élément entier du coude), le premier cordon part du bord de la pièce, le deuxième est au milieu, le troisième finit à l\'autre bord.', 'Pièces d\'alternance › Terminale › Conduit en 4 modules › La fabrication pas à pas › Soudage', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 582', ok: !!ok, lib, det: det || '' });
+  try { const SS = seams575tc(), bad = [], g = k => SS.find(x => x.g === k);
+    /* chaque joint : un cordon part du début du joint, un finit à son bout, le 3e est centré */
+    const chk = (k, ax, side, lo, hi, L) => { const s = g(k), C = s ? s.cords.filter(f => side(f(0.5).p)) : [];
+      const v = C.map(f => [f(0).p[ax], f(1).p[ax]].sort((a, b) => a - b)), mn = Math.min(...v.map(x => x[0])), mx = Math.max(...v.map(x => x[1])), mids = v.map(x => (x[0] + x[1]) / 2).sort((a, b) => a - b);
+      if (C.length !== 3 || Math.abs(mn - lo) > 1.5 || Math.abs(mx - hi) > 1.5 || Math.abs(mids[1] - (lo + hi) / 2) > 1.5) bad.push(`${k} ${mn.toFixed(0)}-${mx.toFixed(0)}`); };
+    chk('tj', 'x', p => p.z > 0, 10, 200); chk('tj', 'x', p => p.z < 0, 10, 200); chk('vc', 'x', () => true, 266, 554); chk('pj', 'y', p => p.x > 425, 12, 140); chk('pj', 'y', p => p.x < 425, 12, 140);
+    add(!bad.length, 'Joints droits en cordons discontinus : 3 cordons, au bord, au milieu, à l\'autre bord (demi-trémies, corps, prisme)', bad.join(' ; '));  } catch (e) { add(false, 'Contrôles V582', String(e && e.stack || e)); }
+  return R;
+});
+window.V582 = { V582N };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
