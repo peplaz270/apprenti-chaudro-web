@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V573';
+const APP_VER = 'V574';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -51969,6 +51969,28 @@ AUDIT_ETAPES.push(au => function () {
     const G = typeof G516.p573 === 'string' && G516.p573 !== 'wait' ? G516.p573 : null;
     add(G && /const FR573 = \[0\.6, 0\.7, 0\.8, 0\.9, 1\]/.test(G) && /function rtCy573\(/.test(G) && /function path573\(/.test(G) && /c\.pv = E\(u\/0\.85\)/.test(G), 'Page de la rouleuse : rouleau monté à chaque cycle, croquage B sans saut', G ? '' : 'vérification en cours : relancer l\'audit dans quelques secondes');
   } catch (e) { add(false, 'Contrôles V573', String(e)); }
+  return R;
+});
+
+/* ===== V574 : presse, le prisme touche la butée (12/12/2026) =====
+   Pep : « La pièce et la butée ne sont toujours pas en contact pour le prisme. Pour la trémie c'est normal qu'on ait pas besoin des butées. »
+   Cause : le bord du prisme était bien à la cote X de la butée, mais les deux doigts restaient à ± 462 mm du milieu, loin du bord de 130 mm.
+   scripts/edit574_presse.py (mode #fig521) : doigts574 place les doigts derrière le bord qui va contre la butée, pli par pli
+   (bord de 180 mm et plus : un doigt à 45 mm de chaque bout ; plus court : un seul doigt au milieu du bord). Prismes du Conduit et du
+   Raccordement : contact au pli 1 et au pli 2, contrôle de collision de la presse à 0. Demi-trémies : sans butée, inchangé. */
+const V574N = 'V574';
+window.V574 = { v: V574N };
+CHG94.unshift(['V574', '12/12/2026', 'Presse : le prisme touche la butée', [
+  ['Pliage des prismes : le doigt de butée se place derrière le bord de la tôle ; la pièce est poussée contre lui à chaque pli.', 'Pièces d\'alternance › Conduit en 4 modules › La fabrication pas à pas › Presse : prisme', null]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 574', ok: !!ok, lib, det: det || '' });
+  try {
+    if (!G516.p574) { G516.p574 = 'wait'; fetch('machines/presse/machine.html', { cache: 'no-store' }).then(r => r.text()).then(x => { G516.p574 = x; }).catch(() => { G516.p574 = ''; }); }
+    const G = typeof G516.p574 === 'string' && G516.p574 !== 'wait' ? G516.p574 : null;
+    add(G && /function doigts574\(/.test(G) && /Object\.assign\(BUT\[S\.k\], doigts574\(S2\)\)/.test(G), 'Page de la presse : doigts de butée derrière le bord de la tôle', G ? '' : 'vérification en cours : relancer l\'audit dans quelques secondes');
+    const F = window.FIG521 || {};
+    add(['tcp', 'rtp'].every(k => F[k] && Array.isArray(F[k].X) && F[k].X.length === 2) && ['tct', 'rbt', 'rtt'].every(k => !F[k] || !F[k].X), 'Prismes avec butée, demi-trémies sans butée', '');
+  } catch (e) { add(false, 'Contrôles V574', String(e)); }
   return R;
 });
 

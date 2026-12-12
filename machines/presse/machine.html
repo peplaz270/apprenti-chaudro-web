@@ -772,6 +772,15 @@ html.fig521 #stage canvas{width:100%!important;height:100%!important;display:blo
     const al = new Array(n + 1).fill(0); let s = Math.min(order.length - 1, Math.floor(t/CY)), u = t - s*CY; if(t >= order.length*CY){ s = order.length; u = 0; }
     for(let j = 0; j < Math.min(s, order.length); j++) al[order[j]] = DV[order[j] - 1];
     return {s, u, al}; }
+  /* V574 : doigts de butée posés derrière le bord de la tôle qui va contre la butée (Pep : la pièce doit toucher la butée).
+     Bord de 180 mm et plus : un doigt à 45 mm de chaque bout ; bord plus court (prisme 130 mm) : un seul doigt au milieu du bord, l'autre reste à sa place */
+  const G574 = (() => { try { return {g: BUT[S.k].g, d: BUT[S.k].d}; } catch(e){ return {g: -462, d: 462}; } })();
+  function doigts574(S2){ const s = Math.min(S2.s, order.length - 1), k = order[s], al = new Array(n + 1).fill(0);
+    for(let j = 0; j < s; j++) al[order[j]] = DV[order[j] - 1];
+    const T = shape(al), W = poseFor(T, k, al).W, P = []; FAC.forEach((F, i) => F.pts.forEach(p => P.push(p.clone().applyMatrix4(T[i]).applyMatrix4(W))));
+    const z0 = Math.min(...P.map(p => p.z)), E = P.filter(p => p.z < z0 + 0.0015), a = Math.min(...E.map(p => p.x))*1000, b = Math.max(...E.map(p => p.x))*1000, m = (a + b)/2;
+    if(b - a >= 180) return {g: Math.round(a + 45), d: Math.round(b - 45)};
+    return m <= 0 ? {g: Math.round(m), d: G574.d} : {g: G574.g, d: Math.round(m)}; }
   let lastX572 = null; let t0 = performance.now(), off = false, lastS = -1, man521 = 0; try { controls.addEventListener('start', () => { man521 = performance.now(); }); } catch(err){}
   addEventListener('message', ev => { const d = ev.data; if(d && d.t === 'vis516') off = !d.on; });
   function step(now){
@@ -781,7 +790,7 @@ html.fig521 #stage canvas{width:100%!important;height:100%!important;display:blo
   function frame(t){
     const S2 = state(t), k = S2.s < order.length ? order[S2.s] : order[order.length - 1];
     /* V525 : butée réglée pli par pli (J.X, mm) ; sinon reculée */
-    if(J.X && S2.s !== lastS){ lastS = S2.s; try { BUT[S.k].X = J.X[Math.min(S2.s, J.X.length - 1)]; setBut(); } catch(e){} }
+    if(J.X && S2.s !== lastS){ lastS = S2.s; try { BUT[S.k].X = J.X[Math.min(S2.s, J.X.length - 1)]; Object.assign(BUT[S.k], doigts574(S2)); setBut(); } catch(e){} }
     let al = S2.al.slice(), tip = PMH, ph = 'fin';
     if(S2.s < order.length){
       const u = S2.u, a1 = DV[k - 1];
