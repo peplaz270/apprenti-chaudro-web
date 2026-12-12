@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V584';
+const APP_VER = 'V585';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -53008,6 +53008,31 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V584 = { TK584 };
+
+/* ===== V585 : une vignette de chaque pièce d'alternance en haut de sa carte (Pep, 13/12/2026 : « Mets un visuel de chaque pièce dans les différentes cases ») =====
+   Vignettes img/pie585/<id>.jpg (640 × 360) : la maquette 3D de l'appli (build478, STEP compris), assemblée, vue de 3/4 comme
+   la vue 3D de la page de la pièce, recadrée sur son contour à l'écran. Fabriquées dans le banc par la fonction __thumb (scripts/thumb585.js). */
+const V585N = 'V585';
+const IMG585 = id => 'img/pie585/' + id + '.jpg';
+cards420 = (c0 => function () { const h = c0.apply(this, arguments);
+  return h.replace(/(<button class="hcard"[^>]*data-p="([a-z]+)"[^>]*>)/g, (m, all, id) => P3D478[id] ? all + `<span class="im585"><img src="${IMG585(id)}" alt="" loading="lazy" decoding="async" width="640" height="360" onerror="this.parentNode.remove()"></span>` : all); })(cards420);
+(() => { const st = document.createElement('style'); st.id = 'st585'; st.textContent = `
+.hcard .im585{display:block;margin:-2px 0 10px;border-radius:8px;overflow:hidden;background:linear-gradient(#f4f1ea,#e3e7e6);aspect-ratio:2/1}
+.hcard .im585 img{display:block;width:100%;height:100%;object-fit:cover}
+@media print{.hcard .im585{display:none}}`; document.head.appendChild(st); })();
+CHG94.unshift([V585N, '13/12/2026', 'Une vignette de chaque pièce d\'alternance sur sa carte', [
+  ['Chaque carte des pièces d\'alternance montre la pièce assemblée, d\'après sa maquette 3D de l\'appli.', 'Pièces d\'alternance (Ma formation, Bac pro)', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 585', ok: !!ok, lib, det: det || '' });
+  try {
+    const h = cards420(), ids = PIE418.map(P => P.id), miss = ids.filter(id => !h.includes('src="' + IMG585(id) + '"'));
+    add(!miss.length, 'Cartes des pièces : une vignette par pièce', miss.join(', '));
+    const G = window.G585 = window.G585 || {}; if (!G.chk) { G.chk = 'en cours'; Promise.all(ids.map(id => fetch(IMG585(id), { method: 'HEAD' }).then(r => r.ok ? '' : id).catch(() => id))).then(b => { G.chk = b.filter(Boolean).join(', ') || 'ok'; }); }
+    add(G.chk === 'ok' || G.chk === 'en cours', 'Vignettes des pièces publiées (img/pie585)', G.chk === 'en cours' ? 'vérification en cours' : G.chk);
+  } catch (e) { add(false, 'Contrôles V585', String(e && e.stack || e)); }
+  return R;
+});
+window.V585 = { IMG585 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
