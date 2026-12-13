@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V592';
+const APP_VER = 'V593';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -53589,6 +53589,92 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V592 = { PROT592 };
+
+/* ===== V593 : Plancha sur la presse, corps et protection : rebords d'abord, puis le U (Pep, 13/12/2026 : « Les rebords d'abord ») =====
+   Profils relevés par coupes de la maquette STEP (cotes extérieures aux arêtes fictives) :
+     corps (rep. 4) : paroi 175, rebord 25 (90°), retombée 20 (90°), retour 15 (90°, en sens inverse) ; U 408 + 453 + 408 ;
+     protection (rep. 6) : paroi 80, rebord du bas 31,5 (90°), retombée 15 (90°, en sens inverse) ; U 347 + 453 + 347.
+   Longueurs à plat de l'outil Séquence = mises à plat du paquet (corps 226 × 1 263 ; protection 1 141 ; largeur 120,5 mesurée au droit
+   de l'arrière : le flanc du paquet est posé un peu de biais, d'où 124,5 en encombrement). Ordre, côté contre la butée et X : outil
+   Séquence (seqPlan, vé de 12, Ri 2), puis la règle de l'atelier (jamais tenir devant plus court que la butée, V570) : quand l'autre côté
+   est encore plat et plus court, il passe contre la butée. Poinçon P1027 (avec le P1084, l'outil Séquence met la paroi de 175 contre
+   la butée au dernier pli des rebords du corps, contre la règle). Rebords pliés sur toute la longueur de la bande (1 263 et 1 141) ;
+   pour le U, la bande est dessinée à la hauteur de la paroi seulement (175 et 80) : les rebords déjà pliés ne sont pas dessinés sur
+   la presse (encoches des angles découpées au plasma). */
+const V593N = 'V593';
+const PR593 = {
+  pcr: { nom: 'Corps : rebords', rep: '4', C: [175, 25, 20, 15], A: [90, 90, 90], S: [1, 1, -1], W: 1263, flat: 226, pz: 'p1027', rule: 1 },
+  pcu: { nom: 'Corps : U', rep: '4', C: [408, 453, 408], A: [90, 90], S: [1, 1], W: 175, flat: 1263, pz: 'p1027', rule: 0 },
+  ppr: { nom: 'Protection : rebord', rep: '6', C: [80, 31.5, 15], A: [90, 90], S: [1, -1], W: 1141.2, flat: 120.5, pz: 'p1027', rule: 1 },
+  ppu: { nom: 'Protection : U', rep: '6', C: [347, 453, 347], A: [90, 90], S: [1, 1], W: 80, flat: 1141.2, pz: 'p1027', rule: 0 }
+};
+function sq593(P) {
+  const s0 = CV.st, s = {}; Object.keys(s0).forEach(k => { if (!/^sq/.test(k)) s[k] = s0[k]; });
+  Object.assign(s, { sqn: P.A.length, sqe: 1.5, sqr: 2, sqL: P.W, sqpn: P.pz, sqv: 12 });
+  P.C.forEach((c, i) => s['sqc' + i] = c); P.A.forEach((a, i) => { s['sqa' + (i + 1)] = a; s['sqs' + (i + 1)] = P.S[i]; }); CV.st = s;
+  try { const c = seqCfg(), p = seqPlan(c, seqKey(c)); return { c, p }; } finally { CV.st = s0; }
+}
+function job593(k) {
+  const P = PR593[k], r = sq593(P), c = r.c, p = r.p; if (!p || !p.ok) return null;
+  const { pos, L } = lines591(c), W = P.W, xs = [0].concat(pos, [L]), back = {}, s = seg570(Math.ceil(W) + 20), done = new Set(), seq = p.seq.map(q => Object.assign({}, q));
+  seq.forEach(q => { const x = pos[q.j - 1], lo = x, hi = L - x, flatLo = ![...done].some(j => j < q.j), flatHi = ![...done].some(j => j > q.j);
+    if (!P.rule) {} else if (q.o < 0 && lo > hi && flatHi) { q.o = 1; q.X = hi; q.r591 = 1; } else if (q.o > 0 && hi > lo && flatLo) { q.o = -1; q.X = lo; q.r591 = 1; }
+    back[q.j] = q.o < 0 ? 'lo' : 'hi'; done.add(q.j); });
+  return { TT: xs.map(x => [x, W]), BB: xs.map(x => [x, 0]), dv: P.A.map((a, i) => a * P.S[i]), e: 1.5, order: seq.map(q => q.j), X: seq.map(q => Math.round(q.X * 10) / 10), back,
+    pz: 'p1084', tz: 0.6, v: 12, lt: s.lt, lts: s.lts, nom: P.nom, mot: 'Pliage', fait: 'plié', Lt: Math.round(L * 10) / 10, plis: pos.map(x => Math.round(x * 10) / 10),
+    seq: seq.map(q => ({ j: q.j, o: q.o, X: q.X, turn: !!q.turn, flip: !!q.flip, r: !!q.r591 })),
+    fin: { pcr: 'Rebord du corps plié sur toute la longueur de la bande : 25 vers l\'intérieur, retombée de 20, retour de 15 : la gouttière où repose la lèvre de la plaque.',
+      pcu: 'Le U du corps : deux flancs de 408 et l\'arrière de 453 (rebords déjà pliés, non dessinés ici).',
+      ppr: 'Rebord du bas de la protection : 31,5 vers l\'avant puis retombée de 15, sur toute la longueur.',
+      ppu: 'Le U de la protection : deux flancs de 347 et l\'arrière de 453 (rebord déjà plié, non dessiné ici).' }[k] };
+}
+try { window.FIG521 = window.FIG521 || {}; Object.keys(PR593).forEach(k => { const J = job593(k); if (J) window.FIG521[k] = J; }); } catch (e) { }
+const U593 = 'Au 2e pli, l\'aile déjà pliée va contre la butée et l\'on tient devant l\'autre aile, plus courte : exception à la règle de l\'atelier, car dans l\'autre sens l\'aile déjà pliée passerait dans le coulisseau (contrôle de collision : 50 mm pour le corps, 6,6 mm pour la protection) ; ici, elle part vers l\'arrière, dans le creux du col de cygne. ';
+function txt593(k) {
+  const J = window.FIG521[k], P = PR593[k]; if (!J) return 'Ordre de pliage non trouvé par l\'outil Séquence.';
+  const cote = q => q.o < 0 ? 'le début de la bande contre la butée' : 'la fin de la bande contre la butée';
+  return `Bande de ${fr591(J.Lt)} à plat, plis de ${fr591(P.W)} de long, poinçon à col de cygne P1084, vé de 12 (même outil pour les rebords et le U). Ordre et butées (outil Séquence de pliage, règle de l'atelier) : `
+    + J.seq.map(q => `pli ${q.j} (${P.A[q.j - 1]}°${P.S[q.j - 1] < 0 ? ', en sens inverse' : ''}), ${cote(q)}, X = ${fr591(q.X)} mm${q.flip ? ', pièce retournée' : ''}`).join(' ; ') + '. ';
+}
+{ const g0 = GAM517.pl; GAM517.pl = function () {
+    const L = g0.apply(this, arguments), out = [];
+    L.forEach(s => {
+      if (s.k === 'prc') out.push(
+        { k: 'prc1', ab: 'Presse : corps, rebords', task: 'cor', mac: 'Presse plieuse Jean Perrot 60 t', tit: 'Corps : rebord du haut en 3 plis (25, 20, 15), sur 1 263', src: 'machines/presse/machine.html#fig521&k=pcr', txt: txt593('pcr') + 'Les rebords se plient d\'abord, la bande encore droite (formateur) ; les encoches des angles du U sont découpées au plasma.' },
+        { k: 'prc2', ab: 'Presse : corps, U', task: 'cor', mac: 'Presse plieuse Jean Perrot 60 t', tit: 'Corps : U 408 + 453 + 408', src: 'machines/presse/machine.html#fig521&k=pcu', txt: txt593('pcu') + U593 + 'La bande est dessinée à la hauteur de la paroi (175) : les rebords déjà pliés ne sont pas dessinés sur la presse.' });
+      else if (s.k === 'prr') out.push(
+        { k: 'prr1', ab: 'Presse : protection, rebord', task: 'pro', mac: 'Presse plieuse Jean Perrot 60 t', tit: 'Protection : rebord du bas en 2 plis (31,5, 15), sur 1 141', src: 'machines/presse/machine.html#fig521&k=ppr', txt: txt593('ppr') + 'Le R 1 250 du haut des flancs est déjà découpé au plasma ; le rebord se plie d\'abord, la bande encore droite.' },
+        { k: 'prr2', ab: 'Presse : protection, U', task: 'pro', mac: 'Presse plieuse Jean Perrot 60 t', tit: 'Protection : U 347 + 453 + 347', src: 'machines/presse/machine.html#fig521&k=ppu', txt: txt593('ppu') + U593 + 'La bande est dessinée à la hauteur de l\'arrière (80) : le rebord déjà plié n\'est pas dessiné sur la presse.' });
+      else out.push(s);
+    });
+    return out;
+  }; }
+CHG94.unshift([V593N, '13/12/2026', 'Plancha sur la presse : corps et protection', [
+  ['Fabrication pas à pas de la Plancha : le corps (rebord en 3 plis, puis U) et la protection (rebord en 2 plis, puis U) sont pliés sur la presse 3D, rebords d\'abord comme à l\'atelier, avec l\'ordre et les butées de l\'outil Séquence de pliage.', 'Pièces d\'alternance › Première › Plancha › La fabrication pas à pas : onglets « Presse : corps… » et « Presse : protection… ».', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 593', ok: !!ok, lib, det: det || '' });
+  /* contrôle V592 sur l'ancienne étape « prr » : repris pour les deux étapes qui la remplacent (prr1, prr2) */
+  for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (x.grp === 'Version 592' && /pas de croquage dans la gamme/.test(x.lib)) RL.splice(i, 1); }
+  try {
+    const G = GAM517.pl(), p1 = G.find(s => s.k === 'prr1'), p2 = G.find(s => s.k === 'prr2');
+    add(p1 && p2 && !/croqu/i.test(p1.tit + p1.txt + p2.tit + p2.txt) && /R 1 250 du haut des flancs est déjà découpé au plasma/.test(p1.txt), 'Plancha : protection, le R 1 250 est une découpe (pas de croquage dans la gamme)', '');
+  } catch (e) { add(false, 'Contrôles V593 (protection)', String(e && e.stack || e)); }
+  try {
+    const F = window.FIG521 || {};
+    Object.keys(PR593).forEach(k => { const J = F[k], P = PR593[k];
+      add(J && Math.abs(J.Lt - P.flat) <= 0.6, `Presse : ${P.nom} : longueur à plat de l'outil Séquence = mise à plat du paquet (${fr591(P.flat)})`, J ? fr591(J.Lt) : 'pas de travail');
+      add(J && J.order.length === P.A.length && J.X.every(x => x > 0 && x <= 500) && J.lt >= P.W + 20 && J.dv.every((d, i) => d === P.A[i] * P.S[i]), `Presse : ${P.nom} : ${P.A.length} plis, butées entre 0 et 500, outil assez long`, J ? `ordre ${J.order.join('-')}, X ${J.X.join(' / ')}` : '');
+      if (P.rule) add(J && J.seq.every(q => { const x = J.plis[q.j - 1], held = q.o < 0 ? J.Lt - x : x; return q.X <= held + 0.1; }), `Presse : ${P.nom} : jamais tenir devant plus court que la butée`, '');
+      else add(J && J.back[2] === 'lo' && J.X[1] > J.X[0], `Presse : ${P.nom} : au 2e pli, l'aile déjà pliée contre la butée (sinon elle passe dans le coulisseau ; exception écrite dans la gamme)`, J ? J.X.join(' / ') : '');
+      add(J && J.pz === 'p1084' && J.tz === 0.6, `Presse : ${P.nom} : P1084 et tôle reculée de 0,6 m pour la retourner (0 contact au contrôle col568)`, ''); });
+    add(/U593/.test(String(GAM517.pl)) || GAM517.pl().filter(s => /^pr[cr]2$/.test(s.k)).every(s => /coulisseau/.test(s.txt)), 'Gamme : l\'exception du 2e pli du U est expliquée', '');
+    const L = GAM517.pl(), ks = L.map(s => s.k), T = tasks418(pie418('pl')).map(t => t.id);
+    add(['prc1', 'prc2', 'prr1', 'prr2'].every(k => ks.includes(k)) && !ks.includes('prc') && !ks.includes('prr') && ks.indexOf('prc1') < ks.indexOf('prc2') && ks.indexOf('prr1') < ks.indexOf('prr2')
+      && L.filter(s => /^pr[cr][12]$/.test(s.k)).every(s => !s.prep && /fig521&k=p[cp][ru]$/.test(s.src) && T.includes(s.task)), 'Gamme de la Plancha : rebords avant le U, pour le corps et la protection', ks.join(' '));
+  } catch (e) { add(false, 'Contrôles V593', String(e && e.stack || e)); }
+  return R;
+});
+window.V593 = { PR593, job593 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
