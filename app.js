@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V591';
+const APP_VER = 'V592';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -53562,6 +53562,33 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V591 = { PR591, job591, lines591, sq591 };
+
+/* ===== V592 : Plancha, le R 1 250 de la protection est une découpe (Pep, 13/12/2026 : « Oui, une découpe ») =====
+   La maquette STEP de la protection n'a aucune surface courbe : le R 1 250 est la forme du bord haut de ses flancs, découpée au plasma
+   avec le flanc. La V588 annonçait une « courbe R 1 250 croquée » d'après une question mal posée (Claude) : corrigé dans la gamme,
+   le nom du flanc du programme plasma, la fiche de la pièce 3D (« flancs cintrés ») ; le contrôle V588 correspondant est remplacé. */
+const V592N = 'V592';
+const PROT592 = 'Pare-projections en U 453 × 347 sur le corps : arrière de 80, bord haut des flancs découpé en arc R 1 250 (au plasma), jusqu\'à 36,5 à l\'avant.';
+try { const p = P3D478.pl.parts.find(x => x.rep === '6'); if (p) p.role = PROT592; } catch (e) { }
+{ const p0 = PCS514.pl; PCS514.pl = function () { return p0.apply(this, arguments).map(p => p.rep === '6' ? Object.assign({}, p, { n: 'Protection (bord haut en arc R 1 250 découpé)' }) : p); };
+  try { delete SH514.pl; } catch (e) { } }
+{ const g0 = GAM517.pl; GAM517.pl = function () { return g0.apply(this, arguments).map(s => s.k !== 'prr' ? s : Object.assign({}, s, {
+    tit: 'Protection : U et rebord du bas',
+    txt: 'Le R 1 250 n\'est pas un pli : c\'est la forme du bord haut des flancs, découpée au plasma avec le flanc. Reste à plier le U de la protection (arrière et deux flancs) et son rebord du bas : maquette de la presse pas encore pilotée par cette pièce, en préparation.' })); }; }
+CHG94.unshift([V592N, '13/12/2026', 'Plancha : le R 1 250 de la protection est une découpe', [
+  ['Protection de la Plancha : le R 1 250 est la forme du bord haut des flancs, découpée au plasma ; il n\'y a pas de courbe à croquer à la presse (gamme, programme plasma et fiche de la pièce 3D corrigés).', 'Pièces d\'alternance › Première › Plancha › La fabrication pas à pas, onglet « Presse : protection ».', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 592', ok: !!ok, lib, det: det || '' });
+  /* contrôle V588 « protection croquée » : remplacé (le formateur a confirmé une découpe) */
+  for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (x.grp === 'Version 588' && /croquée/.test(x.lib)) RL.splice(i, 1); }
+  try {
+    const s = GAM517.pl().find(x => x.k === 'prr'), p = P3D478.pl.parts.find(x => x.rep === '6'), f = PCS514.pl().find(x => x.rep === '6');
+    add(s && !/croqu/i.test(s.tit + s.txt) && /découpée au plasma/.test(s.txt), 'Plancha : protection, le R 1 250 est une découpe (pas de croquage dans la gamme)', '');
+    add(p && !/cintr/i.test(p.role) && /découpé en arc R 1 250/.test(p.role) && f && !/croqu/i.test(f.n), 'Plancha : fiche 3D et flanc plasma de la protection sans « cintré » ni « croqué »', f ? f.n : '');
+  } catch (e) { add(false, 'Contrôles V592', String(e && e.stack || e)); }
+  return R;
+});
+window.V592 = { PROT592 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
