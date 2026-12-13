@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V588';
+const APP_VER = 'V589';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -53292,6 +53292,77 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V588 = { v: V588N, PLA588, LST588, mir588 };
+
+/* ===== V589 : Plancha, trous Ø 25 du corps lisibles, socle sans ligne au milieu (Pep, 13/12/2026) =====
+   Pep (capture de la 3D) : « ces rainures entourées n'existent pas sur la plancha », puis : les 6 trous Ø 25 de chaque flanc du corps
+   « sont des trous » (on voyait à travers l'intérieur éclairé du corps : ils passaient pour des rainures) ; le socle = « deux moitiés arasées »
+   (soudées au milieu puis meulées : pas de ligne visible).
+   - Trous : centres relevés sur la maquette STEP (parois des trous à 12,4-12,6 mm des centres, contrôlé), un disque sombre posé 1,5 mm
+     à l'intérieur de chaque flanc, tourné vers l'extérieur : on voit le noir de l'intérieur du corps par les trous, rien ailleurs.
+   - Socle : les arêtes du plan de jonction x = 0 des deux moitiés ne sont plus dessinées (géométrie inchangée). */
+/* Arêtes du socle : la conversion du STEP (Unreal) laisse sur le flanc évasé de chaque moitié un triangle très fin (16 mm² sur 260 mm,
+   normale fausse) : EdgesGeometry y dessinait une fausse ligne en biais (celle de la capture de Pep). edg589 soude les sommets à 0,25 mm,
+   ignore les triangles de moins de 0,8 mm de haut et ne garde que les arêtes entre deux faces à plus de th degrés. */
+const EC589 = {};
+function edg589(g0, th, key) {
+  if (key && EC589[key]) { const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.Float32BufferAttribute(EC589[key], 3)); return h; }
+  const h = edg589b(g0, th); if (key) EC589[key] = Array.from(h.attributes.position.array); return h;
+}
+function edg589b(g0, th) {
+  const a0 = g0.attributes.position, ix = g0.index, map = {}, P = [], rm = [];
+  for (let i = 0; i < a0.count; i++) { const k = Math.round(a0.getX(i) * 4) + ',' + Math.round(a0.getY(i) * 4) + ',' + Math.round(a0.getZ(i) * 4); if (map[k] === undefined) { map[k] = P.length / 3; P.push(a0.getX(i), a0.getY(i), a0.getZ(i)); } rm[i] = map[k]; }
+  const I = []; for (let i = 0; i < ix.count; i++) I.push(rm[ix.getX(i)]);
+  const v = i => new THREE.Vector3(P[3 * i], P[3 * i + 1], P[3 * i + 2]), E = {}, nr = [];
+  for (let t = 0; t < I.length; t += 3) { const A = v(I[t]), B = v(I[t + 1]), C = v(I[t + 2]), n = B.clone().sub(A).cross(C.clone().sub(A)), L = Math.max(A.distanceTo(B), B.distanceTo(C), C.distanceTo(A));
+    if (!L || n.length() / L < 0.8) continue; nr[t / 3] = n.normalize();
+    [[I[t], I[t + 1]], [I[t + 1], I[t + 2]], [I[t + 2], I[t]]].forEach(([p, q]) => { const k = p < q ? p + '_' + q : q + '_' + p; (E[k] = E[k] || []).push(t / 3); }); }
+  const c = Math.cos(th * Math.PI / 180), Q = [];
+  for (const k in E) { const f = E[k]; if (f.length !== 2 || nr[f[0]].dot(nr[f[1]]) > c) continue; const [p, q] = k.split('_').map(Number); Q.push(...P.slice(3 * p, 3 * p + 3), ...P.slice(3 * q, 3 * q + 3)); }
+  const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.Float32BufferAttribute(Q, 3)); return h;
+}
+const HO589 =[[286.15, 85.1], [295.65, 40.6], [300.4, -4.65], [300.4, -50.35], [295.65, -95.6], [286.15, -140.1]], XF589 = 225, RH589 = 12.6;
+{ const b0 = build478; build478 = function (id) {
+    const G = b0.apply(this, arguments); if (!G || id !== 'pl' || !P3D478.pl.step || !STP482.pl) return G;
+    const D = P3D478.pl;
+    G.children.forEach(m => {
+      const p = D.parts[m.userData.k], s = [].concat((p && p.s) || []).join(' ');
+      if (/Corps/.test(s)) {
+        const mat = new THREE.MeshBasicMaterial({ color: 0x0b0f12, side: THREE.FrontSide });
+        [1, -1].forEach(sx => HO589.forEach(([y, z]) => {
+          const d = new THREE.Mesh(new THREE.CircleGeometry(RH589, 28), mat); d.rotation.y = sx * Math.PI / 2; d.position.set(sx * (XF589 - 1.5), y, z);
+          d.userData.h589 = 1; m.add(d);
+        }));
+        m.children.forEach(l => { if (l.isLineSegments) { const g = edg589(m.geometry, 28, 'pl:' + s); l.geometry.dispose(); l.geometry = g; l.userData.c589 = 1; } });
+      }
+      if (/Socle/.test(s)) m.children.forEach(l => {
+        if (!l.isLineSegments) return; const a = edg589(m.geometry, 28, 'pl:' + s).attributes.position, keep = [];
+        for (let i = 0; i < a.count; i += 2) if (!(Math.abs(a.getX(i)) < 0.5 && Math.abs(a.getX(i + 1)) < 0.5)) keep.push(a.getX(i), a.getY(i), a.getZ(i), a.getX(i + 1), a.getY(i + 1), a.getZ(i + 1));
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(keep, 3)); l.geometry.dispose(); l.geometry = g; l.userData.s589 = 1;
+      });
+    });
+    return G;
+  }; }
+if (typeof CHG94 !== 'undefined') CHG94.unshift(['V589', '13/12/2026', 'Plancha : trous du corps lisibles, socle sans ligne au milieu', [
+  ['Dans la 3D de la Plancha, les 6 trous Ø 25 de chaque flanc du corps se lisent comme des trous (on voit le noir de l\'intérieur du corps) : ils passaient pour des rainures. Sur le socle, la fausse ligne en biais du flanc (défaut de la conversion du STEP) et la ligne de jonction des deux moitiés (soudées puis arasées) ne sont plus dessinées.', 'Pièces d\'alternance › Première › Plancha › La pièce en 3D, et la vignette de la pièce.', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], ok = (l, c) => RL.push({ grp: 'Version 589', ok: !!c, lib: l, det: '' });
+  try { chk589(ok); } catch (e) { ok('Contrôles V589 : ' + e.message, false); }
+  return R;
+});
+function chk589(ok) {
+  if (!STP482.pl || typeof THREE === 'undefined') { ok('Plancha : maquette STEP chargée pour les contrôles V589', false); return; }
+  const G = build478('pl'), D = P3D478.pl; let nh = 0, seam = 0, sl = 0, diag = 0;
+  G.children.forEach(m => { const s = [].concat((D.parts[m.userData.k] || {}).s || []).join(' ');
+    m.children.forEach(c => { if (c.userData.h589) nh++;
+      if (/Socle/.test(s) && c.isLineSegments) { sl++; const a = c.geometry.attributes.position; for (let i = 0; i < a.count; i += 2) { if (Math.abs(a.getX(i)) < 0.5 && Math.abs(a.getX(i + 1)) < 0.5) seam++; if (a.getY(i) > 140 && Math.abs(a.getZ(i) - a.getZ(i + 1)) > 100 && Math.abs(a.getY(i) - a.getY(i + 1)) > 30) diag++; } } }); });
+  ok('Plancha : plus de fausse arête en biais sur le flanc du socle (triangle trop fin de la conversion)', diag === 0);
+  ok('Plancha : 12 trous Ø 25 du corps rendus lisibles (6 par flanc)', nh === 12);
+  ok('Plancha : plus d\'arête dessinée au milieu du socle (deux moitiés arasées)', sl === 2 && seam === 0);
+  const C = STP482.pl.parts.find(x => x[0] === 'Corps'), V = C[1]; let bad = 0;
+  [1, -1].forEach(sx => HO589.forEach(([y, z]) => { let n = 0; for (let i = 0; i < V.length; i += 3) { if (Math.abs(sx * V[i] / 10 - 226.5) > 0.05) continue; const r = Math.hypot(V[i + 1] / 10 - y, V[i + 2] / 10 - z); if (r < 14) { n++; if (r < 12.3 || r > 12.7) bad++; } } if (n < 20) bad++; }));
+  ok('Plancha : centres des trous sur la maquette STEP (parois Ø 25 à ± 0,2 mm)', bad === 0);
+}
+window.V589 = { HO589, edg589 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
