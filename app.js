@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V590';
+const APP_VER = 'V591';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -53477,6 +53477,91 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V590 = { play590, face590 };
+
+/* ===== V591 : Plancha sur la presse plieuse 3D, premier lot : support de bac et bac à graisse (Pep, 13/12/2026 : « Oui, la presse ») =====
+   Profils relevés sur la maquette STEP (coupes perpendiculaires aux plis, cotes extérieures aux arêtes fictives) :
+     support de bac (rep. 7) : 20 · 73 · 58,5 · 25 · 15, plis 90°, 90°, 90° puis 45° (retour à 135°), tous du même côté, longueur 450 ;
+     bac à graisse (rep. 1.3) : U 30 · 50 · 30, longueur 450.
+   Ordre, côté contre la butée et cote X : outil Séquence de pliage (seqPlan, poinçon à col de cygne P1084, vé de 12, Ri 2 de l'abaque), comme le prisme du
+   Conduit (V568) ; la longueur à plat qu'il calcule est celle des mises à plat du paquet (181,6 et 104). Positions des lignes à plat :
+   milieu de chaque arc de pli (mêmes rayons et facteur K que l'outil). Outils en segments couvrant 450 + 2 × 10 (seg570).
+   Pas encore sur la presse : support brûleur (aucun ordre trouvé par l'outil Séquence avec les outils de l'atelier : pli à 60°,
+   l'aile de 404 vient contre le porte-outil), corps et protection (U + rebords repliés), plaque (bac à 4 rebords), demi-socles
+   (plis non parallèles), côtés de bac et poignée : questions posées à Pep. */
+const V591N = 'V591';
+const PR591 = {
+  plk: { nom: 'Support de bac', rep: '7', C: [20, 73, 58.5, 25, 15], A: [90, 90, 90, 45], W: 450, flat: 181.6 },
+  plg: { nom: 'Bac à graisse', rep: '1.3', C: [30, 50, 30], A: [90, 90], W: 450, flat: 104 }
+};
+function sq591(P) {
+  const s0 = CV.st, s = {}; Object.keys(s0).forEach(k => { if (!/^sq/.test(k)) s[k] = s0[k]; });
+  Object.assign(s, { sqn: P.A.length, sqe: 1.5, sqr: 2, sqL: P.W, sqpn: 'p1084', sqv: 12 });
+  P.C.forEach((c, i) => s['sqc' + i] = c); P.A.forEach((a, i) => { s['sqa' + (i + 1)] = a; s['sqs' + (i + 1)] = 1; }); CV.st = s;
+  try { const c = seqCfg(), p = seqPlan(c, seqKey(c)); return { c, p }; } finally { CV.st = s0; }
+}
+/* lignes de pli à plat : milieu de l'arc de chaque pli */
+function lines591(c) {
+  const n = c.A.length - 1, pos = []; let x = 0;
+  for (let i = 0; i <= n; i++) {
+    const s = c.T[i] - (c.SB[i] || 0) - (c.SB[i + 1] || 0);
+    x += s; if (i < n) { pos.push(x + c.arc[i + 1] / 2); x += c.arc[i + 1]; }
+  }
+  return { pos, L: x };
+}
+function job591(k) {
+  const P = PR591[k], r = sq591(P), c = r.c; let p = r.p; if (!p || !p.ok) return null;
+  const { pos, L } = lines591(c), W = P.W, xs = [0].concat(pos, [L]), back = {}, s = seg570(W + 20);
+  /* règle de l'atelier (Pep, V570) : jamais tenir devant une longueur plus courte que celle en butée ; si l'autre côté est encore plat
+     et plus court, il passe contre la butée (X = sa longueur à plat jusqu'à la ligne), comme le pli 2 du prisme du Conduit */
+  const done = new Set(), seq = p.seq.map(q => Object.assign({}, q));
+  seq.forEach(q => { const x = pos[q.j - 1], lo = x, hi = L - x, flatLo = ![...done].some(j => j < q.j), flatHi = ![...done].some(j => j > q.j);
+    if (q.o < 0 && lo > hi && flatHi) { q.o = 1; q.X = hi; q.r591 = 1; } else if (q.o > 0 && hi > lo && flatLo) { q.o = -1; q.X = lo; q.r591 = 1; }
+    back[q.j] = q.o < 0 ? 'lo' : 'hi'; done.add(q.j); });
+  p = { ok: true, seq };
+  return { TT: xs.map(x => [x, W]), BB: xs.map(x => [x, 0]), dv: P.A.slice(), e: 1.5, order: p.seq.map(q => q.j), X: p.seq.map(q => Math.round(q.X * 10) / 10), back,
+    pz: 'p1084', v: 12, lt: s.lt, lts: s.lts, nom: P.nom, mot: 'Pliage', fait: 'plié', Lt: Math.round(L * 10) / 10, plis: pos.map(x => Math.round(x * 10) / 10), seq: p.seq.map(q => ({ j: q.j, o: q.o, X: q.X, turn: !!q.turn, direct: !!q.direct })),
+    fin: k === 'plk' ? 'Quatre plis : talon de 20, fond de 73, face de 58,5, dessus de 25 et retour de 15 à 135° sous la lèvre de la plaque.' : 'Deux plis à 90° : la gouttière en U 30 × 50 × 30 du bac à graisse.' };
+}
+try { window.FIG521 = window.FIG521 || {}; ['plk', 'plg'].forEach(k => { const J = job591(k); if (J) window.FIG521[k] = J; }); } catch (e) { }
+const fr591 = v => String(Math.round(v * 10) / 10).replace('.', ',');
+function txt591(k) {
+  const J = window.FIG521[k]; if (!J) return 'Ordre de pliage non trouvé par l\'outil Séquence.';
+  const cote = q => q.o < 0 ? 'le début de la tôle (côté du premier pli) contre la butée' : 'la fin de la tôle contre la butée';
+  return `Flanc de ${fr591(J.Lt)} × 450 (mise à plat du paquet), poinçon à col de cygne P1084, vé de 12 (même outillage pour le support de bac et le bac : pas de changement d'outil). Ordre et butées de l'outil Séquence de pliage : `
+    + J.seq.map((q, i) => `pli ${q.j} (${PR591[k].A[q.j - 1]}°), ${cote(q)}, X = ${fr591(q.X)} mm${q.turn ? ', pièce tournée' : ''}`).join(' ; ') + '. '
+    + (k === 'plk' ? 'Le retour à 135° se plie avant le dessus pour rester accessible ; le dernier pli (fond / face) se fait pièce tenue par la face de 58,5.' : 'Le fond de 50 reste tenu devant la matrice pour les deux plis.');
+}
+{ const g0 = GAM517.pl; GAM517.pl = function () {
+    const L = g0.apply(this, arguments), i = L.findIndex(s => s.k === 'prb'); if (i < 0) return L;
+    const add = [
+      { k: 'prk', ab: 'Presse : support de bac', task: 'sup', mac: 'Presse plieuse Jean Perrot 60 t', tit: 'Support de bac : 4 plis (90°, 90°, 90°, 135°)', src: 'machines/presse/machine.html#fig521&k=plk', txt: txt591('plk') },
+      { k: 'prg', ab: 'Presse : bac à graisse', task: 'sup', mac: 'Presse plieuse Jean Perrot 60 t', tit: 'Bac à graisse : gouttière en U 30 × 50 × 30', src: 'machines/presse/machine.html#fig521&k=plg', txt: txt591('plg') },
+      Object.assign({}, L[i], { tit: 'Support brûleur (60°), côtés de bac et poignée', txt: 'Support brûleur : avec le P1027 et le vé de 12, l\'outil Séquence ne trouve aucun ordre (au pli à 60°, l\'aile de 404 vient contre le porte-outil) : méthode de l\'atelier demandée au formateur. Côtés de bac et poignée : petites pièces, en préparation.' })
+    ];
+    return L.slice(0, i).concat(add, L.slice(i + 1));
+  }; }
+CHG94.unshift([V591N, '13/12/2026', 'Plancha sur la presse : support de bac et bac à graisse', [
+  ['Fabrication pas à pas de la Plancha : le support de bac (4 plis, dont le retour à 135°) et le bac à graisse (U 30 × 50 × 30) sont pliés sur la presse 3D, avec l\'ordre et les butées de l\'outil Séquence de pliage. Corps, socle, plaque, protection et support brûleur restent en préparation.', 'Pièces d\'alternance › Première › Plancha › La fabrication pas à pas : onglets « Presse : support de bac » et « Presse : bac à graisse ».', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 591', ok: !!ok, lib, det: det || '' });
+  try {
+    const F = window.FIG521 || {};
+    ['plk', 'plg'].forEach(k => { const J = F[k], P = PR591[k];
+      add(J && Math.abs(J.Lt - P.flat) <= 0.6, `Presse : ${P.nom} : longueur à plat de l'outil Séquence = mise à plat du paquet (${fr591(P.flat)})`, J ? fr591(J.Lt) : 'pas de travail');
+      add(J && J.order.length === P.A.length && new Set(J.order).size === P.A.length && J.X.every(x => x > 0) && J.TT.length === P.A.length + 2 && J.lt >= P.W + 20, `Presse : ${P.nom} : ${P.A.length} plis, butées positives, outil assez long`, J ? `ordre ${J.order.join('-')}, X ${J.X.join(' / ')}` : '');
+      const LST = PCS514.pl().filter(p => p.rep === P.rep), w = LST.length ? Math.min(...[0, 1].map(a => { const v = LST[0].o.map(q => q[a]); return Math.max(...v) - Math.min(...v); })) : 0;
+      add(Math.abs(w - P.flat) < 0.11, `Plasma : flanc du ${P.nom.toLowerCase()} de ${fr591(P.flat)} de large (mise à plat du paquet)`, fr591(w));
+    });
+    add(F.plk && F.plg && F.plk.pz === 'p1084' && F.plg.pz === 'p1084', 'Presse : même poinçon (P1084, col de cygne) pour le support de bac et le bac : pas de changement d\'outil (0 contact au contrôle de collision col568)', '');
+    const rule = J => J.seq.every((q, i) => { const x = J.plis[q.j - 1], held = q.o < 0 ? J.Lt - x : x; return q.X <= held + 0.1; });
+    add(F.plk && F.plg && rule(F.plk) && rule(F.plg), 'Presse : jamais tenir devant une longueur plus courte que celle en butée (règle de l\'atelier)', '');
+    const L = GAM517.pl(), ks = L.map(s => s.k), T = tasks418(pie418('pl')).map(t => t.id);
+    add(ks.includes('prk') && ks.includes('prg') && L.filter(s => /^pr[kg]$/.test(s.k)).every(s => !s.prep && /fig521&k=pl[kg]$/.test(s.src) && T.includes(s.task)), 'Gamme de la Plancha : support de bac et bac joués sur la presse 3D', ks.join(' '));
+    add(L.some(s => s.k === 'prb' && s.prep && /Séquence/.test(s.txt)), 'Gamme : support brûleur gardé en préparation, avec la raison (aucun ordre trouvé)', '');
+  } catch (e) { add(false, 'Contrôles V591', String(e && e.stack || e)); }
+  return R;
+});
+window.V591 = { PR591, job591, lines591, sq591 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
