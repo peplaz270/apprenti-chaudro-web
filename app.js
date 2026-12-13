@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V589';
+const APP_VER = 'V590';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -53363,6 +53363,120 @@ function chk589(ok) {
   ok('Plancha : centres des trous sur la maquette STEP (parois Ø 25 à ± 0,2 mm)', bad === 0);
 }
 window.V589 = { HO589, edg589 };
+
+/* ===== V590 : présentation de la pièce, fin sur la vue de face et pièce manipulable (Pep, 13/12/2026) =====
+   Pep : « Il faut que sur la présentation de la pièce tu fasses un focus sur la vue de face et qu'on puisse bouger la pièce ».
+   Même cinématique que la V586 (vue d'ensemble, éclaté, montage), puis la caméra vient se placer en vue de face (axe + Z de la
+   maquette, celui de « Face » dans la visionneuse 3D), cadrée sur la pièce assemblée. La pièce se tourne alors à la souris ou au
+   doigt (OrbitControls), molette ou deux doigts pour zoomer ; bouton « Vue de face » pour y revenir. Toucher la pièce pendant la
+   cinématique passe directement à la vue de face. Mouvement réduit demandé par le système : vue de face tout de suite. */
+const V590N = 'V590';
+const TF590 = 1.4;  // durée du passage à la vue de face (s)
+/* pose de la vue de face : caméra sur l'axe + Z du centre, la pièce assemblée tient dans 72 % de l'écran (vue décalée de 10 % vers le haut, au-dessus des boutons) */
+function face590(b, fov, aspect) {
+  const s = b.getSize(new THREE.Vector3()), ce = b.getCenter(new THREE.Vector3()), t = Math.tan(fov * Math.PI / 360);
+  const d = Math.max(s.y / 2 / t, s.x / 2 / (t * aspect)) / 0.72 + s.z / 2;
+  return { pos: new THREE.Vector3(ce.x, ce.y, ce.z + d), ce, d };
+}
+function play590(id, kt) {
+  const P = pie418(id), D = P3D478[id]; if (!P || !D || typeof THREE === 'undefined') return false;
+  close586();
+  const red = rm586(), yr = ['Seconde', 'Première', 'Terminale'][P.y] || '';
+  const el = document.createElement('div'); el.id = 'ci586'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Présentation de la pièce ' + P.titre);
+  el.innerHTML = `<div class="cv586"></div><i class="lb586 t"></i><i class="lb586 b"></i>
+  <button type="button" class="sk586" data-a586="x">Passer ▸▸</button>
+  <div class="hd586"><small>Pièce d'alternance${yr ? ' · ' + esc(yr) : ''}</small><h2>${esc(P.titre)}</h2></div>
+  <p class="cp586" aria-live="polite">Chargement de la maquette…</p>
+  <div class="fn586"><p class="hi590">Faites glisser pour tourner la pièce · molette ou deux doigts pour zoomer</p><div class="ft586">${facts586(id, kt).map(x => `<span>${x}</span>`).join('')}</div>
+  <div class="bt590"><button type="button" class="btn sm fa590" data-a586="face">Vue de face</button><button type="button" class="btn pri go586" data-a586="x">Commencer ▶</button></div></div>`;
+  document.body.appendChild(el);
+  const V = { id, el, stop: false, t0: 0, R: null, mode: 'film', skip: false };
+  V.key = e => { if (e.key === 'Escape' || (e.key === 'Enter' && el.classList.contains('end') && !e.target.closest('.fa590'))) { e.preventDefault(); e.stopPropagation(); close586(); } };
+  document.addEventListener('keydown', V.key, true); G586.on = V;
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-a586="x"]')) { e.preventDefault(); e.stopPropagation(); close586(); return; }
+    if (e.target.closest('[data-a586="face"]')) { e.preventDefault(); e.stopPropagation(); V.toFace && V.toFace(); }
+  });
+  requestAnimationFrame(() => el.classList.add('in'));
+  Promise.resolve(D.step ? load482(id) : null).then(() => {
+    if (V.stop) return; const G = build478(id); if (!G) { close586(); return; }
+    G.children.forEach(m => { m.visible = true; m.position.copy(m.userData.base); m.traverse(o => { if (o.isLineSegments) { o.material.color.setHex(0x0b1418); o.material.opacity = 0.35; } }); });
+    const cv = el.querySelector('.cv586'), R = new THREE.WebGLRenderer({ antialias: true, alpha: true }); V.R = R;
+    R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); cv.appendChild(R.domElement); R.domElement.style.touchAction = 'none';
+    const S3 = new THREE.Scene(), C = new THREE.PerspectiveCamera(32, 1, 1, 80000);
+    S3.add(new THREE.HemisphereLight(0xffffff, 0x334455, 0.85)); const L = new THREE.DirectionalLight(0xfff4e0, 0.9); S3.add(L); const L2 = new THREE.DirectionalLight(0x9fd0ff, 0.35); S3.add(L2); S3.add(G);
+    const box = s => { G.children.forEach(m => m.position.copy(m.userData.base).addScaledVector(m.userData.ex, s)); G.updateMatrixWorld(true); return new THREE.Box3().setFromObject(G); };
+    const b1 = box(red ? 0 : 1), b0 = box(0), sA = b0.getBoundingSphere(new THREE.Sphere()), sE = b0.clone().union(b1).getBoundingSphere(new THREE.Sphere()), ce = b0.getCenter(new THREE.Vector3());
+    const O = THREE.OrbitControls ? new THREE.OrbitControls(C, R.domElement) : null;
+    if (O) { O.target.copy(ce); O.enableDamping = true; O.dampingFactor = 0.12; O.enabled = false; O.minDistance = sA.radius * 0.6; O.maxDistance = sA.radius * 12; }
+    let F = null;
+    const size = () => { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); R.domElement.style.width = w + 'px'; R.domElement.style.height = h + 'px'; C.aspect = w / h; C.setViewOffset(w, h, 0, Math.round(h * 0.1), w, h); C.updateProjectionMatrix(); F = face590(b0, C.fov, C.aspect); };
+    size(); V.size = size; addEventListener('resize', size);
+    const fv = r => r / Math.sin(C.fov * Math.PI / 360) / Math.min(1, C.aspect), fit = Math.max(fv(sA.radius) * 0.95, fv(sE.radius) * 0.66), a0 = 0.75;
+    const cap = el.querySelector('.cp586'), CAP = { ens: 'Vue d\'ensemble', ecl: `Éclaté : ${D.parts.length} repères`, mon: 'Montage', fin: 'Vue de face' };
+    /* passage à la vue de face : depuis la pose courante, la caméra glisse sur TF590 s vers la vue de face, cible au centre */
+    let tr = null;
+    V.toFace = () => { G.children.forEach(m => m.position.copy(m.userData.base)); tr = { t0: performance.now(), p0: C.position.clone(), q0: O ? O.target.clone() : ce.clone() }; V.mode = 'face'; if (O) O.enabled = false; };
+    const end = () => { el.classList.add('end'); cap.textContent = CAP.fin; const g = el.querySelector('.go586'); g && g.focus({ preventScroll: true }); };
+    R.domElement.addEventListener('pointerdown', () => { if (V.mode === 'film') { V.skip = true; } });
+    let last = '';
+    const loop = ts => {
+      if (V.stop || !document.body.contains(el)) { removeEventListener('resize', size); if (O) O.dispose(); return; }
+      if (V.mode === 'film') {
+        if (!V.t0) V.t0 = ts; const t = (ts - V.t0) / 1000;
+        if (red || V.skip || t >= T586) { V.toFace(); if (red) tr.t0 -= TF590 * 1000; end(); }
+        else {
+          const k = tl586(t), ang = a0 + k.ang, dist = fit * k.dolly;
+          G.children.forEach(m => m.position.copy(m.userData.base).addScaledVector(m.userData.ex, k.ex));
+          C.position.set(ce.x + Math.sin(ang) * dist * 0.88, ce.y + dist * 0.42, ce.z + Math.cos(ang) * dist * 0.88); C.lookAt(ce);
+          if (k.ph !== last) { last = k.ph; cap.textContent = CAP[k.ph]; }
+        }
+      }
+      if (V.mode === 'face') {
+        if (tr) { const u = ez586((performance.now() - tr.t0) / (TF590 * 1000));
+          const q = tr.q0.clone().lerp(F.ce, u), s0 = new THREE.Spherical().setFromVector3(tr.p0.clone().sub(tr.q0)), s1 = new THREE.Spherical().setFromVector3(F.pos.clone().sub(F.ce));
+          let dt = s1.theta - s0.theta; dt -= Math.round(dt / (2 * Math.PI)) * 2 * Math.PI;  // arc autour de la pièce, par le plus court
+          const sp = new THREE.Spherical(s0.radius + (s1.radius - s0.radius) * u, s0.phi + (s1.phi - s0.phi) * u, s0.theta + dt * u);
+          C.position.copy(q).add(new THREE.Vector3().setFromSpherical(sp)); C.lookAt(q); if (O) O.target.copy(q);
+          if (u >= 1) { tr = null; V.mode = 'free'; if (O) { O.enabled = true; O.update(); } } }
+      } else if (V.mode === 'free' && O) O.update();
+      const dist = C.position.distanceTo(O ? O.target : ce);
+      L.position.copy(C.position).add(new THREE.Vector3(0, dist * 0.6, 0)); L2.position.set(ce.x - dist, ce.y + dist * 0.2, ce.z - dist);
+      R.render(S3, C);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+    V.state = () => ({ mode: V.mode, cam: C.position.toArray(), face: F && F.pos.toArray(), ctl: !!(O && O.enabled), ce: ce.toArray() });
+  }).catch(() => close586());
+  return true;
+}
+play586 = play590;
+if (window.V586) window.V586.play586 = play590;
+(() => { const st = document.createElement('style'); st.id = 'st590'; st.textContent = `
+#ci586 .cv586 canvas{cursor:grab}#ci586 .cv586 canvas:active{cursor:grabbing}
+#ci586 .bt590{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#ci586 .hi590{margin:0;font-size:.85rem;color:#cfdbe0;text-shadow:0 2px 8px #000}
+#ci586 .fa590{background:rgba(0,0,0,.45);color:#f3efe6;border:1px solid rgba(255,255,255,.35)}
+#ci586.end .fn586{pointer-events:none}#ci586.end .fn586 .bt590,#ci586.end .fn586 .ft586{pointer-events:auto}
+#ci586.end .hd586{opacity:.85}`; document.head.appendChild(st); })();
+CHG94.unshift([V590N, '13/12/2026', 'Présentation de la pièce : vue de face, pièce à tourner', [
+  ['À la fin de la présentation d\'une pièce d\'alternance, la caméra vient en vue de face ; la pièce se tourne ensuite à la souris ou au doigt (molette ou deux doigts pour zoomer), bouton « Vue de face » pour y revenir. Toucher la pièce pendant la présentation y passe directement.', 'Pièces d\'alternance (Ma formation, Bac pro) : cliquer une carte', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 590', ok: !!ok, lib, det: det || '' });
+  try {
+    add(play586 === play590 && window.V586.play586 === play590, 'Présentation : version V590 (vue de face, pièce manipulable) utilisée au clic', '');
+    if (typeof THREE !== 'undefined') {
+      const b = new THREE.Box3(new THREE.Vector3(-200, 0, -100), new THREE.Vector3(200, 300, 100)), f = face590(b, 32, 1.6), t = Math.tan(16 * Math.PI / 180);
+      const okPos = Math.abs(f.pos.x) < 1e-9 && Math.abs(f.pos.y - 150) < 1e-9 && f.pos.z > 100;
+      const vis = 150 / ((f.pos.z - 100) * t) <= 0.72 + 1e-9 && 200 / ((f.pos.z - 100) * t * 1.6) <= 0.72 + 1e-9;
+      add(okPos && vis, 'Présentation : vue de face sur l\'axe + Z, pièce dans 72 % de l\'écran', 'distance ' + f.d.toFixed(1));
+      add(!!THREE.OrbitControls, 'Présentation : commande de rotation (OrbitControls) disponible', '');
+    }
+    add(!G586.on && !document.getElementById('ci586'), 'Aucune présentation ouverte pendant l\'audit (clic réel seulement)', '');
+  } catch (e) { add(false, 'Contrôles V590', String(e && e.stack || e)); }
+  return R;
+});
+window.V590 = { play590, face590 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
