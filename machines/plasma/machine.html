@@ -890,7 +890,8 @@ function job345(){
   const rows = [35, 45, 65, 85].map(k => { const a = abaque345(k, e); return a ? Object.assign({k}, a, {t: L / a.v * 60 + n * AM345}) : {k}; });
   const ab = ATB345.find(([ee]) => Math.abs(ee - e) < 1e-9), ra = ab && rows.find(x => x.k === ab[1] && x.v), r = ra || rows.find(x => x.v);
   const atl = ATL345.find(([ee]) => Math.abs(ee - e) < 1e-9);
-  return {L, n, e, lab, rows, rec: r ? r.k : null, atl: atl ? atl[1] : null};
+  let ts600 = null; try { const k = (location.hash.match(/[&#]k=([\w-]+)/) || [])[1], F = window.parent && window.parent !== window ? window.parent.FIG517 : null; ts600 = (JOB && JOB.ts) || (F && k && F[k] && F[k].ts) || null; } catch(e){}
+  return {L, n, e, lab, rows, rec: r ? r.k : null, atl: atl ? atl[1] : null, ts600};
 }
 const esc345 = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mmss = s => { s = Math.round(s); return Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s'; };
@@ -1012,6 +1013,7 @@ function ecran345(){
 ${rec ? `<p class="reg">Régler la source Powermax85 sur <b>${rec.A} A</b> et monter la buse <b>${BUSE345[rec.k].lib}</b> (réf. ${BUSE345[rec.k].ref}) : temps de coupe ${mmss(rec.t)}.</p>` : `<p class="alerte">Épaisseur de ${fmt(J.e)} mm hors des abaques de coupe du Powermax85 : découpe impossible à cette épaisseur.</p>`}
 <div class="tw"><table><thead><tr><th></th><th>Buse</th><th>Ampérage à régler</th><th>Abaque</th><th>Vitesse de coupe</th><th>Délai de perçage</th><th>Temps de coupe</th><th>Amorçages</th></tr></thead><tbody>${rowsHtml345(J)}</tbody></table></div>
 <p class="note">Abaques du manuel Powermax65/85 (réf. 806652 R4), torche machine, consommables protégés, acier doux, réglages de meilleure qualité${J.rows.some(r => r.interp) ? ' ; * entre deux épaisseurs du manuel : valeur intermédiaire' : ''}. Temps = longueur ÷ vitesse + ${AM345} s par amorçage (descente, perçage, remontée), sans les déplacements rapides. Buse conseillée : règle de l'atelier (65 A pour 3 mm, 85 A pour 6 mm), sinon la plus petite dont l'abaque couvre l'épaisseur. Buse 35 A de l'atelier = buse FineCut du manuel (abaque « vitesse faible »).${J.atl ? ` Avance des programmes TopSolid de l'atelier pour ${fmt(J.e)} mm : ${J.atl.toLocaleString('fr-FR')} mm/min.` : ''}</p>
+${J.ts600 ? `<p class="reg">Temps calculé par TopSolid (programmes « Tôlerie usinage » de l'atelier) pour ${J.ts600.n} pièces sur ${J.ts600.N} : <b>${mmss(J.ts600.t)}</b> de coupe, ${mmss(J.ts600.tg)} avec les déplacements rapides${J.ts600.sans && J.ts600.sans.length ? ' ; sans programme TopSolid : ' + esc345(J.ts600.sans.join(', ')) : ''}.</p>` : ''}
 <div class="act">${rec ? '<button class="go" data-a="monter">Monter la buse choisie</button>' : ''}<button data-a="fermer">Fermer</button></div></div>`;
   } else {
     const lcd = !O345.src ? ['off', '— —'] : O345.def ? ['def', '0-30'] : ['', O345.amp + ' A'];

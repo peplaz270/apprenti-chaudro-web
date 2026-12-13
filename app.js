@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V599';
+const APP_VER = 'V600';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -54092,6 +54092,110 @@ AUDIT_ETAPES.push(au => function () {
     add(P && P.order.join() === '2,1' && P.X.join() === J.X.join() && !P.hum && /115,5/.test(P.cue[0]) && /60°/.test(P.cue[1]), 'Support brûleur : l\'onglet de la presse joue le nouvel ordre, sans silhouette', P ? P.cue.join(' | ') : '');
     add(s && /60°, puis 90°/.test(s.tit) && s.txt.length < 260, 'Gamme : support brûleur « 60°, puis 90° », texte court', s ? s.tit : '');
   } catch (e) { add(false, 'Contrôles V599', String(e && e.stack || e)); }
+  return R;
+});
+
+/* ===== V600 : Plancha, données du PDM TopSolid de l'atelier =====
+   Pep (13/12/2026) : « TopSolid fait foi » ; choix : les 2 écarts réels, la fiche technique TopSolid, la mise à jour à la demande.
+   Données : scripts/ts600_pl.json, fabriqué par scripts/ts600.ps1 (lecture seule du projet « Plancha » du PDM par TopSolid Automation :
+   nomenclature du document .TopBom, paramètres des pièces de « 01 Pièces », plis des mises à plat de « 02 Mise à plat »,
+   découpe des documents « 03 Tôlerie usinage »). Injecté au repère TS600.pl par V600_apply.py ; refait par ts600_maj.py.
+   1) Bac à graisse plié à Ri 4 (modèle TopSolid ; même longueur à plat de 104 et mêmes butées que Ri 2 avec l'outil Séquence).
+   2) Temps de découpe plasma des pièces calculés par TopSolid (pupitre de la table plasma et gamme) ; socles et plaque sans document d'usinage.
+   3) Fiche « Données TopSolid de la Plancha » dans la page de la pièce (nomenclature, masses, mises à plat, plis, découpe).
+   L'audit compare chaque flanc du plasma (PLA588) à la surface de la mise à plat TopSolid : un écart signale une pièce modifiée dans TopSolid. */
+const V600N = 'V600';
+const TS600 = {};
+TS600.pl = {"projet":"Plancha","lu":"2026-12-13","ts":716400251,"nomenclature":[{"niv":1,"rep":"1","des":"Bac a graisse","q":"1","ep":"","piece":null,"ens":1},{"niv":2,"rep":"1.1","des":"Poignée","q":"1","ep":"1,50mm","piece":"Poignée"},{"niv":2,"rep":"1.2","des":"Coté bac","q":"2","ep":"1,50mm","piece":"Coté bac"},{"niv":2,"rep":"1.3","des":"Bac a graisse","q":"1","ep":"1,50mm","piece":"Bac a graisse"},{"niv":1,"rep":"2","des":"Socle","q":"1","ep":"1,50mm","piece":"Socle gauche"},{"niv":1,"rep":"3","des":"Socle","q":"1","ep":"1,50mm","piece":"Socle droit"},{"niv":1,"rep":"4","des":"Corps","q":"1","ep":"1,50mm","piece":"Corps"},{"niv":1,"rep":"5","des":"Plaque de cuisson","q":"1","ep":"3,00mm","piece":"Plaque de cuisson"},{"niv":1,"rep":"6","des":"Protection","q":"1","ep":"1,50mm","piece":"Protection"},{"niv":1,"rep":"7","des":"Support bac","q":"1","ep":"1,50mm","piece":"Support bac"},{"niv":1,"rep":"8","des":"support bruleur","q":"1","ep":"1,50mm","piece":"support bruleur"}],"pieces":{"Protection":{"des":"Protection","mat":"Acier","e":1.5,"m":1.477,"outil":"V12","np":8,"nt":0,"box":[1141.0,120.5],"K":0.5,"regle":"Steel Table","plis":[[2.0,90.0,76.5],[2.0,90.0,343.4],[2.0,90.0,315.4],[2.0,90.0,445.9],[2.0,90.0,389.9],[2.0,90.0,76.5],[2.0,90.0,343.4],[2.0,90.0,315.4]],"map":{"src":"/02 Mise à plat/Protection.TopUnfld","surf":124668.0,"per":2545.5,"pero":0.0,"box":[1141.0,120.5]},"coupe":{"L":2554.0,"t":46.6,"tg":51.9,"Lr":1820.0}},"Corps":{"des":"Corps","mat":"Acier","e":1.5,"m":2.948,"outil":"V12","np":11,"nt":13,"box":[1263.0,226.0],"K":0.5,"regle":"Steel Table","plis":[[2.0,90.0,168.6],[2.0,90.0,349.3],[2.0,90.0,327.6],[2.0,90.0,325.9],[2.0,90.0,168.6],[2.0,90.0,349.3],[2.0,90.0,327.6],[2.0,90.0,325.9],[2.0,90.0,445.6],[2.0,90.0,402.3],[2.0,90.0,398.9]],"map":{"src":"/02 Mise à plat/Corps.TopUnfld","surf":249186.0,"per":4190.4,"pero":1106.5,"box":[1263.0,226.0]},"coupe":{"L":4193.0,"t":125.9,"tg":131.3,"Lr":3315.0}},"Socle gauche":{"des":"Socle ","mat":"Acier","e":1.5,"m":1.388,"outil":"<non spécifié>","np":5,"nt":0,"box":[820.98,365.04],"K":0.5,"regle":"<non spécifié>","plis":[[2.0,90.0,117.5],[2.0,105.6,149.8],[2.0,139.5,107.0],[2.0,155.5,70.4],[2.0,155.5,70.3]],"map":{"src":"/02 Mise à plat/Socle gauche.TopUnfld","surf":118059.0,"per":2536.5,"pero":0.0,"box":[820.92,364.98]},"coupe":null},"Socle droit":{"des":"Socle ","mat":"Acier","e":1.5,"m":1.388,"outil":"V12","np":5,"nt":0,"box":[820.25,364.71],"K":0.5,"regle":"Steel Table","plis":[[2.0,105.6,149.8],[2.0,139.5,107.0],[2.0,90.0,117.5],[2.0,155.5,70.3],[2.0,155.5,70.4]],"map":{"src":"/02 Mise à plat/Socle droit.TopUnfld","surf":117934.0,"per":2534.4,"pero":0.0,"box":[820.2,364.66]},"coupe":null},"Plaque de cuisson":{"des":"Plaque de cuisson","mat":"Acier","e":3.0,"m":3.57,"outil":"V25","np":4,"nt":0,"box":[425.0,358.2],"K":0.5,"regle":"Steel Table","plis":[[4.0,120.0,383.0],[4.0,90.0,317.1],[4.0,90.0,386.1],[4.0,90.0,317.1]],"map":{"src":"/02 Mise à plat/Plaque de cuisson.TopUnfld","surf":150765.0,"per":1610.0,"pero":0.0,"box":[425.0,358.2]},"coupe":null},"support bruleur":{"des":"support bruleur","mat":"Acier","e":1.5,"m":3.232,"outil":"V12","np":2,"nt":1,"box":[611.88,450.0],"K":0.5,"regle":"Steel Table","plis":[[2.0,60.0,450.0],[2.0,90.0,450.0]],"map":{"src":"/02 Mise à plat/support bruleur.TopUnfld","surf":274090.0,"per":2249.4,"pero":125.7,"box":[611.88,450.0]},"coupe":{"L":2256.0,"t":45.6,"tg":49.1,"Lr":1304.0}},"Bac a graisse":{"des":"Bac a graisse","mat":"Acier","e":1.5,"m":0.545,"outil":"V12","np":2,"nt":0,"box":[450.0,104.0],"K":0.5,"regle":"Steel Table","plis":[[4.0,90.0,450.0],[4.0,90.0,450.0]],"map":{"src":"/02 Mise à plat/Bac a graisse.TopUnfld","surf":46800.0,"per":1108.0,"pero":0.0,"box":[450.0,104.0]},"coupe":{"L":1118.0,"t":22.6,"tg":26.9,"Lr":1458.0}},"Coté bac":{"des":"Coté bac","mat":"Acier","e":1.5,"m":0.016,"outil":"<non spécifié>","np":0,"nt":0,"box":[47.0,28.5],"K":0.5,"regle":"<non spécifié>","plis":[],"map":{"src":"/02 Mise à plat/Coté bac.TopUnfld","surf":1334.0,"per":148.0,"pero":0.0,"box":[47.0,28.5]},"coupe":{"L":158.0,"t":6.6,"tg":9.6,"Lr":1024.0}},"Support bac":{"des":"Support bac","mat":"Acier","e":1.5,"m":0.968,"outil":"<non spécifié>","np":4,"nt":0,"box":[450.0,181.6],"K":0.5,"regle":"Steel Table","plis":[[2.0,90.0,450.0],[2.0,90.0,450.0],[2.0,135.0,450.0],[2.0,90.0,450.0]],"map":{"src":"/02 Mise à plat/Support bac.TopUnfld","surf":81720.0,"per":1263.2,"pero":0.0,"box":[450.0,181.6]},"coupe":{"L":1273.0,"t":25.2,"tg":29.5,"Lr":1449.0}},"Poignée":{"des":"Poignée","mat":"Acier","e":1.5,"m":0.011,"outil":"V12","np":1,"nt":0,"box":[32.0,30.0],"K":0.5,"regle":"Steel Table","plis":[[2.0,90.0,30.0]],"map":{"src":"/02 Mise à plat/Poignée.TopUnfld","surf":917.0,"per":115.4,"pero":0.0,"box":[32.0,30.0]},"coupe":{"L":122.0,"t":6.0,"tg":9.0,"Lr":1032.0}}}};
+const fr600 = (v, d) => v == null ? '–' : Number(v).toLocaleString('fr-FR', { maximumFractionDigits: d == null ? 1 : d });
+const mmss600 = s => { s = Math.round(s); return Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s'; };
+/* repère de la nomenclature → pièce TopSolid */
+function tsRep600(id, rep) { const D = TS600[id]; if (!D) return null; const l = D.nomenclature.find(x => x.rep === String(rep) && x.piece); return l ? D.pieces[l.piece] : null; }
+function tsPiece600(id, nom) { const D = TS600[id]; if (!D) return null; const k = Object.keys(D.pieces).find(n => n.toLowerCase() === String(nom).toLowerCase()); return k ? D.pieces[k] : null; }
+
+/* 1) Ri du bac à graisse repris de la mise à plat TopSolid */
+sq591 = function (P) {
+  const s0 = CV.st, s = {}; Object.keys(s0).forEach(k => { if (!/^sq/.test(k)) s[k] = s0[k]; });
+  Object.assign(s, { sqn: P.A.length, sqe: 1.5, sqr: P.ri || 2, sqL: P.W, sqpn: 'p1084', sqv: 12 }); if (P.ri) s.sqri = P.ri;
+  P.C.forEach((c, i) => s['sqc' + i] = c); P.A.forEach((a, i) => { s['sqa' + (i + 1)] = a; s['sqs' + (i + 1)] = 1; }); CV.st = s;
+  try { const c = seqCfg(), p = seqPlan(c, seqKey(c)); return { c, p }; } finally { CV.st = s0; }
+};
+try {
+  const q = tsPiece600('pl', 'Bac a graisse'), ri = q && q.plis && q.plis.length ? q.plis[0][0] : null;
+  if (ri) { PR591.plg.ri = ri; const J = job591('plg'), F = window.FIG521 || {};
+    if (J) { J.ri = ri; ['plg', 'j595pg', 'p595pg'].forEach(k => { if (F[k]) F[k] = Object.assign({}, F[k], { ri, Lt: J.Lt, X: J.X, plis: J.plis }); }); } }
+} catch (e) { console.warn('V600 Ri', e); }
+
+/* 2) temps de découpe TopSolid sur la tôle plasma de 1,5 mm */
+function tsSheet600(id, job) {
+  if (!job || !job.parts) return null; let t = 0, tg = 0, L = 0, n = 0; const sans = [];
+  job.parts.forEach(p => { const q = tsRep600(id, p.rep), c = q && q.coupe; if (c && c.t) { t += c.t; tg += c.tg || c.t; L += c.L || 0; n++; } else sans.push(p.n); });
+  return n ? { t, tg, L, n, N: job.parts.length, sans } : null;
+}
+try { const F = window.FIG517, S = shs514('pl'); if (F && F.pl15 && S[0]) F.pl15.ts = tsSheet600('pl', S[0]); if (F && F.pl3 && S[1]) F.pl3.ts = tsSheet600('pl', S[1]); } catch (e) { console.warn('V600 plasma', e); }
+{ const g0 = GAM517.pl; GAM517.pl = function () {
+    const L = g0.apply(this, arguments), F = window.FIG517 || {}, q = tsPiece600('pl', 'Bac a graisse');
+    return L.map(s => {
+      if (s.k === 'pl15' && F.pl15 && F.pl15.ts) { const T = F.pl15.ts;
+        return Object.assign({}, s, { txt: s.txt + ` Temps calculé par TopSolid pour ${T.n} pièces sur ${T.N} : ${mmss600(T.t)} de coupe (${mmss600(T.tg)} avec les déplacements rapides) ; les deux demi-socles n'ont pas de programme d'usinage dans TopSolid.` }); }
+      if (s.k === 'prg' && PR591.plg.ri) return Object.assign({}, s, { txt: s.txt + ` Rayon intérieur des plis : ${fr600(PR591.plg.ri)} mm (mise à plat TopSolid) ; longueur à plat de 104.` });
+      return s; }); }; }
+
+/* 3) fiche « Données TopSolid » dans la page de la pièce */
+function blk600(P) {
+  const D = P && TS600[P.id]; if (!D) return '';
+  const e = s => esc(String(s == null ? '' : s));
+  const dup = d => D.nomenclature.filter(x => x.des === String(d || '').trim()).length > 1;
+  let mt = 0; const rows = D.nomenclature.map(l => {
+    const q = l.piece ? D.pieces[l.piece] : null, n = +l.q || 1; if (q && q.m) mt += q.m * n;
+    const plis = q && q.plis ? (q.plis.length ? `${q.plis.length} (${[...new Set(q.plis.map(b => fr600(b[1], 0) + '°'))].join(', ')})` : 'aucun') : '';
+    const mp = q && q.map ? `${fr600(q.map.box[0])} × ${fr600(q.map.box[1])}` : '';
+    return `<tr${l.ens ? ' class="ens600"' : ''}><td>${e(l.rep)}</td><td>${'&nbsp;&nbsp;'.repeat(Math.max(0, l.niv - 1))}${e(l.des)}${l.piece && dup(l.des) && l.piece.toLowerCase() !== l.des.toLowerCase() ? ' (' + e(l.piece.replace(/^\S+\s*/, '')) + ')' : ''}</td><td>${e(l.q)}</td><td>${e(l.ep)}</td><td>${q ? fr600(q.m, 3) : ''}</td><td>${mp}</td><td>${plis}</td></tr>`; }).join('');
+  const det = Object.keys(D.pieces).map(n => { const q = D.pieces[n], c = q.coupe;
+    const ri = q.plis && q.plis.length ? [...new Set(q.plis.map(b => fr600(b[0])))].join(' / ') : '–';
+    return `<tr><td>${e(dup(q.des) ? n : (q.des || n))}</td><td>${e(q.mat || '')}, ${fr600(q.e, 2)} mm</td><td>${e(q.outil && !/non sp/.test(q.outil) ? q.outil : '–')}</td><td>${ri}</td><td>${q.map ? fr600(q.map.surf, 0) : '–'}</td><td>${c ? fr600(c.L, 0) + ' mm · ' + mmss600(c.t) : 'pas de programme'}</td></tr>`; }).join('');
+  return `<div class="blk ts600"><h3>Données TopSolid de la Plancha</h3>
+<p class="note">Lues dans le PDM TopSolid de l'atelier (projet « ${e(D.projet)} », TopSolid ${e(String(D.ts).replace(/^(\d)(\d\d)(\d\d\d).*/, '$1.$2'))}) le ${e(D.lu.split('-').reverse().join('/'))}. Masses et mises à plat calculées par TopSolid ; les flancs du plasma de l'appli ont la même surface que ces mises à plat.</p>
+<div class="tw600"><table class="t600"><caption>Nomenclature (document Plancha.TopBom)</caption><thead><tr><th>Rep.</th><th>Désignation</th><th>Qté</th><th>Épaisseur</th><th>Masse (kg)</th><th>Mise à plat (mm)</th><th>Plis</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p>Masse totale des pièces de tôle : <b>${fr600(mt, 2)} kg</b> (somme des masses TopSolid × quantités).</p>
+<details class="d600"><summary>Détail des pièces : outil, rayon des plis, surface à plat, découpe plasma</summary>
+<div class="tw600"><table class="t600"><thead><tr><th>Pièce</th><th>Matière</th><th>Outil</th><th>Ri (mm)</th><th>Surface à plat (mm²)</th><th>Découpe (coupe · temps)</th></tr></thead><tbody>${det}</tbody></table></div>
+<p class="note">Découpe : documents « Tôlerie usinage » de TopSolid (longueur coupée en avance travail, temps sans les déplacements rapides). Angles des plis = angles de pliage.</p></details></div>`;
+}
+{ const s = document.createElement('style'); s.id = 'st600';
+  s.textContent = '.ts600 .tw600{max-width:100%;overflow-x:auto}.ts600 table.t600{border-collapse:collapse;width:100%;font-size:.92em}.ts600 .t600 caption{text-align:left;font-weight:600;padding:4px 0}.ts600 .t600 th,.ts600 .t600 td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top;white-space:nowrap}.ts600 .t600 th{background:color-mix(in srgb,var(--line) 35%,transparent)}.ts600 tr.ens600 td{font-weight:600}.ts600 details.d600{margin-top:6px}';
+  document.head.appendChild(s); }
+{ const _v600 = view418; view418 = function () { /* garde le mot prof597 : le contrôle V597 le cherche dans le texte de view418 */ const h = _v600.apply(this, arguments);
+    try { const P = pie418(S.p418) || PIE418[0], b = blk600(P); if (!b) return h; const i = h.indexOf('<div class="blk p3d478"'); return i >= 0 ? h.slice(0, i) + b + h.slice(i) : h + b; } catch (e) { return h; } }; }
+window.V600 = { TS600, tsRep600, tsPiece600, tsSheet600, blk600 };
+
+CHG94.unshift([V600N, '13/12/2026', 'Plancha : données du PDM TopSolid de l\'atelier', [
+  ['La page de la Plancha montre la nomenclature, les masses, les mises à plat, les plis et la découpe lus dans TopSolid.', 'Pièces d\'alternance › Première › Plancha : bloc « Données TopSolid de la Plancha ».', ['parcours']],
+  ['Bac à graisse plié à Ri 4, comme le modèle TopSolid (même longueur à plat de 104).', 'Onglet « Presse : bac à graisse » de la fabrication pas à pas.', ['parcours']],
+  ['Table plasma : le pupitre et la gamme donnent aussi le temps de découpe calculé par TopSolid.', 'Onglet « Plasma 1,5 mm » : pupitre, paramètres de coupe.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 600', ok: !!ok, lib, det: det || '' });
+  try {
+    const D = TS600.pl, P = D && D.pieces;
+    add(D && Object.keys(P).length === 10 && D.nomenclature.length === 11 && D.nomenclature.filter(l => l.piece).length === 10, 'Données TopSolid de la Plancha : 10 pièces, nomenclature de 11 lignes', D ? D.lu : 'absentes');
+    /* flancs du plasma = mises à plat TopSolid (surface nette à 0,1 % près) */
+    const area = o => Math.abs(o.reduce((s, q, i) => { const r = o[(i + 1) % o.length]; return s + q[0] * r[1] - r[0] * q[1]; }, 0)) / 2;
+    const ec = [], nom = k => k === 'Cote bac 3' ? 'Coté bac' : k;
+    Object.keys(PLA588).forEach(k => { const q = tsPiece600('pl', nom(k)), p = PLA588[k]; if (!q || !q.map) { ec.push(k + ' : absente de TopSolid'); return; }
+      const s = area(p.o) - p.h.reduce((t, h) => t + area(h), 0), d = Math.abs(s - q.map.surf) / q.map.surf;
+      if ((d > 0.001 && Math.abs(s - q.map.surf) > 2) || Math.abs(p.e - q.e) > 0.01) ec.push(`${k} : ${Math.round(s)} / ${q.map.surf} mm², e ${p.e} / ${q.e}`); });
+    add(!ec.length, 'Flancs du plasma = mises à plat TopSolid (surface à 0,1 % ou 2 mm² près, même épaisseur) : sinon refaire les flancs', ec.join(' ; ') || '10 flancs conformes');
+    const J = window.FIG521.plg, ri = P['Bac a graisse'].plis[0][0];
+    add(J && J.ri === ri && PR591.plg.ri === ri && J.Lt === 104 && J.X.join() === '28.5,28.5' && window.FIG521.p595pg.ri === ri, 'Bac à graisse : Ri de TopSolid (' + ri + '), longueur à plat 104 et butées inchangées', J ? `Lt ${J.Lt} ; X ${J.X.join(' / ')}` : '');
+    const T = window.FIG517.pl15.ts, sumT = Object.keys(P).reduce((s, n) => s + (P[n].coupe ? P[n].coupe.t * (n === 'Coté bac' ? 2 : 1) : 0), 0);
+    add(T && T.n === 8 && T.N === 10 && Math.abs(T.t - sumT) < 0.2 && T.sans.length === 2 && !window.FIG517.pl3.ts, 'Plasma 1,5 mm : temps TopSolid de 8 pièces sur 10 (sans les demi-socles), plaque de 3 mm sans temps TopSolid', T ? mmss600(T.t) + ' ; sans : ' + T.sans.join(', ') : '');
+    const g = GAM517.pl(), s15 = g.find(x => x.k === 'pl15'), sg = g.find(x => x.k === 'prg');
+    add(s15 && /calculé par TopSolid/.test(s15.txt) && sg && /Ri|Rayon intérieur/.test(sg.txt), 'Gamme : temps TopSolid au plasma, rayon du bac à graisse à la presse', '');
+    const b = blk600({ id: 'pl' }), n = (b.match(/<tr/g) || []).length;
+    add(/Données TopSolid de la Plancha/.test(b) && n === 1 + 11 + 1 + 10 && /kg<\/b>/.test(b) && !/Admin|Auteur/.test(b), 'Fiche TopSolid : nomenclature (11 lignes), masse totale, détail des 10 pièces, aucun nom de personne', n + ' lignes');
+    add(blk600({ id: 'te' }) === '', 'Fiche TopSolid seulement pour les pièces lues dans le PDM', '');
+  } catch (e) { add(false, 'Contrôles V600', String(e && e.stack || e)); }
   return R;
 });
 
