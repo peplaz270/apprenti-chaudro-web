@@ -97,6 +97,29 @@ html.fig596 #stage canvas{width:100%!important;height:100%!important;display:blo
   const END = J.steps.map((s, i) => P5(alAt(i + 1), i).W);   /* pièce en fin de pli i, encore dans le vé */
   const hBack = i => { if(i <= 0) return 0.02; const P = V5.pts596(D, V5.fold596(D, alAt(i))).map(p => p.applyMatrix4(END[i - 1])); return Math.max(0, ...P.filter(p => p.z < 0.02).map(p => p.y - DIE_TOP)); };
   const OPENi = J.steps.map((s, i) => Math.min(PMH, DIE_TOP + e/1000 + Math.max(J.arr ? J.arr + 0.012 : 0.02, hBack(i) + 0.012)));
+  /* V604 : doigts de butée réellement en contact avant chaque pli (Pep) */
+  const FING604 = (() => { const R = [], A = new T3.Vector3(), B = new T3.Vector3(), C = new T3.Vector3(), HW = 0.033, Lp = (X5.S && X5.S.m && X5.S.m.Lp) || 2.1;
+    J.steps.forEach((st, s) => { try {
+      drawSheet(POSE[s].W, alAt(s)); SH.forEach(m => m.updateMatrixWorld(true));
+      const r = (st.sR || 0)/1000, y0 = DIE_TOP - 0.006 + r + (st.sdx ? 0.010 : 0), y1 = y0 + 0.010, P = {};
+      SH.forEach(m => { const g = m.geometry, pa = g.attributes.position, ix = g.index, n = ix ? ix.count : pa.count, k = q => ix ? ix.getX(q) : q;
+        for(let q = 0; q < n; q += 3){ A.fromBufferAttribute(pa, k(q)).applyMatrix4(m.matrixWorld); B.fromBufferAttribute(pa, k(q + 1)).applyMatrix4(m.matrixWorld); C.fromBufferAttribute(pa, k(q + 2)).applyMatrix4(m.matrixWorld);
+          if(Math.max(A.y, B.y, C.y) < y0 || Math.min(A.y, B.y, C.y) > y1) continue;
+          const M = Math.max(1, Math.ceil(Math.max(A.distanceTo(B), B.distanceTo(C), C.distanceTo(A))/0.003));
+          for(let i = 0; i <= M; i++) for(let j = 0; j <= M - i; j++){ const u = 1 - (i + j)/M, v = i/M, w = j/M, y = A.y*u + B.y*v + C.y*w; if(y < y0 || y > y1) continue; const bx = Math.round((A.x*u + B.x*v + C.x*w)/0.002), z = A.z*u + B.z*v + C.z*w; if(!(bx in P) || z < P[bx]) P[bx] = z; } } });   /* point le plus en arrière par tranche de 2 mm */
+      const KB = Object.keys(P).map(Number); if(!KB.length){ R.push({ok: false}); return; }
+      let bmin = Infinity, bmax = -Infinity; KB.forEach(b => { if(b < bmin) bmin = b; if(b > bmax) bmax = b; }); const x0 = Math.max(-Lp/2 + HW, bmin*0.002 - HW + 0.003), x1 = Math.min(Lp/2 - HW, bmax*0.002 + HW - 0.003), c = x => { let m = Infinity; for(let b = Math.ceil((x - HW)/0.002); b <= Math.floor((x + HW)/0.002); b++) if(b in P && P[b] < m) m = P[b]; return m; };
+      const G = []; for(let x = x0; x <= x1 + 1e-9; x += 0.004) G.push([x, c(x)]);
+      const cs = Math.min(...G.map(g => g[1])), K = G.filter(g => g[1] <= cs + 0.0003).map(g => g[0]);
+      let g = Math.min(...K), d = Math.max(...K);
+      if(d - g < 0.10){ const m = (g + d)/2; g = d = m;   /* bord court : un seul doigt au milieu, l'autre écarté là où il ne touche rien */
+        const free = x => Math.abs(x) <= Lp/2 - HW && c(x) > cs + 0.03;
+        let o = null; for(let k2 = 0.10; k2 < Lp && o == null; k2 += 0.01){ if(free(m + k2)) o = m + k2; else if(free(m - k2)) o = m - k2; }
+        if(o == null) o = m + 0.10; if(o < m){ g = o; d = m; } else { g = m; d = o; } }
+      R.push({ok: true, X: Math.round((-cs*1000 + (st.sdx || 0))*100)/100, Xp: Math.round(-cs*100000)/100, g: Math.round(g*1000), d: Math.round(d*1000), un: K.length && Math.max(...K) - Math.min(...K) < 0.10}); }
+      catch(err){ R.push({ok: false, err: String(err)}); } });
+    return R; })();
+  const okX604 = s => FING604[s] && FING604[s].ok;
   function state(t){
     const s = Math.floor(t/CY), u = t - s*CY;
     if(s >= N) return {s: N, u: t - N*CY, ph: 'ctl'};
@@ -104,7 +127,8 @@ html.fig596 #stage canvas{width:100%!important;height:100%!important;display:blo
     return {s, u, ph};
   }
   const lastX = {v: null};
-  function setX(x, s, Wp){ try { const o = BUT[X5.S.k]; o.X = x; o.R = (J.steps[Math.min(s, J.steps.length - 1)] || {}).sR || 0;   /* V603 : hauteur du doigt (appui sur le soutien) */
+  function setX(x, s, Wp){ try { const o = BUT[X5.S.k], Fg = FING604[Math.min(s, N - 1)]; o.X = Fg && Fg.ok ? Fg.X : x; o.R = (J.steps[Math.min(s, J.steps.length - 1)] || {}).sR || 0;   /* V603 : hauteur du doigt (appui sur le soutien) ; V604 : X du contact réel */
+      if(Fg && Fg.ok){ o.g = Fg.g; o.d = Fg.d; setBut(); return; }   /* V604 : doigts là où la tôle est la plus en arrière */
       /* doigts derrière le bord en butée : à 45 mm des bouts si le bord fait 180 mm et plus */
       const al = alAt(s), F = V5.fold596(D, al), P = V5.pts596(D, F).map(p => p.applyMatrix4(Wp)), z0 = Math.min(...P.map(p => p.z)), E = P.filter(p => p.z < z0 + 0.002);
       const a = Math.min(...E.map(p => p.x))*1000, b = Math.max(...E.map(p => p.x))*1000; if(b - a >= 180){ o.g = Math.round(a + 45); o.d = Math.round(b - 45); }
@@ -153,12 +177,12 @@ html.fig596 #stage canvas{width:100%!important;height:100%!important;display:blo
       else { faces602(S0).forEach(f => al[f] = DEV[s]); const Pg = P5(al, s); W = Pg.W;
         const g = St.ph === 'mo' ? seg(u - D5.pe - D5.de - D5.pl, 0, D5.mo) : 1, top = s === N - 1 ? PMH : OPENi[Math.min(N - 1, s + 1)]; tip = Pg.tip + (Math.max(top, Pg.tip + 0.02) - Pg.tip)*g; }
       /* butée : recule dès que la tôle est pincée (au moins la hauteur du rebord qui se lève) puis revient */
-      const rc = Math.max(20, S0.Xc), gb = St.ph === 'de' ? seg(u - D5.pe, 0, D5.de) : St.ph === 'pl' ? 1 : St.ph === 'mo' ? (J.fold === 'V602' ? 1 : 1 - seg(u - D5.pe - D5.de - D5.pl, 0, D5.mo)) : (J.fold === 'V602' && St.ph === 'pa' ? 1 : 0);   /* V602 : doigts reculés jusqu'au transfert suivant */
-      const xt = Math.round((S0.Xc + (S0.sdx || 0) + rc*gb)*10)/10; if(xt !== lastX.v){ lastX.v = xt; try { BUT[X5.S.k].X = xt; BUT[X5.S.k].R = S0.sR || 0; setBut(); } catch(err){} } }
+      const rc = Math.max(20, S0.Xc), gb = St.ph === 'de' ? 0 : St.ph === 'pl' ? seg(u - D5.pe - D5.de, 0, 0.5*D5.pl) :   /* V604 : recul seulement après le pincement (début du pliage) */ St.ph === 'mo' ? (J.fold === 'V602' ? 1 : 1 - seg(u - D5.pe - D5.de - D5.pl, 0, D5.mo)) : (J.fold === 'V602' && St.ph === 'pa' ? 1 : 0);   /* V602 : doigts reculés jusqu'au transfert suivant */
+      const xt = Math.round(((okX604(s) ? FING604[s].X : S0.Xc + (S0.sdx || 0)) + rc*gb)*10)/10; if(xt !== lastX.v){ lastX.v = xt; try { BUT[X5.S.k].X = xt; BUT[X5.S.k].R = S0.sR || 0; setBut(); } catch(err){} } }
     drawSheet(W, al); setRam(tip); try { pedale(-1); } catch(err){}
     /* textes courts */
-    roB.textContent = `Pli ${s + 1} / ${N} · ${f1(S0.ang)}° · butée X = ${f2(S0.X)} mm` + (S0.sdx ? ` · correction X1 ${f2(S0.sdx)} mm · R1 ${f2(S0.R1)} mm` : '');   /* V603 */
-    roS.textContent = St.ph === 'tr' ? (S0.turn ? 'Pièce tournée · ' : '') + S0.cue : St.ph === 'mo' ? 'Remontée du coulisseau' : J.sec;
+    roB.textContent = `Pli ${s + 1} / ${N} · ${f1(S0.ang)}° · butée X = ${f2(okX604(s) ? FING604[s].Xp : S0.X)} mm` + (okX604(s) && Math.abs(FING604[s].Xp - S0.X) > 0.5 ? ` (gamme ${f2(S0.X)})` : '') + (okX604(s) && FING604[s].un ? ' · un doigt' : '') + (S0.sdx ? ` · correction X1 ${f2(S0.sdx)} mm · R1 ${f2(S0.R1)} mm` : '');   /* V603 */
+    roS.textContent = !okX604(s) ? 'Pli refusé : aucune butée en contact avec la tôle' : St.ph === 'tr' ? (S0.turn ? 'Pièce tournée · ' : '') + S0.cue : St.ph === 'mo' ? 'Remontée du coulisseau' : J.sec;
     roI.textContent = '';
     return {s, ph: St.ph, W, al, tip};
   }
@@ -170,5 +194,5 @@ html.fig596 #stage canvas{width:100%!important;height:100%!important;display:blo
   let man596 = 0; try { controls.addEventListener('start', () => { man596 = performance.now(); }); } catch(err){}
   let lastLoop = -1;
   setTimeout(() => { X5.noAnim(); CAM0(); requestAnimationFrame(step); }, 600);
-  window.__fig596 = {J, TOT, CY, N, POSE, frame, state, at: t => frame(t), sheet: SH, ghost: GH, hold: t => { window.__hold596 = t; return frame(t); }, play: () => { window.__hold596 = null; }};
+  window.__fig596 = {J, TOT, CY, N, POSE, contact: FING604, frame, state, at: t => frame(t), sheet: SH, ghost: GH, hold: t => { window.__hold596 = t; return frame(t); }, play: () => { window.__hold596 = null; }};
 })();

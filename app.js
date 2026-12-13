@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V603';
+const APP_VER = 'V604';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -54410,6 +54410,30 @@ AUDIT_ETAPES.push(au => function () {
     { const J = (window.FIG596 || {}).pc; add(J && [3, 4].every(i => J.steps[i].sR === -4 && J.steps[i].sdx === -35 && J.steps[i].R1 === 71.75) && J.steps.slice(0, 3).every(s => !s.sdx), 'Corps : plis 4 et 5 en appui sur le soutien du doigt (R1 71,75, correction X1 − 35)', J ? J.steps.map(s => (s.sdx || 0) + '/' + (s.R1 || '')).join(' ; ') : ''); }
     const g = GAM517.pl(); add(Object.keys(NEW603).every(k => (g.find(s => s.k === NEW603[k].gam) || {}).src === 'machines/presse/machine.html#fig596&k=' + k), 'Gamme : onglets support brûleur, bac et poignée en vraie tôle', '');
   } catch (e) { add(false, 'Version 603 : contrôles', String(e)); }
+  return R;
+});
+
+/* ===== V604 : presse, la protection aussi en appui sur le soutien du doigt pour son U =====
+   Pep (13/12/2026), à la question « La protection se plie-t-elle aussi en appui sur le soutien pour son U ? » : « Oui, pareil ».
+   Plis 3 et 4 de la protection (butées 345,5 et 451,5) : même marche que le corps (V603, SOU603) : R1 = 75 + e/2 − 4, correction X1 − 35. */
+const V604N = 'V604';
+window.V604 = { pp: [2, 3] };
+try { const J = (window.FIG596 || {}).pp, S = window.V603.SOU603; if (J) { const R1 = Math.round((75 + J.tole.e / 2 - S.h) * 100) / 100;
+    [2, 3].forEach(i => { const s = J.steps[i]; if (!s || s.sdx) return; s.sR = -S.h; s.sdx = -S.d; s.R1 = R1;
+      s.cue = `Appui sur le soutien du doigt : R1 ${String(R1).replace('.', ',')} mm, correction X1 − ${S.d} mm · ` + s.cue; }); window.V603.SUP603.pp = [2, 3]; } } catch (e) { console.warn('V604', e); }
+
+CHG94.unshift([V604N, '13/12/2026', 'Presse : la protection aussi en appui sur le soutien du doigt pour son U', [
+  ['Protection, plis 3 et 4 (le U) : comme le corps, la tôle se pose sur le soutien du doigt de butée ; R1 = 71,75 mm et correction de X1 = − 35 mm, affichées sur la vidéo.', 'Pièces d\'alternance › Première › Plancha › La fabrication pas à pas : onglet « Presse : protection », plis 3 et 4.', ['parcours']],
+  ['Butée : avant chaque pli, les doigts sont posés là où la tôle est la plus en arrière, à la hauteur de leur face d\'appui, et touchent réellement la tôle (deux doigts, ou un seul au milieu d\'un bord court) ; ils ne reculent qu\'une fois la tôle pincée. Un pli sans contact possible est refusé. La valeur X affichée est celle du contact (corps, pli 3 : 23,5 au lieu de 37 ; support de bac, pli 2 : 27,44 au lieu de 34,1).', 'Pièces d\'alternance › Première › Plancha › onglets « Presse : … » (vraie tôle).', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 604', ok: !!ok, lib, det: det || '' });
+  try { const get = u => { try { const x = new XMLHttpRequest(); x.open('GET', u + '?r=' + Date.now(), false); x.send(); return x.status === 200 ? x.responseText : ''; } catch (e) { return ''; } };
+    const fj = get('machines/presse/fig596.js'), mh = get('machines/presse/machine.html');
+    add(/FING604/.test(fj) && /Pli refusé : aucune butée en contact/.test(fj) && /St\.ph === 'de' \? 0/.test(fj), 'Presse (vraie tôle) : doigts en contact réel avant chaque pli, recul seulement après le pincement, pli refusé sans contact', fj ? 'fig596.js lu' : 'fig596.js illisible');
+    add(/fig596\.js\?v=[0-9a-f]{10}/.test(mh), 'Presse : fig596.js chargé avec l\'empreinte de son contenu (pas d\'ancienne version gardée en cache)', (mh.match(/fig596\.js\?v=[0-9a-f]+/) || [''])[0]); } catch (e) { add(false, 'Version 604 : fichiers de la presse', String(e)); }  try { const J = (window.FIG596 || {}).pp;
+    add(J && [2, 3].every(i => J.steps[i].sR === -4 && J.steps[i].sdx === -35 && J.steps[i].R1 === 71.75) && J.steps.slice(0, 2).every(s => !s.sdx), 'Protection : plis 3 et 4 en appui sur le soutien du doigt (R1 71,75, correction X1 − 35)', J ? J.steps.map(s => (s.sdx || 0) + '/' + (s.R1 || '')).join(' ; ') : '');
+  } catch (e) { add(false, 'Version 604 : contrôles', String(e)); }
   return R;
 });
 
