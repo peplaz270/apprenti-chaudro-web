@@ -104,7 +104,7 @@ html.fig596 #stage canvas{width:100%!important;height:100%!important;display:blo
     return {s, u, ph};
   }
   const lastX = {v: null};
-  function setX(x, s, Wp){ try { const o = BUT[X5.S.k]; o.X = x;
+  function setX(x, s, Wp){ try { const o = BUT[X5.S.k]; o.X = x; o.R = (J.steps[Math.min(s, J.steps.length - 1)] || {}).sR || 0;   /* V603 : hauteur du doigt (appui sur le soutien) */
       /* doigts derrière le bord en butée : à 45 mm des bouts si le bord fait 180 mm et plus */
       const al = alAt(s), F = V5.fold596(D, al), P = V5.pts596(D, F).map(p => p.applyMatrix4(Wp)), z0 = Math.min(...P.map(p => p.z)), E = P.filter(p => p.z < z0 + 0.002);
       const a = Math.min(...E.map(p => p.x))*1000, b = Math.max(...E.map(p => p.x))*1000; if(b - a >= 180){ o.g = Math.round(a + 45); o.d = Math.round(b - 45); }
@@ -145,7 +145,7 @@ html.fig596 #stage canvas{width:100%!important;height:100%!important;display:blo
       else { c = cBo.clone().add(new T3.Vector3(0, -(up - 0.006)*seg(r, 0.70, 0.80) - 0.006*seg(r, 0.96, 1), -out*seg(r, 0.80, 0.94) - 0.02*seg(r, 0.94, 0.97) + 0.02*seg(r, 0.97, 1))); q = B.q.clone(); }   /* poser, pousser, plaquer contre les doigts */
       }
       const p = c.clone().sub(cL.clone().multiplyScalar(0.001).applyQuaternion(q));      W = comp(p, q); tip = s === 0 ? PMH : OPENi[s];
-      setX(S0.Xc, s, P.W); }
+      setX(S0.Xc + (S0.sdx || 0), s, P.W); }   /* V603 : correction de X1 (appui sur le soutien) */
     else { const u = St.u - D5.tr;
       if(St.ph === 'pe'){ tip = s === 0 ? PMH : OPENi[s]; }
       else if(St.ph === 'de'){ const g = seg(u - D5.pe, 0, D5.de), t0 = s === 0 ? PMH : OPENi[s]; tip = t0 + (P.tip + 0.0005 - t0)*g; }
@@ -154,10 +154,10 @@ html.fig596 #stage canvas{width:100%!important;height:100%!important;display:blo
         const g = St.ph === 'mo' ? seg(u - D5.pe - D5.de - D5.pl, 0, D5.mo) : 1, top = s === N - 1 ? PMH : OPENi[Math.min(N - 1, s + 1)]; tip = Pg.tip + (Math.max(top, Pg.tip + 0.02) - Pg.tip)*g; }
       /* butée : recule dès que la tôle est pincée (au moins la hauteur du rebord qui se lève) puis revient */
       const rc = Math.max(20, S0.Xc), gb = St.ph === 'de' ? seg(u - D5.pe, 0, D5.de) : St.ph === 'pl' ? 1 : St.ph === 'mo' ? (J.fold === 'V602' ? 1 : 1 - seg(u - D5.pe - D5.de - D5.pl, 0, D5.mo)) : (J.fold === 'V602' && St.ph === 'pa' ? 1 : 0);   /* V602 : doigts reculés jusqu'au transfert suivant */
-      const xt = Math.round((S0.Xc + rc*gb)*10)/10; if(xt !== lastX.v){ lastX.v = xt; try { BUT[X5.S.k].X = xt; setBut(); } catch(err){} } }
+      const xt = Math.round((S0.Xc + (S0.sdx || 0) + rc*gb)*10)/10; if(xt !== lastX.v){ lastX.v = xt; try { BUT[X5.S.k].X = xt; BUT[X5.S.k].R = S0.sR || 0; setBut(); } catch(err){} } }
     drawSheet(W, al); setRam(tip); try { pedale(-1); } catch(err){}
     /* textes courts */
-    roB.textContent = `Pli ${s + 1} / ${N} · ${f1(S0.ang)}° · butée X = ${f2(S0.X)} mm`;
+    roB.textContent = `Pli ${s + 1} / ${N} · ${f1(S0.ang)}° · butée X = ${f2(S0.X)} mm` + (S0.sdx ? ` · correction X1 ${f2(S0.sdx)} mm · R1 ${f2(S0.R1)} mm` : '');   /* V603 */
     roS.textContent = St.ph === 'tr' ? (S0.turn ? 'Pièce tournée · ' : '') + S0.cue : St.ph === 'mo' ? 'Remontée du coulisseau' : J.sec;
     roI.textContent = '';
     return {s, ph: St.ph, W, al, tip};
