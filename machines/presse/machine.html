@@ -304,6 +304,16 @@ function build(k){
   /* poinçon P1027 (col de cygne, H 67 mm) */
   /* flancs de la pointe à 50° (avant) et 60° (arrière) de l'horizontale : les ailes pliées à 90° (45° chacune) ne traversent pas le poinçon */
   profilX(PO.poly.map(([x, y]) => [-ORp*x/1000, -PUNCH + y/1000]), LT, -LT/2 + LX, M.outil, ram);
+  /* V602 : second poste (pliage en bord d'outil) : matrice et segment de poinçon avec une corne au bout (Pep, 13/12/2026) */
+  if(window.ST602){ const B = window.ST602, L = B.x1 - B.x0, hl = B.hl || 0.035, hh = B.hh || 0.035, mm = PO.poly.map(([x, y]) => [-ORp*x/1000, -PUNCH + y/1000]);
+    /* découpe du profil du poinçon par l'horizontale y = −PUNCH + hh : dessous = pointe (toute la longueur), dessus = corps (raccourci côté corne) */
+    const clip = (P, yc, below) => { const R = []; for(let i = 0; i < P.length; i++){ const a = P[i], c = P[(i + 1) % P.length], ia = below ? a[1] <= yc : a[1] >= yc, ic = below ? c[1] <= yc : c[1] >= yc;
+        if(ia) R.push(a); if(ia !== ic){ const u = (yc - a[1])/(c[1] - a[1]); R.push([a[0] + u*(c[0] - a[0]), yc]); } } return R; };
+    const yc = -PUNCH + hh, tip = clip(mm, yc, true), body = clip(mm, yc, false), xb = B.horn === 'lo' ? B.x0 + hl : B.x0, Lb = L - hl;
+    profilX(matPts(VE).map(([u, v]) => [-u, v]), L + 0.04, B.x0 - 0.02, M.outil);
+    if(tip.length > 2) profilX(tip, L, B.x0, M.outil, ram);
+    if(body.length > 2) profilX(body, Lb, xb, M.outil, ram);
+    box(Lb, 0.035, 2*QUEUE, xb + Lb/2, 0.0175, zq, M.outil, {parent:ram}); }
   /* V598 : plus de repères noirs aux joints des segments (Pep : « enlève les picots ») ; segments gardés (V570) */ /* poinçon choisi (V340) : profil réel */
   /* carters des vérins Y1 / Y2 (fixes) */
   const cY = std({color:0x3b4146, roughness:0.55, metalness:0.2});
