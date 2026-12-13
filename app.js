@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V600';
+const APP_VER = 'V601';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -54196,6 +54196,51 @@ AUDIT_ETAPES.push(au => function () {
     add(/Données TopSolid de la Plancha/.test(b) && n === 1 + 11 + 1 + 10 && /kg<\/b>/.test(b) && !/Admin|Auteur/.test(b), 'Fiche TopSolid : nomenclature (11 lignes), masse totale, détail des 10 pièces, aucun nom de personne', n + ' lignes');
     add(blk600({ id: 'te' }) === '', 'Fiche TopSolid seulement pour les pièces lues dans le PDM', '');
   } catch (e) { add(false, 'Contrôles V600', String(e && e.stack || e)); }
+  return R;
+});
+
+/* ===== V601 : plasma de la Plancha à l'avance donnée par TopSolid =====
+   Pep (13/12/2026) : « garde la vitesse d'avance donnée par topsolid ». Les documents « Tôlerie usinage » du PDM ne portent pas de vitesse
+   programmée lisible par l'automatisation (AbacusFeedrate = 0) : ils donnent la longueur coupée et le temps de coupe (FeedRateLength,
+   FeedRateTime). Avance TopSolid = longueur ÷ temps, par pièce et pour la tôle (moyenne des programmes). Pupitre de la table plasma
+   (edit601_plasma.py) : avance et temps de coupe de TopSolid, l'abaque ne règle plus que l'ampérage et la buse ; pièces sans programme
+   (demi-socles) : temps estimé à la même avance. Gamme et fiche « Données TopSolid » : même avance. */
+const V601N = 'V601';
+const per601 = P => P.reduce((s, q, i) => s + Math.hypot(q[0] - P[(i + 1) % P.length][0], q[1] - P[(i + 1) % P.length][1]), 0);
+/* longueur de coupe d'une tôle de l'appli (contours + trous), puis temps à l'avance TopSolid */
+function avance601(id, sheet) {
+  const T = tsSheet600(id, sheet); if (!T || !(T.t > 0)) return null;
+  const L = sheet.parts.reduce((s, p) => s + per601(p.o) + (p.h || []).reduce((u, h) => u + per601(h), 0), 0), vs = T.L / T.t;
+  return Object.assign(T, { v: Math.round(vs * 60), Ltot: L, tt: T.t + Math.max(0, L - T.L) / vs });
+}
+try { const F = window.FIG517, S = shs514('pl'); if (F && F.pl15 && S[0]) { const A = avance601('pl', S[0]); if (A) F.pl15.ts = A; } } catch (e) { console.warn('V601', e); }
+{ const g0 = GAM517.pl; GAM517.pl = function () {
+    const L = g0.apply(this, arguments), F = window.FIG517 || {}, T = F.pl15 && F.pl15.ts;
+    return L.map(s => s.k !== 'pl15' || !T || !T.v ? s : Object.assign({}, s, {
+      txt: s.txt.replace(/ Temps calculé par TopSolid[^]*$/, '') + ` Avance donnée par TopSolid (moyenne des programmes « Tôlerie usinage ») : ${fr600(T.v, 0)} mm/min ; temps calculé par TopSolid pour ${T.n} pièces sur ${T.N} : ${mmss600(T.t)}, soit ${mmss600(T.tt)} pour la tôle (demi-socles sans programme : estimés à la même avance).` })); }; }
+{ const b0 = blk600; blk600 = function (P) {
+    let h = b0.apply(this, arguments); const D = P && TS600[P.id]; if (!h || !D) return h;
+    Object.keys(D.pieces).forEach(n => { const c = D.pieces[n].coupe; if (!c || !(c.t > 0)) return;
+      const a = `${fr600(c.L, 0)} mm · ${mmss600(c.t)}`; h = h.replace(a + '</td>', `${a} · ${fr600(c.L / c.t * 60, 0)} mm/min</td>`); });
+    return h.replace('<th>Découpe (coupe · temps)</th>', '<th>Découpe (coupe · temps · avance)</th>')
+      .replace('temps sans les déplacements rapides).', 'temps sans les déplacements rapides ; avance = longueur ÷ temps, celle que la table plasma reprend).'); }; }
+window.V601 = { avance601 };
+
+CHG94.unshift([V601N, '13/12/2026', 'Plasma de la Plancha à l\'avance donnée par TopSolid', [
+  ['Le pupitre de la table plasma prend l\'avance et le temps de coupe de TopSolid ; l\'abaque ne sert plus qu\'à l\'ampérage et à la buse.', 'Pièces d\'alternance › Première › Plancha › fabrication pas à pas : onglet « Plasma 1,5 mm », pupitre.', ['parcours']],
+  ['La fiche « Données TopSolid » donne l\'avance de chaque pièce.', 'Page de la Plancha : bloc « Données TopSolid », détail des pièces.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 601', ok: !!ok, lib, det: det || '' });
+  try {
+    const T = window.FIG517.pl15.ts, P = TS600.pl.pieces, L = Object.keys(P).reduce((s, n) => s + (P[n].coupe ? P[n].coupe.L * (n === 'Coté bac' ? 2 : 1) : 0), 0),
+      t = Object.keys(P).reduce((s, n) => s + (P[n].coupe ? P[n].coupe.t * (n === 'Coté bac' ? 2 : 1) : 0), 0);
+    add(T && Math.abs(T.v - L / t * 60) < 1 && T.tt > T.t && T.Ltot > T.L && Math.abs(T.tt - (t + (T.Ltot - L) * t / L)) < 0.5, 'Plasma 1,5 mm : avance TopSolid = longueur coupée ÷ temps de coupe des programmes ; tôle entière à cette avance', T ? `${T.v} mm/min ; ${mmss600(T.tt)}` : '');
+    const s = GAM517.pl().find(x => x.k === 'pl15');
+    add(s && /Avance donnée par TopSolid/.test(s.txt) && /calculé par TopSolid/.test(s.txt) && (s.txt.match(/Temps calculé par TopSolid/g) || []).length === 0, 'Gamme : avance TopSolid au plasma (une seule mention du temps TopSolid)', s ? s.txt.slice(-120) : '');
+    const b = blk600({ id: 'pl' });
+    add((b.match(/ mm\/min<\/td>/g) || []).length === 7 && /coupe · temps · avance/.test(b), 'Fiche TopSolid : avance de chacune des 7 pièces qui ont un programme', '');
+  } catch (e) { add(false, 'Contrôles V601', String(e && e.stack || e)); }
   return R;
 });
 
