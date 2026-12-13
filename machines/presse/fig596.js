@@ -1,0 +1,149 @@
+/* V596 : presse plieuse, mode « vraie tôle » : #fig596&k=<clé> (chargé par machine.html)
+   Travail lu dans window.parent.FIG596[clé] (app.js, bloc V596) : tole (développé et plis lus dans le STEP plié), steps (programme ESA :
+   pli, côté contre la butée, butée), calculs partagés window.parent.V596 (fold596, strip596, pose596).
+   Tôle : chaque volet = son contour réel extrudé à l'épaisseur ; chaque pli = bande cintrée (rayon = largeur / angle, Ri à la fin).
+   Pas d'opérateur (Pep, 13/12/2026 : « enlève l'opérateur 3D ») : la tôle se déplace seule entre les plis.
+   Pas de dépendance au mode fig521. Contrôles : window.__fig596 (at, TOT, mailles) et scripts/col596.js. */
+(function(){
+  const key = (location.hash.match(/[&#]k=([\w-]+)/) || [])[1]; let J = null, V5 = null;
+  try { J = window.parent.FIG596[key]; V5 = window.parent.V596; } catch(e){}
+  if(!J || !V5) return;
+  const T3 = THREE, D = J.tole, e = D.e, X5 = window.__p596; if(!X5) return;
+  const {DIE_TOP, OPEN, camera, controls, BUT, setBut, setRam, outil, pedale} = X5;
+  document.documentElement.classList.add('fig596');
+  const st = document.createElement('style'); st.textContent = `
+html.fig596,html.fig596 body{margin:0;height:100%;overflow:hidden}
+html.fig596 header,html.fig596 aside,html.fig596 .views,html.fig596 .pan,html.fig596 #labels,html.fig596 .hint,html.fig596 #step,html.fig596 [class*="a11"]{display:none!important}
+html.fig596 main{display:block!important;position:fixed!important;inset:0!important;margin:0!important;padding:0!important;grid-template-columns:none!important}
+html.fig596 #stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;margin:0!important;border:0!important;border-radius:0!important}
+html.fig596 #stage canvas{width:100%!important;height:100%!important;display:block}
+#ro596{position:fixed;left:8px;top:8px;max-width:min(520px,calc(100vw - 16px));background:rgba(250,250,247,.94);padding:6px 9px;border-radius:7px;box-shadow:0 1px 3px rgba(0,0,0,.2);font:600 13px/1.35 system-ui,"Segoe UI",sans-serif;color:#15181b;pointer-events:none}
+#ro596 span{display:block;font-weight:500}
+#ro596 i{display:block;font-style:normal;font-weight:500;color:#8a2b12}
+@media (max-width:520px){#ro596{font-size:11px}}`;
+  document.head.appendChild(st);
+  const ro = document.createElement('div'); ro.id = 'ro596'; ro.innerHTML = '<b></b><span></span><i></i>'; document.body.appendChild(ro);
+  const roB = ro.querySelector('b'), roS = ro.querySelector('span'), roI = ro.querySelector('i');
+  const f1 = v => (Math.round(v*10)/10).toLocaleString('fr-FR'), f2 = v => (Math.round(v*100)/100).toLocaleString('fr-FR');
+  try { outil(J.pz, J.v); } catch(err){}
+  const OP = {top: DIE_TOP, V: X5.V};
+  const N = J.steps.length, DEV = J.steps.map(s => s.dev*Math.PI/180);
+
+  /* ---------- tôle ---------- */
+  const mat = new T3.MeshStandardMaterial({color:0xc9d3da, metalness:0.45, roughness:0.38}); mat.color.convertSRGBToLinear();   /* acier clair : se lit sur la matrice */
+  const lineM = new T3.LineBasicMaterial({color:0x1c2a33});
+  const SH = []; const PAN = D.volets.map(v => {
+    const sh = new T3.Shape(); v.loops[0].forEach((q, i) => i ? sh.lineTo(q[0], q[1]) : sh.moveTo(q[0], q[1]));
+    v.loops.slice(1).forEach(L => { const h = new T3.Path(); L.forEach((q, i) => i ? h.lineTo(q[0], q[1]) : h.moveTo(q[0], q[1])); sh.holes.push(h); });
+    const g = new T3.ExtrudeGeometry(sh, {depth:e, bevelEnabled:false, curveSegments:1}); g.translate(0, 0, -e);
+    const m = new T3.Mesh(g, mat); m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = true; m.userData.tole596 = 1; X5.root.add(m); SH.push(m);
+    const ed = new T3.LineSegments(new T3.EdgesGeometry(g, 30), lineM); ed.matrixAutoUpdate = false; ed.userData.tole596 = 1; ed.userData.line = 1; X5.root.add(ed); return {v, m, ed}; });
+  const NU = 10;
+  const STR = D.plis.map(b => {   /* bande du pli : grille (u, t, z), sommets recalculés à chaque image */
+    const nv = (NU + 1)*2*2, pos = new Float32Array(nv*3), id = (iu, it, iz) => (iu*2 + it)*2 + iz, I = [];
+    for(let iu = 0; iu < NU; iu++){ const q = (a, b, c, d) => I.push(a, b, c, a, c, d);
+      q(id(iu, 0, 0), id(iu + 1, 0, 0), id(iu + 1, 1, 0), id(iu, 1, 0)); q(id(iu, 0, 1), id(iu, 1, 1), id(iu + 1, 1, 1), id(iu + 1, 0, 1));
+      q(id(iu, 0, 0), id(iu, 0, 1), id(iu + 1, 0, 1), id(iu + 1, 0, 0)); q(id(iu, 1, 0), id(iu + 1, 1, 0), id(iu + 1, 1, 1), id(iu, 1, 1)); }
+    const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(pos, 3)); g.setIndex(I);
+    const m = new T3.Mesh(g, mat); m.matrixAutoUpdate = false; m.castShadow = true; m.frustumCulled = false; m.userData.tole596 = 1; X5.root.add(m); SH.push(m); return {b, m, pos, id}; });
+  function drawSheet(W, al){
+    const F = V5.fold596(D, al);
+    PAN.forEach(P => { P.m.matrix.copy(W).multiply(F.M[P.v.face]); P.m.matrixWorldNeedsUpdate = true; P.ed.matrix.copy(P.m.matrix); P.ed.matrixWorldNeedsUpdate = true; });
+    STR.forEach(s => { const b = s.b, A = F.S[b.face]; for(let iu = 0; iu <= NU; iu++) [b.t0, b.t1].forEach((t, it) => [0, -e].forEach((z, iz) => {
+        const p = V5.strip596(D, b, A.a, b.w*iu/NU, t, z).applyMatrix4(A.P), k = s.id(iu, it, iz)*3; s.pos[k] = p.x; s.pos[k + 1] = p.y; s.pos[k + 2] = p.z; }));
+      s.m.geometry.attributes.position.needsUpdate = true; s.m.geometry.computeVertexNormals(); s.m.geometry.computeBoundingSphere(); s.m.matrix.copy(W); s.m.matrixWorldNeedsUpdate = true; });
+    return F;
+  }
+  /* pièce STEP (contrôle final) : volets du STEP, en vert translucide */
+  const GH = new T3.Group(); GH.visible = false; GH.matrixAutoUpdate = false; X5.root.add(GH);
+  { const gm = new T3.MeshBasicMaterial({color:0x22b04a, transparent:true, opacity:0.45, side:T3.DoubleSide, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2});
+    D.volets.forEach(v => { const L = v.ref[0], p = [];
+      for(let i = 1; i < L.length - 1; i++) p.push(...L[0], ...L[i], ...L[i + 1]);
+      const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(p, 3)); GH.add(new T3.Mesh(g, gm)); }); }
+
+  /* ---------- états de la gamme ---------- */
+  const alAt = s => { const al = {}; for(let j = 0; j < s; j++) al[J.steps[j].face] = DEV[j]; return al; };
+  const POSE = J.steps.map((s, i) => V5.pose596(D, alAt(i), s.face, s.back, OP));
+  const dec = M => { const p = new T3.Vector3(), q = new T3.Quaternion(), sc = new T3.Vector3(); M.decompose(p, q, sc); return {p, q}; };
+  const comp = (p, q) => new T3.Matrix4().compose(p, q, new T3.Vector3(0.001, 0.001, 0.001));
+  /* pose d'arrivée (tôle à plat devant la presse) et de contrôle (pièce finie levée devant la presse) ; plus d'opérateur (Pep, 13/12/2026 : « enlève l'opérateur 3D ») */
+  const OZ = 0.63;   /* distance de présentation devant la matrice (m) */
+  const cenL = al => { const P = V5.pts596(D, V5.fold596(D, al)); return P.reduce((m, p) => m.add(p), new T3.Vector3()).multiplyScalar(1/P.length); };
+  const P0 = dec(POSE[0].W), PRISE = {q: P0.q.clone(), c: cenL({}).applyMatrix4(POSE[0].W).add(new T3.Vector3(0, 0.12, 0.30))};
+  const alEnd = alAt(N), last = V5.pose596(D, alEnd, J.steps[N - 1].face, J.steps[N - 1].back, OP), L0 = dec(last.W);
+  const CTRL = {p: new T3.Vector3(0, DIE_TOP + 0.28, OZ - 0.40), q: new T3.Quaternion().setFromAxisAngle(new T3.Vector3(1, 0, 0), -0.5).multiply(L0.q)};
+  /* centre de la pièce pour la pose de contrôle : la pièce tourne autour de son centre */
+  const cen = (al, W) => { const F = V5.fold596(D, al), P = V5.pts596(D, F); const c = P.reduce((m, p) => m.add(p), new T3.Vector3()).multiplyScalar(1/P.length); return c.applyMatrix4(W); };
+
+  const ease = u => u < .5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2)/2, cl = v => Math.max(0, Math.min(1, v)), seg = (u, a, b) => ease(cl((u - a)/(b - a)));
+
+  /* ---------- chronologie : par pli, transfert, pause, descente, pliage, remontée ---------- */
+  const D5 = {tr:5.2, pe:0.8, de:1.0, pl:4.0, mo:1.4, pa:0.6}, CY = D5.tr + D5.pe + D5.de + D5.pl + D5.mo + D5.pa, TC = 8, TOT = N*CY + TC + 1.5;
+  const PMH = DIE_TOP + OPEN;
+  /* ouverture du coulisseau pendant un transfert : 20 mm au-dessus de la tôle (V570), plus si la partie arrière dépasse */
+  const END = J.steps.map((s, i) => V5.pose596(D, alAt(i + 1), s.face, s.back, OP).W);   /* pièce en fin de pli i, encore dans le vé */
+  const hBack = i => { if(i <= 0) return 0.02; const P = V5.pts596(D, V5.fold596(D, alAt(i))).map(p => p.applyMatrix4(END[i - 1])); return Math.max(0, ...P.filter(p => p.z < 0.02).map(p => p.y - DIE_TOP)); };
+  const OPENi = J.steps.map((s, i) => Math.min(PMH, DIE_TOP + e/1000 + Math.max(0.02, hBack(i) + 0.012)));
+  function state(t){
+    const s = Math.floor(t/CY), u = t - s*CY;
+    if(s >= N) return {s: N, u: t - N*CY, ph: 'ctl'};
+    let ph = 'tr'; const c = [D5.tr, D5.pe, D5.de, D5.pl, D5.mo, D5.pa]; let a = 0; for(const [k, d] of [['tr', c[0]], ['pe', c[1]], ['de', c[2]], ['pl', c[3]], ['mo', c[4]], ['pa', c[5]]]){ if(u < a + d){ ph = k; break; } a += d; }
+    return {s, u, ph};
+  }
+  const lastX = {v: null};
+  function setX(x, s, Wp){ try { const o = BUT[X5.S.k]; o.X = x;
+      /* doigts derrière le bord en butée : à 45 mm des bouts si le bord fait 180 mm et plus */
+      const al = alAt(s), F = V5.fold596(D, al), P = V5.pts596(D, F).map(p => p.applyMatrix4(Wp)), z0 = Math.min(...P.map(p => p.z)), E = P.filter(p => p.z < z0 + 0.002);
+      const a = Math.min(...E.map(p => p.x))*1000, b = Math.max(...E.map(p => p.x))*1000; if(b - a >= 180){ o.g = Math.round(a + 45); o.d = Math.round(b - 45); }
+      setBut(); } catch(err){} }
+  function frame(t){
+    const St = state(t), s = St.s;
+    if(St.ph === 'ctl'){   /* contrôle final : la pièce sortie, levée devant la presse, comparée au STEP */
+      const r = cl(St.u/2.5), A = dec(last.W), cL = cenL(alEnd), cA = cL.clone().applyMatrix4(last.W), cO = cA.clone().add(new T3.Vector3(0, 0.006, 0.20));
+      const c = r < 0.3 ? cA.clone().lerp(cO, seg(r, 0, 0.3)) : cO.clone().lerp(CTRL.p, seg(r, 0.3, 1)), q = A.q.clone().slerp(CTRL.q, seg(r, 0.35, 1)), p = c.clone().sub(cL.clone().multiplyScalar(0.001).applyQuaternion(q));
+      const W = comp(p, q); drawSheet(W, alEnd); GH.matrix.copy(W); GH.matrixWorldNeedsUpdate = true; GH.visible = St.u > 2.8;
+      setRam(PMH); try { pedale(-1); } catch(err){}
+      if(performance.now() - man596 > 6000 && window.__hold596 == null){ const cw = cenL(alEnd).applyMatrix4(W), k = seg(St.u, 2.5, 4.5); camera.position.lerp(cw.clone().add(new T3.Vector3(0.62, 0.20, 0.16)), 0.06*k); controls.target.lerp(cw, 0.08*k); controls.update(); }   /* plan rapproché sur le profil pendant le contrôle */
+      roB.textContent = `${J.nom} plié : ${N} plis`; roS.textContent = J.ctl; roI.textContent = GH.visible ? `Pièce STEP en vert : écart maxi ${J.ecart < 0.01 ? 'moins de 0,01' : f2(J.ecart)} mm` : '';
+      return {s, ph: 'ctl', W, al: alEnd, tip: PMH};
+    }
+    GH.visible = false;
+    const S0 = J.steps[s], P = POSE[s], B = dec(P.W), al = alAt(s);
+    let W = P.W, tip = PMH;
+    if(St.ph === 'tr'){ const r = St.u/D5.tr;
+      /* la pièce tourne autour de son centre : W = T(c) R(q) S T(−cL) */
+      const A = s === 0 ? PRISE : dec(END[s - 1]), out = 0.24, up = 0.10, cL = cenL(al), cA = s === 0 ? PRISE.c : cL.clone().applyMatrix4(END[s - 1]), cB = cL.clone().applyMatrix4(P.W);
+      const cAo = cA.clone().add(new T3.Vector3(0, up, out)), cBo = cB.clone().add(new T3.Vector3(0, up, out));
+      let c, q;
+      if(s === 0){ c = cA.clone().lerp(cB.clone().add(new T3.Vector3(0, 0.006, 0.02)), seg(r, 0, 0.8)); q = A.q.clone().slerp(B.q, seg(r, 0, 0.8)); if(r > 0.85) c = cB.clone().add(new T3.Vector3(0, 0.006*(1 - seg(r, 0.85, 1)), 0.02*(1 - seg(r, 0.85, 1)))); }
+      else if(r < 0.30){ c = cA.clone().add(new T3.Vector3(0, 0.006*seg(r, 0, 0.04) + up*seg(r, 0.20, 0.30), out*seg(r, 0.04, 0.20))); q = A.q.clone(); }   /* sortie à plat sous le poinçon, puis lever */
+      else if(r < 0.70){ const g = seg(r, 0.30, 0.70); c = cAo.clone().lerp(cBo, g); q = A.q.clone().slerp(B.q, g); }   /* rotation devant la machine */
+      else { c = cBo.clone().add(new T3.Vector3(0, -(up - 0.006)*seg(r, 0.70, 0.80) - 0.006*seg(r, 0.96, 1), -out*seg(r, 0.80, 0.94) - 0.02*seg(r, 0.94, 0.97) + 0.02*seg(r, 0.97, 1))); q = B.q.clone(); }   /* poser, pousser, plaquer contre les doigts */
+      const p = c.clone().sub(cL.clone().multiplyScalar(0.001).applyQuaternion(q));      W = comp(p, q); tip = s === 0 ? PMH : OPENi[s];
+      setX(S0.Xc, s, P.W); }
+    else { const u = St.u - D5.tr;
+      if(St.ph === 'pe'){ tip = s === 0 ? PMH : OPENi[s]; }
+      else if(St.ph === 'de'){ const g = seg(u - D5.pe, 0, D5.de), t0 = s === 0 ? PMH : OPENi[s]; tip = t0 + (P.tip + 0.0005 - t0)*g; }
+      else if(St.ph === 'pl'){ const g = seg(u - D5.pe - D5.de, 0, D5.pl); al[S0.face] = DEV[s]*g; const Pg = V5.pose596(D, al, S0.face, S0.back, OP); W = Pg.W; tip = Pg.tip; }
+      else { al[S0.face] = DEV[s]; const Pg = V5.pose596(D, al, S0.face, S0.back, OP); W = Pg.W;
+        const g = St.ph === 'mo' ? seg(u - D5.pe - D5.de - D5.pl, 0, D5.mo) : 1, top = s === N - 1 ? PMH : OPENi[Math.min(N - 1, s + 1)]; tip = Pg.tip + (Math.max(top, Pg.tip + 0.02) - Pg.tip)*g; }
+      /* butée : recule dès que la tôle est pincée (au moins la hauteur du rebord qui se lève) puis revient */
+      const rc = Math.max(20, S0.Xc), gb = St.ph === 'de' ? seg(u - D5.pe, 0, D5.de) : St.ph === 'pl' ? 1 : St.ph === 'mo' ? 1 - seg(u - D5.pe - D5.de - D5.pl, 0, D5.mo) : 0;
+      const xt = Math.round((S0.Xc + rc*gb)*10)/10; if(xt !== lastX.v){ lastX.v = xt; try { BUT[X5.S.k].X = xt; setBut(); } catch(err){} } }
+    drawSheet(W, al); setRam(tip); try { pedale(-1); } catch(err){}
+    /* textes courts */
+    roB.textContent = `Pli ${s + 1} / ${N} · ${f1(S0.ang)}° · butée X = ${f2(S0.X)} mm`;
+    roS.textContent = St.ph === 'tr' ? (S0.turn ? 'Pièce tournée · ' : '') + S0.cue : St.ph === 'mo' ? 'Remontée du coulisseau' : J.sec;
+    roI.textContent = '';
+    return {s, ph: St.ph, W, al, tip};
+  }
+  /* ---------- boucle ---------- */
+  let t0 = performance.now(), off = false;
+  addEventListener('message', ev => { const d = ev.data; if(d && d.t === 'vis516') off = !d.on; });
+  function step(now){ requestAnimationFrame(step); if(off || window.__hold596 != null) return; const tt = (now - t0)/1000*(window.__simSpeed || 1), lp = Math.floor(tt/TOT); if(lp !== lastLoop){ lastLoop = lp; if(lp > 0 && performance.now() - man596 > 6000) CAM0(); } frame(tt % TOT); }
+  const CAM0 = () => { camera.position.set(-0.98, DIE_TOP + 0.30, 0.66); controls.target.set(0.05, DIE_TOP + 0.03, 0.15); controls.update(); };   /* vue de départ : la tôle, le poinçon, la butée, de trois quarts */
+  let man596 = 0; try { controls.addEventListener('start', () => { man596 = performance.now(); }); } catch(err){}
+  let lastLoop = -1;
+  setTimeout(() => { X5.noAnim(); CAM0(); requestAnimationFrame(step); }, 600);
+  window.__fig596 = {J, TOT, CY, N, POSE, frame, state, at: t => frame(t), sheet: SH, ghost: GH, hold: t => { window.__hold596 = t; return frame(t); }, play: () => { window.__hold596 = null; }};
+})();

@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V595';
+const APP_VER = 'V597';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -53816,6 +53816,225 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V595 = { PR595, job595 };
+
+/* ===== V596 : presse plieuse, pilote « vraie tôle » : support de bac de la Plancha (Pep, 13/12/2026) =====
+   Demande de Pep : la pièce de la vidéo est la vraie pièce à chaque instant (contour réel à plat, épaisseur, rayon intérieur, plis déjà faits
+   visibles, forme finale = STEP) ; plus d'opérateur 3D (Pep : « enlève l'opérateur 3D ») ; les programmes ESA de l'atelier donnent outil, vé,
+   angles et butées, l'ordre de Pep prime (croquis du 13/12/2026) ; environ 15 s par pli ; pilote sur le support de bac avant les autres pièces.
+   Tôle : scripts/tole596.py lit le STEP plié du paquet (« Support bac (5).stp ») : volets plans, plis cylindriques (Ri, angle, sens), développé
+   (fibre neutre K = 0,3635 : développé 181,59 × 450, mise à plat TopSolid V588 181,6 × 450) et sommets 3D réels (référence du contrôle).
+   Pliage : fold596 (ici, partagé avec la page de la presse) : chaque pli tourne tout ce qui est au-delà de sa ligne, la bande du pli se
+   cintre avec la fibre neutre de longueur constante (rayon w / angle), d'où Ri exact à la fin.
+   Page de la presse : machines/presse/fig596.js (mode #fig596&k=<clé>), chargé par machine.html (scripts/edit596_presse.py). */
+const V596N = 'V596';
+const TOLE596 = { pk: {"e":1.5,"K":0.3635,"base":164,"flat":[181.59,450.0],"contour":[[[16.5,450.0],[0.0,450.0],[0.0,0.0],[16.5,0.0],[16.767,0.0],[17.033,0.0],[17.3,0.0],[17.566,0.0],[17.833,0.0],[18.099,0.0],[18.366,0.0],[18.632,0.0],[18.899,0.0],[19.165,0.0],[19.432,0.0],[19.698,0.0],[19.965,0.0],[20.232,0.0],[20.498,0.0],[86.498,0.0],[86.765,0.0],[87.031,0.0],[87.298,0.0],[87.564,0.0],[87.831,0.0],[88.097,0.0],[88.364,0.0],[88.63,0.0],[88.897,0.0],[89.163,0.0],[89.43,0.0],[89.697,0.0],[89.963,0.0],[90.23,0.0],[90.496,0.0],[141.996,0.0],[142.263,0.0],[142.529,0.0],[142.796,0.0],[143.062,0.0],[143.329,0.0],[143.595,0.0],[143.862,0.0],[144.128,0.0],[144.395,0.0],[144.662,0.0],[144.928,0.0],[145.195,0.0],[145.461,0.0],[145.728,0.0],[145.994,0.0],[166.044,0.0],[166.294,0.0],[166.544,0.0],[166.794,0.0],[167.044,0.0],[167.294,0.0],[167.544,0.0],[167.794,0.0],[168.043,0.0],[181.594,0.0],[181.594,450.0],[168.043,450.0],[167.794,450.0],[167.544,450.0],[167.294,450.0],[167.044,450.0],[166.794,450.0],[166.544,450.0],[166.294,450.0],[166.044,450.0],[145.994,450.0],[145.728,450.0],[145.461,450.0],[145.195,450.0],[144.928,450.0],[144.662,450.0],[144.395,450.0],[144.128,450.0],[143.862,450.0],[143.595,450.0],[143.329,450.0],[143.062,450.0],[142.796,450.0],[142.529,450.0],[142.263,450.0],[141.996,450.0],[90.496,450.0],[90.23,450.0],[89.963,450.0],[89.697,450.0],[89.43,450.0],[89.163,450.0],[88.897,450.0],[88.63,450.0],[88.364,450.0],[88.097,450.0],[87.831,450.0],[87.564,450.0],[87.298,450.0],[87.031,450.0],[86.765,450.0],[86.498,450.0],[20.498,450.0],[20.232,450.0],[19.965,450.0],[19.698,450.0],[19.432,450.0],[19.165,450.0],[18.899,450.0],[18.632,450.0],[18.366,450.0],[18.099,450.0],[17.833,450.0],[17.566,450.0],[17.3,450.0],[17.033,450.0],[16.767,450.0],[16.5,450.0]]],"plis":[{"face":174,"from":164,"to":162,"O":[20.498,450.0],"X":[0.0,-1.0],"D":[-1.0,-0.0],"t0":0.0,"t1":450.0,"w":3.9981,"deg":90.0,"Ri":2.0,"inA":true},{"face":176,"from":164,"to":186,"O":[86.498,450.0],"X":[0.0,-1.0],"D":[1.0,0.0],"t0":0.0,"t1":450.0,"w":3.9981,"deg":90.0,"Ri":2.0,"inA":true},{"face":178,"from":186,"to":184,"O":[141.996,450.0],"X":[0.0,-1.0],"D":[1.0,0.0],"t0":0.0,"t1":450.0,"w":3.9981,"deg":90.0,"Ri":2.0,"inA":true},{"face":180,"from":184,"to":182,"O":[166.044,450.0],"X":[0.0,-1.0],"D":[1.0,0.0],"t0":0.0,"t1":450.0,"w":1.999,"deg":45.0,"Ri":2.0,"inA":true}],"volets":[{"face":162,"loops":[[[16.5,450.0],[0.0,450.0],[0.0,0.0],[16.5,0.0]]],"ref":[[[18.4981,450.0,2.0],[18.4981,450.0,18.5],[18.4981,0.0,18.5],[18.4981,0.0,2.0]]],"parent":174},{"face":164,"loops":[[[86.498,450.0],[20.498,450.0],[20.498,0.0],[86.498,0.0]]],"ref":[[[86.4981,450.0,-0.0],[20.4981,450.0,0.0],[20.4981,0.0,0.0],[86.4981,0.0,-0.0]]],"parent":null},{"face":186,"loops":[[[141.996,450.0],[90.496,450.0],[90.496,0.0],[141.996,0.0]]],"ref":[[[88.4981,450.0,53.5],[88.4981,450.0,2.0],[88.4981,0.0,2.0],[88.4981,0.0,53.5]]],"parent":176},{"face":184,"loops":[[[166.044,450.0],[145.994,450.0],[145.994,0.0],[166.044,0.0]]],"ref":[[[66.4478,450.0,55.5],[86.4981,450.0,55.5],[86.4981,0.0,55.5],[66.4478,0.0,55.5]]],"parent":178},{"face":182,"loops":[[[168.043,0.0],[181.594,0.0],[181.594,450.0],[168.043,450.0]]],"ref":[[[65.0336,0.0,54.9142],[55.4521,0.0,45.3327],[55.4521,450.0,45.3327],[65.0336,450.0,54.9142]]],"parent":180}]} };
+/* programmes ESA de l'atelier (ressources-esa\logiciel esa\KVFILE\Prg, relus le 13/12/2026) : [angle entre ailes, butée X1 en mm] */
+/* outil imposé par Pep (13/12/2026) : l'atelier plie le support de bac au P1084, avec l'ordre et les butées du programme ESA ; pz du .prn gardé pour la trace */
+const PZ596 = { pk: 'p1084' };
+/* ordre de pliage donné par Pep (croquis du 13/12/2026, « pour éviter les collisions ») : 1 retour à 135°, 2 dessus / face, 3 fond / talon, 4 face / fond.
+   Faces des plis du STEP : 180 (dessus / retour), 178 (face / dessus), 174 (fond / talon), 176 (fond / face). Le programme ESA fait le 90° du dessus d'abord
+   (butée 37,6 tôle à plat) : dans l'ordre de Pep, la butée de ce pli est recalculée (retour déjà plié contre les doigts). */
+const ORD596 = { pk: [180, 178, 174, 176] };
+const ESA596 = { pk: { prog: 'support bac.prn', pz: 'p1027', v: 12, mat: 've12-3022', L: 500, plis: [[90, 37.6], [135, 14.55], [90, 18.5], [90, 71.5]] } };
+/* noms des volets (sens de lecture du profil 20 · 73 · 58,5 · 25 · 15 de la mise en plan « Support bac (1).dxf ») */
+const NOM596 = { pk: { 162: 'talon de 20', 164: 'fond de 73', 186: 'face de 58,5', 184: 'dessus de 25', 182: 'retour à 135°' } };
+const CTL596 = { pk: 'Contrôle : profil 20 · 73 · 58,5 · 25 · 15 au réglet, retour à 135° au rapporteur, équerrage des trois plis à 90°.' };
+
+/* ---------- pliage ---------- */
+function zn596(D, b) { return b.inA ? -D.K * D.e : -(1 - D.K) * D.e; }   /* hauteur de la fibre neutre sous le côté A (côté A à z = 0, matière vers − z) */
+function strip596(D, b, a, u, t, z) {   /* point (u le long de D, t le long de l'axe, z) de la bande du pli, dans le repère du pli */
+  if (a < 1e-7) return new THREE.Vector3(t, u, z);
+  const s = b.inA ? 1 : -1, z0 = zn596(D, b), rho = b.w / a, ph = u / rho, r = rho - s * (z - z0);
+  return new THREE.Vector3(t, r * Math.sin(ph), z0 + s * (rho - r * Math.cos(ph)));
+}
+function local596(D, b, a) {   /* volet d'après le pli : mouvement rigide dans le repère du pli (axe t, d, z) */
+  const M = new THREE.Matrix4(); if (a < 1e-7) return M;
+  const s = b.inA ? 1 : -1, c = Math.cos(a), si = Math.sin(a), P = strip596(D, b, a, b.w, 0, 0);
+  M.set(1, 0, 0, 0, 0, c, -s * si, P.y - b.w * c, 0, s * si, c, P.z - b.w * s * si, 0, 0, 0, 1); return M;
+}
+function frame596(b) { const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(b.X[0], b.X[1], 0), new THREE.Vector3(b.D[0], b.D[1], 0), new THREE.Vector3(0, 0, 1)); m.setPosition(b.O[0], b.O[1], 0); return m; }
+function fold596(D, al) {   /* al = { face du pli : déviation (rad) } -> M[volet] (développé -> pièce, mm), S[pli] = { P, a } */
+  const M = {}, S = {}; M[D.base] = new THREE.Matrix4(); let todo = D.plis.slice(), n = 0;
+  while (todo.length && n++ < 50) todo = todo.filter(b => {
+    if (!M[b.from]) return true; const F = frame596(b), a = al[b.face] || 0, P = M[b.from].clone().multiply(F);
+    S[b.face] = { P, a }; if (b.to != null) M[b.to] = P.clone().multiply(local596(D, b, a)).multiply(F.clone().invert()); return false; });
+  return { M, S };
+}
+function sub596(D, b) {   /* volets et plis au-delà du pli b (côté « to ») */
+  const V = new Set(), B = new Set([b.face]); let st = [b.to];
+  while (st.length) { const f = st.pop(); if (f == null || V.has(f)) continue; V.add(f); D.plis.filter(p => p.from === f).forEach(p => { B.add(p.face); st.push(p.to); }); }
+  return { V, B };
+}
+function pts596(D, F, faces, bends) {   /* points de la tôle (deux faces), repère pièce (mm) */
+  const P = [];
+  D.volets.forEach(v => { if (faces && !faces.has(v.face)) return; const M = F.M[v.face]; if (!M) return;
+    v.loops[0].forEach(q => [0, -D.e].forEach(z => P.push(new THREE.Vector3(q[0], q[1], z).applyMatrix4(M)))); });
+  D.plis.forEach(b => { if (bends && !bends.has(b.face)) return; const s = F.S[b.face]; if (!s) return;
+    for (let i = 0; i <= 6; i++) [b.t0, b.t1].forEach(t => [0, -D.e].forEach(z => P.push(strip596(D, b, s.a, b.w * i / 6, t, z).applyMatrix4(s.P)))); });
+  return P;
+}
+/* ---------- pose sur la presse : ligne du pli sous le poinçon, côté intérieur vers le haut, côté « back » vers la butée ----------
+   o = { top: dessus de la matrice (m), V: vé (m) } ; renvoie W (pièce mm -> machine m), tip (pointe du poinçon), X (butée, mm) */
+function pose596(D, al, face, back, o) {
+  const b = D.plis.find(p => p.face === face), F = fold596(D, al), s = F.S[face], a = s.a, tm = (b.t0 + b.t1) / 2, z0 = zn596(D, b);
+  const A0 = strip596(D, b, a, b.w / 2, b.t0, z0).applyMatrix4(s.P), A1 = strip596(D, b, a, b.w / 2, b.t1, z0).applyMatrix4(s.P), c = A0.clone().add(A1).multiplyScalar(0.5);
+  const x = A1.clone().sub(A0).normalize(), nA = strip596(D, b, a, b.w / 2, tm, 0).applyMatrix4(s.P).sub(strip596(D, b, a, b.w / 2, tm, -D.e).applyMatrix4(s.P)).normalize();
+  const y = (b.inA ? nA : nA.negate()); y.addScaledVector(x, -y.dot(x)).normalize(); const z = new THREE.Vector3().crossVectors(x, y);
+  const sd = sub596(D, b), hv = back === 'to' ? pts596(D, F, sd.V, new Set([...sd.B].filter(f => f !== face))) : pts596(D, F, new Set(D.volets.map(v => v.face).filter(f => !sd.V.has(f))), new Set(D.plis.map(p => p.face).filter(f => !sd.B.has(f))));
+  const g = hv.reduce((m, p) => m.add(p), new THREE.Vector3()).multiplyScalar(1 / Math.max(1, hv.length));
+  if (g.sub(c).dot(z) > 0) { x.negate(); z.negate(); }
+  const Q = new THREE.Matrix4().makeBasis(x, y, z).transpose(), h = a / 2, dOut = (b.inA ? 1 - D.K : D.K) * D.e / 1000, dIn = (b.inA ? D.K : 1 - D.K) * D.e / 1000;
+  /* c = milieu de l'arc de la fibre neutre : au-dessus du sommet des deux droites tangentes de rho (1 / cos h − 1) ; pointe du poinçon sur l'arc intérieur, à dIn au-dessus de c */
+  const rho = a > 1e-7 ? b.w / a / 1000 : 0, yl = o.top - (o.V / 2) * Math.tan(h) + dOut / Math.cos(h) + rho * (1 / Math.cos(h) - 1), tip = yl + dIn;
+  const W = new THREE.Matrix4().makeTranslation(0, yl, 0).multiply(new THREE.Matrix4().makeScale(0.001, 0.001, 0.001)).multiply(Q).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z));
+  const hw = hv.map(p => p.clone().applyMatrix4(W)), low = hw.filter(p => p.y < o.top + 0.045), X = low.length ? -Math.min(...low.map(p => p.z)) * 1000 : null;
+  return { W, tip, yl, X, F };
+}
+/* ---------- gamme d'après le programme ESA : chaque pli du programme est rapproché d'un pli du STEP (même déviation, butée la plus proche) ---------- */
+function seq596(k, o) {
+  const D = TOLE596[k], E = ESA596[k], done = new Set(), al = {}, R = [];
+  E.plis.forEach(([ang, Xe], i) => {
+    const dev = 180 - ang; let best = null;
+    D.plis.filter(b => !done.has(b.face) && Math.abs(b.deg - dev) < 0.6).forEach(b => ['to', 'from'].forEach(back => {
+      const P = pose596(D, al, b.face, back, o); if (P.X == null) return; const d = Math.abs(P.X - Xe);
+      if (!best || d < best.d) best = { face: b.face, back, Xc: P.X, d }; }));
+    if (!best) { R.push({ i, ang, Xe, err: 'aucun pli du STEP à ' + dev + '°' }); return; }
+    done.add(best.face); R.push({ i, ang, dev, Xe, face: best.face, back: best.back, Xc: best.Xc, d: best.d });
+    al[best.face] = dev * Math.PI / 180; });
+  return R;
+}
+/* ---------- contrôle de forme : pièce pliée par fold596 contre les sommets 3D du STEP ---------- */
+function check596(D) {
+  const al = {}; D.plis.forEach(b => al[b.face] = b.deg * Math.PI / 180); const F = fold596(D, al); let mx = 0, n = 0;
+  D.volets.forEach(v => v.loops.forEach((L, j) => L.forEach((q, i) => { const r = v.ref[j][i], p = new THREE.Vector3(q[0], q[1], 0).applyMatrix4(F.M[v.face]);
+    mx = Math.max(mx, p.distanceTo(new THREE.Vector3(r[0], r[1], r[2]))); n++; })));
+  return { max: mx, n };
+}
+/* ---------- travail joué par la page de la presse ---------- */
+function job596(k) {
+  const D = TOLE596[k], E = ESA596[k]; if (!D || !E) return null;
+  const o = { top: 1.02, V: E.v / 1000 }, S0 = seq596(k, o), N = NOM596[k] || {}, chk = check596(D), ord = ORD596[k];
+  /* ordre de Pep : même côté contre la butée que dans le programme ESA, butée recalculée dans ce nouvel ordre (pièce déjà pliée) */
+  const S = !ord ? S0 : (() => { const al = {}; return ord.map(f => { const s = S0.find(x => x.face === f); if (!s) return null; const P = pose596(D, al, f, s.back, o);
+    al[f] = s.dev * Math.PI / 180; return Object.assign({}, s, { Xc: P.X, Xe: Math.abs(P.X - s.Xe) <= 0.2 ? s.Xe : Math.round(P.X * 20) / 20, Xprog: s.Xe }); }).filter(Boolean); })();
+  const half = (s, back) => { const b = D.plis.find(p => p.face === s.face), sd = sub596(D, b), side = back === 'to' ? [...sd.V] : D.volets.map(v => v.face).filter(f => !sd.V.has(f));
+    const L = side.map(f => N[f]).filter(Boolean); return L.length > 2 ? L.slice(0, 2).join(', ') + '…' : L.join(' + '); };
+  const steps = S.map((s, i) => ({ face: s.face, back: s.back, dev: s.dev, ang: s.ang, X: s.Xe, Xc: Math.round(s.Xc * 100) / 100, Xprog: s.Xprog != null ? s.Xprog : s.Xe,
+    turn: i > 0 && s.back !== S[i - 1].back, cue: `${half(s, s.back)} contre la butée` }));
+  return { tole: D, steps, pz: PZ596[k] || E.pz, pzEsa: E.pz, v: E.v, prog: E.prog, nom: 'Support de bac', ecart: Math.round(chk.max * 1000) / 1000, ctl: CTL596[k],
+    sec: 'Rien sous le poinçon pendant la descente', fold: 'V596' };
+}
+window.V596 = { TOLE596, ESA596, PZ596, fold596, strip596, local596, zn596, pose596, seq596, check596, sub596, pts596, job596 };
+try { window.FIG596 = window.FIG596 || {}; const J = job596('pk'); if (J) window.FIG596.pk = J; } catch (e) { }
+/* l'opérateur n'est plus affiché là où il ne fait pas les gestes (Pep : « tant qu'il ne fait pas ces gestes, il ne faut pas l'afficher ») */
+try { const F = window.FIG521; Object.keys(F || {}).forEach(k => { if (F[k] && F[k].hum) F[k] = Object.assign({}, F[k], { hum: null }); }); } catch (e) { }
+{ const g0 = GAM517.pl; GAM517.pl = function () {
+    const L = g0.apply(this, arguments), J = (window.FIG596 || {}).pk;
+    return L.map(s => s.k !== 'prk' || !J ? s : Object.assign({}, s, { src: 'machines/presse/machine.html#fig596&k=pk',
+      tit: 'Support de bac : 4 plis (ordre de l\'atelier, programme ESA « support bac »)',
+      txt: `P1084, vé de 12, dans l'ordre de l'atelier : ${J.steps.map(t => `${Math.round(t.ang)}° à ${String(t.X).replace('.', ',')}`).join(' · ')}. La vraie tôle (contour, épaisseur, rayon de 2), posée contre la butée, pliée, sortie et tournée entre les plis.` })); }; }
+CHG94.unshift([V596N, '13/12/2026', 'Presse : la vraie tôle qui se plie (pilote : support de bac)', [
+  [`Support de bac de la Plancha : la tôle est la vraie pièce (développé du STEP, épaisseur de 1,5, rayon de 2, plis déjà faits visibles), pliée au P1084 avec le vé de 12, dans l'ordre de l'atelier : ${((window.FIG596 || {}).pk || {steps: []}).steps.map(t => Math.round(t.ang) + '° à ' + String(t.X).replace('.', ',')).join(', ')}. Elle est posée contre la butée, pliée, sortie et tournée entre les plis ; à la fin, elle est comparée au STEP. Pas d'opérateur 3D.`, 'Pièces d\'alternance › Première › Plancha › La fabrication pas à pas : onglet « Presse : support de bac ».', ['parcours']],
+  ['Les autres onglets de presse n\'affichent plus la silhouette immobile.', null, null]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 596', ok: !!ok, lib, det: det || '' });
+  for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (x.grp === 'Version 595' && /silhouette en EPI/.test(x.lib)) RL.splice(i, 1); }   /* remplacé ci-dessous */
+  try {
+    const D = TOLE596.pk, P = PLA588 && PLA588['Support bac'], J = (window.FIG596 || {}).pk, F = window.FIG521 || {};
+    const rx = P ? Math.max(...P.o.map(q => q[0])) - Math.min(...P.o.map(q => q[0])) : 0, ry = P ? Math.max(...P.o.map(q => q[1])) - Math.min(...P.o.map(q => q[1])) : 0;
+    const fl = D.flat.slice().sort((a, b) => a - b), rf = [rx, ry].sort((a, b) => a - b);
+    add(D && P && Math.abs(fl[0] - rf[0]) <= 0.1 && Math.abs(fl[1] - rf[1]) <= 0.1, 'Support de bac : développé du STEP plié = mise à plat TopSolid du plasma (à 0,1 mm)', `${fl.join(' × ')} / ${rf.map(v => Math.round(v * 100) / 100).join(' × ')}`);
+    const c = check596(D); add(c.max < 1, 'Support de bac : pièce pliée par l\'appli = STEP (écart < 1 mm)', `écart maxi ${Math.round(c.max * 1000) / 1000} mm sur ${c.n} sommets`);
+    add(D.plis.length === 4 && D.plis.every(b => b.Ri === 2) && D.e === 1.5, 'Support de bac : 4 plis, Ri 2, épaisseur 1,5 (lus dans le STEP)', D.plis.map(b => Math.round(b.deg) + '°').join(' '));
+    add(J && (J.steps.map(s => s.face).join() === ORD596.pk.join()) && J.steps.every(s => s.Xc != null && Math.abs(s.Xc - s.X) <= 0.05) && J.steps.filter(s => s.face !== 178).every(s => Math.abs(s.X - s.Xprog) <= 0.2), 'Support de bac : ordre de Pep (135° d\'abord), butées calculées ; celles des plis faits dans le même état que le programme ESA = ESA', J ? J.steps.map(s => `${s.X} (ESA ${s.Xprog})`).join(' · ') : '');
+    add(J && J.pz === 'p1084' && J.v === 12 && ESA596.pk.v === 12, 'Support de bac : P1084 (Pep) et vé de 12 du programme ESA', J ? J.pz + ' / vé ' + J.v : '');
+    add(GAM517.pl().some(s => s.k === 'prk' && /fig596/.test(s.src)), 'Gamme : l\'onglet « Presse : support de bac » joue la vraie tôle (#fig596)', '');
+    add(Object.keys(F).every(k => !F[k] || !F[k].hum), 'Presse : aucune silhouette immobile, pas d\'opérateur 3D (Pep)', '');
+  } catch (e) { add(false, 'Contrôles V596', String(e && e.stack || e)); }
+  return R;
+});
+
+/* ===== V597 : appropriation du dossier (pièces d'alternance) : note finale et correction, détail des erreurs pour le formateur (Pep, 13/12/2026) =====
+   Pep : « On ne peut pas voir où l'apprenti a fait des erreurs dans l'appropriation du dossier en mode formateur ni pour l'élève » ;
+   « je parlais de la note finale une fois qu'on a réussi le test. On ne peut pas voir la correction » ; formateur : dans Ma classe et sur la page
+   de la pièce.
+   Avant : seule la note était enregistrée (saveSuivi { type:'quiz', module:'app418_<pièce>', score, max }) ; une fois le test réussi, le QCM
+   disparaissait derrière « Appropriation du dossier réussie », sans note ni correction ; le formateur ne voyait que la note.
+   Maintenant : chaque tentative garde les réponses (rep : indice de l'option choisie, dans l'ordre d'origine de P.app[i].o) ;
+   apprenti, après réussite : note finale et correction (sa réponse, la bonne réponse, la partie de la fiche) ; avant réussite : inchangé (V419 :
+   partie à relire, sans la réponse) ; formateur : tableau de la classe (tentatives, questions ratées, réponse choisie, bonne réponse,
+   réussite par question) sur la page de la pièce et dans Ma classe.
+   Limite : un travail rendu par « Copier mon travail » (mode invité) passe par cleanRec / clean86, qui ne gardent pas les réponses. */
+const V597N = 'V597';
+/* --- enregistrement : les réponses de la tentative --- */
+saveSuivi = (s0 => function (rec) {
+  try { const m = rec && rec.type === 'quiz' && /^app418_(\w+)$/.exec(rec.module || ''), P = m && pie418(m[1]), q = S.q418;
+    if (P && q && q.a && (!q.pie || q.pie === P.id)) rec.rep = P.app.map((_, i) => q.a[i] == null ? -1 : +q.a[i]); } catch (e) { }
+  return s0.apply(this, arguments); })(saveSuivi);
+/* --- tentatives d'une pièce, pour un jeu d'enregistrements --- */
+const tries597 = (recs, pid) => (recs || []).filter(r => r && r.type === 'quiz' && r.module === 'app418_' + pid).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+const mine597 = () => Object.values(S.suivi || {}).filter(r => store.uid && r.uid ? r.uid === store.uid : r.nom === myName());
+const sec597 = (P, w) => { const F = (typeof FICHE419 !== 'undefined' && FICHE419[P.id]) || [], s = F.find(f => f[0] === w); return s ? s[1] : ''; };
+const date597 = d => { try { return new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' ' + new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+/* correction question par question : rep = réponses de la tentative (ou null : bonnes réponses seules) ; prof = vue formateur */
+function corr597(P, rep, prof) {
+  return `<ol class="c597">${P.app.map((x, i) => { const a = rep ? rep[i] : null, ok = a === x.r, s = sec597(P, x.w);
+    return `<li class="${rep ? (ok ? 'ok' : 'ko') : ''}"><p>${rep ? (ok ? '✓ ' : '✗ ') : ''}${esc(x.q)}</p>` +
+      (rep && !ok ? `<span class="r597">${prof ? 'Réponse choisie' : 'Votre réponse'} : ${a == null || a < 0 ? '—' : esc(x.o[a])}</span>` : '') +
+      `<span class="b597">Bonne réponse : ${esc(x.o[x.r])}</span>${s ? `<span class="s597">Dans la fiche : « ${esc(s)} »</span>` : ''}</li>`; }).join('')}</ol>`;
+}
+/* --- apprenti : note finale et correction, une fois le test réussi --- */
+function app597(h, P) {
+  if (!P || !P.app || !P.app.length || !/Appropriation du dossier réussie/.test(h)) return h;
+  const T = tries597(mine597(), P.id), ok = T.filter(r => r.score >= Math.ceil(0.75 * (r.max || P.app.length))), last = ok[ok.length - 1] || T[T.length - 1];
+  const note = last ? `<b>Note finale : ${last.score} / ${last.max || P.app.length}</b>${T.length > 1 ? ` (${T.length} tentatives)` : ''}` : '<b>Note finale : réussie</b>';
+  const rep = last && Array.isArray(last.rep) && last.rep.length === P.app.length ? last.rep : null;
+  const blk = `<div class="a597"><p>${note}</p><details class="d597"><summary>Voir la correction${rep ? '' : ' (bonnes réponses)'}</summary>${rep ? '' : '<p class="hint">Vos réponses de cette tentative n\'ont pas été gardées (tentative faite avant cette version) : voici les bonnes réponses.</p>'}${corr597(P, rep, false)}</details></div>`;
+  return h.replace(/(<p class="fb ok"[^>]*><b>Appropriation du dossier réussie\.<\/b>[^<]*<\/p>)/, '$1' + blk);
+}
+/* --- formateur : résultats de la classe pour une pièce --- */
+function rows597() { try { return classeRows(); } catch (e) { return []; } }   /* seuls les apprentis qui ont passé le QCM apparaissent (prof597) */
+function prof597(P, rows) {
+  const R = rows.map(r => ({ r, T: tries597(r.recs, P.id) })).filter(x => x.T.length); if (!R.length) return '';
+  const n = P.app.length, ok = new Array(n).fill(0), tot = new Array(n).fill(0);
+  R.forEach(({ T }) => { const l = T[T.length - 1]; if (Array.isArray(l.rep)) l.rep.forEach((a, i) => { tot[i]++; if (a === P.app[i].r) ok[i]++; }); });
+  const body = R.map(({ r, T }) => { const l = T[T.length - 1], rep = Array.isArray(l.rep) && l.rep.length === n ? l.rep : null, ko = rep ? P.app.map((x, i) => rep[i] === x.r ? 0 : i + 1).filter(Boolean) : null;
+    return `<tr><td>${esc(r.nomc)}</td><td>${T.map(t => `${t.score}/${t.max || n}`).join(' · ')}</td><td>${rep ? (ko.length ? 'Q' + ko.join(', Q') : 'aucune') : '<small>réponses non gardées</small>'}</td><td>${rep ? `<details class="d597"><summary>Détail</summary><small>Dernière tentative, ${esc(date597(l.date))}</small>${corr597(P, rep, true)}</details>` : ''}</td></tr>`; }).join('');
+  const qs = tot.some(v => v) ? `<p class="hint" style="margin:8px 0 0">Réussite par question (dernière tentative) : ${P.app.map((_, i) => tot[i] ? `Q${i + 1} ${Math.round(ok[i] / tot[i] * 100)} %` : '').filter(Boolean).join(' · ')}</p>` : '';
+  return `<div class="blk p597"><h3><span class="tt">Appropriation du dossier : résultats de la classe</span><span class="sub">${esc(P.titre)}</span></h3><div style="margin:10px 14px 14px;overflow-x:auto"><table class="t"><thead><tr><th>Apprenti</th><th>Tentatives</th><th>Questions ratées</th><th>Correction</th></tr></thead><tbody>${body}</tbody></table>${qs}</div></div>`;
+}
+view418 = (v0 => function () { const h = v0.apply(this, arguments); try { const P = pie418(S.p418) || PIE418[0]; let o = app597(h, P);
+    if (teach417()) { const b = prof597(P, rows597()); if (b) o += b; } return o; } catch (e) { return h; } })(view418);
+/* --- Ma classe : détail par apprenti, toutes les pièces --- */
+cl418 = (c0 => function (root) { c0.apply(this, arguments); try { if (!root || root.querySelector('.c597')) return; const t = root.querySelector('.c418') || root.querySelector('table.cltab'); if (!t) return;
+    const rows = rows597(), h = PIE418.map(P => prof597(P, rows)).filter(Boolean).join(''); if (!h) return;
+    const box = document.createElement('details'); box.className = 'c597 blk'; box.innerHTML = `<summary style="padding:10px 14px;cursor:pointer;font-weight:600">Appropriation du dossier : erreurs des apprentis, pièce par pièce</summary>${h}`;
+    (t.closest('.blk') || t).insertAdjacentElement('afterend', box); } catch (e) { } })(cl418);
+{ const st = document.createElement('style'); st.id = 'st597'; st.textContent = '.a597{margin:0 14px 16px}.a597>p{margin:0 0 8px}ol.c597{margin:8px 0 4px;padding-left:22px}ol.c597 li{margin-bottom:8px}ol.c597 li p{margin:0 0 2px;font-weight:600}ol.c597 li.ko p{color:var(--ko)}ol.c597 li.ok p{color:color-mix(in srgb,var(--ok) 74%,var(--ink))}ol.c597 span{display:block;font-size:.93em}.r597{color:var(--ko)}.b597{font-weight:600}.s597{color:var(--mute)}details.d597>summary{cursor:pointer;font-weight:600}.p597 td{vertical-align:top}'; document.head.appendChild(st); }
+CHG94.unshift([V597N, '13/12/2026', 'Pièces d\'alternance : note finale et correction de l\'appropriation du dossier', [
+  ['Appropriation du dossier : une fois le test réussi, l\'apprenti voit sa note finale et la correction (sa réponse, la bonne réponse, la partie de la fiche à relire). Avant la réussite, rien ne change : la partie à relire, sans la réponse.', 'Pièces d\'alternance › une pièce › Étape obligatoire : appropriation du dossier (réussir le test, puis « Voir la correction »).', ['parcours']],
+  ['Formateur : sur la page de la pièce et dans Ma classe, les tentatives de chaque apprenti, ses questions ratées avec la réponse choisie et la bonne, et la réussite par question pour la classe. Les réponses sont gardées à partir de cette version (les tentatives d\'avant n\'ont que leur note).', 'Ma classe › « Appropriation du dossier : erreurs des apprentis, pièce par pièce » ; page d\'une pièce en mode formateur, en bas.', ['classe']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 597', ok: !!ok, lib, det: det || '' });
+  try {
+    const P = PIE418.find(p => p.app && p.app.length), n = P.app.length, good = P.app.map(x => x.r), bad = good.map((r, i) => i < 2 ? (r + 1) % P.app[i].o.length : r);
+    /* l'enveloppe de saveSuivi ajoute les réponses (sans rien enregistrer ici : appel de la fonction de remplissage seule) */
+    const q0 = S.q418; S.q418 = { pie: P.id, a: Object.assign({}, bad) }; const rec = { type: 'quiz', module: 'app418_' + P.id, score: n - 2, max: n };
+    try { const m = /^app418_(\w+)$/.exec(rec.module), PP = pie418(m[1]); rec.rep = PP.app.map((_, i) => S.q418.a[i] == null ? -1 : +S.q418.a[i]); } finally { S.q418 = q0; }
+    add(/rec\.rep = P\.app\.map/.test(String(saveSuivi)) && rec.rep.join() === bad.join(), 'Appropriation : chaque tentative garde les réponses de l\'apprenti (rep)', rec.rep.join(' '));
+    const c = corr597(P, bad, false), d = document.createElement('div'); d.innerHTML = c;
+    add(d.querySelectorAll('li.ko').length === 2 && d.querySelectorAll('li.ok').length === n - 2 && d.querySelectorAll('.b597').length === n && /Votre réponse/.test(c), 'Appropriation : correction de l\'apprenti (2 erreurs : sa réponse et la bonne réponse, toutes les bonnes réponses)', '');
+    const h = '<p class="fb ok" style="margin:12px 14px"><b>Appropriation du dossier réussie.</b> x</p>', s0 = S.suivi, nm = S.nom; S.suivi = { t1: Object.assign({ id: 't1', date: '2026-12-13T10:00:00Z', nom: 'Test597' }, rec) }; S.nom = 'Test597';
+    let o = ''; try { o = app597(h, P); } finally { S.suivi = s0; S.nom = nm; }
+    add(/Note finale : 8 \/ 10|Note finale : \d+ \/ \d+/.test(o) && /Voir la correction/.test(o) && /Bonne réponse/.test(o), 'Appropriation réussie : l\'apprenti voit sa note finale et la correction', o.replace(/<[^>]+>/g, ' ').slice(0, 90));
+    add(!/Voir la correction/.test(app597('<ol class="q418"></ol>', P)), 'Appropriation pas encore réussie : pas de correction (la partie à relire seulement, V419)', '');
+    const pr = prof597(P, [{ nomc: 'Apprenti test', recs: [Object.assign({ date: '2026-12-13T10:00:00Z' }, rec)] }]);
+    add(/Apprenti test/.test(pr) && /Q1, Q2/.test(pr) && /Réponse choisie/.test(pr) && /Réussite par question/.test(pr), 'Formateur : tentatives, questions ratées, réponse choisie et bonne réponse, réussite par question', '');
+    add(/c597/.test(String(cl418)) && /prof597/.test(String(view418)), 'Formateur : détail dans Ma classe et sur la page de la pièce', '');
+  } catch (e) { add(false, 'Contrôles V597', String(e && e.stack || e)); }
+  return R;
+});
+window.V597 = { corr597, app597, prof597, tries597 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
