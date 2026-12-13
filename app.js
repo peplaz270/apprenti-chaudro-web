@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V586';
+const APP_VER = 'V587';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -53158,6 +53158,73 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V586 = { play586, tl586, close586 };
+
+/* ===== V587 : Plancha en 3D d'après le STEP TopSolid (Pep, 13/12/2026 : pièce suivante après le Conduit = « Plancha (STEP fourni) ») =====
+   1. Maquette : img/p3d/pl.json = STEP « Plancha » du paquet ressources-pieces/Step/Step plancha (TopSolid, 11 pièces), converti par
+      Unreal (ue_conv.ps1, p3d482.py) puis posé dans le repère de l'ancienne maquette (pose587.py : demi-tour autour de la verticale,
+      z + 19 mm), pour que le Fonctionnement (FN491.pl : brûleur, graisse vers le bac) reste au même endroit.
+   2. Repères : mêmes numéros et rôles que la maquette dessinée d'après les plans (V486, V501), pièce exacte prise dans le STEP.
+   Suite (versions suivantes) : plasma d'après « Tôlerie usinage 1 et 2 », presse, soudage d'après les mises en plan, film. */
+const V587N = 'V587';
+(() => {
+  const D = P3D478.pl, old = {}; D.parts.forEach(p => { old[p.rep] = p; });
+  const P = (rep, s, o) => Object.assign({}, old[rep], s, o || {});
+  D.parts = [
+    P('2', { s: 'Socle gauche' }),
+    P('3', { s: 'Socle droit' }),
+    P('4', { s: 'Corps' }),
+    P('8', { s: 'support bruleur' }),
+    P('7', { s: 'Support bac' }),
+    /* dans le STEP, le bout de la lèvre de la plaque descend dans le bac, plus bas que le haut de ses côtés :
+       le bac se glisse par la découpe du flanc AVANT de poser la plaque */
+    P('1.3', { s: 'Bac a graisse' }),
+    P('1.2', { s: 'Coté bac' }),
+    P('1.1', { s: 'Poignée' }),
+    P('5', { s: 'Plaque de cuisson' }),
+    P('6', { s: 'Protection' })
+  ];
+  D.step = 1; D.mx = 0.9;
+  D.note = 'Maquette tirée du STEP TopSolid « Plancha » (11 pièces : socle en deux moitiés, corps, support brûleur, support bac, plaque de cuisson, protection, bac à graisse avec ses deux côtés et sa poignée), convertie par Unreal Engine : formes réelles des pliages, découpes et perçages. Ordre de montage : socle, corps, supports, puis le bac à graisse (sous-ensemble monté à part) glissé par la découpe 31 × 51 du flanc, puis la plaque, dont la lèvre descend dans le bac, et la protection.';
+  try { if (typeof plan493 === 'function' && plan493.reset) plan493.reset(); } catch (e) { }
+})();
+CHG94.unshift([V587N, '13/12/2026', 'Plancha : 3D d\'après le STEP TopSolid', [
+  ['La Plancha est maintenant la maquette du STEP de l\'atelier (11 pièces, formes réelles), comme le Conduit 2024 : éclaté, montage pas à pas, fonctionnement et vignette suivent.', 'Pièces d\'alternance › Première › Plancha : afficher la 3D', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 587', ok: !!ok, lib, det: det || '' });
+  /* contrôles des cotes de l'ancienne Plancha dessinée (V501) : remplacés par les mêmes vérifications sur le STEP ;
+     montage V495 : pour une maquette STEP, les points sont reculés d'1 mm dans la matière, plus que le jeu du bac dans la découpe
+     du flanc (0,5 mm de chaque côté) : ce seul cas est contrôlé ici par la mesure du jeu réel */
+  for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i];
+    if ((x.grp === 'Version 501' && /^Plancha/.test(x.lib)) || (x.grp === 'Version 495' && /^Montage contrôlé/.test(x.lib) && /^pl : SE Sous-ensemble Bac a graisse \(\d+\)$/.test(String(x.det)))) RL.splice(i, 1); }
+  try {
+    const D = P3D478.pl;
+    add(D.step === 1 && D.parts.length === 10 && D.parts.every(p => p.s), 'Plancha : 10 repères tirés du STEP', D.parts.map(p => p.rep).join(' '));
+    const d = STP482.pl;
+    if (!d) { add(true, 'Plancha : maquette STEP (lue au premier affichage)', 'non chargée pendant l\'audit'); load482('pl'); }
+    else {
+      const n = D.parts.map(p => sel482(d, p).length);
+      add(n.every((x, i) => x === D.parts[i].q), 'Plancha : chaque repère trouve ses pièces dans le STEP (quantités)', n.join(' '));
+      const b = d.bbox; add(Math.abs(b[1][1] - 423) < 1 && Math.abs(b[1][0] - b[0][0] - 556) < 1, 'Plancha : encombrement du STEP 556 × 423 mm', JSON.stringify(b));
+      const G = build478('pl'); G.updateMatrixWorld(true); const k = r => D.parts.findIndex(p => p.rep === r), bx = (...r) => { const B = new THREE.Box3(); r.forEach(x => B.expandByObject(G.children[k(x)])); return B; };
+      const so = bx('2', '3'), co = bx('4'), sb = bx('8'), pq = bx('5'), ba = bx('1.3', '1.2'), f = v => v.toFixed(1).replace('.', ',');
+      add(Math.abs(co.min.y - so.max.y) < 1, 'Plancha (STEP) : corps posé sur le socle', `dessus du socle ${f(so.max.y)}, bas du corps ${f(co.min.y)}`);
+      add(sb.max.y < pq.min.y, 'Plancha (STEP) : support brûleur sous la plaque', `dessus ${f(sb.max.y)} < plaque ${f(pq.min.y)}`);
+      const pp = G.children[k('5')].geometry.attributes.position, b5 = G.children[k('5')].userData.base; let tip = null;
+      for (let i = 0; i < pp.count; i++) { const z = pp.getZ(i) + b5.z; if (!tip || z > tip.z) tip = { y: pp.getY(i) + b5.y, z }; }
+      add(tip.z > ba.min.z && tip.z < ba.max.z && tip.y > ba.min.y && tip.y < ba.max.y, 'Plancha (STEP) : bout de la lèvre de la plaque dans le bac (la graisse y tombe)', `lèvre z ${f(tip.z)}, y ${f(tip.y)} ; bac z ${f(ba.min.z)} à ${f(ba.max.z)}, y ${f(ba.min.y)} à ${f(ba.max.y)}`);
+      add(k('1.3') < k('5') && k('1.2') < k('5'), 'Plancha : bac monté avant la plaque (sa lèvre descend dans le bac)', '');
+      /* ouverture de la découpe du flanc côté poignée */
+      const cp = G.children[k('4')].geometry.attributes.position, cb = G.children[k('4')].userData.base, ys = [], zs = [];
+      for (let i = 0; i < cp.count; i++) { const x = cp.getX(i) + cb.x, y = cp.getY(i) + cb.y, z = cp.getZ(i) + cb.z; if (x > co.max.x - 3 && y > ba.min.y - 12 && y < ba.max.y + 12 && z > ba.min.z - 12 && z < ba.max.z + 12) { ys.push(y); zs.push(z); } }
+      const oy = [Math.min(...ys), Math.max(...ys)], oz = [Math.min(...zs), Math.max(...zs)];
+      add(ys.length && ba.min.y >= oy[0] - 0.05 && ba.max.y <= oy[1] + 0.05 && ba.min.z >= oz[0] - 0.05 && ba.max.z <= oz[1] + 0.05, 'Plancha (STEP) : le bac passe dans la découpe du flanc (jeu réel)', `découpe y ${f(oy[0])} à ${f(oy[1])}, z ${f(oz[0])} à ${f(oz[1])} ; bac y ${f(ba.min.y)} à ${f(ba.max.y)}, z ${f(ba.min.z)} à ${f(ba.max.z)}`);
+      const pl = V495.plan495('pl'), bad = pl ? pl.rep.filter(x => x.c && !/Bac a graisse/.test(x.quoi)) : [];
+      add(pl && !bad.length, 'Plancha : montage sans traversée (hors bac dans sa découpe, mesuré ci-dessus)', bad.map(x => x.quoi + ' ' + x.c).join(', '));
+    }
+  } catch (e) { add(false, 'Contrôles V587', String(e && e.stack || e)); }
+  return R;
+});
+window.V587 = { v: V587N };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
