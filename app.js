@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V593';
+const APP_VER = 'V594';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -53675,6 +53675,50 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V593 = { PR593, job593 };
+
+/* ===== V594 : Plancha sur la presse, support brûleur (Pep, 13/12/2026 : « on utilise le P1027. Premier pli à 90° ensuite on fait celui à 60
+   en tenant la partie pliée à 90° ») =====
+   Profil relevé sur le STEP (V591) : aile arrière 100, dessus 406,2, aile avant 115,5 inclinée à 60° (déviation 120°), longueur 450, flanc
+   de 611,9 (mise à plat du paquet). L'outil Séquence ne trouvait pas d'ordre (sa règle de prise refusait le pli 1) : méthode de l'atelier.
+   Lignes à plat : milieu de l'arc, Ri 2, fibre neutre K 0,25 (TopSolid), ramenées à 611,9 (écart de 0,6 mm sur le total).
+   Pli 1 (90°) : l'aile de 100 contre la butée ; pli 2 (60°) : l'aile de 115,5, encore plate, contre la butée, la partie pliée à 90° tenue devant.
+   Contrôle col568 : en fin de pli 2, l'aile s'appuie sur les flancs du poinçon (P1027 à 60° : le pli se forme sur lui) et frôle la mâchoire
+   de 0,8 mm au plus dans la maquette (aucun autre contact). */
+const V594N = 'V594';
+function job594() {
+  const e = 1.5, Ri = 2, K = 0.25, C = [100, 406.2, 115.5], A = [90, 120], FL = 611.9, W = 450;
+  const SB = A.map(a => (Ri + e) * Math.tan(a * Math.PI / 360)), arc = A.map(a => (Ri + K * e) * a * Math.PI / 180);
+  const s0 = C[0] - SB[0], s1 = C[1] - SB[0] - SB[1], s2 = C[2] - SB[1], L = s0 + arc[0] + s1 + arc[1] + s2, k = FL / L;
+  const p1 = (s0 + arc[0] / 2) * k, p2 = (s0 + arc[0] + s1 + arc[1] / 2) * k, xs = [0, p1, p2, FL], sg = seg570(W + 20), r = v => Math.round(v * 10) / 10;
+  return { TT: xs.map(x => [x, W]), BB: xs.map(x => [x, 0]), dv: A.slice(), e, order: [1, 2], X: [r(p1), r(FL - p2)], back: { 1: 'lo', 2: 'hi' }, pz: 'p1027', v: 12,
+    lt: sg.lt, lts: sg.lts, nom: 'Support brûleur', mot: 'Pliage', fait: 'plié', Lt: FL, plis: [r(p1), r(p2)], Ltheo: r(L),
+    fin: 'Deux plis : l\'aile arrière de 100 à 90°, puis l\'aile avant de 115,5 à 60° du dessus (406), pliée sur le poinçon P1027 à 60°.' };
+}
+try { window.FIG521 = window.FIG521 || {}; window.FIG521.plb = job594(); } catch (e) { }
+{ const g0 = GAM517.pl; GAM517.pl = function () {
+    const L = g0.apply(this, arguments), i = L.findIndex(s => s.k === 'prb'), J = window.FIG521.plb; if (i < 0 || !J) return L;
+    const f = fr591, s = { k: 'prb', ab: 'Presse : support brûleur', task: 'sup', mac: 'Presse plieuse Jean Perrot 60 t', tit: 'Support brûleur : 90° puis 60°', src: 'machines/presse/machine.html#fig521&k=plb',
+      txt: `Flanc de ${f(J.Lt)} × 450 (mise à plat du paquet), poinçon P1027 (à 60°), vé de 12 : méthode de l'atelier (formateur). Pli 1 (90°) : l'aile de 100 contre la butée, X = ${f(J.X[0])} mm. `
+        + `Pli 2 (60° entre le dessus et l'aile avant) : l'aile de 115,5, encore plate, contre la butée, X = ${f(J.X[1])} mm ; on tient devant la partie déjà pliée à 90°. `
+        + 'En fin de pli, l\'aile s\'appuie sur les flancs du poinçon, qui fait lui-même 60°.' };
+    const q = { k: 'prq', ab: 'Presse : côtés et poignée', task: 'sup', mac: 'Presse plieuse Jean Perrot 60 t', tit: 'Côtés de bac et poignée', prep: 1, txt: 'Petites pièces (côtés de bac 28,5 × 47, poignée 32 × 30) : en préparation.' };
+    return L.slice(0, i).concat([s, q], L.slice(i + 1));
+  }; }
+CHG94.unshift([V594N, '13/12/2026', 'Plancha sur la presse : support brûleur', [
+  ['Le support brûleur de la Plancha se plie sur la presse 3D comme à l\'atelier : P1027, pli à 90° (aile de 100 contre la butée), puis pli à 60° en tenant la partie pliée à 90°.', 'Pièces d\'alternance › Première › Plancha › La fabrication pas à pas : onglet « Presse : support brûleur ».', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 594', ok: !!ok, lib, det: det || '' });
+  /* contrôle V591 « support brûleur gardé en préparation » : la méthode de l'atelier est donnée, l'étape est jouée */
+  for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (x.grp === 'Version 591' && /support brûleur gardé en préparation/.test(x.lib)) RL.splice(i, 1); }
+  try {
+    const J = window.FIG521.plb, L = GAM517.pl(), s = L.find(x => x.k === 'prb'), T = tasks418(pie418('pl')).map(t => t.id);
+    add(J && J.pz === 'p1027' && J.order.join() === '1,2' && J.back[1] === 'lo' && J.back[2] === 'hi' && J.dv.join() === '90,120', 'Support brûleur : P1027, pli 90° puis 60°, la partie pliée à 90° tenue devant (méthode de l\'atelier)', J ? J.X.join(' / ') : '');
+    add(J && Math.abs(J.Ltheo - 611.9) < 1 && J.X[0] < J.Lt - J.plis[0] && J.X[1] < J.plis[1], 'Support brûleur : flanc de 611,9 (calcul à 0,6 mm près) ; ailes courtes contre la butée', J ? `${J.Ltheo} ; X ${J.X.join(' / ')}` : '');
+    add(s && !s.prep && /fig521&k=plb$/.test(s.src) && T.includes(s.task) && L.some(x => x.k === 'prq' && x.prep), 'Gamme : support brûleur joué sur la presse ; côtés et poignée en préparation', L.map(x => x.k).join(' '));
+  } catch (e) { add(false, 'Contrôles V594', String(e && e.stack || e)); }
+  return R;
+});
+window.V594 = { job594 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
