@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V594';
+const APP_VER = 'V595';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -53719,6 +53719,103 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V594 = { job594 };
+
+/* ===== V595 : Plancha sur la presse, une pièce = un onglet, règles de l'atelier (Pep, 13/12/2026) =====
+   Réponses de Pep (Google Doc « Principes des machines pour les vidéos de fabrication ») : un onglet par pièce ; 9 pièces pliées
+   (2 demi-socles, corps, protection, plaque, support brûleur, support de bac, bac à graisse, poignée ; les côtés de bac ne sont pas pliés) ;
+   pli à −90° = pièce sortie, retournée devant la machine, remise contre la butée ; ordre du bord vers le milieu ; 2e pli d'un U à base plus
+   longue que les ailes : l'aile courte tenue devant (accepté) ; plaque : côtés courts puis longs ; P1027 par défaut ; silhouette en EPI ;
+   textes courts (butée et angle, côté contre la butée, contrôle final, sécurité).
+   Page de la presse (scripts/edit595_presse.py) : J.chain (opérations d'une pièce enchaînées dans le même onglet), J.hum (opérateur en EPI),
+   J.cue / J.ctl / J.sec (textes courts). Poinçon : P1027, sauf le corps au P1084 (au P1027, le rebord déjà formé touche le poinçon au
+   dernier pli : 0,35 mm au contrôle col568). Plaque de 3 mm au vé de 22 : au vé de 25 (8 × e), l'outil Séquence refuse le rebord de 18 (trop court pour la butée). Demi-socles : plis non parallèles et pieds pliés en travers : en préparation. */
+const V595N = 'V595';
+const HUM595 = [-0.95, 0.6], SEC595 = 'Mains hors de la zone du poinçon · pédale au pied';
+const PR595 = {
+  pc1: { nom: 'Corps : rebords', C: [175, 25, 20, 15], A: [90, 90, 90], S: [1, 1, -1], W: 1263, flat: 226, e: 1.5, v: 12, pz: 'p1027', pzp: 'p1084', tz: 0.6, rule: 1 },
+  pc2: { nom: 'Corps : U', C: [408, 453, 408], A: [90, 90], S: [1, 1], W: 175, flat: 1263, e: 1.5, v: 12, pz: 'p1027', pzp: 'p1084', tz: 0.6, rule: 0 },
+  pp1: { nom: 'Protection : rebord', C: [80, 31.5, 15], A: [90, 90], S: [1, -1], W: 1141.2, flat: 120.5, e: 1.5, v: 12, pz: 'p1027', tz: 0.6, rule: 1 },
+  pp2: { nom: 'Protection : U', C: [347, 453, 347], A: [90, 90], S: [1, 1], W: 80, flat: 1141.2, e: 1.5, v: 12, pz: 'p1027', tz: 0.6, rule: 0 },
+  pq1: { nom: 'Plaque : côtés courts', C: [18, 401, 18], A: [90, 90], S: [1, 1], W: 329, flat: 425, e: 3, v: 22, pz: 'p1027', tz: 0.6, rule: 1 },
+  pq2: { nom: 'Plaque : côtés longs', C: [18, 328.7, 20], A: [90, 60], S: [1, -1], W: 401, flat: 358.2, e: 3, v: 22, pz: 'p1027', tz: 0.6, rule: 1 },
+  pk: { nom: 'Support de bac', C: [20, 73, 58.5, 25, 15], A: [90, 90, 90, 45], S: [1, 1, 1, 1], W: 450, flat: 181.6, e: 1.5, v: 12, pz: 'p1027', rule: 1 },
+  pg: { nom: 'Bac à graisse', C: [30, 50, 30], A: [90, 90], S: [1, 1], W: 450, flat: 104, e: 1.5, v: 12, pz: 'p1027', rule: 0 },
+  pn: { nom: 'Poignée', C: [13.5, 21.5], A: [90], S: [1], W: 30, flat: 32, e: 1.5, v: 12, pz: 'p1027', rule: 1 }
+};
+const CTL595 = {
+  pc: 'Contrôle : rebord 25 · 20 · 15 au réglet ; U 408 · 453 · 408 au mètre ; équerrage des angles.',
+  pp: 'Contrôle : rebord 31,5 · 15 ; U 347 · 453 · 347 ; arrière de 80.',
+  pq: 'Contrôle : rebords de 18, lèvre de 20 à 120° (rapporteur) ; plaque 401 × 329.',
+  pb: 'Contrôle : 100 · 406 · 115,5 ; angle de 60° au rapporteur.',
+  pk: 'Contrôle : profil 20 · 73 · 58,5 · 25 · 15 ; retour à 135°.',
+  pg: 'Contrôle : U 30 · 50 · 30 au réglet ; équerrage.',
+  pn: 'Contrôle : 13,5 × 21,5 à 90°.'
+};
+function sq595(P) {
+  const s0 = CV.st, s = {}; Object.keys(s0).forEach(k => { if (!/^sq/.test(k)) s[k] = s0[k]; });
+  Object.assign(s, { sqn: P.A.length, sqe: P.e, sqr: riOf549(P.e, P.v), sqL: P.W, sqpn: P.pz, sqv: P.v });
+  P.C.forEach((c, i) => s['sqc' + i] = c); P.A.forEach((a, i) => { s['sqa' + (i + 1)] = a; s['sqs' + (i + 1)] = P.S[i]; }); CV.st = s;
+  try { const c = seqCfg(), p = seqPlan(c, seqKey(c)); return { c, p }; } finally { CV.st = s0; }
+}
+const fr595 = v => String(Math.round(v * 10) / 10).replace('.', ',');
+function job595(k, ctl) {
+  const P = PR595[k], r = sq595(P), c = r.c, p = r.p; if (!p || !p.ok) return null;
+  const { pos, L } = lines591(c), W = P.W, xs = [0].concat(pos, [L]), back = {}, sg = seg570(Math.ceil(W) + 20), done = new Set(), seq = p.seq.map(q => Object.assign({}, q));
+  let face = P.S[seq[0].j - 1]; const cue = [];
+  seq.forEach(q => { const x = pos[q.j - 1], lo = x, hi = L - x, flatLo = ![...done].some(j => j < q.j), flatHi = ![...done].some(j => j > q.j);
+    if (!P.rule) {} else if (q.o < 0 && lo > hi && flatHi) { q.o = 1; q.X = hi; } else if (q.o > 0 && hi > lo && flatLo) { q.o = -1; q.X = lo; }
+    back[q.j] = q.o < 0 ? 'lo' : 'hi'; done.add(q.j);
+    const ret = P.S[q.j - 1] !== face; face = P.S[q.j - 1]; const held = q.o < 0 ? L - x : x;
+    cue.push(`${ret ? 'Retourner la pièce · ' : ''}${fr595(q.X)} contre la butée · on tient ${fr595(held)}`); });
+  return { TT: xs.map(x => [x, W]), BB: xs.map(x => [x, 0]), dv: P.A.map((a, i) => a * P.S[i]), e: P.e, order: seq.map(q => q.j), X: seq.map(q => Math.round(q.X * 10) / 10), back,
+    pz: P.pzp || P.pz, tz: P.tz, v: P.v, lt: sg.lt, lts: sg.lts, nom: P.nom, mot: 'Pliage', fait: 'plié', Lt: Math.round(L * 10) / 10, plis: pos.map(x => Math.round(x * 10) / 10),
+    seq: seq.map(q => ({ j: q.j, o: q.o, X: q.X })), cue, ctl, sec: SEC595, hum: HUM595, fin: ctl };
+}
+try { window.FIG521 = window.FIG521 || {}; const F = window.FIG521;
+  [['pc', ['pc1', 'pc2']], ['pp', ['pp1', 'pp2']], ['pq', ['pq1', 'pq2']], ['pk', ['pk']], ['pg', ['pg']], ['pn', ['pn']]].forEach(([k, L]) => {
+    L.forEach(o => { const J = job595(o, CTL595[k]); if (J) F['j595' + o] = J; });
+    if (L.length > 1) F['p595' + k] = { chain: L.map(o => 'j595' + o) }; else F['p595' + k] = F['j595' + L[0]]; });
+  if (F.plb) F.p595pb = Object.assign({}, F.plb, { cue: ['100 contre la butée · on tient 513', '112 contre la butée · on tient la partie pliée'], ctl: CTL595.pb, sec: SEC595, hum: HUM595, fin: CTL595.pb });
+} catch (e) { }
+const SRC595 = k => 'machines/presse/machine.html#fig521&k=p595' + k;
+{ const g0 = GAM517.pl; GAM517.pl = function () {
+    const L0 = g0.apply(this, arguments), i = L0.findIndex(s => /^pr/.test(s.k)), L = L0.filter(s => !/^pr/.test(s.k)), M = 'Presse plieuse Jean Perrot 60 t', F = window.FIG521;
+    const x = (k, j) => (F['j595' + j] || {}).X ? F['j595' + j].X.map(fr595).join(' · ') : '';
+    const pr = [
+      { k: 'prs1', ab: 'Presse : demi-socle gauche', task: 'soc', mac: M, tit: 'Demi-socle gauche', prep: 1, txt: 'Plis non parallèles (flanc évasé, face avant inclinée) et pieds pliés en travers : en préparation.' },
+      { k: 'prs2', ab: 'Presse : demi-socle droit', task: 'soc', mac: M, tit: 'Demi-socle droit (miroir du gauche)', prep: 1, txt: 'Même pliage que le demi-socle gauche, en miroir : en préparation.' },
+      { k: 'prc', ab: 'Presse : corps', task: 'cor', mac: M, tit: 'Corps : rebords, puis U', src: SRC595('pc'), txt: `P1084 (col de cygne), vé de 12. Rebords 25 · 20 · 15 du bord vers le milieu (butées ${x('pc', 'pc1')}), le dernier pièce retournée ; puis U 408 · 453 · 408 (butées ${x('pc', 'pc2')}) : au 2e pli, l'aile déjà pliée contre la butée.` },
+      { k: 'prr', ab: 'Presse : protection', task: 'pro', mac: M, tit: 'Protection : rebord, puis U', src: SRC595('pp'), txt: `P1027, vé de 12. Rebord 31,5 · 15 (butées ${x('pp', 'pp1')}), le retour pièce retournée ; puis U 347 · 453 · 347 (butées ${x('pp', 'pp2')}). Le R 1 250 est déjà découpé au plasma.` },
+      { k: 'prp', ab: 'Presse : plaque', task: 'pla', mac: M, tit: 'Plaque de cuisson 3 mm : côtés courts, puis longs', src: SRC595('pq'), txt: `P1027, vé de 22 (bloc 2034 : au vé de 25, le rebord de 18 est trop court pour la butée). Côtés courts : rebords de 18 (butées ${x('pq', 'pq1')}) ; côtés longs : rebord arrière de 18 puis lèvre avant de 20 à 120°, pièce retournée (butées ${x('pq', 'pq2')}).` },
+      { k: 'prb', ab: 'Presse : support brûleur', task: 'sup', mac: M, tit: 'Support brûleur : 90°, puis 60°', src: SRC595('pb'), txt: `P1027, vé de 12. Pli à 90°, l'aile de 100 contre la butée ; pli à 60°, l'aile de 115,5 contre la butée, la partie pliée à 90° tenue devant (butées ${F.plb ? F.plb.X.map(fr595).join(' · ') : ''}).` },
+      { k: 'prk', ab: 'Presse : support de bac', task: 'sup', mac: M, tit: 'Support de bac : 4 plis', src: SRC595('pk'), txt: `P1027, vé de 12. Du bord vers le milieu : talon de 20, retour à 135°, dessus, puis face (butées ${x('pk', 'pk')}).` },
+      { k: 'prg', ab: 'Presse : bac à graisse', task: 'sup', mac: M, tit: 'Bac à graisse : U 30 · 50 · 30', src: SRC595('pg'), txt: `P1027, vé de 12 (butées ${x('pg', 'pg')}) : au 2e pli, l'aile déjà pliée contre la butée.` },
+      { k: 'prn', ab: 'Presse : poignée', task: 'sup', mac: M, tit: 'Poignée : un pli à 90°', src: SRC595('pn'), txt: `P1027, vé de 12, outil court au milieu de la presse (butée ${x('pn', 'pn')}).` }
+    ];
+    return L.slice(0, i < 0 ? L.length : i).concat(pr, L.slice(i < 0 ? L.length : i));
+  }; }
+CHG94.unshift([V595N, '13/12/2026', 'Plancha sur la presse : une pièce par onglet, règles de l\'atelier', [
+  ['Presse de la Plancha refaite avec vos règles : 9 onglets, un par pièce pliée (les opérations d\'une pièce s\'enchaînent dans le même onglet), pièce retournée pour les plis à −90°, du bord vers le milieu, P1027 par défaut, plaque de cuisson et poignée ajoutées, opérateur en EPI, textes courts. Les côtés de bac ne sont plus dans la presse (ils ne sont pas pliés).', 'Pièces d\'alternance › Première › Plancha › La fabrication pas à pas : onglets « Presse : … ».', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 595', ok: !!ok, lib, det: det || '' });
+  /* contrôles de la gamme des V591, V593, V594 (anciens onglets) : remplacés par ceux de la V595 (un onglet par pièce) */
+  for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i];
+    if ((x.grp === 'Version 591' && /^Gamme/.test(x.lib)) || (x.grp === 'Version 593' && (/^Gamme/.test(x.lib) || /R 1 250 est une découpe/.test(x.lib))) || (x.grp === 'Version 594' && /^Gamme/.test(x.lib))) RL.splice(i, 1); }
+  try {
+    const F = window.FIG521, L = GAM517.pl(), pr = L.filter(s => /^pr/.test(s.k)), T = tasks418(pie418('pl')).map(t => t.id);
+    add(pr.length === 9 && !pr.some(s => /côtés? de bac/i.test(s.tit)) && pr.every(s => T.includes(s.task)), 'Plancha : 9 onglets de presse, un par pièce pliée, sans les côtés de bac', pr.map(s => s.k).join(' '));
+    add(pr.filter(s => !s.prep).every(s => { const J = F[s.src.split('k=')[1]]; return J && (J.chain ? J.chain.every(c => F[c] && F[c].cue && F[c].hum) : J.cue && J.hum); }), 'Presse : chaque onglet joué a la silhouette en EPI et ses textes courts', '');
+    add(F.p595pc.chain.length === 2 && F.p595pp.chain.length === 2 && F.p595pq.chain.length === 2, 'Presse : corps, protection et plaque : leurs deux opérations enchaînées dans un seul onglet', '');
+    Object.keys(PR595).forEach(k => { const J = F['j595' + k], P = PR595[k];
+      add(J && Math.abs(J.Lt - P.flat) <= 1 && J.X.every(x => x > 0 && x <= 500) && J.dv.every((d, i) => d === P.A[i] * P.S[i]), `Presse : ${P.nom} : à plat ${fr595(P.flat)} (outil Séquence), butées 0 à 500`, J ? `${fr595(J.Lt)} ; X ${J.X.join(' / ')}` : 'pas de travail');
+      add(J && J.order[0] && (P.A.length < 2 || [1, P.A.length].includes(J.order[0])), `Presse : ${P.nom} : premier pli au bord`, J ? J.order.join('-') : '');
+      add(J && J.cue.every((c, i) => /Retourner/.test(c) === (P.S[J.order[i] - 1] !== (i ? P.S[J.order[i - 1] - 1] : P.S[J.order[0] - 1]))), `Presse : ${P.nom} : « Retourner la pièce » à chaque changement de sens du pli`, ''); });
+    add(Object.keys(PR595).every(k => (PR595[k].pzp || PR595[k].pz) === (/^pc/.test(k) ? 'p1084' : 'p1027')), 'Presse : P1027 par défaut, P1084 seulement pour le corps (contact au P1027)', '');
+    add(pr.filter(s => !s.prep).every(s => s.txt.length < 260), 'Gamme : textes courts dans les onglets de presse', Math.max(...pr.map(s => s.txt.length)) + ' caractères au plus');
+  } catch (e) { add(false, 'Contrôles V595', String(e && e.stack || e)); }
+  return R;
+});
+window.V595 = { PR595, job595 };
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);

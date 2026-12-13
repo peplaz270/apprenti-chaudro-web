@@ -706,6 +706,9 @@ if(/fig521/.test(location.hash)) (function(){
   try { J = window.parent && window.parent !== window && window.parent.FIG521 ? window.parent.FIG521[key] : null; } catch(e){}
   if(!J) try { J = JSON.parse(localStorage.getItem('ac_fig521_' + key) || 'null'); } catch(e){}
   if(!J) return;
+  /* V595 : J.chain = opérations d'une même pièce, jouées l'une après l'autre (page rechargée sur la suivante) */
+  const CH595 = J.chain && J.chain.length ? J.chain : null, CI595 = CH595 ? (+((location.hash.match(/[&#]i=(\d+)/) || [])[1] || 0)) % CH595.length : 0;
+  if(CH595){ let Jc = null; try { Jc = window.parent.FIG521[CH595[CI595]]; } catch(e){} if(!Jc) return; J = Object.assign({}, Jc, {nom: (Jc.nom || '') + ' (' + (CI595 + 1) + '/' + CH595.length + ')'}); }
   document.documentElement.classList.add('fig521');
   const st = document.createElement('style'); st.textContent = `
 html.fig521,html.fig521 body{margin:0;height:100%;overflow:hidden}
@@ -722,7 +725,15 @@ html.fig521 #stage canvas{width:100%!important;height:100%!important;display:blo
   const f1 = v => (Math.round(v*10)/10).toLocaleString('fr-FR');
   window.LT521 = J.lt ? J.lt/1000 : null; window.LT521S = J.lts || null; window.LX521 = (J.dx || 0)/1000;   /* V570 : poinçon et matrice de la longueur utile (segments), au milieu de la presse */
   try { outil(J.pz || 'p1027', J.v || 16); } catch(e){}
-  try { BUT[S.k].X = 500; setBut(); } catch(e){}   /* butée reculée : les lignes sont tracées, on ne pousse pas contre les doigts */
+  try { BUT[S.k].X = 500; setBut(); } catch(e){}
+  if(J.hum) fetch('../../img/r/humain.json').then(r => r.ok ? r.json() : null).then(j => { if(!j) return;   /* V595 : opérateur en EPI */
+    const t = atob(j.b64), u = new Uint8Array(t.length); for(let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); const buf = u.buffer, dv = new DataView(buf), nm = dv.getUint32(0, true), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, nm)));
+    let off = 4 + nm; const P = meta.parts.map(p => { const a = new Uint16Array(buf.slice(off, off + p.v*6)); off += p.v*6; return a; }), I = meta.parts.map(p => { const len = p.t*3, a = new Uint16Array(buf.slice(off, off + len*2)); off += (len + len % 2)*2; return a; });
+    const C = {casquette:0x1d3a5f, lunettes:0xbfe3f5, tete:0xe0b08c, torse:0x1f4e8c, bras:0x1f4e8c, main:0xc9a24d, jambe:0x1b4279, chaussure:0x1e1e21}, mn = meta.mn, mx = meta.mx, sc = mx.map((v, i) => (v - mn[i])/65535/1000), g = new THREE.Group();
+    meta.parts.forEach((p, k) => { const q = P[k], pos = new Float32Array(p.v*3); for(let i = 0; i < p.v; i++){ pos[3*i] = mn[1]/1000 + q[3*i + 1]*sc[1]; pos[3*i + 1] = q[3*i + 2]*sc[2]; pos[3*i + 2] = mn[0]/1000 + q[3*i]*sc[0]; }
+      const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.BufferAttribute(pos, 3)); ge.setIndex(new THREE.BufferAttribute(I[k], 1)); ge.computeVertexNormals();
+      const m = new THREE.Mesh(ge, new THREE.MeshStandardMaterial({color: C[p.k] || 0x888888, metalness: 0, roughness: p.k === 'lunettes' ? .2 : .85, transparent: p.k === 'lunettes', opacity: p.k === 'lunettes' ? .55 : 1})); m.userData.hum595 = 1; g.add(m); });
+    g.position.set(J.hum[0], 0, J.hum[1]); g.rotation.y = Math.PI; g.userData.hum595 = 1; scene.add(g); window.__hum595 = g; }).catch(() => {});   /* butée reculée : les lignes sont tracées, on ne pousse pas contre les doigts */
   const e = (J.e || 2)/1000, n = J.dv.length, mm = q => new THREE.Vector3(q[0]/1000, q[1]/1000, 0);
   const TT = J.TT.map(mm), BB = J.BB.map(mm), DV = J.dv.map(d => d*Math.PI/180);
   const XE521 = window.LT521 ? window.LT521/2 : (() => { try { const v = (S.P.tW - 0.16)/0.44/2; return v > 0.3 ? v : 1.05; } catch(err){ return 1.05; } })();   /* demi-longueur du poinçon (V525) */
@@ -785,6 +796,7 @@ html.fig521 #stage canvas{width:100%!important;height:100%!important;display:blo
   addEventListener('message', ev => { const d = ev.data; if(d && d.t === 'vis516') off = !d.on; });
   function step(now){
     requestAnimationFrame(step); if(off) return;
+    if(CH595 && (now - t0)/1000 >= TOT + 1.5 && !window.__hold595){ const h = location.hash.replace(/&i=\d+/, '') + '&i=' + ((CI595 + 1) % CH595.length); location.replace(location.pathname + location.search + h); location.reload(); return; }   /* V595 */
     frame(((now - t0)/1000) % TOT);
   }
   function frame(t){
@@ -819,13 +831,14 @@ html.fig521 #stage canvas{width:100%!important;height:100%!important;display:blo
     if(ph === 'fin'){ roB.textContent = `${J.nom || 'Pièce'} ${J.fait || 'croquée'} : ${n} plis`; roS.textContent = J.fin || 'Les déviations s\'additionnent : la demi-trémie prend sa forme, on la contrôle au gabarit.'; }
     else { const hf = J.half && S2.s === J.half;   /* V527 : demi-tour à plat avant la deuxième moitié */
       roB.textContent = `Pli ${i} / ${order.length} · ligne ${k} · ${f1(J.dv[k - 1])}°${xb ? ` · butée X = ${f1(xb)} mm` : ''}`; roS.textContent = ph === 'tr' && hf ? `Lignes 1 à ${J.half} faites. Demi-tour à plat de la tôle (même face dessus) : on attaque l'autre moitié par son bord extérieur, ligne ${k}${pair ? ` (même réglage que la ligne ${pair})` : ''}.` : ph === 'tr' ? (xb ? (S2.s === 0 ? `Tôle posée sur la matrice, poussée contre les doigts de butée (X = ${f1(xb)} mm) : la ligne 1 est sous le poinçon.` : `On retourne la pièce et on la repousse contre la butée, réglée à ${f1(xb)} mm : la ligne ${k} vient sous le poinçon.`) : S2.s === 0 ? 'Tôle posée sur la matrice, la ligne 1 sous le poinçon.' : `On sort la tôle et on la tourne : la ligne ${k} vient sous le poinçon${pair ? ` (même réglage que la ligne ${pair})` : ''}.`) : ph === 'de' ? 'Descente du coulisseau jusqu\'à la tôle.' : ph === 'pl' ? `${J.mot || 'Croquage'} : le poinçon enfonce la tôle dans le vé de ${f1(V*1000)} mm, ${f1(J.dv[k - 1])}° de déviation.` : 'Remontée du coulisseau.'; }
+    if(J.cue){ roS.textContent = ph === 'fin' ? (J.ctl || roS.textContent) : ph === 'tr' ? (J.cue[S2.s] || '') : ph === 'mo' ? 'Remontée du coulisseau' : (J.sec || 'Mains hors de la zone du poinçon'); }   /* V595 */
     /* V572 : la butée recule dès que la tôle est tenue (descente, pliage, remontée), puis revient à sa cote */
     if(J.X && J.rc !== 0 && S2.s < order.length){ const x0 = J.X[Math.min(S2.s, J.X.length - 1)], rc = J.rc || Math.max(20, x0), u = S2.u,
       g = ph === 'de' ? ease(Math.min(1, (u - D.tr)/D.de)) : ph === 'pl' ? 1 : ph === 'mo' ? 1 - ease(Math.min(1, (u - D.tr - D.de - D.pl)/D.mo)) : 0, xt = Math.round((x0 + rc*g)*10)/10;
       if(xt !== lastX572){ lastX572 = xt; try { BUT[S.k].X = xt; setBut(); } catch(e){} } }
     return {s:S2.s, k, ph, tip};
   }
-  setTimeout(() => { anim = null; const cx = J.bout ? XE521 - 0.04 : 0; camera.position.set(cx + 0.30, DIE_TOP + 0.62, 0.52); controls.target.set(cx, DIE_TOP, -0.02); controls.update(); requestAnimationFrame(step); }, 600);
+  setTimeout(() => { anim = null; const cx = J.bout ? XE521 - 0.04 : 0; if(J.hum){ camera.position.set(1.0, DIE_TOP + 0.85, 2.9); controls.target.set(-0.25, DIE_TOP - 0.1, 0.2); } else { camera.position.set(cx + 0.30, DIE_TOP + 0.62, 0.52); controls.target.set(cx, DIE_TOP, -0.02); } controls.update(); requestAnimationFrame(step); }, 600);   /* V595 : vue large avec l'opérateur */
   window.__fig521 = {J, shape, poseFor, state, order, LS, FAC, TOT, at:t => { off = true; return frame(t); }, play:() => { off = false; }};
 })();
 
