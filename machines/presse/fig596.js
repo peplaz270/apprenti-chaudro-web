@@ -30,18 +30,23 @@ html.fig596 #stage canvas{width:100%!important;height:100%!important;display:blo
   const N = J.steps.length, DEV = J.steps.map(s => s.dev*Math.PI/180);
 
   /* ---------- tôle ---------- */
-  const mat = new T3.MeshStandardMaterial({color:0xc9d3da, metalness:0.45, roughness:0.38}); mat.color.convertSRGBToLinear();   /* acier clair : se lit sur la matrice */
+  const mat = new T3.MeshStandardMaterial({color:0xc9d3da, metalness:0.45, roughness:0.38, flatShading:true});   /* facettes : la bande du pli a le même éclairage que les volets, pas de liseré à plat (V598) */ mat.color.convertSRGBToLinear();   /* acier clair : se lit sur la matrice */
   const lineM = new T3.LineBasicMaterial({color:0x1c2a33});
   const SH = []; const PAN = D.volets.map(v => {
     const sh = new T3.Shape(); v.loops[0].forEach((q, i) => i ? sh.lineTo(q[0], q[1]) : sh.moveTo(q[0], q[1]));
     v.loops.slice(1).forEach(L => { const h = new T3.Path(); L.forEach((q, i) => i ? h.lineTo(q[0], q[1]) : h.moveTo(q[0], q[1])); sh.holes.push(h); });
     const g = new T3.ExtrudeGeometry(sh, {depth:e, bevelEnabled:false, curveSegments:1}); g.translate(0, 0, -e);
     const m = new T3.Mesh(g, mat); m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = true; m.userData.tole596 = 1; X5.root.add(m); SH.push(m);
-    const ed = new T3.LineSegments(new T3.EdgesGeometry(g, 30), lineM); ed.matrixAutoUpdate = false; ed.userData.tole596 = 1; ed.userData.line = 1; X5.root.add(ed); return {v, m, ed}; });
+    /* contour du volet sans les bords le long des lignes de pli : sinon la tôle à plat paraît rainurée (Pep, 13/12/2026 : « enlève les encoches ») */
+    const onBend = q => D.plis.some(b => { const d = (q[0] - b.O[0])*b.D[0] + (q[1] - b.O[1])*b.D[1]; return Math.abs(d) < 0.02 || Math.abs(d - b.w) < 0.02; });
+    const sameBend = (p, q) => D.plis.some(b => [0, b.w].some(d0 => [p, q].every(r => Math.abs((r[0] - b.O[0])*b.D[0] + (r[1] - b.O[1])*b.D[1] - d0) < 0.02)));
+    const lp = []; v.loops.forEach(L => L.forEach((p, i) => { const q = L[(i + 1) % L.length]; if(sameBend(p, q)) return; [0, -e].forEach(z => lp.push(p[0], p[1], z, q[0], q[1], z)); if(!onBend(p)) lp.push(p[0], p[1], 0, p[0], p[1], -e); }));
+    const eg = new T3.BufferGeometry(); eg.setAttribute('position', new T3.Float32BufferAttribute(lp, 3));
+    const ed = new T3.LineSegments(eg, lineM); ed.matrixAutoUpdate = false; ed.userData.tole596 = 1; ed.userData.line = 1; X5.root.add(ed); return {v, m, ed}; });
   const NU = 10;
   const STR = D.plis.map(b => {   /* bande du pli : grille (u, t, z), sommets recalculés à chaque image */
     const nv = (NU + 1)*2*2, pos = new Float32Array(nv*3), id = (iu, it, iz) => (iu*2 + it)*2 + iz, I = [];
-    for(let iu = 0; iu < NU; iu++){ const q = (a, b, c, d) => I.push(a, b, c, a, c, d);
+    for(let iu = 0; iu < NU; iu++){ const q = (a, b, c, d) => I.push(a, c, b, a, d, c);   /* faces vers l'extérieur (V598 : elles étaient à l'envers, on voyait le dessous de la bande, 1,5 mm plus bas : « encoches ») */
       q(id(iu, 0, 0), id(iu + 1, 0, 0), id(iu + 1, 1, 0), id(iu, 1, 0)); q(id(iu, 0, 1), id(iu, 1, 1), id(iu + 1, 1, 1), id(iu + 1, 0, 1));
       q(id(iu, 0, 0), id(iu, 0, 1), id(iu + 1, 0, 1), id(iu + 1, 0, 0)); q(id(iu, 1, 0), id(iu + 1, 1, 0), id(iu + 1, 1, 1), id(iu, 1, 1)); }
     const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(pos, 3)); g.setIndex(I);
@@ -50,7 +55,7 @@ html.fig596 #stage canvas{width:100%!important;height:100%!important;display:blo
     const F = V5.fold596(D, al);
     PAN.forEach(P => { P.m.matrix.copy(W).multiply(F.M[P.v.face]); P.m.matrixWorldNeedsUpdate = true; P.ed.matrix.copy(P.m.matrix); P.ed.matrixWorldNeedsUpdate = true; });
     STR.forEach(s => { const b = s.b, A = F.S[b.face]; for(let iu = 0; iu <= NU; iu++) [b.t0, b.t1].forEach((t, it) => [0, -e].forEach((z, iz) => {
-        const p = V5.strip596(D, b, A.a, b.w*iu/NU, t, z).applyMatrix4(A.P), k = s.id(iu, it, iz)*3; s.pos[k] = p.x; s.pos[k + 1] = p.y; s.pos[k + 2] = p.z; }));
+        const p = V5.strip596(D, b, A.a, -0.05 + (b.w + 0.1)*iu/NU, t, z)   /* la bande déborde de 0,05 mm sous les volets : pas de fente visible au raccord (V598) */.applyMatrix4(A.P), k = s.id(iu, it, iz)*3; s.pos[k] = p.x; s.pos[k + 1] = p.y; s.pos[k + 2] = p.z; }));
       s.m.geometry.attributes.position.needsUpdate = true; s.m.geometry.computeVertexNormals(); s.m.geometry.computeBoundingSphere(); s.m.matrix.copy(W); s.m.matrixWorldNeedsUpdate = true; });
     return F;
   }
@@ -104,7 +109,7 @@ html.fig596 #stage canvas{width:100%!important;height:100%!important;display:blo
       const W = comp(p, q); drawSheet(W, alEnd); GH.matrix.copy(W); GH.matrixWorldNeedsUpdate = true; GH.visible = St.u > 2.8;
       setRam(PMH); try { pedale(-1); } catch(err){}
       if(performance.now() - man596 > 6000 && window.__hold596 == null){ const cw = cenL(alEnd).applyMatrix4(W), k = seg(St.u, 2.5, 4.5); camera.position.lerp(cw.clone().add(new T3.Vector3(0.62, 0.20, 0.16)), 0.06*k); controls.target.lerp(cw, 0.08*k); controls.update(); }   /* plan rapproché sur le profil pendant le contrôle */
-      roB.textContent = `${J.nom} plié : ${N} plis`; roS.textContent = J.ctl; roI.textContent = GH.visible ? `Pièce STEP en vert : écart maxi ${J.ecart < 0.01 ? 'moins de 0,01' : f2(J.ecart)} mm` : '';
+      roB.textContent = `${J.nom} plié : ${N} plis`; roS.textContent = J.ctl; roI.textContent = GH.visible ? `Pièce STEP en vert : écart maxi ${J.ecart < 0.01 ? 'moins de 0,01' : f2(J.ecart)} mm${J.tol ? ' (tolérance ± ' + f2(J.tol) + ' mm)' : ''}` : '';
       return {s, ph: 'ctl', W, al: alEnd, tip: PMH};
     }
     GH.visible = false;

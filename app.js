@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V597';
+const APP_VER = 'V598';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -53838,7 +53838,7 @@ const ORD596 = { pk: [180, 178, 174, 176] };
 const ESA596 = { pk: { prog: 'support bac.prn', pz: 'p1027', v: 12, mat: 've12-3022', L: 500, plis: [[90, 37.6], [135, 14.55], [90, 18.5], [90, 71.5]] } };
 /* noms des volets (sens de lecture du profil 20 · 73 · 58,5 · 25 · 15 de la mise en plan « Support bac (1).dxf ») */
 const NOM596 = { pk: { 162: 'talon de 20', 164: 'fond de 73', 186: 'face de 58,5', 184: 'dessus de 25', 182: 'retour à 135°' } };
-const CTL596 = { pk: 'Contrôle : profil 20 · 73 · 58,5 · 25 · 15 au réglet, retour à 135° au rapporteur, équerrage des trois plis à 90°.' };
+const CTL596 = { pk: 'Contrôle : profil 20 · 73 · 58,5 · 25 · 15 au réglet, retour à 135° au rapporteur, équerrage des trois plis à 90° ; tolérance générale ± 0,5 mm.' };
 
 /* ---------- pliage ---------- */
 function zn596(D, b) { return b.inA ? -D.K * D.e : -(1 - D.K) * D.e; }   /* hauteur de la fibre neutre sous le côté A (côté A à z = 0, matière vers − z) */
@@ -53944,7 +53944,7 @@ AUDIT_ETAPES.push(au => function () {
     const rx = P ? Math.max(...P.o.map(q => q[0])) - Math.min(...P.o.map(q => q[0])) : 0, ry = P ? Math.max(...P.o.map(q => q[1])) - Math.min(...P.o.map(q => q[1])) : 0;
     const fl = D.flat.slice().sort((a, b) => a - b), rf = [rx, ry].sort((a, b) => a - b);
     add(D && P && Math.abs(fl[0] - rf[0]) <= 0.1 && Math.abs(fl[1] - rf[1]) <= 0.1, 'Support de bac : développé du STEP plié = mise à plat TopSolid du plasma (à 0,1 mm)', `${fl.join(' × ')} / ${rf.map(v => Math.round(v * 100) / 100).join(' × ')}`);
-    const c = check596(D); add(c.max < 1, 'Support de bac : pièce pliée par l\'appli = STEP (écart < 1 mm)', `écart maxi ${Math.round(c.max * 1000) / 1000} mm sur ${c.n} sommets`);
+    const c = check596(D); add(c.max <= 0.5, 'Support de bac : pièce pliée par l\'appli = STEP (écart ≤ 0,5 mm, tolérance générale)', `écart maxi ${Math.round(c.max * 1000) / 1000} mm sur ${c.n} sommets`);
     add(D.plis.length === 4 && D.plis.every(b => b.Ri === 2) && D.e === 1.5, 'Support de bac : 4 plis, Ri 2, épaisseur 1,5 (lus dans le STEP)', D.plis.map(b => Math.round(b.deg) + '°').join(' '));
     add(J && (J.steps.map(s => s.face).join() === ORD596.pk.join()) && J.steps.every(s => s.Xc != null && Math.abs(s.Xc - s.X) <= 0.05) && J.steps.filter(s => s.face !== 178).every(s => Math.abs(s.X - s.Xprog) <= 0.2), 'Support de bac : ordre de Pep (135° d\'abord), butées calculées ; celles des plis faits dans le même état que le programme ESA = ESA', J ? J.steps.map(s => `${s.X} (ESA ${s.Xprog})`).join(' · ') : '');
     add(J && J.pz === 'p1084' && J.v === 12 && ESA596.pk.v === 12, 'Support de bac : P1084 (Pep) et vé de 12 du programme ESA', J ? J.pz + ' / vé ' + J.v : '');
@@ -54035,6 +54035,30 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V597 = { corr597, app597, prof597, tries597 };
+
+/* ===== V598 : presse, support de bac : tôle sans fausses rainures, outillage sans picots, tolérance générale ± 0,5 mm (Pep, 13/12/2026) =====
+   Pep : « enlève les encoches que t'as mis dans la pièce », « Tolérances générales de la pièce : ± 0.5 mm », « Enlève les picots présents sur le
+   poinçon et la matrice » ; outil : « Garder le P1084 » (le P1027 touche les pinces au pli 3 et le poinçon au pli 4).
+   machines/presse/fig596.js : la bande de chaque pli avait ses faces à l'envers (on voyait son dessous, 1,5 mm plus bas : une rainure à chaque pli) ;
+   faces remises à l'endroit, ombrage par facettes, bande qui déborde de 0,05 mm sous les volets, contour sans les bords le long des plis.
+   machines/presse/machine.html (scripts/edit598_presse.py) : plus de repères noirs aux joints des segments du poinçon et de la matrice.
+   Ici : tolérance générale TOL598 (± 0,5 mm), affichée au contrôle final et vérifiée par l'audit sur l'écart au STEP. */
+const V598N = 'V598';
+const TOL598 = { pk: 0.5 };
+window.V598 = { TOL598 };
+try { const J = (window.FIG596 || {}).pk; if (J) { J.tol = TOL598.pk; J.ctl = CTL596.pk; } } catch (e) { }
+CHG94.unshift([V598N, '13/12/2026', 'Presse, support de bac : tôle sans fausses rainures, outillage sans picots, tolérance ± 0,5 mm', [
+  ['La tôle à plat n\'a plus de traits le long des lignes de pli (on aurait dit des rainures) ; le poinçon et la matrice n\'ont plus les petits repères noirs des joints de segments. La pièce finie est contrôlée avec la tolérance générale de ± 0,5 mm (écart au STEP affiché à la fin).', 'Pièces d\'alternance › Première › Plancha › La fabrication pas à pas : onglet « Presse : support de bac ».', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 598', ok: !!ok, lib, det: det || '' });
+  try {
+    const J = (window.FIG596 || {}).pk, c = check596(TOLE596.pk);
+    add(J && J.tol === 0.5 && c.max <= J.tol, 'Support de bac : pièce pliée par l\'appli = STEP dans la tolérance générale de ± 0,5 mm', `écart maxi ${Math.round(c.max * 1000) / 1000} mm`);
+    add(J && /± 0,5 mm/.test(J.ctl || ''), 'Support de bac : la fiche de contrôle donne la tolérance générale ± 0,5 mm', J ? J.ctl : '');
+    add(J && J.pz === 'p1084', 'Support de bac : P1084 gardé (Pep)', J ? J.pz : '');
+  } catch (e) { add(false, 'Contrôles V598', String(e && e.stack || e)); }
+  return R;
+});
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);

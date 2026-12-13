@@ -304,7 +304,7 @@ function build(k){
   /* poinçon P1027 (col de cygne, H 67 mm) */
   /* flancs de la pointe à 50° (avant) et 60° (arrière) de l'horizontale : les ailes pliées à 90° (45° chacune) ne traversent pas le poinçon */
   profilX(PO.poly.map(([x, y]) => [-ORp*x/1000, -PUNCH + y/1000]), LT, -LT/2 + LX, M.outil, ram);
-  if(LT < Lp - 1e-6 && window.LT521S) window.LT521S.reduce((x0, s) => { const xs = x0 + s/1000; if(xs < LX + LT/2 - 1e-6){ box(0.0015, 0.004, 0.03, xs, -PUNCH + 0.030, zq, M.noir, {parent:ram}); box(0.0015, 0.004, 0.02, xs, DIE_TOP - 0.012, 0, M.noir); } return xs; }, LX - LT/2);   /* V570 : joints des segments */ /* poinçon choisi (V340) : profil réel */
+  /* V598 : plus de repères noirs aux joints des segments (Pep : « enlève les picots ») ; segments gardés (V570) */ /* poinçon choisi (V340) : profil réel */
   /* carters des vérins Y1 / Y2 (fixes) */
   const cY = std({color:0x3b4146, roughness:0.55, metalness:0.2});
   [-1, 1].forEach((sx, i) => { const x = sx*(Lp/2 - 0.06); profilX([[0.10, 1.55], [0.30, 1.62], [0.30, 2.40], [0.10, 2.40]].map(([u, v]) => [-u, v]), 0.22, x - 0.11, cY);
