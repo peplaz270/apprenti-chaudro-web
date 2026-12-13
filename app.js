@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V598';
+const APP_VER = 'V599';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -54057,6 +54057,41 @@ AUDIT_ETAPES.push(au => function () {
     add(J && /± 0,5 mm/.test(J.ctl || ''), 'Support de bac : la fiche de contrôle donne la tolérance générale ± 0,5 mm', J ? J.ctl : '');
     add(J && J.pz === 'p1084', 'Support de bac : P1084 gardé (Pep)', J ? J.pz : '');
   } catch (e) { add(false, 'Contrôles V598', String(e && e.stack || e)); }
+  return R;
+});
+
+/* ===== V599 : presse : support de bac sans traits aux plis ; support brûleur plié à 60° en premier (Pep, 13/12/2026) =====
+   Pep (capture du support de bac après le pli 1) : « Encore présents » (les traits le long des lignes de pli), puis « modifie ordre de pliage
+   support brûleur : pli à 60° en premier ».
+   machines/presse/fig596.js : la bande de pli ne déborde plus sous les volets (pointillés), tranches des volets le long des plis retirées
+   (liseré clair), sens des faces de chaque bande selon son repère (le pli talon / fond, de repère indirect, était resté à l'envers).
+   Support brûleur (V594, onglet fig521 « p595pb ») : ordre 2 puis 1 ; butées par pli : 112 (aile de 115,5 contre la butée, tôle à plat),
+   puis 98,5 (aile de 100 encore plate contre la butée, la partie pliée à 60° devant). */
+const V599N = 'V599';
+const ORD599 = { plb: [2, 1] };
+try { const F = window.FIG521, J = F && F.plb;
+  if (J && J.order.join() === '1,2') { const X = J.X.slice(); J.order = ORD599.plb.slice(); J.X = [X[1], X[0]];
+    J.fin = 'Deux plis : d\'abord l\'aile avant de 115,5 à 60° du dessus (406), tôle à plat, puis l\'aile arrière de 100 à 90°, la partie pliée à 60° devant ; poinçon P1027.'; }
+  if (J && F.p595pb) F.p595pb = Object.assign({}, J, { cue: ['aile de 115,5 contre la butée (tôle à plat)', 'aile de 100 contre la butée · partie pliée à 60° devant'], ctl: CTL595.pb, sec: SEC595, hum: null, fin: CTL595.pb });
+} catch (e) { }
+window.V599 = { ORD599 };
+{ const g0 = GAM517.pl; GAM517.pl = function () {
+    const L = g0.apply(this, arguments), F = window.FIG521, J = F && F.plb;
+    return L.map(s => s.k !== 'prb' || !J ? s : Object.assign({}, s, { tit: 'Support brûleur : 60°, puis 90°',
+      txt: `P1027, vé de 12. Pli à 60° d'abord, l'aile de 115,5 contre la butée, tôle à plat ; puis pli à 90°, l'aile de 100 contre la butée, la partie pliée à 60° devant (butées ${J.X.map(fr595).join(' · ')}).` })); }; }
+CHG94.unshift([V599N, '13/12/2026', 'Presse : support de bac sans traits aux plis, support brûleur plié à 60° en premier', [
+  ['Support de bac : plus aucun trait le long des lignes de pli, à plat comme en cours de pliage.', 'Pièces d\'alternance › Première › Plancha › La fabrication pas à pas : onglet « Presse : support de bac ».', ['parcours']],
+  ['Support brûleur : le pli à 60° est fait en premier (aile de 115,5 contre la butée), puis le pli à 90° (aile de 100 contre la butée).', 'Onglet « Presse : support brûleur ».', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 599', ok: !!ok, lib, det: det || '' });
+  /* contrôle V594 « pli 90° puis 60° » : remplacé (Pep : 60° en premier) */
+  for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (x.grp === 'Version 594' && /pli 90° puis 60°/.test(x.lib)) RL.splice(i, 1); }
+  try {
+    const F = window.FIG521, J = F.plb, P = F.p595pb, s = GAM517.pl().find(x => x.k === 'prb');
+    add(J && J.pz === 'p1027' && J.order.join() === '2,1' && J.back[1] === 'lo' && J.back[2] === 'hi' && J.dv.join() === '90,120' && Math.abs(J.X[0] - 112) < 0.2 && Math.abs(J.X[1] - 98.5) < 0.2, 'Support brûleur : P1027, pli à 60° d\'abord (butée 112), puis 90° (butée 98,5)', J ? J.order.join('-') + ' ; X ' + J.X.join(' / ') : '');
+    add(P && P.order.join() === '2,1' && P.X.join() === J.X.join() && !P.hum && /115,5/.test(P.cue[0]) && /60°/.test(P.cue[1]), 'Support brûleur : l\'onglet de la presse joue le nouvel ordre, sans silhouette', P ? P.cue.join(' | ') : '');
+    add(s && /60°, puis 90°/.test(s.tit) && s.txt.length < 260, 'Gamme : support brûleur « 60°, puis 90° », texte court', s ? s.tit : '');
+  } catch (e) { add(false, 'Contrôles V599', String(e && e.stack || e)); }
   return R;
 });
 
