@@ -108,7 +108,8 @@ html.fig596 #stage canvas{width:100%!important;height:100%!important;display:blo
           const M = Math.max(1, Math.ceil(Math.max(A.distanceTo(B), B.distanceTo(C), C.distanceTo(A))/0.003));
           for(let i = 0; i <= M; i++) for(let j = 0; j <= M - i; j++){ const u = 1 - (i + j)/M, v = i/M, w = j/M, y = A.y*u + B.y*v + C.y*w; if(y < y0 || y > y1) continue; const bx = Math.round((A.x*u + B.x*v + C.x*w)/0.002), z = A.z*u + B.z*v + C.z*w; if(!(bx in P) || z < P[bx]) P[bx] = z; } } });   /* point le plus en arrière par tranche de 2 mm */
       const KB = Object.keys(P).map(Number); if(!KB.length){ R.push({ok: false}); return; }
-      let bmin = Infinity, bmax = -Infinity; KB.forEach(b => { if(b < bmin) bmin = b; if(b > bmax) bmax = b; }); const x0 = Math.max(-Lp/2 + HW, bmin*0.002 - HW + 0.003), x1 = Math.min(Lp/2 - HW, bmax*0.002 + HW - 0.003), c = x => { let m = Infinity; for(let b = Math.ceil((x - HW)/0.002); b <= Math.floor((x + HW)/0.002); b++) if(b in P && P[b] < m) m = P[b]; return m; };
+      let bmin = Infinity, bmax = -Infinity; KB.forEach(b => { if(b < bmin) bmin = b; if(b > bmax) bmax = b; }); const FING605 = 0.045; let x0 = Math.max(-Lp/2 + HW, bmin*0.002 + FING605), x1 = Math.min(Lp/2 - HW, bmax*0.002 - FING605); if(x1 < x0){ x0 = x1 = Math.max(-Lp/2 + HW, Math.min(Lp/2 - HW, (bmin + bmax)*0.001)); }   /* V605 : doigt à 45 mm des bouts du bord (jamais au ras du bout de la tôle) */
+      const c = x => { let m = Infinity; for(let b = Math.ceil((x - HW)/0.002); b <= Math.floor((x + HW)/0.002); b++) if(b in P && P[b] < m) m = P[b]; return m; };
       const G = []; for(let x = x0; x <= x1 + 1e-9; x += 0.004) G.push([x, c(x)]);
       const cs = Math.min(...G.map(g => g[1])), K = G.filter(g => g[1] <= cs + 0.0003).map(g => g[0]);
       let g = Math.min(...K), d = Math.max(...K);
@@ -186,13 +187,19 @@ html.fig596 #stage canvas{width:100%!important;height:100%!important;display:blo
     roI.textContent = '';
     return {s, ph: St.ph, W, al, tip};
   }
+  /* V605 : vue de chaque pli : de trois quarts, d'au-dessus, du côté libre de la presse, à la taille de la pièce */
+  const CAMS605 = J.steps.map((st, s) => { const al = alAt(s), F = V5.fold596(D, al), P = V5.pts596(D, F).map(p => p.applyMatrix4(POSE[s].W));
+    let a = Infinity, b = -Infinity, za = Infinity, zb = -Infinity; P.forEach(p => { if(p.x < a) a = p.x; if(p.x > b) b = p.x; if(p.z < za) za = p.z; if(p.z > zb) zb = p.z; });
+    const cx = (a + b)/2, k = Math.max(0.75, (b - a)/1.0), sd = cx < -0.1 ? 1 : -1, tg = new T3.Vector3(cx, DIE_TOP + 0.04, 0);   /* cadrage sur la longueur de la ligne de pli (selon X) */
+    return {tg, pos: new T3.Vector3(cx + sd*0.55*k, DIE_TOP + 0.30*k, 0.85*k)}; });
+  const cam605 = (s, f) => { const c = CAMS605[Math.max(0, Math.min(N - 1, s))]; if(!c) return; camera.position.lerp(c.pos, f); controls.target.lerp(c.tg, f); controls.update(); };
   /* ---------- boucle ---------- */
   let t0 = performance.now(), off = false;
   addEventListener('message', ev => { const d = ev.data; if(d && d.t === 'vis516') off = !d.on; });
-  function step(now){ requestAnimationFrame(step); if(off || window.__hold596 != null) return; const tt = (now - t0)/1000*(window.__simSpeed || 1), lp = Math.floor(tt/TOT); if(lp !== lastLoop){ lastLoop = lp; if(lp > 0 && performance.now() - man596 > 6000) CAM0(); } frame(tt % TOT); }
-  const CAM0 = () => { camera.position.set(-0.98, DIE_TOP + 0.30, 0.66); controls.target.set(0.05, DIE_TOP + 0.03, 0.15); controls.update(); };   /* vue de départ : la tôle, le poinçon, la butée, de trois quarts */
+  function step(now){ requestAnimationFrame(step); if(off || window.__hold596 != null) return; const tt = (now - t0)/1000*(window.__simSpeed || 1), lp = Math.floor(tt/TOT); if(lp !== lastLoop){ lastLoop = lp; if(lp > 0 && performance.now() - man596 > 6000) CAM0(); } const r605 = frame(tt % TOT); if(r605 && r605.ph !== 'ctl' && performance.now() - man596 > 6000) cam605(r605.s, 0.035); }   /* V605 : la vue suit le poste du pli */
+  const CAM0 = () => cam605(0, 1);   /* V605 : vue du premier pli, centrée sur son poste */   /* vue de départ : la tôle, le poinçon, la butée, de trois quarts */
   let man596 = 0; try { controls.addEventListener('start', () => { man596 = performance.now(); }); } catch(err){}
   let lastLoop = -1;
   setTimeout(() => { X5.noAnim(); CAM0(); requestAnimationFrame(step); }, 600);
-  window.__fig596 = {J, TOT, CY, N, POSE, contact: FING604, frame, state, at: t => frame(t), sheet: SH, ghost: GH, hold: t => { window.__hold596 = t; return frame(t); }, play: () => { window.__hold596 = null; }};
+  window.__fig596 = {J, TOT, CY, N, POSE, contact: FING604, cams: CAMS605, cam: cam605, frame, state, at: t => frame(t), sheet: SH, ghost: GH, hold: t => { window.__hold596 = t; return frame(t); }, play: () => { window.__hold596 = null; }};
 })();

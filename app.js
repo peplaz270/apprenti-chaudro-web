@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V604';
+const APP_VER = 'V605';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -54435,6 +54435,52 @@ AUDIT_ETAPES.push(au => function () {
     add(J && [2, 3].every(i => J.steps[i].sR === -4 && J.steps[i].sdx === -35 && J.steps[i].R1 === 71.75) && J.steps.slice(0, 2).every(s => !s.sdx), 'Protection : plis 3 et 4 en appui sur le soutien du doigt (R1 71,75, correction X1 − 35)', J ? J.steps.map(s => (s.sdx || 0) + '/' + (s.R1 || '')).join(' ; ') : '');
   } catch (e) { add(false, 'Version 604 : contrôles', String(e)); }
   return R;
+});
+
+/* ===== V605 : presse, poste des rebords assez long pour toute la ligne de pli (corps, protection) =====
+   Pep (13/12/2026), sur une capture du corps, pli 1 : « Toujours pas c'est de pire en pire ». Relevé au banc : le corps (développé 1 263 mm)
+   était plié sur un poste A de 1 160 mm (V602) : 51 mm de chaque bout de la tôle dépassaient de l'outil, le bout gauche posé sur le bras
+   support, hors du poinçon et de la matrice, et les rebords n'étaient pas pliés jusqu'au bout. Poste A porté à 1 280 mm, centré à − 410 mm
+   (de − 1 050 à + 230 : bout gauche de la presse 60 t). Le poste B (segment en corne) passe d'un pas de mâchoire (210 mm) vers la droite :
+   rebords levés dans l'espace libre suivant entre deux mâchoires (0,60 à 0,66 m au lieu de 0,39 à 0,45), sinon le U, qui sort en glissant
+   vers la gauche par le bout en corne, entrait de 40 mm dans le poinçon allongé du poste A. Longueur de 1 280 mm à confirmer avec les
+   segments de l'atelier. */
+const V605N = 'V605';
+const A605 = { lt: 1280, dx: -410, pasB: 0.21 };
+try { ['pc', 'pp'].forEach(k => { const G = (typeof ST602 === 'object' && ST602) ? ST602[k] : null, J = (window.FIG596 || {})[k]; if (!J) return;
+    const old = J.dx / 1000; if (G) { G.lt = A605.lt; G.dx = A605.dx; G.gap = G.gap.map(v => Math.round((v + A605.pasB) * 1000) / 1000); }
+    J.lt = A605.lt; J.dx = A605.dx; J.steps.forEach(s => { if (s.lat) s.tx += A605.pasB; else if (Math.abs((s.tx || 0) - old) < 1e-9) s.tx = A605.dx / 1000; });
+    if (J.st602) { J.st602.x0 += A605.pasB; J.st602.x1 += A605.pasB; } }); } catch (e) { console.warn('V605', e); }
+/* étendue de la tôle (mm, selon X) et de l'outil du poste, pour chaque pli posé sous le poinçon */
+function span605(k) {
+  const J = (window.FIG596 || {})[k]; if (!J) return null; const D = J.tole, o = { top: 1.02, V: J.v / 1000 }, al = {}, R = [];
+  J.steps.forEach(s => { const P = pose596(D, al, s.face, s.back, o), W = new THREE.Matrix4().makeTranslation(s.tx || 0, 0, 0).multiply(P.W);
+    const xs = pts596(D, fold596(D, al)).map(p => p.applyMatrix4(W).x * 1000), t0 = s.lat ? J.st602.x0 * 1000 : (J.dx || 0) - J.lt / 2, t1 = s.lat ? J.st602.x1 * 1000 : (J.dx || 0) + J.lt / 2;
+    R.push({ x0: Math.min(...xs), x1: Math.max(...xs), t0, t1, lat: !!s.lat }); (s.faces || [s.face]).forEach(f => al[f] = s.dev * Math.PI / 180); });
+  return R;
+}
+window.V605 = { A605, span605 };
+
+CHG94.unshift([V605N, '13/12/2026', 'Presse : la tôle du corps entièrement sur l\'outil ; doigts de butée bien sous la tôle', [
+  ['Corps et protection : le poste des rebords mesure 1 280 mm (au lieu de 1 160) : toute la ligne de pli est sur la matrice et sous le poinçon (avant, 51 mm de chaque bout du corps dépassaient de l\'outil, le bout gauche posé sur le bras support). Le poste du U (segment en corne) est décalé d\'un pas de mâchoire vers la droite pour laisser passer la pièce. Longueur à confirmer avec les segments de l\'atelier.', 'Pièces d\'alternance › Première › Plancha › La fabrication pas à pas : onglet « Presse : corps », plis 1 à 3.', ['parcours']],
+  ['Doigts de butée : posés à 45 mm des bouts du bord qui vient en butée, jamais au ras du bout de la tôle (support de bac, support brûleur, bac : ils ne la touchaient que sur 2 à 3 mm). La vue suit le poste du pli en cours tant qu\'on ne la tourne pas soi-même.', 'Mêmes onglets « Presse : … », à chaque pli.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), RL0 = Array.isArray(R0) ? R0 : R0.res || [];
+  /* contrôle V602 de l'outillage (poste A de 1 160 mm) remplacé par celui de la V605 */
+  const lib602 = 'Corps et protection : U sur un second poste en bord d\'outil (corne), plaque sur 380 mm';
+  for (let i = RL0.length - 1; i >= 0; i--) if (RL0[i] && RL0[i].grp === 'Version 602' && RL0[i].lib === lib602) RL0.splice(i, 1);
+  const add = (ok, lib, det) => RL0.push({ grp: 'Version 605', ok: !!ok, lib, det: det || '' });
+  try {
+    const J = FIG596.pc, P = FIG596.pp, Q = FIG596.pq, u = s => s.lat;
+    add(J.lt === A605.lt && P.lt === A605.lt && J.st602 && J.st602.horn && J.steps.filter(u).length === 2 && P.st602 && P.steps.filter(u).length === 2 && Q.lt === 380 && !Q.st602, 'Corps et protection : rebords sur un poste de 1 280 mm, U sur un second poste en bord d\'outil (corne), plaque sur 380 mm', 'corps ' + J.lt + ' / ' + J.dx + ', protection ' + P.lt + ', plaque ' + Q.lt);
+    ['pc', 'pp'].forEach(k => { const S = span605(k) || [], A = S.filter(s => !s.lat);
+      add(A.length && A.every(s => s.x0 >= s.t0 - 0.5 && s.x1 <= s.t1 + 0.5), (k === 'pc' ? 'Corps' : 'Protection') + ' : aux plis des rebords, toute la tôle est sur l\'outil (rien ne dépasse du poinçon ni de la matrice)', A.map(s => Math.round(s.x0) + '..' + Math.round(s.x1) + ' sur ' + s.t0 + '..' + s.t1).join(' ; ')); });
+    const get = x => { try { const r = new XMLHttpRequest(); r.open('GET', x + '?r=' + Date.now(), false); r.send(); return r.status === 200 ? r.responseText : ''; } catch (e) { return ''; } };
+    const fj = get('machines/presse/fig596.js');
+    add(/FING605/.test(fj) && /CAMS605/.test(fj), 'Presse (vraie tôle) : doigts à 45 mm des bouts du bord en butée, vue qui suit le poste du pli', fj ? 'fig596.js lu' : 'fig596.js illisible');
+  } catch (e) { add(false, 'Version 605 : contrôles', String(e && e.stack || e)); }
+  return R0;
 });
 
 /* ===== INTERFACE ===== */
