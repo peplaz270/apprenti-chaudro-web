@@ -25,7 +25,7 @@ html.fig596 #stage canvas{width:100%!important;height:100%!important;display:blo
   const ro = document.createElement('div'); ro.id = 'ro596'; ro.innerHTML = '<b></b><span></span><i></i>'; document.body.appendChild(ro);
   const roB = ro.querySelector('b'), roS = ro.querySelector('span'), roI = ro.querySelector('i');
   const f1 = v => (Math.round(v*10)/10).toLocaleString('fr-FR'), f2 = v => (Math.round(v*100)/100).toLocaleString('fr-FR');
-  if(J.lt){ window.LT521 = J.lt/1000; window.LX521 = (J.dx || 0)/1000; window.LT521S = J.lts || null; } window.ST602 = J.st602 || null;   /* V602 : longueur du poste principal, second poste en bord d'outil */
+  if(J.lt){ window.LT521 = J.lt/1000; window.LX521 = (J.dx || 0)/1000; window.LT521S = J.lts || null; } window.ST602 = J.st602 || null; window.PO607 = J.postes || null;   /* V607 : postes d'outils côte à côte */   /* V602 : longueur du poste principal, second poste en bord d'outil */
   try { outil(J.pz, J.v); } catch(err){}
   const OP = {top: DIE_TOP, V: X5.V};
   const P5 = (al, i) => { const s = J.steps[i], P = V5.pose596(D, al, s.face, s.back, OP); if(s.tx) P.W = new T3.Matrix4().makeTranslation(s.tx, 0, 0).multiply(P.W); return P; };   /* V602 : pièce au poste de l'étape */
@@ -100,6 +100,7 @@ html.fig596 #stage canvas{width:100%!important;height:100%!important;display:blo
   /* V604 : doigts de butée réellement en contact avant chaque pli (Pep) */
   const FING604 = (() => { const R = [], A = new T3.Vector3(), B = new T3.Vector3(), C = new T3.Vector3(), HW = 0.033, Lp = (X5.S && X5.S.m && X5.S.m.Lp) || 2.1;
     J.steps.forEach((st, s) => { try {
+      if(st.trait){ R.push({ok: true, trait: true, X: st.X, Xp: st.X, g: -300, d: 300, un: false}); return; }   /* V607 : pli au trait, sans butée (Pep) : doigts reculés */
       drawSheet(POSE[s].W, alAt(s)); SH.forEach(m => m.updateMatrixWorld(true));
       const r = (st.sR || 0)/1000, y0 = DIE_TOP - 0.006 + r + (st.sdx ? 0.010 : 0), y1 = y0 + 0.010, P = {};
       SH.forEach(m => { const g = m.geometry, pa = g.attributes.position, ix = g.index, n = ix ? ix.count : pa.count, k = q => ix ? ix.getX(q) : q;
@@ -137,12 +138,12 @@ html.fig596 #stage canvas{width:100%!important;height:100%!important;display:blo
   function frame(t){
     const St = state(t), s = St.s;
     if(St.ph === 'ctl'){   /* contrôle final : la pièce sortie, levée devant la presse, comparée au STEP */
-      const r = cl(St.u/2.5), A = dec(last.W), cL = cenL(alEnd), cA = cL.clone().applyMatrix4(last.W), LN = J.steps[N - 1].lat || 0, cO = cA.clone().add(new T3.Vector3(LN, LN ? 0.006 : 0.06, LN ? 0 : 0.20)), cP = LN ? cO : CTRL.p, cU = cA.clone().add(new T3.Vector3(0, 0.06, 0));   /* V606 : lever avant de sortir */   /* V602 : U sorti en glissant par le bout de l'outil */
+      const r = cl(St.u/2.5), A = dec(last.W), cL = cenL(alEnd), cA = cL.clone().applyMatrix4(last.W), LN = J.steps[N - 1].lat || J.latFin || 0,   /* V607 : pièce sortie en glissant par le bout du dernier poste */ cO = cA.clone().add(new T3.Vector3(LN, LN ? 0.006 : 0.06, LN ? 0 : 0.20)), cP = LN ? cO : CTRL.p, cU = cA.clone().add(new T3.Vector3(0, 0.06, 0));   /* V606 : lever avant de sortir */   /* V602 : U sorti en glissant par le bout de l'outil */
       const c = r < 0.3 ? (LN ? cA.clone().lerp(cO, seg(r, 0, 0.3)) : r < 0.15 ? cA.clone().lerp(cU, seg(r, 0, 0.15)) : cU.clone().lerp(cO, seg(r, 0.15, 0.3))) : cO.clone().lerp(cP, seg(r, 0.3, 1)), q = A.q.clone().slerp(LN ? A.q : CTRL.q, seg(r, 0.35, 1)), p = c.clone().sub(cL.clone().multiplyScalar(0.001).applyQuaternion(q));
       const W = comp(p, q); drawSheet(W, alEnd); GH.matrix.copy(W); GH.matrixWorldNeedsUpdate = true; GH.visible = St.u > 2.8;
       setRam(PMH); try { pedale(-1); } catch(err){}
       if(performance.now() - man596 > 6000 && window.__hold596 == null){ const cw = cenL(alEnd).applyMatrix4(W), k = seg(St.u, 2.5, 4.5); camera.position.lerp(cw.clone().add(new T3.Vector3(0.62, 0.20, 0.16)), 0.06*k); controls.target.lerp(cw, 0.08*k); controls.update(); }   /* plan rapproché sur le profil pendant le contrôle */
-      roB.textContent = `${J.nom} plié : ${N} plis`; roS.textContent = J.ctl; roI.textContent = GH.visible ? `Pièce STEP en vert : écart maxi ${J.ecart < 0.01 ? 'moins de 0,01' : f2(J.ecart)} mm${J.tol ? ' (tolérance ± ' + f2(J.tol) + ' mm)' : ''}` : '';
+      roB.textContent = `${J.nom} plié : ${J.coups ? D.plis.length + ' plis en ' + N + ' coups de presse' : N + ' plis'}`;   /* V607 */ roS.textContent = J.ctl; roI.textContent = GH.visible ? `Pièce STEP en vert : écart maxi ${J.ecart < 0.01 ? 'moins de 0,01' : f2(J.ecart)} mm${J.tol ? ' (tolérance ± ' + f2(J.tol) + ' mm)' : ''}` : '';
       return {s, ph: 'ctl', W, al: alEnd, tip: PMH};
     }
     GH.visible = false;
@@ -178,11 +179,11 @@ html.fig596 #stage canvas{width:100%!important;height:100%!important;display:blo
       else { faces602(S0).forEach(f => al[f] = DEV[s]); const Pg = P5(al, s); W = Pg.W;
         const g = St.ph === 'mo' ? seg(u - D5.pe - D5.de - D5.pl, 0, D5.mo) : 1, top = s === N - 1 ? PMH : OPENi[Math.min(N - 1, s + 1)]; tip = Pg.tip + (Math.max(top, Pg.tip + 0.02) - Pg.tip)*g; }
       /* butée : recule dès que la tôle est pincée (au moins la hauteur du rebord qui se lève) puis revient */
-      const rc = Math.max(20, S0.Xc), gb = St.ph === 'de' ? 0 : St.ph === 'pl' ? seg(u - D5.pe - D5.de, 0, 0.5*D5.pl) :   /* V604 : recul seulement après le pincement (début du pliage) */ St.ph === 'mo' ? (J.fold === 'V602' ? 1 : 1 - seg(u - D5.pe - D5.de - D5.pl, 0, D5.mo)) : (J.fold === 'V602' && St.ph === 'pa' ? 1 : 0);   /* V602 : doigts reculés jusqu'au transfert suivant */
+      const rc = S0.trait ? 0 : Math.max(20, S0.Xc),   /* V607 : au trait, doigts déjà reculés */ gb = St.ph === 'de' ? 0 : St.ph === 'pl' ? seg(u - D5.pe - D5.de, 0, 0.5*D5.pl) :   /* V604 : recul seulement après le pincement (début du pliage) */ St.ph === 'mo' ? (J.fold === 'V602' ? 1 : 1 - seg(u - D5.pe - D5.de - D5.pl, 0, D5.mo)) : (J.fold === 'V602' && St.ph === 'pa' ? 1 : 0);   /* V602 : doigts reculés jusqu'au transfert suivant */
       const xt = Math.round(((okX604(s) ? FING604[s].X : S0.Xc + (S0.sdx || 0)) + rc*gb)*10)/10; if(xt !== lastX.v){ lastX.v = xt; try { BUT[X5.S.k].X = xt; BUT[X5.S.k].R = S0.sR || 0; setBut(); } catch(err){} } }
     drawSheet(W, al); setRam(tip); try { pedale(-1); } catch(err){}
     /* textes courts */
-    roB.textContent = `Pli ${s + 1} / ${N} · ${f1(S0.ang)}° · butée X = ${f2(okX604(s) ? FING604[s].Xp : S0.X)} mm` + (okX604(s) && Math.abs(FING604[s].Xp - S0.X) > 0.5 ? ` (gamme ${f2(S0.X)})` : '') + (okX604(s) && FING604[s].un ? ' · un doigt' : '') + (S0.sdx ? ` · correction X1 ${f2(S0.sdx)} mm · R1 ${f2(S0.R1)} mm` : '');   /* V603 */
+    roB.textContent = S0.trait ? `Pli ${s + 1} / ${N} · ${f1(S0.ang)}° · au trait, sans butée (doigts reculés à ${f2(S0.X)} mm)` : `Pli ${s + 1} / ${N} · ${f1(S0.ang)}° · butée X = ${f2(okX604(s) ? FING604[s].Xp : S0.X)} mm` + (okX604(s) && Math.abs(FING604[s].Xp - S0.X) > 0.5 ? ` (gamme ${f2(S0.X)})` : '') + (okX604(s) && FING604[s].un ? ' · un doigt' : '') + (S0.sdx ? ` · correction X1 ${f2(S0.sdx)} mm · R1 ${f2(S0.R1)} mm` : '');   /* V603 */
     roS.textContent = !okX604(s) ? 'Pli refusé : aucune butée en contact avec la tôle' : St.ph === 'tr' ? (S0.turn ? 'Pièce tournée · ' : '') + S0.cue : St.ph === 'mo' ? 'Remontée du coulisseau' : J.sec;
     roI.textContent = '';
     return {s, ph: St.ph, W, al, tip};

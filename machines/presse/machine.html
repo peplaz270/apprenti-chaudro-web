@@ -286,7 +286,8 @@ function build(k){
   box(Lp + 0.10, 0.035, 0.03, 0, 0.80, 0.095, M.chrome); /* rail linéaire */
   /* matrice choisie (V340) : profil réel de la matrice à tenon ou du bloc 2034 à 4 vés */
   const LT = Math.min(Lp, window.LT521 || Lp), LX = LT < Lp ? (window.LX521 || 0) : 0;   /* V570 : longueur d'outils (mode figure : longueur utile de la pièce) */
-  profilX(matPts(VE).map(([u, v]) => [-u, v]), LT, -LT/2 + LX, M.outil);
+  const PO607 = window.PO607 && window.PO607.length ? window.PO607 : [[-LT/2 + LX, LT/2 + LX]];   /* V607 : postes d'outils côte à côte (demi-socle : un poste par pli), sinon un seul outil */
+  PO607.forEach(([a, b]) => profilX(matPts(VE).map(([u, v]) => [-u, v]), b - a, a, M.outil));
   /* coulisseau (tablier supérieur) : panneau avant crème avec le logo, pinces, poinçon P1027 */
   const ram = new THREE.Group(); root.add(ram); P.ram = ram;
   const ramH = 0.92, ramW = Lp + 0.14, logo = std({map:logoTex(m), roughness:0.6});
@@ -300,10 +301,10 @@ function build(k){
   for(let i = 0; i < nP; i++) pince(-Lp/2 + (i + 0.5) * pas, 0.150, ram, zq);
   box(Lp + 0.02, 0.055, 0.04, 0, CLAMP - 0.035, zq, M.acier, {parent:ram}); /* semelle du coulisseau visible entre les mâchoires */
   for(let i = 0; i <= nP; i++) vis(-Lp/2 + i * pas, CLAMP - 0.020, zq + 0.021, ram);
-  box(LT, 0.035, 2*QUEUE, LX, 0.0175, zq, M.outil, {parent:ram}); /* queue du poinçon, serrée au milieu des mâchoires (V343) */
+  PO607.forEach(([a, b]) => box(b - a, 0.035, 2*QUEUE, (a + b)/2, 0.0175, zq, M.outil, {parent:ram})); /* V607 : une queue par poste ; queue du poinçon, serrée au milieu des mâchoires (V343) */
   /* poinçon P1027 (col de cygne, H 67 mm) */
   /* flancs de la pointe à 50° (avant) et 60° (arrière) de l'horizontale : les ailes pliées à 90° (45° chacune) ne traversent pas le poinçon */
-  profilX(PO.poly.map(([x, y]) => [-ORp*x/1000, -PUNCH + y/1000]), LT, -LT/2 + LX, M.outil, ram);
+  PO607.forEach(([a, b]) => profilX(PO.poly.map(([x, y]) => [-ORp*x/1000, -PUNCH + y/1000]), b - a, a, M.outil, ram));   /* V607 : un poinçon par poste */
   /* V602 : second poste (pliage en bord d'outil) : matrice et segment de poinçon avec une corne au bout (Pep, 13/12/2026) */
   /* V606 : segment à corne d'après le croquis de Pep (14/12/2026) : segment de 100 mm dont la corne dépasse de 20 mm au niveau de la pointe ;
      au bout de la corne, 9 mm de haut depuis la pointe, puis congé R 25 qui rejoint le flanc du segment (tangent au flanc, 33,5 mm au-dessus
@@ -714,7 +715,7 @@ if(/pliage/.test(location.hash)) setTimeout(() => btnAnim.click(), 600);
 requestAnimationFrame(frame);
 /* V596 : mode « vraie tôle » (#fig596&k=<clé>) : tôle du STEP, programme ESA, opérateur qui fait les gestes ; code dans fig596.js */
 if(/fig596/.test(location.hash)){ window.__p596 = {get S(){ return S; }, get root(){ return root; }, get V(){ return V; }, get PUNCH(){ return PUNCH; }, DIE_TOP, OPEN, scene, camera, controls, BUT, setBut, setRam, outil, pedale, noAnim(){ anim = null; }};
-  const s596 = document.createElement('script'); s596.src = 'fig596.js?v=e245964efa'; document.body.appendChild(s596); }
+  const s596 = document.createElement('script'); s596.src = 'fig596.js?v=12880de087'; document.body.appendChild(s596); }
 /* ---------- V521 : mode figure « croquage » (gamme animée d'une pièce) : #fig521&k=<clé> ----------
    Travail lu dans window.parent.FIG521[clé] = {TT, BB (bouts des lignes dans le développé, mm : côté rond, côté carré), dv (déviation de chaque
    ligne 1..n, degrés), e (mm), order (lignes dans l'ordre de pliage), pz, v, nom}. Tôle à facettes : la facette i est entre les lignes i et i+1 ;
