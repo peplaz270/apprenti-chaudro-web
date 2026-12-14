@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V605';
+const APP_VER = 'V606';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -54480,6 +54480,36 @@ AUDIT_ETAPES.push(au => function () {
     const fj = get('machines/presse/fig596.js');
     add(/FING605/.test(fj) && /CAMS605/.test(fj), 'Presse (vraie tôle) : doigts à 45 mm des bouts du bord en butée, vue qui suit le poste du pli', fj ? 'fig596.js lu' : 'fig596.js illisible');
   } catch (e) { add(false, 'Version 605 : contrôles', String(e && e.stack || e)); }
+  return R0;
+});
+
+/* ===== V606 : presse, segment à corne à sa vraie forme =====
+   Pep (14/12/2026) : « ok corps mais outil pas à la forme réelle. ok plaque aussi », puis croquis du segment à corne : segment de 100 mm,
+   corne de 20 mm au niveau de la pointe, 9 mm de haut au bout de la corne, congé R 25 qui rejoint le flanc du segment. La corne de la V602
+   (35 × 35 mm, dessinée sans plan) est remplacée dans machines/presse/machine.html (scripts/edit606_presse.py, repère CORNE606).
+   Le poste B garde ses 200 mm : segment à corne de 100 mm au bout, puis un segment droit de 100 mm (supposé). */
+const V606N = 'V606';
+window.V606 = { corne: { L: 100, corne: 20, h: 9, R: 25 } };
+
+CHG94.unshift([V606N, '14/12/2026', 'Presse : segment à corne à sa vraie forme', [
+  ['Corps et protection, pliage du U : le segment à corne est dessiné d\'après le croquis du formateur (segment de 100 mm, corne de 20 mm, 9 mm de haut au bout, congé R 25 jusqu\'au flanc du segment). Le reste du poste est un segment droit de 100 mm.', 'Pièces d\'alternance › Première › Plancha › La fabrication pas à pas : onglet « Presse : corps », plis 4 et 5.', ['parcours']],
+  ['Corps, arrivée au pli 3 : le coulisseau s\'ouvre assez pour que le rebord déjà plié passe sous la pointe du poinçon (il la touchait de 3 mm).', 'Même onglet « Presse : corps », fin du transfert vers le pli 3.', ['parcours']],
+  ['Toutes les pièces de la presse : la tôle s\'arrête 20 mm devant les doigts de butée puis glisse jusqu\'au contact (avant, elle passait 20 mm derrière sa place, dans les doigts, puis revenait) ; à la fin, la pièce pliée est d\'abord levée de 60 mm avant d\'être sortie (ses ailes raclaient la matrice).', 'Onglets « Presse : … » : fin de chaque transfert, et contrôle final de la pièce.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), RL0 = Array.isArray(R0) ? R0 : R0.res || [];
+  const add = (ok, lib, det) => RL0.push({ grp: 'Version 606', ok: !!ok, lib, det: det || '' });
+  try {
+    const get = x => { try { const r = new XMLHttpRequest(); r.open('GET', x + '?r=' + Date.now(), false); r.send(); return r.status === 200 ? r.responseText : ''; } catch (e) { return ''; } };
+    const mh = get('machines/presse/machine.html');
+    const fj = get('machines/presse/fig596.js');
+    add(/hBack\(i\) \+ \(J\.arr \|\| 0\) \+ 0\.012/.test(fj) && /fig596\.js\?v=[0-9a-f]{10}/.test(mh), 'Presse : pendant un transfert, le coulisseau s\'ouvre de la hauteur d\'arrivée plus la hauteur de la partie déjà pliée (corps, pli 3 : plus de contact avec la pointe)', fj ? 'fig596.js lu' : 'fig596.js illisible');
+    add(/-\(out - 0\.02\)\*seg\(r, 0\.80, 0\.94\) - 0\.02\*seg\(r, 0\.94, 1\)/.test(fj) && /cU = cA\.clone\(\)\.add\(new T3\.Vector3\(0, 0\.06, 0\)\)/.test(fj), 'Presse : arrivée contre les doigts sans les traverser, pièce levée avant le contrôle final', fj ? 'fig596.js lu' : 'fig596.js illisible');
+    add(/CORNE606 = \{L:0\.100, hl:0\.020, h:0\.009, R:0\.025\}/.test(mh) && !/hh = B\.hh \|\| 0\.035/.test(mh), 'Presse : segment à corne aux cotes du croquis (100 mm, corne 20 mm, 9 mm au bout, congé R 25)', mh ? 'machine.html lu' : 'machine.html illisible');
+    /* congé : tangent au flanc du segment (x = 20 mm) et passant par le bout de la corne (0 ; 9) */
+    const C = window.V606.corne, cy = C.h + Math.sqrt(C.R * C.R - (C.R - C.corne) ** 2), cx = C.corne - C.R;
+    add(Math.abs(Math.hypot(0 - cx, C.h - cy) - C.R) < 1e-9 && Math.abs(cx + C.R - C.corne) < 1e-9 && Math.abs(cy - 33.49) < 0.01, 'Corne : congé R 25 du bout de la corne (9 mm) au flanc du segment (33,5 mm au-dessus de la pointe)', 'centre ' + cx + ' ; ' + cy.toFixed(2));
+  } catch (e) { add(false, 'Version 606 : contrôles', String(e && e.stack || e)); }
   return R0;
 });
 

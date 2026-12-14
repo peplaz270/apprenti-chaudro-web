@@ -96,7 +96,7 @@ html.fig596 #stage canvas{width:100%!important;height:100%!important;display:blo
   /* ouverture du coulisseau pendant un transfert : 20 mm au-dessus de la tôle (V570), plus si la partie arrière dépasse */
   const END = J.steps.map((s, i) => P5(alAt(i + 1), i).W);   /* pièce en fin de pli i, encore dans le vé */
   const hBack = i => { if(i <= 0) return 0.02; const P = V5.pts596(D, V5.fold596(D, alAt(i))).map(p => p.applyMatrix4(END[i - 1])); return Math.max(0, ...P.filter(p => p.z < 0.02).map(p => p.y - DIE_TOP)); };
-  const OPENi = J.steps.map((s, i) => Math.min(PMH, DIE_TOP + e/1000 + Math.max(J.arr ? J.arr + 0.012 : 0.02, hBack(i) + 0.012)));
+  const OPENi = J.steps.map((s, i) => Math.min(PMH, DIE_TOP + e/1000 + Math.max(J.arr ? J.arr + 0.012 : 0.02, hBack(i) + (J.arr || 0) + 0.012)));   /* V606 : la partie arrière arrive à J.arr au-dessus de la matrice : ouverture = somme */
   /* V604 : doigts de butée réellement en contact avant chaque pli (Pep) */
   const FING604 = (() => { const R = [], A = new T3.Vector3(), B = new T3.Vector3(), C = new T3.Vector3(), HW = 0.033, Lp = (X5.S && X5.S.m && X5.S.m.Lp) || 2.1;
     J.steps.forEach((st, s) => { try {
@@ -137,8 +137,8 @@ html.fig596 #stage canvas{width:100%!important;height:100%!important;display:blo
   function frame(t){
     const St = state(t), s = St.s;
     if(St.ph === 'ctl'){   /* contrôle final : la pièce sortie, levée devant la presse, comparée au STEP */
-      const r = cl(St.u/2.5), A = dec(last.W), cL = cenL(alEnd), cA = cL.clone().applyMatrix4(last.W), LN = J.steps[N - 1].lat || 0, cO = cA.clone().add(new T3.Vector3(LN, 0.006, LN ? 0 : 0.20)), cP = LN ? cO : CTRL.p;   /* V602 : U sorti en glissant par le bout de l'outil */
-      const c = r < 0.3 ? cA.clone().lerp(cO, seg(r, 0, 0.3)) : cO.clone().lerp(cP, seg(r, 0.3, 1)), q = A.q.clone().slerp(LN ? A.q : CTRL.q, seg(r, 0.35, 1)), p = c.clone().sub(cL.clone().multiplyScalar(0.001).applyQuaternion(q));
+      const r = cl(St.u/2.5), A = dec(last.W), cL = cenL(alEnd), cA = cL.clone().applyMatrix4(last.W), LN = J.steps[N - 1].lat || 0, cO = cA.clone().add(new T3.Vector3(LN, LN ? 0.006 : 0.06, LN ? 0 : 0.20)), cP = LN ? cO : CTRL.p, cU = cA.clone().add(new T3.Vector3(0, 0.06, 0));   /* V606 : lever avant de sortir */   /* V602 : U sorti en glissant par le bout de l'outil */
+      const c = r < 0.3 ? (LN ? cA.clone().lerp(cO, seg(r, 0, 0.3)) : r < 0.15 ? cA.clone().lerp(cU, seg(r, 0, 0.15)) : cU.clone().lerp(cO, seg(r, 0.15, 0.3))) : cO.clone().lerp(cP, seg(r, 0.3, 1)), q = A.q.clone().slerp(LN ? A.q : CTRL.q, seg(r, 0.35, 1)), p = c.clone().sub(cL.clone().multiplyScalar(0.001).applyQuaternion(q));
       const W = comp(p, q); drawSheet(W, alEnd); GH.matrix.copy(W); GH.matrixWorldNeedsUpdate = true; GH.visible = St.u > 2.8;
       setRam(PMH); try { pedale(-1); } catch(err){}
       if(performance.now() - man596 > 6000 && window.__hold596 == null){ const cw = cenL(alEnd).applyMatrix4(W), k = seg(St.u, 2.5, 4.5); camera.position.lerp(cw.clone().add(new T3.Vector3(0.62, 0.20, 0.16)), 0.06*k); controls.target.lerp(cw, 0.08*k); controls.update(); }   /* plan rapproché sur le profil pendant le contrôle */
@@ -167,7 +167,7 @@ html.fig596 #stage canvas{width:100%!important;height:100%!important;display:blo
       else if(r < 0.30){ const L0 = J.lift0 || 0.006; c = cA.clone().add(new T3.Vector3(0, L0*seg(r, 0, 0.04) + (J.lift0 ? up - L0 : up)*seg(r, 0.20, 0.30), out*seg(r, 0.04, 0.20))); q = A.q.clone(); }   /* V602 : J.lift0 = levée sous le poinçon avant de tirer (rebord tourné vers le bas) */   /* sortie à plat sous le poinçon, puis lever */
       else if(r < 0.70){ const g = seg(r, 0.30, 0.70); c = cAo.clone().lerp(cBo, g); q = A.q.clone().slerp(B.q, g); }   /* rotation devant la machine */
       else if(J.arr){ const A0 = J.arr; c = cBo.clone().add(new T3.Vector3(0, -(up - A0)*seg(r, 0.70, 0.80) - A0*seg(r, 0.94, 1), -out*seg(r, 0.80, 0.94))); q = B.q.clone(); }   /* V602 : arrivée à A0 au-dessus de la matrice, recul, puis descente (rebord tourné vers le bas au-dessus des bras supports) */
-      else { c = cBo.clone().add(new T3.Vector3(0, -(up - 0.006)*seg(r, 0.70, 0.80) - 0.006*seg(r, 0.96, 1), -out*seg(r, 0.80, 0.94) - 0.02*seg(r, 0.94, 0.97) + 0.02*seg(r, 0.97, 1))); q = B.q.clone(); }   /* poser, pousser, plaquer contre les doigts */
+      else { c = cBo.clone().add(new T3.Vector3(0, -(up - 0.006)*seg(r, 0.70, 0.80) - 0.006*seg(r, 0.96, 1), -(out - 0.02)*seg(r, 0.80, 0.94) - 0.02*seg(r, 0.94, 1))); q = B.q.clone(); }   /* V606 : arrêt 20 mm devant, puis glissé jusqu'aux doigts (plus de passage dans les doigts) */   /* poser, pousser, plaquer contre les doigts */
       }
       const p = c.clone().sub(cL.clone().multiplyScalar(0.001).applyQuaternion(q));      W = comp(p, q); tip = s === 0 ? PMH : OPENi[s];
       setX(S0.Xc + (S0.sdx || 0), s, P.W); }   /* V603 : correction de X1 (appui sur le soutien) */

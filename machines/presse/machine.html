@@ -305,15 +305,23 @@ function build(k){
   /* flancs de la pointe à 50° (avant) et 60° (arrière) de l'horizontale : les ailes pliées à 90° (45° chacune) ne traversent pas le poinçon */
   profilX(PO.poly.map(([x, y]) => [-ORp*x/1000, -PUNCH + y/1000]), LT, -LT/2 + LX, M.outil, ram);
   /* V602 : second poste (pliage en bord d'outil) : matrice et segment de poinçon avec une corne au bout (Pep, 13/12/2026) */
-  if(window.ST602){ const B = window.ST602, L = B.x1 - B.x0, hl = B.hl || 0.035, hh = B.hh || 0.035, mm = PO.poly.map(([x, y]) => [-ORp*x/1000, -PUNCH + y/1000]);
-    /* découpe du profil du poinçon par l'horizontale y = −PUNCH + hh : dessous = pointe (toute la longueur), dessus = corps (raccourci côté corne) */
+  /* V606 : segment à corne d'après le croquis de Pep (14/12/2026) : segment de 100 mm dont la corne dépasse de 20 mm au niveau de la pointe ;
+     au bout de la corne, 9 mm de haut depuis la pointe, puis congé R 25 qui rejoint le flanc du segment (tangent au flanc, 33,5 mm au-dessus
+     de la pointe). Le reste du poste B (100 mm) est un segment droit du même poinçon. Le segment est construit par tranches horizontales :
+     chaque tranche du profil du poinçon commence là où le croquis met la matière (tranches de 2° du congé, marche < 1 mm). */
+  const CORNE606 = {L:0.100, hl:0.020, h:0.009, R:0.025};
+  if(window.ST602){ const B = window.ST602, L = B.x1 - B.x0, C = CORNE606, lo = B.horn === 'lo', mm = PO.poly.map(([x, y]) => [-ORp*x/1000, -PUNCH + y/1000]);
     const clip = (P, yc, below) => { const R = []; for(let i = 0; i < P.length; i++){ const a = P[i], c = P[(i + 1) % P.length], ia = below ? a[1] <= yc : a[1] >= yc, ic = below ? c[1] <= yc : c[1] >= yc;
         if(ia) R.push(a); if(ia !== ic){ const u = (yc - a[1])/(c[1] - a[1]); R.push([a[0] + u*(c[0] - a[0]), yc]); } } return R; };
-    const yc = -PUNCH + hh, tip = clip(mm, yc, true), body = clip(mm, yc, false), xb = B.horn === 'lo' ? B.x0 + hl : B.x0, Lb = L - hl;
+    const band = (P, y0, y1) => clip(clip(P, y1, true), y0, false);
+    const cy = C.h + Math.sqrt(C.R*C.R - (C.R - C.hl)*(C.R - C.hl)), cx = C.hl - C.R; /* centre du congé (au-dessus de la corne, côté vide) */
+    const xl = y => y <= C.h ? 0 : y >= cy ? C.hl : cx + Math.sqrt(Math.max(0, C.R*C.R - (y - cy)*(y - cy))); /* début de la matière à la hauteur y (depuis le bout de la corne) */
+    const seg = (y0, y1, s) => { const pr = band(mm, -PUNCH + y0, -PUNCH + y1); if(pr.length < 3) return; const l = L - s; profilX(pr, l, lo ? B.x0 + s : B.x0, M.outil, ram); };
+    seg(-0.001, C.h, 0);                                                        /* pointe et bas de la corne : toute la longueur */
+    const a0 = Math.atan2(C.h - cy, -cx), n = 40; for(let i = 0; i < n; i++){ const t0 = a0*(1 - i/n), t1 = a0*(1 - (i + 1)/n), y0 = cy + C.R*Math.sin(t0), y1 = cy + C.R*Math.sin(t1); seg(y0, y1, xl((y0 + y1)/2)); } /* congé R 25 */
+    seg(cy, PO.H/1000 + 0.001, C.hl);                                         /* corps du segment, en retrait de la corne */
     profilX(matPts(VE).map(([u, v]) => [-u, v]), L + 0.04, B.x0 - 0.02, M.outil);
-    if(tip.length > 2) profilX(tip, L, B.x0, M.outil, ram);
-    if(body.length > 2) profilX(body, Lb, xb, M.outil, ram);
-    box(Lb, 0.035, 2*QUEUE, xb + Lb/2, 0.0175, zq, M.outil, {parent:ram}); }
+    box(L - C.hl, 0.035, 2*QUEUE, (lo ? B.x0 + C.hl : B.x0) + (L - C.hl)/2, 0.0175, zq, M.outil, {parent:ram}); window.__corne606 = {C, cy, xl}; }
   /* V598 : plus de repères noirs aux joints des segments (Pep : « enlève les picots ») ; segments gardés (V570) */ /* poinçon choisi (V340) : profil réel */
   /* carters des vérins Y1 / Y2 (fixes) */
   const cY = std({color:0x3b4146, roughness:0.55, metalness:0.2});
@@ -706,7 +714,7 @@ if(/pliage/.test(location.hash)) setTimeout(() => btnAnim.click(), 600);
 requestAnimationFrame(frame);
 /* V596 : mode « vraie tôle » (#fig596&k=<clé>) : tôle du STEP, programme ESA, opérateur qui fait les gestes ; code dans fig596.js */
 if(/fig596/.test(location.hash)){ window.__p596 = {get S(){ return S; }, get root(){ return root; }, get V(){ return V; }, get PUNCH(){ return PUNCH; }, DIE_TOP, OPEN, scene, camera, controls, BUT, setBut, setRam, outil, pedale, noAnim(){ anim = null; }};
-  const s596 = document.createElement('script'); s596.src = 'fig596.js?v=21f009466d'; document.body.appendChild(s596); }
+  const s596 = document.createElement('script'); s596.src = 'fig596.js?v=e245964efa'; document.body.appendChild(s596); }
 /* ---------- V521 : mode figure « croquage » (gamme animée d'une pièce) : #fig521&k=<clé> ----------
    Travail lu dans window.parent.FIG521[clé] = {TT, BB (bouts des lignes dans le développé, mm : côté rond, côté carré), dv (déviation de chaque
    ligne 1..n, degrés), e (mm), order (lignes dans l'ordre de pliage), pz, v, nom}. Tôle à facettes : la facette i est entre les lignes i et i+1 ;
