@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V607';
+const APP_VER = 'V608';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -17475,6 +17475,7 @@ const REFT175 = [
   ['kPli', 'Force de pliage en l\'air', () => `F = ${f175(REF175.kPli)} × Rm × e² × L ÷ V`, 'formule des fabricants de presses', 'metier', 'règle de métier, pas de norme'],
   ['K', 'Coefficient K (fibre neutre)', () => `presse CN en l'air : K = (0,65 + 0,5 × log(Ri ÷ e)) ÷ 2 (${f175(kOf453('cn', riOf549(3, 25), 3), 3)} en 3 mm sur le vé de 25) ; ${f175(REF175.K.tablier, 1)} plieuse à tablier`, 'DIN 6935 (lue dans un résumé, à vérifier sur la norme) ; méthode du cours (ΔL par la fibre neutre)', 'metier', 'le calculateur de l\'atelier prime quand il donne la valeur'],
   ['riV', 'Rayon intérieur obtenu', () => `Ri lu au calculateur THIBIER de l'atelier (proche de V ÷ ${REF175.riV}) ; hors calculateur, Ri ≈ 1,5 × e`, 'calculateur THIBIER 051200 de l\'atelier ; hors calculateur : support « Le pliage des tôles » du formateur', 'pep', 'V549 ; riV gardé pour l\'ordre de grandeur'],
+  ['outils608', 'Segments d\'outils de la presse plieuse (un de chaque)', () => REF175.outils608.droits.join(', ') + ' mm, une corne gauche et une corne droite de ' + REF175.outils608.corne + ' mm', 'liste donnée par Pep le 15/12/2026', 'pep', 'V608'],
   ['ves', 'Vés de l\'atelier (60°)', () => REF175.ves.join(', ') + ' mm', 'DXF des outils de Pep (14/11/2026)', 'pep', 'V131'],
   ['veK', 'Choix du vé', () => `premier vé de l'atelier à partir de ${REF175.veK} × e`, 'règle de l\'atelier (Pep, 14/11/2026)', 'pep', 'V131'],
   ['dL', 'ΔL de pliage', () => `calculateur THIBIER 051200 de l'atelier (${THIB170.length} lignes) ; hors calculateur : formule K signalée`, 'calculateur de l\'atelier (Pep)', 'pep', 'V170 à V172'],
@@ -51772,15 +51773,18 @@ AUDIT_ETAPES.push(au => function () {
      (au P-12.043 le U touche les pinces, 5,8 mm) ; raccordement au P1027, même outil que sa demi-transformation.
    - longueur d'outils : la plus petite longueur de segments qui couvre la plus longue ligne de la pièce + 2 × 10 mm, gardée pour toutes
      les pièces du même poinçon (pas de changement) ; raccordement : 380 mm, pour que le coin tombe entre deux pinces du tablier.
-     Segments : 200, 100, 50, 40, 20, 15, 10 mm (longueurs estimées : catalogue de l'atelier non fourni).
+     Segments : jeu réel de l'atelier depuis la V608 (REF175.outils608).
    Soudage (préconisations du dossier ressources-soudage, note soudage-sequence-preconisations.md ; plans du Thème Conduit, note
    conduit-raccordements-plans.md) : cordons d'un même joint du milieu vers les bouts en alternant les deux joints opposés ; soudures
    circulaires par secteurs en vis-à-vis ; angles des cadres soudés en diagonale ; raccordements des plans : génératrice du corps 135 bout
    à bout 3 × 30 (feuille 9), joints du prisme 141 3 × 20 (feuille 10), génératrice du piquage 141 continue (feuille 8), angles du cadre du
    prisme : cordon d'angle intérieur + bout à bout arasé (feuille 7), même chose supposée pour le cadre de la trémie. */
 const V570N = 'V570';
-const SEG570 = [200, 100, 50, 40, 20, 15, 10];
-function seg570(need) { const n = Math.ceil(need / 5) * 5; for (let L = n; L < n + 200; L += 5) { const dp = { 0: [] }; for (let v = 5; v <= L; v += 5) SEG570.forEach(s => { if (v - s >= 0 && dp[v - s] && (!dp[v] || dp[v - s].length + 1 < dp[v].length)) dp[v] = dp[v - s].concat([s]); }); if (dp[L]) return { lt: L, lts: dp[L].slice().sort((a, b) => b - a) }; } return { lt: n, lts: [n] }; }
+/* V608 (Pep, 15/12/2026) : segments de l'atelier, un de chaque, et deux cornes de 100 mm (gauche, droite) ; avant : 200, 100, 50... en nombre illimité (longueurs estimées) */
+REF175.outils608 = { droits: [835, 415, 270, 200, 50, 40, 20, 15, 10], corne: 100 };
+const SEG570 = REF175.outils608.droits.concat([REF175.outils608.corne, REF175.outils608.corne]);
+/* plus petite longueur composable (pas de 5 mm) qui couvre le besoin, avec le moins de segments, chaque segment une seule fois (segments droits d'abord) */
+function seg570(need) { const n = Math.ceil(need / 5) * 5, dp = { 0: [] }; SEG570.forEach(s => Object.keys(dp).map(Number).sort((x, y) => y - x).forEach(v => { const c = dp[v].concat([s]); if (!dp[v + s] || c.length < dp[v + s].length) dp[v + s] = c; })); for (let L = n; L < n + 400; L += 5) if (dp[L]) return { lt: L, lts: dp[L].slice().sort((x, y) => y - x) }; return { lt: n, lts: [n] }; }
 const lmax570 = J => Math.max(...J.TT.map((t, i) => Math.hypot(t[0] - J.BB[i][0], t[1] - J.BB[i][1])));
 const segTxt570 = s => `${s.lt} mm (segments ${s.lts.join(' + ')})`;
 try {
@@ -54612,7 +54616,7 @@ AUDIT_ETAPES.push(au => function () {
       add(J && J.steps[0].X === 54.7 && Math.abs(J.steps[0].Xc - 54.7) <= 0.3 && J.steps[3].sdx === -SOU603.d && J.steps[3].X > 250 && J.steps[2].trait && J.steps[2].X === 500 && J.steps.filter(s => s.trait).length === 1,
         `${N} : butées (pieds 54,7 du programme ESA ; face arrière sur le soutien ; face avant au trait, doigts à 500)`, J ? J.steps.map(s => s.trait ? 'trait' : s.X + ' (' + s.Xc + ')').join(' · ') : '');
       /* postes : chaque pli entier sur son poste, aucune partie basse de la pièce au-dessus d'un autre poste, tout sur la presse de 2,1 m */
-      if (J) { const S = seq607(k); let ok = J.postes.every(([a, b]) => a >= -1.03 && b <= 1.03), det = [];
+      if (J && J.postes.length === J.steps.length) { const S = seq607(k); let ok = J.postes.every(([a, b]) => a >= -1.03 && b <= 1.03), det = [];
         S.forEach((s, i) => { const t = J.steps[i].tx * 1000, b0 = s.tool[0] + MARG607.bout + t, b1 = s.tool[1] - MARG607.bout + t, p0 = s.piece[0] + t, p1 = s.piece[1] + t, Pi = J.postes[i].map(v => v * 1000);
           if (!(Pi[0] <= b0 && Pi[1] >= b1)) { ok = false; det.push('pli ' + (i + 1) + ' hors de son poste'); }
           J.postes.forEach((q, j) => { if (j === i) return; const a = q[0] * 1000, b = q[1] * 1000; if (p1 > a - 1 && p0 < b + 1) { ok = false; det.push('pli ' + (i + 1) + ' au-dessus du poste ' + (j + 1)); } }); });
@@ -54621,10 +54625,99 @@ AUDIT_ETAPES.push(au => function () {
     /* page de la presse : postes et pli au trait */
     const rd = u => { try { const x = new XMLHttpRequest(); x.open('GET', u, false); x.send(); return x.status === 200 ? x.responseText : ''; } catch (e) { return ''; } };
     const mh = rd('machines/presse/machine.html'), fj = rd('machines/presse/fig596.js'), hv = (mh.match(/fig596\.js\?v=([0-9a-f]+)/) || [])[1];
-    add(/PO607\.forEach\(\(\[a, b\]\) => profilX\(PO\.poly/.test(mh) && /window\.PO607 = J\.postes/.test(fj) && /st\.trait\)\{ R\.push\(\{ok: true, trait: true/.test(fj) && /S0\.trait \? 0 :/.test(fj),
+    add(/P[OS]60[78]\.forEach\(\(\[a, b\]\) => profilX\(PO\.poly/.test(mh) && /window\.PO607 = J\.postes/.test(fj) && /st\.trait\)\{ R\.push\(\{ok: true, trait: true/.test(fj) && /S0\.trait \? 0 :/.test(fj),
       'Page de la presse : postes d\'outils côte à côte (PO607) et pli au trait sans butée', 'empreinte fig596.js ' + (hv || '?'));
   } catch (e) { add(false, 'Contrôles V607', String(e && e.stack || e)); }
   return R;
+});
+
+/* ===== V608 : presse, les vrais segments d'outils de l'atelier =====
+   Pep (15/12/2026) : « taille des outils disponibles : 835/415/270/200/50/40/20/10/15 1x corne de 100mm gauche et 1x droite ».
+   Un seul segment de chaque longueur : 2 055 mm en tout. Avant : SEG570 = 200, 100, 50… en nombre illimité (longueurs estimées).
+   - app.js (scripts/V608_apply.py) : seg570 compose avec ce jeu, chaque segment une seule fois (mêmes longueurs totales pour le conduit,
+     le réducteur et le raccordement : les vidéos déjà contrôlées ne changent que par les joints) ;
+   - demi-socles : relevé des parties levées près du poinçon (obs608) : 458 mm libres pour les pieds, et chaque autre pli n'est gêné que d'un côté. Les
+     quatre postes de la V607, de longueurs calculées, sont remplacés par un seul outil de 435 mm (415 + 20 ; lignes des pieds : 434,6 mm) : la
+     pièce est calée au milieu, au bout gauche ou au bout droit de l'outil ; essai à 455 mm (415 + 40) écarté : 2 mm de contact au ras des plis ;
+   - corps, protection : rebords sur 835 + 415 + 20 + 10 = 1 280 ; U au segment à corne (gauche + 200 pour le corps, droite seul pour la protection) ;
+   - plaque 270 + 50 + 40 + 20 = 380 ; support brûleur, support de bac et bac 270 + 200 = 470 ; poignée 50.
+   Matrices supposées disponibles dans les mêmes longueurs (à confirmer). Page de la presse : joints des segments (edit608_presse.py). */
+const V608N = 'V608';
+const SETS608 = {
+  pc: { lts: [835, 415, 20, 10], B: { corne: 'lo', lts: [100, 200], mat: [270, 50] } },
+  pp: { lts: [835, 415, 20, 10], B: { corne: 'hi', lts: [100], mat: [200] } },
+  pq: { lts: [270, 50, 40, 20] }, pb: { lts: [270, 200] }, pk: { lts: [270, 200] }, pg: { lts: [270, 200] }, pn: { lts: [50] },
+  psg: { lts: [415, 20], cale: 1 }, psd: { lts: [415, 20], cale: 1 } };
+const som608 = L => L.reduce((a, b) => a + b, 0);
+/* ligne de pli (l0, l1), et place libre de chaque côté (g, d) en mm selon X : premier point de tôle, au-delà de la ligne, qui entrerait dans le profil
+   du poinçon (flancs de la pointe, puis col) ou dans le dessus de la matrice hors du vé, à cinq moments du pli. La tôle qui continue à plat au ras
+   du pli compte aussi : c'est elle qui limite l'outil (4 à 8 mm après le bout de la ligne sur les demi-socles). */
+function obs608(k) {
+  const J = (window.FIG596 || {})[k], D = J && J.tole; if (!D) return null; const o = { top: 1.02, V: J.v / 1000 }, al = {}, hv = J.v / 2 + 0.6;
+  return J.steps.map(s => { const fs = s.faces || [s.face], bx = []; let g = -Infinity, d = Infinity, x0 = Infinity, x1 = -Infinity, l0, l1;
+    [0, 0.25, 0.5, 0.75, 1].forEach(u => { const a2 = Object.assign({}, al); fs.forEach(f => a2[f] = u * s.dev * Math.PI / 180); const P = pose596(D, a2, s.face, s.back, o), tip = P.tip * 1000;
+      if (!u) { D.plis.filter(b => fs.includes(b.face)).forEach(b => { const S = P.F.S[b.face]; [b.t0, b.t1].forEach(t => bx.push(strip596(D, b, S.a, b.w / 2, t, 0).applyMatrix4(S.P).applyMatrix4(P.W).x * 1000)); }); l0 = Math.min(...bx); l1 = Math.max(...bx); }
+      const p = new THREE.Vector3(); D.volets.forEach(v => { const M = new THREE.Matrix4().multiplyMatrices(P.W, P.F.M[v.face]); v.loops.forEach(L => L.forEach((a, i) => { const b = L[(i + 1) % L.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])));
+        for (let j = 0; j < n; j++) [0, -D.e].forEach(q => { p.set(a[0] + j / n * (b[0] - a[0]), a[1] + j / n * (b[1] - a[1]), q).applyMatrix4(M); const x = p.x * 1000, y = p.y * 1000, z = Math.abs(p.z * 1000); x0 = Math.min(x0, x); x1 = Math.max(x1, x);
+          if (!((z < 14 && y > tip + 0.4 + z * 1.25) || (z >= 14 && z < 22 && y > tip + 25) || (z > hv && z < 25 && y < 1019.6))) return; if (x < l0 + 0.5) g = Math.max(g, x); else if (x > l1 - 0.5) d = Math.min(d, x); }); })); }); });
+    fs.forEach(f => al[f] = s.dev * Math.PI / 180); return { l0, l1, g, d, x0, x1 }; });
+}
+/* un seul outil centré sur la presse : la ligne de pli est calée contre le bout de l'outil du côté où la tôle est déjà levée */
+function cale608(k, lt) {
+  const O = obs608(k); if (!O) return null; const h = lt / 2;
+  return O.map(q => { const mg = Math.min(12, (q.l0 - q.g) / 2), md = Math.min(12, (q.d - q.l1) / 2);
+    const tx = isFinite(q.g) && !isFinite(q.d) ? -h - (q.l0 - mg) : isFinite(q.d) && !isFinite(q.g) ? h - (q.l1 + md) : -(q.l0 + q.l1) / 2;
+    return Object.assign({ tx, cote: isFinite(q.g) && !isFinite(q.d) ? 'bout gauche' : isFinite(q.d) && !isFinite(q.g) ? 'bout droit' : 'milieu' }, q); });
+}
+try { const F = window.FIG596 || {};
+  Object.keys(SETS608).forEach(k => { const J = F[k], T = SETS608[k]; if (!J) return; const lt = som608(T.lts), nom = T.lts.length > 1 ? `${T.lts.join(' + ')} = ${String(lt).replace(/(\d)(\d{3})$/, '$1 $2')} mm` : `${lt} mm`; J.lt = lt; J.lts = T.lts.slice();
+    if (T.B && J.st602) { const L = som608(T.B.lts) / 1000, M = som608(T.B.mat) / 1000, S = J.st602; 
+      /* corps : la corne passe SOUS le retour du rebord déjà plié (retour à 35 mm au-dessus de la tôle, corne de 17 mm à cet endroit) et va jusqu'au bout de la
+         ligne de pli ; avant (V602), elle s'arrêtait 3 mm devant le retour : 16 mm de ligne sans poinçon.
+         Après le pli : lever de 10 mm, glisser de 20 mm (deg) pour sortir la corne de sous le retour, puis remonter ; poste décalé de 35 mm pour que le retour
+         reste dans l'espace libre entre deux mâchoires pendant ce geste (edit608_fig596.py) */
+      if (S.horn === 'lo') { const iU = J.steps.findIndex(s => s.lat), q = obs608(k)[iU], dec = 0.035, e0 = q.l0 / 1000 + J.steps[iU].tx; J.steps.forEach(s => { if (s.lat) { s.lat -= S.x0 - e0; s.tx += dec; s.deg = -0.020; } }); S.x0 = e0 + dec; S.x1 = S.x0 + L; } else S.x0 = S.x1 - L;  const c = (S.x0 + S.x1) / 2; S.lts = T.B.lts.slice(); S.mat = [c - M / 2, c + M / 2, T.B.mat.slice()];
+      J.steps.forEach(s => { if (s.lat) s.cue = s.cue.replace('(segment en corne)', `(corne ${S.horn === 'lo' ? 'gauche' : 'droite'} de 100${T.B.lts.length > 1 ? ' + ' + T.B.lts.slice(1).join(' + ') : ' seule'})`); }); }
+    if (T.cale) { const C = cale608(k, lt), h = lt / 2; J.postes = [[-h / 1000, h / 1000]]; J.ordre = null; J.dx = 0; J.span = lt;
+      J.steps.forEach((s, i) => { s.tx = C[i].tx / 1000; delete s.poste; delete s.lp; s.cale = C[i].cote; s.cue = s.cue.replace(/Poste \d+ \(\d+ mm\) · /, C[i].cote === 'milieu' ? '' : `Pli au ${C[i].cote} de l'outil · `); });
+      const z = C[C.length - 1]; J.latFin = (z.cote === 'bout droit' ? h - (z.x0 + z.tx) + 40 : -(z.x1 + z.tx + h + 40)) / 1000; }
+    J.steps[0].cue = `Outil ${nom} · ` + J.steps[0].cue; J.outil608 = nom; }); } catch (e) { console.warn('V608', e); }
+{ const g0 = GAM517.pl; GAM517.pl = function () {
+    const L = g0.apply(this, arguments), F = window.FIG596 || {};
+    return L.map(s => { const k = (String(s.src || '').match(/#fig596&k=(\w+)/) || [])[1], J = k && F[k], T = SETS608[k]; if (!J || !T) return s; const r = Object.assign({}, s);
+      if (T.cale) r.txt = `P1027, vé de 12, un seul outil de ${J.lt} mm (${J.lts.join(' + ')}), pièce calée au milieu ou à un bout de l'outil selon le pli. Ordre : ${J.steps.map(t => `${String(Math.round(t.ang * 10) / 10).replace('.', ',')}°` + (t.trait ? ' au trait' : ` à ${String(t.X).replace('.', ',')}`)).join(' · ')}. Pièce comparée au STEP à la fin.`;
+      else { if (k === 'pc') r.txt = r.txt.replace(' du bord vers le milieu', ''); if (k === 'pq') r.txt = r.txt.replace('(bloc 2034 : au vé de 25, le rebord de 18 est trop court pour la butée)', '(au vé de 25, le rebord de 18 est trop court)');
+        /* bac et poignée : textes remis aux réglages joués (programmes ESA, V603) */
+        if (k === 'pg') r.txt = r.txt.replace('vé de 12 (butées 28,5 · 28,5)', 'vé de 25 (butées 27,75 · 27,75)'); if (k === 'pn') r.txt = r.txt.replace('(butée 12)', '(butée 20)');
+        r.txt += ` Outil${J.lts.length > 1 ? 's' : ''} ${J.lts.join(' + ')}${T.B ? `, puis corne ${T.B.lts.join(' + ')}` : ''}.`; }
+      return r; }); }; }
+window.V608 = { SETS608, obs608, cale608, som608 };
+
+CHG94.unshift([V608N, '15/12/2026', 'Presse : les vrais segments d\'outils de l\'atelier', [
+  ['Toutes les vidéos de la presse utilisent le jeu réel : 835, 415, 270, 200, 50, 40, 20, 15, 10 et les deux cornes de 100 (gauche, droite), chaque segment une seule fois. Les joints entre segments se voient sur le poinçon et la matrice.', 'Pièces d\'alternance › Première › Plancha › La fabrication pas à pas : onglets « Presse : … ».', ['parcours']],
+  ['Demi-socles : un seul outil de 435 mm (415 + 20) au lieu de quatre postes. À chaque pli, le bout de l\'outil s\'arrête là où la tôle continue : la pièce est calée au milieu, au bout gauche ou au bout droit de l\'outil.', 'Même chemin : onglets « Presse : demi-socle gauche » et « Presse : demi-socle droit ».', ['parcours']],
+  ['Corps, pliage du U : le segment à corne va maintenant jusqu\'au bout de la ligne de pli, la corne sous le retour du rebord (avant, 16 mm de ligne restaient sans poinçon).', 'Même chemin : onglet « Presse : corps », plis 4 et 5.', ['parcours']],
+  ['Bac à graisse et poignée : les textes de la gamme disent les réglages joués dans la vidéo (vé de 25 et butée 27,75 ; butée 20).', 'Même chemin : onglets « Presse : bac à graisse » et « Presse : poignée ».', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R0 = au(), RL = Array.isArray(R0) ? R0 : R0.res || [];
+  const add = (ok, lib, det) => RL.push({ grp: 'Version 608', ok: !!ok, lib, det: det || '' });
+  try {
+    const J0 = REF175.outils608, F = window.FIG596 || {}, G = window.FIG521 || {}, stock = () => J0.droits.concat([J0.corne, J0.corne]);
+    const prend = L => { const S = stock(); return L.every(v => { const i = S.indexOf(v); if (i < 0) return false; S.splice(i, 1); return true; }); };
+    add(J0 && J0.droits.join() === '835,415,270,200,50,40,20,15,10' && som608(stock()) === 2055, 'Jeu d\'outils de l\'atelier (une corne de 100 gauche, une droite) : 2 055 mm, la longueur de la presse 60 t', J0 ? J0.droits.join(' / ') : '');
+    const bad = Object.keys(G).filter(k => G[k] && G[k].lts && (!prend(G[k].lts) || som608(G[k].lts) !== G[k].lt)); add(!bad.length, 'Presse (anciens travaux) : chaque outil composé avec le jeu réel, chaque segment une seule fois', bad.join(', ') || Object.keys(G).filter(k => G[k] && G[k].lts).length + ' travaux');
+    Object.keys(SETS608).forEach(k => { const J = F[k], T = SETS608[k]; if (!J) { add(false, k + ' : travail absent'); return; } const all = T.lts.concat(T.B ? T.B.lts : []);
+      const O = obs608(k), det = [], h = J.lt / 2; let ok = prend(all) && J.lt === som608(T.lts) && (!T.B || prend(T.lts.concat(T.B.mat)));
+      J.steps.forEach((s, i) => { const t = (s.tx || 0) * 1000, q = O[i], a = s.lat ? J.st602.x0 * 1000 : (J.dx || 0) - h, b = s.lat ? J.st602.x1 * 1000 : (J.dx || 0) + h, tol = k === 'pq' && i > 1 ? 4 : s.lat ? 4 : 0.5;   /* plaque : 3 mm de chaque bout, entre les rebords ; corne : 3 mm de jeu contre le rebord levé */
+        if (q.l0 + t < a - tol || q.l1 + t > b + tol) { ok = false; det.push(`pli ${i + 1} hors de l'outil (${Math.round(q.l0 + t)}..${Math.round(q.l1 + t)} sur ${Math.round(a)}..${Math.round(b)})`); }
+        if (T.cale && (q.g + t > a - 1.5 || q.d + t < b + 1.5)) { ok = false; det.push(`pli ${i + 1} : tôle à moins de 1,5 mm du bout de l'outil`); } });
+      add(ok, `${J.nom} : outil ${T.lts.join(' + ')}${T.B ? ' et corne ' + T.B.lts.join(' + ') : ''}, lignes de pli couvertes${T.cale ? ', reste de la tôle hors de l\'outil' : ''}`, det.join(' ; ') || J.lt + ' mm'); });
+    const g = GAM517.pl(); add(/vé de 25 \(butées 27,75/.test((g.find(s => s.k === 'prg') || {}).txt) && /butée 20/.test((g.find(s => s.k === 'prn') || {}).txt), 'Gamme : bac (vé de 25, 27,75) et poignée (butée 20) comme dans la vidéo', '');
+    const rd = u => { try { const x = new XMLHttpRequest(); x.open('GET', u + '?r=' + Date.now(), false); x.send(); return x.status === 200 ? x.responseText : ''; } catch (e) { return ''; } };
+    add(/SEG608/.test(rd('machines/presse/machine.html')), 'Page de la presse : joints des segments dessinés (SEG608)', '');
+  } catch (e) { add(false, 'Contrôles V608', String(e && e.stack || e)); }
+  return R0;
 });
 
 /* ===== INTERFACE ===== */
