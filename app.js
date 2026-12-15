@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V608';
+const APP_VER = 'V609';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -54718,6 +54718,36 @@ AUDIT_ETAPES.push(au => function () {
     add(/SEG608/.test(rd('machines/presse/machine.html')), 'Page de la presse : joints des segments dessinés (SEG608)', '');
   } catch (e) { add(false, 'Contrôles V608', String(e && e.stack || e)); }
   return R0;
+});
+
+/* ===== V609 : presse, support brûleur et bac à graisse de la Plancha au poinçon P1084 (Pep, 15/12/2026 : « 60° au P1084 », puis « Oui, avec le bac ») =====
+   Pep demandait d'abord 65° au lieu de 60°. Essais au banc (scripts/col596.js, pli à 60°) : au P1027 (67 mm de haut), la grande aile entre dans les
+   mâchoires du tablier de 7,2 mm à 60°, 5,4 mm à 65°, 3 mm à 72° ; au P-12.043, 13 mm dans le poinçon ; au P1084 (94,4 mm, droit), 0 contact à 60° comme
+   à 65°. La pièce reste donc conforme au plan (60°, dans le plan de l'avant incliné du corps) et seul le poinçon change. Le programme ESA de l'atelier
+   « support bruleur » est au P1027 : à refaire avec le P1084. Point ouvert depuis la V599 : résolu.
+   Bac à graisse : 2 mm de contact entre le coin du U et la tête du P1027 depuis la V603 ; 0 au P1084 (vé de 25 et butées 27,75 gardés). */
+const V609N = 'V609';
+window.V609 = { pb: 'p1084', pg: 'p1084' };
+try { for (const k in V609) { const J = (window.FIG596 || {})[k]; if (J) J.pz = V609[k]; } } catch (e) { console.warn('V609', e); }
+{ const g0 = GAM517.pl; GAM517.pl = function () {
+    return g0.apply(this, arguments).map(s => s.k === 'prg' ? Object.assign({}, s, { txt: s.txt.replace(/^P1027, vé de 25/, 'P1084, vé de 25') }) : s.k !== 'prb' ? s : Object.assign({}, s, { txt: s.txt.replace(/^P1027, vé de 12\./, 'P1084 (au P1027, trop court, l\'aile toucherait les pinces), vé de 12.') })); }; }
+
+CHG94.unshift([V609N, '15/12/2026', 'Presse : support brûleur et bac à graisse au poinçon P1084, plus aucun contact', [
+  ['Support brûleur : pli à 60° fait au P1084 (94 mm de haut) au lieu du P1027 (67 mm) : la grande aile ne touche plus les pinces du tablier. La pièce ne change pas (60°, plan de l\'atelier).', 'Pièces d\'alternance › Première › Plancha › La fabrication pas à pas : onglet « Presse : support brûleur », pli 1.', ['parcours']],
+  ['Bac à graisse : plié au P1084 lui aussi ; le coin du U ne touche plus la tête du poinçon. Vé de 25 et butées 27,75 inchangés.', 'Pièces d\'alternance › Première › Plancha › La fabrication pas à pas : onglet « Presse : bac à graisse », pli 2.', ['parcours']]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 609', ok: !!ok, lib, det: det || '' });
+  try {
+    const J = (window.FIG596 || {}).pb, s = GAM517.pl().find(x => x.k === 'prb') || {};
+    add(J && J.pz === 'p1084' && J.v === 12 && J.steps.map(x => x.dev).join() === '120,90' && J.steps.every(x => Math.abs(x.Xc - x.X) <= J.tol), 'Support brûleur : P1084, vé de 12, 60° puis 90°, butées inchangées', J ? J.pz + ' ; ' + J.steps.map(x => x.dev + '° à ' + x.X).join(' · ') : '');
+    add(/^P1084/.test(s.txt || '') && s.txt.length < 260, 'Gamme : le texte du support brûleur annonce le P1084', (s.txt || '').length + ' caractères');
+    const B = (window.FIG596 || {}).pg, sb = GAM517.pl().find(x => x.k === 'prg') || {};
+    add(B && B.pz === 'p1084' && B.v === 25 && B.steps.every(x => x.X === 27.75 && Math.abs(x.Xc - x.X) <= B.tol) && /^P1084, vé de 25 \(butées 27,75/.test(sb.txt || ''), 'Bac à graisse : P1084, vé de 25, butées 27,75 inchangées ; même texte dans la gamme', B ? B.pz + ' ; ' + (sb.txt || '').slice(0, 60) : '');
+    /* le bas des pinces est au-dessus de l'aile : à la hauteur H du poinçon, l'aile à 30° de la verticale est à H × tan 30° de l'axe ; demi-mâchoire 44 mm */
+    const H = J && typeof POINC !== 'undefined' && POINC[J.pz] ? POINC[J.pz].H : 0; add(H * Math.tan(Math.PI / 6) > 44, 'Support brûleur : poinçon assez haut pour un pli à 60° sous des mâchoires de 88 mm', `${H} mm : aile à ${(H * Math.tan(Math.PI / 6)).toFixed(1)} mm de l'axe, mâchoire à 44`);
+  } catch (e) { add(false, 'Contrôles V609', String(e && e.stack || e)); }
+  return R;
 });
 
 /* ===== INTERFACE ===== */
