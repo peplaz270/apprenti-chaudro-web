@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V610';
+const APP_VER = 'V611';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -47414,7 +47414,7 @@ function plan523(S) {
   S.forEach((s, si) => {
     const pr = S[si - 1]; if (!pr || pr.vis.join() !== s.vis.join()) add('pose', pr && pr.m === s.m ? 1.4 : 2.0, { si, from: pr ? si - 1 : si, o: prev || s.tacks[0], nm: !pr || pr.m !== s.m });
     s.tacks.forEach((q, i) => { add('tmove', 0.9, { si, q, o: q, o0: prev || q, i }); prev = q; add('tack', 0.35, { si, q, o: q, i }); });
-    s.cords.forEach((f, ci) => { const o = f(0.5); add('appr', 1.0, { si, ci, f, o, o0: prev }); prev = o; add('weld', dur610(s, ci), { si, ci, f, o }); add('lift', 0.3, { si, ci, f, o }); });
+    s.cords.forEach((f, ci) => { const o = f(0.5); add('appr', 1.0, { si, ci, f, o, o0: prev }); prev = o; add('weld', dur610(s, ci), { si, ci, f, o }); add('lift', 0.75, { si, ci, f, o }); });
   });
   add('fin', 4.5, { si: S.length - 1, from: S.length - 1, o: prev });
   return { E, T };
@@ -52135,9 +52135,9 @@ function seams575tc() {
   { const at = t => V(370 + 67.5 * Math.cos(t), H + Math.sqrt(110 * 110 - (30 + 67.5 * Math.sin(t)) ** 2), 30 + 67.5 * Math.sin(t));
     const g = crv(at, (t, b) => V(Math.cos(t), 0, Math.sin(t)).add(V(0, (b.y - H) / 110, b.z / 110))), cs = cords(g, A6, 25);
     push({ m: 3, g: 'pq', proc: 135, type: 'angle', nom: 'Piquage sur corps : 6 × 25', vis: NM('2.1').concat(NM('2.2'), NM('2.3'), NM('2.4')), own: N('2.4'), cords: cs, L: A6.map(() => 25), tk: [{ q: [0, 2, 4].map(i => cs[i](0.5)), c: 1 }] }); }
-  { const ga = ring(266, 110, 1, 2), gb = ring(554, 110, -1, 2), AB = [45, 90, 135, 225, 270, 315], ca = cords(ga, AB, 25), cb = cords(gb, AB, 25);
+  { const ga = ring(266, 110, 1, 1.5), gb = ring(554, 110, -1, 1.5), AB = [45, 90, 135, 225, 270, 315], ca = cords(ga, AB, 25), cb = cords(gb, AB, 25);
     push({ m: 3, g: 'b2', proc: 135, type: 'angle', nom: 'Brides 221-290 sur corps : 2 × 6 × 25', vis: M2.filter(n => n !== N('2.5')), own: N('2.6'), cords: ca.concat(cb), L: AB.concat(AB).map(() => 25), grp: [{ i: [0, 1, 2, 3, 4, 5], c: 1 }, { i: [6, 7, 8, 9, 10, 11], c: 1 }], tk: [{ q: [1, 4].map(i => ca[i](0.5)), c: 1 }, { q: [1, 4].map(i => cb[i](0.5)), c: 1 }] }); }
-  { const g = ringA(V(370, 444, 30), Y, X, 67.5, -1, 3), cs = cords(g, A6, 25);
+  { const g = ringA(V(370, 444, 30), Y, X, 67.5, -1, 1.5), cs = cords(g, [45, 110, 175, 230, 285, 338], 25);
     push({ m: 3, g: 'b3', proc: 135, type: 'angle', nom: 'Bride 136-180 sur piquage : 6 × 25 (autre côté)', vis: M2, own: N('2.5'), cords: cs, L: A6.map(() => 25), tk: [{ q: [0, 2, 4].map(i => cs[i](0.5)), c: 1 }] }); }
   /* ----- 4. module 3 (2024) : virole 220 563-620, réducteur 620-800 (R 110 → 75), virole 150 800-857, piquage D120 d'axe Z en (705, 270) ----- */
   const rC = x => 110 - 35 * (x - 620) / 180, nc = V(35 / 180, 0, -1).normalize();
@@ -52151,9 +52151,9 @@ function seams575tc() {
   { const at = t => { const x = 705 + 60 * Math.cos(t), y = 270 + 60 * Math.sin(t); return V(x, y, Math.sqrt(rC(x) ** 2 - (y - H) ** 2)); };
     const g = crv(at, (t, b) => { const rho = Math.hypot(b.y - H, b.z); return V(Math.cos(t), Math.sin(t), 0).add(V(35 / 180, (b.y - H) / rho, b.z / rho).normalize()); }), cs = cords(g, A6, 20);
     push({ m: 4, g: 'pd', proc: 135, type: 'angle', nom: 'Piquage D120 sur réducteur : 6 × 20', vis: NM('3.7').concat(NM('3.4'), NM('3.6'), NM('3.5')), own: N('3.5'), cords: cs, L: A6.map(() => 20), tk: [{ q: [0, 2, 4].map(i => cs[i](0.5)), c: 1 }], hors: D24 }); }
-  { const g = ringA(V(705, 270, 147), Z, Y, 60, -1, 3), cs = cords(g, A6b, 20);
+  { const g = ringA(V(705, 270, 147), Z, Y, 60, -1, 1.5), cs = cords(g, [50, 155, 200, 250, 300, 355], 20);
     push({ m: 4, g: 'bd', proc: 135, type: 'angle', nom: 'Bride D120 sur piquage : 6 × 20', vis: M3.filter(n => !NM('3.2').concat(NM('3.1')).includes(n)), own: N('3.3'), cords: cs, L: A6.map(() => 20), tk: [{ q: [0, 2, 4].map(i => cs[i](0.5)), c: 1 }], hors: D24 }); }
-  { const ga = ring(566, 110, 1, 2), gb = ring(854, 75, -1, 2), ca = cords(ga, A6, 30), cb = cords(gb, A6, 20);
+  { const ga = ring(566, 110, 1, 1.5), gb = ring(854, 75, -1, 1.5), ca = cords(ga, A6, 30), cb = cords(gb, A6b, 20);
     push({ m: 4, g: 'b4', proc: 135, type: 'angle', nom: 'Brides du module 3 : 6 × 30 (221-290) et 6 × 20 (151-200)', vis: M3, own: N('3.2'), cords: ca.concat(cb), L: A6.map(() => 30).concat(A6.map(() => 20)), grp: [{ i: [0, 1, 2, 3, 4, 5], c: 1 }, { i: [6, 7, 8, 9, 10, 11], c: 1 }], tk: [{ q: [0, 3].map(i => ca[i](0.5)), c: 1 }, { q: [0, 3].map(i => cb[i](0.5)), c: 1 }], hors: D24 }); }
   /* ----- 5. module 4 (2024) : coude Ø 150 R 247, centre (863, 3), 1/2 + 1 + 1/2 éléments, joints à 67,5° et 22,5° ----- */
   { const C = V(863, 3, 0), R = 247, r = 75, e = a => V(Math.cos(a * deg), Math.sin(a * deg), 0), k = R / Math.cos(22.5 * deg), A1 = C.clone().addScaledVector(e(67.5), k), A2 = C.clone().addScaledVector(e(22.5), k);
@@ -52172,7 +52172,7 @@ function seams575tc() {
     push({ m: 5, g: 'pq4', proc: 135, type: 'angle', nom: 'Piquage D120 sur l\'élément entier : 6 × 30', vis: M4.filter(n => !NM('4.7').concat(NM('4.6')).includes(n)), own: N('4.5'), cords: cp, L: A6.map(() => 30), tk: [{ q: [0, 2, 4].map(i => cp[i](0.5)), c: 1 }], hors: D24 });
     const fp = line(Q.clone().addScaledVector(u, Math.sqrt(r * r - 3600)).addScaledVector(Z, 60), Q.clone().addScaledVector(u, 391 - R).addScaledVector(Z, 60), Z);
     S.splice(S.length - 1, 0, { m: 5, g: 'vq4', proc: 141, pos: 'PA (à plat)', nom: 'Génératrice du piquage D120 du coude (continue)', vis: NM('4.5'), own: N('4.5'), cords: [fp], L: [391 - R - Math.sqrt(r * r - 3600)], tk: [{ q: [0.1, 0.5, 0.9].map(fp) }], hors: 'désignée sur la mise en plan 2024 (141 continu) ; place de la rainure relevée sur le STEP' });
-    const gd = ringA(C.clone().addScaledVector(u, 391), u, Z, 60, -1, 3), cd = cords(gd, A6, 30);
+    const gd = ringA(C.clone().addScaledVector(u, 391), u, Z, 60, -1, 1.5), cd = cords(gd, A6, 30);
     push({ m: 5, g: 'bd4', proc: 135, type: 'angle', nom: 'Bride D120 sur piquage du coude : 6 × 30 (autre côté)', vis: M4.filter(n => !NM('4.7').includes(n)), own: N('4.6'), cords: cd, L: A6.map(() => 30), tk: [{ q: [0, 2, 4].map(i => cd[i](0.5)), c: 1 }], hors: D24 });
     const ga = ring(866, r, 1), gb = ringA(V(1110, 6, 0), Y, X, r, 1), cA = cords(ga, A6b, 30), cB = cords(gb, A6b, 30);
     push({ m: 5, g: 'b5', proc: 135, type: 'angle', nom: 'Brides 151-200 du coude : 2 × 6 × 30 (autre côté)', vis: M4, own: N('4.7'), cords: cA.concat(cB), L: A6.concat(A6).map(() => 30), grp: [{ i: [0, 1, 2, 3, 4, 5], c: 1 }, { i: [6, 7, 8, 9, 10, 11], c: 1 }], tk: [{ q: [0, 3].map(i => cA[i](0.5)), c: 1 }, { q: [0, 3].map(i => cB[i](0.5)), c: 1 }], hors: D24 }); }
@@ -54847,14 +54847,14 @@ window.FILM526.pl = { nom: 'Plancha', dur: {}, res: {} };   /* pas encore de fil
 
 { const g0 = GAM517.pl; GAM517.pl = function () { const L = g0.apply(this, arguments), i = L.findIndex(s => s.k === 'so'); if (i < 0) return L;
     L[i] = { k: 'so', ab: 'Soudage', task: 'sou', mac: 'Poste TIG (141)', tit: 'Soudage de la plancha : socle, protection, corps, assemblage, bac', w523: 'pl',
-      txt: 'Tout en TIG (141), tôle de 1,5 mm. Le plan ne désigne que les 2 joints du socle : bout à bout, en continu, puis arasés. Les autres soudures suivent la méthode de l\'atelier : coins pliés soudés (4 pieds du socle, 2 coins de la protection, 2 coins du corps, arasés sur le corps), support de bac soudé à l\'extérieur, corps sur socle en cordons de 30 mm à l\'arrière (un bord, l\'autre bord, le milieu, puis le milieu de chaque moitié) et sur toute la longueur des 4 appuis de côté. Un joint de moins de 60 mm est soudé sur toute sa longueur. Bac à graisse étanche : côtés soudés en continu. Restent démontables : plaque de cuisson, support brûleur, protection et bac. Pointage en points « flash » à l\'intensité de soudage + 40 A (30 × 1,5 + 40 = 85 A), sur l\'axe du cordon pour repasser dessus. Tout le soudage se fait à la main, goutte à goutte : torche à 70-80° couchée vers le cordon déjà fait, baguette devant à 15-30°, qui touche le bord avant du bain puis se retire ; on avance d\'un pas et on recommence. La pièce est tournée pour souder à plat. Les numéros des points (P1…) et des cordons (1, 2…) s\'affichent sur la pièce.' };
+      txt: 'Tout en TIG (141), tôle de 1,5 mm. Le plan ne désigne que les 2 joints du socle : bout à bout, en continu, puis arasés. Les autres soudures suivent la méthode de l\'atelier : coins pliés soudés (4 pieds du socle, 2 coins de la protection, 2 coins du corps, arasés sur le corps), support de bac soudé à l\'extérieur, corps sur socle en cordons de 30 mm à l\'arrière (un bord, l\'autre bord, le milieu, puis le milieu de chaque moitié) et sur toute la longueur des 4 appuis de côté. Un joint de moins de 60 mm est soudé sur toute sa longueur. Bac à graisse étanche : côtés soudés en continu. Restent démontables : plaque de cuisson, support brûleur, protection et bac. Pointage en points « flash » à l\'intensité de soudage + 40 A (30 × 1,5 + 40 = 85 A), sur l\'axe du cordon pour repasser dessus. Tout le soudage se fait à la main, goutte à goutte : torche à 70-80° couchée vers le cordon déjà fait, baguette devant à 15-30°, qui fond dans le bain, à l\'avant, puis recule un peu sans sortir du gaz ; on avance d\'un pas et on recommence. La pièce est tournée pour souder à plat. Les numéros des points (P1…) et des cordons (1, 2…) s\'affichent sur la pièce.' };
     return L; }; }
 /* ----- geste TIG à la main (Pep, 15/12/2026 : « là tu simules le tig avec le robot alors que ça ne soude pas comme ça ») -----
    Source : support du formateur « Soudage TIG (141) », diapositive 37 : avance vers la gauche, torche à 70-80° couchée sur le cordon déjà fait, baguette
    devant à 15-30°, dans le même plan. Soudeur droitier : poignée derrière le bain, de son côté ; la pièce est tournée d'un demi-tour (ry + π) pour que
    l'avance aille vers la gauche de l'écran. Le geste : la torche s'arrête, la baguette touche le bord avant du bain, une goutte fond, on la retire,
    on avance d'un pas. Cadence (0,4 s) et pas (3 mm) : repères d'animation, plus rapides qu'en vrai. Le MAG ne change pas. */
-const PAS610 = 3, TP610 = 0.4, GES610 = 'Geste à la main : la torche s’arrête, la baguette touche le bord avant du bain, une goutte fond ; on retire la baguette sans la sortir du gaz et on avance d’un pas. Torche à 70-80° couchée vers le cordon déjà fait, baguette devant à 15-30°.';
+const PAS610 = 3, TP610 = 0.4, GES610 = 'Geste à la main : la torche s’arrête, on trempe la baguette dans l’avant du bain et la goutte y fond (jamais à côté) ; on la recule un peu, sans la sortir du gaz et on avance d’un pas. Torche à 70-80° couchée vers le cordon déjà fait, baguette devant à 15-30°.';
 function seg610(L) { if (L <= 35) return { n1: Math.max(1, Math.round(L / PAS610)), n2: 0, m: 0 }; return { n1: 5, n2: 4, m: L - 9 * PAS610 }; }
 function dur610(s, ci) { const L = s.L[ci]; if (s.proc !== 141) return Math.max(0.9, L / 30); const g = seg610(L); return (g.n1 + g.n2) * TP610 + g.m / 40; }
 /* u = part du temps du cordon → f = part de la longueur soudée, r = recul de la baguette (0 = elle touche le bain, 1 = retirée) */
@@ -54925,7 +54925,7 @@ AUDIT_ETAPES.push(au => function () {
     const s = GAM517.pl().find(q => q.k === 'so') || {}; add(s.w523 === 'pl' && !s.prep && s.task === 'sou' && !/data-f524/.test(blk517(pie418('pl'))), 'Gamme : étape « Soudage » jouée, pas de bouton de film incomplet');
     { const L30 = { proc: 141, L: [30] }, L99 = { proc: 141, L: [166] }, mono = q => { let p = -1, touche = 0, ok = true; for (let i = 0; i <= 800; i++) { const g = tig610(q, 0, i / 800); if (g.f < p - 1e-9) ok = false; if (g.r < 0.02 && i) touche++; p = g.f; } return ok && touche > 20 && tig610(q, 0, 0).f === 0 && p > 0.999; };
       const n = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3(1, 0, 0), a = axL523(n, d), z = n.clone().addScaledVector(a, -n.dot(a)).normalize(), h = poig610(a, z, {}), r = rod610({}, { n, d }, n), deg = v => Math.asin(v.y) * 180 / Math.PI;
-      add(mono(L30) && mono(L99) && tig610({ proc: 135, L: [30] }, 0, 0.37).f === 0.37 && dur610({ proc: 135, L: [60] }, 0) === 2, 'TIG : la baguette touche le bain pas à pas et le cordon avance sans reculer ; MAG inchangé (avance régulière)', `30 mm en ${dur610(L30, 0).toFixed(1)} s, 166 mm en ${dur610(L99, 0).toFixed(1)} s`);
+      add(mono(L30) && mono(L99) && tig610({ proc: 135, L: [30] }, 0, 1).f === 1 && dur610({ proc: 135, L: [60] }, 0) > 2, 'TIG : la baguette touche le bain pas à pas et le cordon avance sans reculer ; MAG : avance régulière (geste complet : V611)', `30 mm en ${dur610(L30, 0).toFixed(1)} s, 166 mm en ${dur610(L99, 0).toFixed(1)} s`);
       add(h.x < -0.3 && a.x < 0 && deg(a) >= 70 && deg(a) <= 80 && r.x > 0.8 && deg(r) >= 15 && deg(r) <= 30, 'TIG : torche à 70-80° couchée vers le cordon fait, poignée derrière le bain, baguette devant à 15-30° (support du formateur, diapositive 37)', `torche ${deg(a).toFixed(0)}°, baguette ${deg(r).toFixed(0)}°`);
       const hh = ['rb', 'rt'].concat(STP482.tc ? ['tc'] : []).map(id => [id, handle610(id)]).filter(x => !x[1] || x[1].length); add(!hh.length, 'Réducteur, Raccordement, Conduit : torche TIG, poignée, flexible et baguette sans contact', hh.map(x => x.join(' ')).join(' ; ')); }
     const c = CTL577('pl', { k: 'so' }), m = CTL577('pl', { k: 'mt' }); add(c && m && !/ride|boulon/.test(Object.values(c).join() + Object.values(m).join()), 'Contrôles de la Plancha : ni bride ni boulonnage');
@@ -54940,6 +54940,421 @@ AUDIT_ETAPES.push(au => function () {
   } catch (e) { add(false, 'Contrôles V610', String(e && e.stack || e)); }
   return R;
 });
+
+/* ===== V611 : cordons réalistes et gestes du soudeur (Pep, 16/12/2026) =====
+   Pep : « Utilise le visuel réaliste des cordons de soudage de ces applications mobile […] mais aussi les positions de torche et comportement dans
+   le soudage manuel » : MIGit, Welding Simulator 3D, Steady Bead. Observé sur leurs fiches et sur les 2 vidéos MIGit du Drive, puis redessiné ici
+   par calcul (aucune image ni code repris) :
+   - bain ovale, orange et brillant, qui reflète l'arc ; bord rouge qui se fige ; rides en arcs derrière ; cordon froid gris satiné ;
+   - couleurs de revenu de chaque côté (bleu, violet, brun, paille) ; petits grattons au MAG, aucun au TIG ;
+   - vue du soudeur : à l'amorçage la cagoule fonce, on ne voit plus que le bain, l'arc et le métal chaud ; arc éteint, la vue redevient claire ;
+   - geste MAG : on attend le bain, on avance en poussant, petit temps d'arrêt sur chaque bord, on remplit le cratère avant de partir.
+   Angles : supports du formateur « Soudage MIG-MAG », diapositive 31 (torche poussée, 75 à 95° dans le sens d'avance, 45° entre les tôles, avance
+   vers la gauche, poignée DERRIÈRE le bain) et « Soudage TIG », diapositives 28 (évanouisseur, post-gaz) et 37.
+   Cotes du cordon : le pied suit la vraie tôle (rayons lancés sur la maquette) ; largeurs et bombés = repères de dessin pour 1,5 à 3 mm. */
+const V611N = 'V611';
+const CB611 = {   /* w = largeur, c = bombé, pas = rides, bain = avant / arrière du centre (mm) */
+  '141b': { w: 4.4, c: 0.62, pas: 1.5, av: 2.5, ar: 3.4 }, '141a': { w: 4.3, c: 0.22, pas: 1.5, av: 2.5, ar: 3.3 },
+  '135b': { w: 6, c: 1.15, pas: 0.95, av: 2.9, ar: 5.6 }, '135a': { w: 5.8, c: 0.6, pas: 0.95, av: 2.8, ar: 5.2 } };
+const ZAT611 = 5.5;
+const ang611 = s => s.type === 'angle' || (s.type === undefined && /gouttière|angle/.test(s.pos || ''));
+const cb611 = s => CB611[(s.proc === 141 ? '141' : '135') + (ang611(s) ? 'a' : 'b')];
+const GESM611 = 'Geste à la main, en poussant : torche à 75° dans le sens d’avance et à 45° environ entre les deux tôles (droite au-dessus du joint en bout à bout), poignée derrière le bain. On attend que le bain se forme, puis on avance régulièrement ; en angle, très légère oscillation avec un temps d’arrêt sur chaque bord. En fin de cordon, on s’arrête un instant pour remplir le cratère et on garde la torche au-dessus (gaz).';
+const GESF611 = ' On attend que le bain se forme avant d’apporter la baguette ; en fin de cordon, l’intensité descend (évanouisseur) et la torche reste en place pendant le post-gaz.';
+
+/* ---------- 1. gestes ---------- */
+const DEB611 = { 141: 0.5, 135: 0.35 }, FIN611 = { 141: 0.55, 135: 0.4 };
+{ const d0 = dur610, t0 = tig610;
+  dur610 = function (s, ci) { if (s.bou) return 0.3 + PT611 * s.bou[ci].n; const k = s.proc === 141 ? 141 : 135; return d0(s, ci) + DEB611[k] + FIN611[k]; };
+  /* u → f (part soudée), r (recul de la baguette), lat (écart latéral, mm), i (intensité), form (taille du bain) */
+  tig610 = function (s, ci, u) {
+    if (s.bou) return point611(s.bou[ci].n, u);
+    const k = s.proc === 141 ? 141 : 135, a = DEB611[k], z = FIN611[k], T = d0(s, ci), t = u * (T + a + z), es = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+    const o = t < a ? { f: 0, r: 1 } : t < a + T ? (k === 141 ? tigA611(s, ci, (t - a) / T, t0, d0) : { f: (t - a) / T, r: 1 }) : { f: 1, r: 1 };
+    o.form = es(t / a * 1.05); o.i = t > a + T ? (k === 141 ? 1 - 0.85 * es((t - a - T) / z) : 1) : 1; if (k === 141 && t < a) o.i = 0.35 + 0.65 * es(t / a);
+    if (k === 141 && t > a + T) o.form = 1 - 0.75 * es((t - a - T) / z);
+    /* MAG en angle : oscillation de ± 0,6 mm, arrêt sur les bords ; bout à bout de tôle mince : cordon tiré, sans balayage */
+    o.lat = k === 135 && ang611(s) && t > a && t < a + T ? 0.6 * Math.max(-1, Math.min(1, 1.7 * Math.sin(2 * Math.PI * 2.2 * (t - a)))) * Math.min(1, (t - a) / 0.2, (a + T - t) / 0.2) : 0;
+    return o; };
+}
+/* casse-coin rebouché par points : arc allumé, la goutte tombe dans le bain, on coupe, on laisse refroidir, on passe au point suivant */
+const PT611 = 0.85;
+function point611(n, u) { const t = u * (0.3 + PT611 * n) - 0.15, k = Math.max(0, Math.min(n - 1, Math.floor(t / PT611))), a = t / PT611 - k, es = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), on = a >= 0 && a < 0.55;
+  return { f: (k + 0.5 + (k < n - 1 ? es((a - 0.66) / 0.34) : 0)) / n, r: a < 0.2 ? 1 : a < 0.32 ? 1 - es((a - 0.2) / 0.12) : a < 0.44 ? 0 : es((a - 0.44) / 0.1), lat: 0, i: on ? 1 : 0, form: a < 0 ? 0 : a < 0.55 ? es(a / 0.2) : 1 - es((a - 0.55) / 0.2) }; }
+function tigA611(s, ci, v, t0, d0) { return t0(s, ci, v * d0(s, ci) / dur610(s, ci)); }   /* pas à pas de la V610 */
+/* tremblement naturel de la main (mm, degrés) : lent et petit */
+const main611 = t => ({ x: 0.14 * Math.sin(t * 5.1) + 0.08 * Math.sin(t * 11.3 + 1), a: 0.7 * Math.sin(t * 2.3) + 0.35 * Math.sin(t * 6.1 + 2), b: 0.6 * Math.sin(t * 1.9 + 1) });
+
+/* Pep (17/12/2026) : « le métal d'apport doit être dans le bain de fusion ou bien les gouttes sont déposées dans le métal en fusion, pas à côté » :
+   le bout de la baguette trempe dans l'avant du bain (1,4 mm devant l'électrode, le bain en fait 2,5), puis recule de 5 mm en restant sous le gaz */
+const REC611 = 5;
+bec610 = function (s, q) { return s.hd ? q.p.clone().addScaledVector(q.d, 0.7).addScaledVector(q.n.clone().cross(q.d), 1.5).addScaledVector(q.n, 0.25) : q.p.clone().addScaledVector(q.d, 1.4).addScaledVector(q.n, 0.25); };
+
+/* poignée MAG : 35° entre l'arrière et le soudeur ; PSI611 : exceptions trouvées par cherche611, par soudure ou par cordon (c0…) et point (t0…) :
+   angle de la poignée, ou [poignée, écart autour des 45°, écart d'inclinaison] quand une pièce voisine gêne (torche toujours entre 75 et 95°) */
+const PSM611 = 35, PSI611 = { tc: { c1: { c4: [35, 0, -8], c5: [35, 0, -8], c6: [35, 0, -8], c7: [35, 0, -8] }, b2: { c1: 5 }, b3: { t0: [95, 0, -8] }, b5: { c3: 5, c9: 5 } } };
+const REV611 = { tc: { b3: [0] } };   /* cordon pris dans l'autre sens */
+function psi611(s, k, i) { if (s.proc === 141) return s.psi === undefined ? 60 : s.psi; const p = s.psm; if (p === undefined) return PSM611; return typeof p === 'number' ? p : p[k + i] === undefined ? PSM611 : Array.isArray(p[k + i]) ? p[k + i][0] : p[k + i]; }
+function ecart611(s, k, i) { const p = s.proc === 135 && s.psm && typeof s.psm === 'object' ? s.psm[k + i] : null; return Array.isArray(p) ? { wk: p[1], inc: p[2] } : { wk: 0, inc: 0 }; }
+Object.keys(W526).forEach(id => { const f0 = W526[id].seams; W526[id].seams = function () { const S = f0.apply(this, arguments), X = PSI611[id] || {}, V = REV611[id] || {}; S.forEach(s => { if (s.proc === 141) return; if (s.g in X) s.psm = X[s.g]; if (id === 'tc' && /^(b3|bd)$/.test(s.g)) s.hors = (s.hors ? s.hors + ' ; ' : '') + 'cordons décalés hors du secteur où la torche toucherait la pièce voisine';
+    (V[s.g] || []).forEach(i => { const f = s.cords[i]; if (!f) return; s.cords[i] = u => { const q = f(1 - u); return { p: q.p, n: q.n, d: q.d.clone().negate() }; }; }); }); return S; }; });
+
+/* ---------- casse-coins (Pep, 17/12/2026) : « Casse coin rebouchés grâce à la soudure par point (garder le même réglage et mettre une cale en alu ou
+   en cuivre si disponible pour éviter l'effondrement) ». Places relevées sur le STEP de la Plancha (arêtes rondes des trous, gros plans) :
+   4 aux pieds du socle, 2 gros et 4 petits à l'arrière du corps, 2 gros et 2 petits à la protection, 4 en haut du socle, fermés par le corps posé.
+   La plaque de cuisson a aussi 4 casse-coins : non traités, aucun joint de la plaque n'est soudé dans la gamme (à trancher avec Pep). */
+const BOU611 = { pl: (N, all) => { const SO = [...new Set(all('2').concat(all('3')))], CO = N('4'), SB = N('7'), PR = N('6'), h = (x, y, z, n, r, t) => ({ c: [x, y, z], v: n, r, n: r > 2.2 ? 5 : 1, t: t || 0 }), D = 'en diagonale, pour répartir la chaleur';
+  return [
+    { ap: 's2', m: 1, g: 'x1', nom: 'Socle : les 4 casse-coins des pieds, rebouchés par points', vis: SO, own: N('3'), bou: [h(-276, 55, -202, [-1, 0.3, -1], 3.7), h(276, 54.5, 240, [1, 0.3, 1], 3.7), h(276, 55, -202, [1, 0.3, -1], 3.7), h(-276, 54.5, 240, [-1, 0.3, 1], 3.7)], oTxt: 'Pied par pied, ' + D + '.' },
+    { ap: 'p2', m: 2, g: 'x2', nom: 'Protection : casse-coins des 2 coins arrière, rebouchés par points', vis: [PR], own: PR, bou: [h(224, 345.5, -201, [1, -0.6, -1], 2.4), h(-224, 345.5, -201, [-1, -0.6, -1], 2.4), h(196, 343, -173, [-1, 1, 1], 1.9, -120), h(-196, 343, -173, [1, 1, 1], 1.9, -120)], oTxt: 'Les deux gros par dehors, puis les deux petits dans le pli du rebord.' },
+    { ap: 'k1', m: 3, g: 'x3', nom: 'Corps : casse-coins des 2 coins arrière, rebouchés par points', vis: [CO], own: CO, aras: 1, bou: [h(224, 339, -201, [1, 0.5, -1], 3.5), h(-224, 339, -201, [-1, 0.5, -1], 3.5), h(202, 341, -179, [-1, 1, 1], 1.9, 35), h(-202, 341, -179, [1, 1, 1], 1.9, 35), h(201, 325, -177, [-1, 1.3, 1], 1.9, 175), h(-201, 325, -177, [1, 1.3, 1], 1.9, 175)], oTxt: 'Les deux gros par dehors, puis les petits dans les plis du rebord ; arasés comme le reste du coin.' },
+    { ap: 'a2', m: 4, g: 'x4', nom: 'Haut du socle : les 4 casse-coins sous le corps, rebouchés par points', vis: SO.concat([CO, SB]), own: CO, bou: [h(-225.5, 165.5, -202, [-1, 0.15, -1], 4.1), h(225.5, 165.5, 145, [1, 0.25, 0.7], 4.1, -40), h(225.5, 165.5, -202, [1, 0.15, -1], 4.1), h(-225.5, 165.5, 145, [-1, 0.25, 0.7], 4.1)], oTxt: 'Coin par coin, ' + D + '.' }]; } };
+const GESB611 = 'Casse-coin rebouché par points, sans changer le réglage : un point au bord, la goutte tombe dans le bain, on coupe, on laisse refroidir, puis le point suivant, des bords vers le centre. Une cale en cuivre ou en aluminium derrière, si on en a une, soutient le métal et évite l’effondrement.';
+/* repère d'un trou : n (dehors), d (vers le haut de la pièce, tourné de t degrés quand une paroi gêne la poignée ou la baguette), b ; place des points ; h = hauteur de la vraie tôle, remplie quand la maquette est là */
+function trou611(H) { const n = new THREE.Vector3(...H.v).normalize(), d = new THREE.Vector3(0, 1, 0); d.addScaledVector(n, -d.dot(n)).normalize().applyAxisAngle(n, (H.t || 0) * Math.PI / 180); const b = n.clone().cross(d).normalize(), c = new THREE.Vector3(...H.c), q = H.r * 0.5, P = H.n === 1 ? [[0, 0]] : [[0, q], [0, -q], [-q, 0], [q, 0], [0, 0]];
+  return Object.assign(H, { N: n, D: d, B: b, C: c, P, h: P.map(() => 0.3), f: u => { const x = Math.max(0, Math.min(H.n - 1, u * H.n - 0.5)), k = Math.min(H.n - 1, Math.floor(x)), j = Math.min(H.n - 1, k + 1), a = x - k, m = (i, z) => P[k][i] + (P[j][i] - P[k][i]) * a; return { p: c.clone().addScaledVector(d, m(0)).addScaledVector(b, m(1)).addScaledVector(n, H.h[k] + (H.h[j] - H.h[k]) * a), n: n.clone(), d: d.clone() }; } }); }
+Object.keys(BOU611).forEach(id => { if (!W526[id]) return; const f0 = W526[id].seams; W526[id].seams = function () { const S = f0.apply(this, arguments), D = P3D478[id].parts, N = r => D.find(p => p.rep === r).nom, all = r => D.filter(p => p.rep === r).map(p => p.nom);
+  BOU611[id](N, all).forEach(o => { const i = S.findIndex(s => s.g === o.ap); if (i < 0) return; o.bou.forEach(trou611); const n = o.bou.length;
+    S.splice(i + 1, 0, Object.assign(o, { proc: 141, type: 'bout', pos: 'PA (à plat)', cords: o.bou.map(H => H.f), L: o.bou.map(H => 2 * H.r), tacks: [], o575: { n, g: o.bou.map((_, k) => k), cc: 0, tc: 0 }, hors: 'trous relevés sur la maquette ; rebouchage demandé par l\'atelier' })); });
+  return S; }; });
+
+/* ---------- 2. dessin du cordon ---------- */
+const nz611 = (x, k) => { const h = n => { const s = Math.sin(n * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); }, i = Math.floor(x), a = x - i, e = a * a * (3 - 2 * a); return (h(i) * (1 - e) + h(i + 1) * e) * 2 - 1; };
+const tx611 = {};
+/* rides : 8 par tuile, arcs tournés vers le départ du cordon (le bain se fige par l'arrière) */
+function rides611(proc) {
+  if (tx611[proc]) return tx611[proc]; const W = 512, H = 128, N = 8, mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }, cb = mk(), cm = mk(), xb = cb.getContext('2d'), xm = cm.getContext('2d'), ib = xb.createImageData(W, H), im = xm.createImageData(W, H);
+  const tig = proc === 141, jit = Array.from({ length: N }, (_, i) => (Math.sin(i * 91.7) * 0.5) * (tig ? 0.10 : 0.26)), dep = Array.from({ length: N }, (_, i) => 0.75 + 0.25 * Math.sin(i * 37.3 + 1));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const s = y / (H - 1) * 2 - 1, wob = 0.07 * Math.sin(s * 5 + x * 2 * Math.PI / W) + 0.05 * Math.sin(s * 11 - x * 4 * Math.PI / W);
+    let ph = x / W * N - (tig ? 1.15 : 1.9) * s * s + wob; ph = ((ph % N) + N) % N; const k = Math.floor(ph), a = Math.max(0, Math.min(1, ph - k + jit[k] * Math.sin(Math.PI * (ph - k))));
+    const h = (tig ? Math.pow(Math.sin(Math.PI * Math.pow(a, 0.7)), 0.8) : 0.35 * a + 0.65 * Math.pow(Math.sin(Math.PI * Math.pow(a, 0.6)), 0.7)) * dep[k] * (1 - 0.35 * s * s * s * s), g = (Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1 * 0.05;
+    const v = Math.max(0, Math.min(255, 40 + 200 * (h + g))), o = (y * W + x) * 4; ib.data[o] = ib.data[o + 1] = ib.data[o + 2] = v; ib.data[o + 3] = 255;
+    const d = 0.62 + 0.38 * Math.min(1, h * 1.5), bl = 0.5 + 0.5 * Math.sin(s * 3 + k); im.data[o] = 255 * d * (tig ? 1 : 0.97); im.data[o + 1] = 255 * d * (tig ? 0.985 - 0.02 * bl : 0.985); im.data[o + 2] = 255 * d * (tig ? 0.94 + 0.06 * bl : 1); im.data[o + 3] = 255; }
+  xb.putImageData(ib, 0, 0); xm.putImageData(im, 0, 0); const T = c => { const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t; }; const m = T(cm); m.encoding = THREE.sRGBEncoding; return tx611[proc] = { bump: T(cb), map: m, N };
+}
+/* couleurs de revenu : du cordon vers la tôle froide */
+function zat611() {
+  if (tx611.z) return tx611.z; const W = 512, H = 64, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), im = x.createImageData(W, H);
+  const K = [[0, 116, 120, 128, 105], [0.14, 106, 116, 138, 112], [0.3, 84, 108, 160, 112], [0.45, 122, 100, 146, 95], [0.6, 168, 122, 84, 84], [0.78, 208, 176, 112, 50], [1, 215, 198, 160, 0]];
+  for (let i = 0; i < W; i++) { const a = i / W * 2 * Math.PI, w = 1 + 0.07 * Math.sin(3 * a) + 0.05 * Math.sin(7 * a + 1) + 0.03 * Math.sin(17 * a + 2);
+    for (let j = 0; j < H; j++) { const v = Math.min(1, j / (H - 1) * w); let k = 1; while (k < K.length - 1 && v > K[k][0]) k++; const A = K[k - 1], B = K[k], t = Math.max(0, Math.min(1, (v - A[0]) / (B[0] - A[0]))), o = (j * W + i) * 4; for (let q = 0; q < 4; q++) im.data[o + q] = j === H - 1 && q === 3 ? 0 : A[q + 1] + (B[q + 1] - A[q + 1]) * t; } }
+  x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.flipY = false; t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return tx611.z = t;
+}
+/* matières : aT = instant où le métal est déposé ; la couleur suit son âge (rouge vif, rouge sombre, gris) */
+function mat611(kind, uT) {
+  const tig = kind === 141, R = kind === 'z' ? null : rides611(tig ? 141 : 135);
+  const m = kind === 'z' ? new THREE.MeshStandardMaterial({ map: zat611(), transparent: true, depthWrite: false, metalness: 0.55, roughness: 0.42, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide })
+    : new THREE.MeshStandardMaterial({ color: tig ? 0xc4c1ba : 0x9fa4aa, map: R.map, bumpMap: R.bump, bumpScale: tig ? 0.16 : 0.12, metalness: 0.82, roughness: tig ? 0.3 : 0.38, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  m.onBeforeCompile = sh => { sh.uniforms.uT = uT;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aT; varying float vT611;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvT611 = aT;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uT; varying float vT611;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nfloat ag = uT - vT611; if (ag < 0.0) discard;')
+      .replace('#include <emissivemap_fragment>', kind === 'z'
+        ? '#include <emissivemap_fragment>\nfloat q611 = exp(-ag / 0.5) * smoothstep(0.0, 0.22, ag) * smoothstep(0.42, 0.0, vUv.y); diffuseColor.a = max(diffuseColor.a * smoothstep(0.0, 0.9, ag), q611 * 0.9); totalEmissiveRadiance += vec3(0.62, 0.10, 0.03) * q611;'
+        : '#include <emissivemap_fragment>\nfloat h611 = exp(-ag / ' + (tig ? '0.75' : '0.32') + '); diffuseColor.rgb *= 1.0 - 0.7 * h611; totalEmissiveRadiance += mix(vec3(0.16, 0.006, 0.004), vec3(0.40, 0.062, 0.03), smoothstep(0.3, 0.95, h611)) * h611;'); };
+  m.customProgramCacheKey = () => 'c611' + kind; return m;
+}
+/* tôle : grain de laminage et petites piqûres, visibles de près seulement */
+function steel611() {
+  const m = new THREE.MeshStandardMaterial({ color: 0x878f96, metalness: 0.6, roughness: 0.42, envMapIntensity: 0.68, side: THREE.DoubleSide });
+  m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP611;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP611 = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vP611; float g611 = 0.5;
+float h3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float n3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }`)
+      .replace('#include <map_fragment>', '#include <map_fragment>\nfloat px611 = length(fwidth(vP611)), k611 = 1.0 - smoothstep(0.12, 0.45, px611); if (k611 > 0.0) { g611 = 0.6 * n3(vP611 * vec3(0.10, 2.6, 2.6)) + 0.4 * n3(vP611 * vec3(0.3, 7.0, 7.0)); float pi = smoothstep(0.86, 0.9, n3(vP611 * 1.3 + 7.0)); diffuseColor.rgb *= 1.0 + k611 * (0.3 * (g611 - 0.5) - 0.22 * pi); g611 = mix(0.5, g611, k611); }')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + 0.3 * (g611 - 0.5), 0.08, 1.0);'); };
+  m.customProgramCacheKey = () => 's611'; return m;
+}
+/* hauteur de la tôle (selon n, depuis p) aux pieds du cordon et 3 et 6,5 mm plus loin, à quelques endroits du cordon */
+const F611 = 1.2;
+/* seulement les triangles de tôle proches du cordon (30 mm) : les rayons vont bien plus vite */
+const tri611 = new WeakMap(), mat0611 = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+function proche611(f, mods) {
+  const B = new THREE.Box3(); for (let i = 0; i <= 8; i++) B.expandByPoint(f(i / 8).p); B.expandByScalar(30); const v = new THREE.Vector3(), O = [], lo = B.min, hi = B.max;
+  mods.forEach(m => { let T = tri611.get(m.geometry); if (!T) { const p = m.geometry.attributes.position, ix = m.geometry.index, n = ix ? ix.count : p.count; T = new Float32Array(n * 3); for (let i = 0; i < n; i++) { v.fromBufferAttribute(p, ix ? ix.getX(i) : i).applyMatrix4(m.matrixWorld); T[i * 3] = v.x; T[i * 3 + 1] = v.y; T[i * 3 + 2] = v.z; } tri611.set(m.geometry, T); }
+    for (let i = 0; i < T.length; i += 9) { if (Math.max(T[i], T[i + 3], T[i + 6]) < lo.x || Math.min(T[i], T[i + 3], T[i + 6]) > hi.x || Math.max(T[i + 1], T[i + 4], T[i + 7]) < lo.y || Math.min(T[i + 1], T[i + 4], T[i + 7]) > hi.y || Math.max(T[i + 2], T[i + 5], T[i + 8]) < lo.z || Math.min(T[i + 2], T[i + 5], T[i + 8]) > hi.z) continue; for (let k = 0; k < 9; k++) O.push(T[i + k]); } });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(O.length ? O : [0, 0, 0, 0, 0, 0, 0, 0, 0], 3)); return [new THREE.Mesh(g, mat0611)];
+}function appui611(s, f, L, w, rc, mods, ns) {
+  mods = proche611(f, mods);
+  const A = [], o = new THREE.Vector3(), dn = new THREE.Vector3(), an = ang611(s), H = 16, off = [w / 2, w / 2 + ZAT611 / 2, w / 2 + ZAT611];
+  for (let k = 0; k < ns; k++) { const q = f(ns === 1 ? 0.5 : 0.04 + 0.92 * k / (ns - 1)), b = q.n.clone().cross(q.d).normalize(), h = {}; dn.copy(q.n).negate();
+    const ray = x => { o.copy(q.p).addScaledVector(q.n, H).addScaledVector(b, x); rc.set(o, dn); rc.near = 0; rc.far = H + 12; const c = rc.intersectObjects(mods, false)[0]; return c ? H - c.distance : null; };
+    [-1, 1].forEach(g => { const v = off.map(x => ray(g * x)), d = an ? -F611 + w / 2 : -F611; let t = v[0]; if (t === null || t < -4.5 || t > w) t = d;
+      const ok = (i, p, dx) => v[i] !== null && Math.abs(v[i] - p) < 1.9 * dx + 0.3; const m = ok(1, t, ZAT611 / 2) ? v[1] : null, e = m !== null && ok(2, m, ZAT611 / 2) ? v[2] : null; h[g] = [t, m, e]; });
+    const c0 = ray(0); h.c = c0 !== null && c0 > -6 && c0 < Math.max(h[1][0], h[-1][0]) + 0.5 ? c0 : an ? -F611 : Math.min(h[1][0], h[-1][0]);
+    /* angle extérieur : l'arête dépasse entre les deux pieds, le cordon passe par-dessus */
+    const cr = Math.max(...[c0, ray(-0.7), ray(0.7)].map(x => x === null ? -99 : x)), mi = (h[1][0] + h[-1][0]) / 2; h.k = cr > mi + 0.35 && cr < 2 ? cr : null; if (h.k !== null) h.c = h.k; h.pf = PF611.map(x => { const v = ray(x); return v !== null && v < Math.max(h[1][0], h[-1][0]) + 2.2 ? v : -9; }); A.push(h); }
+  /* aux deux bouts : jusqu'où la tôle continue, de chaque côté (la zone chauffée s'arrête au bord) */
+  A.bout = [0, 1].map(e => { const q = f(e), b = q.n.clone().cross(q.d).normalize(), o2 = {}; dn.copy(q.n).negate(); [-1, 1].forEach(g => { const T = A[e ? A.length - 1 : 0][g][0]; let ok = 0; for (const x of [1.1, 2.2, 3.3, 4.4, 5.5]) { o.copy(q.p).addScaledVector(q.n, H).addScaledVector(b, g * (w / 2 + 0.8)).addScaledVector(q.d, e ? x : -x); rc.set(o, dn); rc.near = 0; rc.far = H + 12; const c = rc.intersectObjects(mods, false)[0]; if (!c || Math.abs(H - c.distance - T) > 1.6) break; ok = x; } o2[g] = ok; }); return o2; });
+  return A;
+}
+const PF611 = [-1.6, -0.8, 0, 0.8, 1.6];
+/* hauteur de la tôle sous le cordon : le métal déposé passe toujours par-dessus */
+const sous611 = (A, u, of) => { const at = h => { const x = Math.max(0, Math.min(3.999, of / 0.8 + 2)), k = Math.floor(x); return Math.abs(of) > 1.9 ? -9 : h.pf[k] + (h.pf[k + 1] - h.pf[k]) * (x - k); }, n = A.length; if (n === 1) return at(A[0]); const x = Math.max(0, Math.min(1, (u - 0.04) / 0.92)) * (n - 1), k = Math.min(n - 2, Math.floor(x)), a = x - k, p = at(A[k]), q = at(A[k + 1]); return p + (q - p) * a; };
+const ap611 = (A, u, g, i) => { const n = A.length; if (n === 1) return g === 'k' ? A[0].k : g ? A[0][g][i] : A[0].c; const x = Math.max(0, Math.min(1, (u - 0.04) / 0.92)) * (n - 1), k = Math.min(n - 2, Math.floor(x)), a = x - k, v = j => g === 'k' ? A[j].k : g ? A[j][g][i] : A[j].c, p = v(k), q = v(k + 1); return p === null || q === null ? null : p + (q - p) * a; };
+/* cordon + zone chauffée ; tps(x/L) = instant de dépôt ; B = { w, c, pas } */
+function cordon611(s, f, L, B, A, tps, seed, M) {
+  const g = new THREE.Group(), pt = L < 6, N = Math.max(20, Math.min(1100, Math.round(L / 0.45))), Q = 12, P = [], UV = [], AT = [], I = [], R = rides611(s.proc === 141 ? 141 : 135), r = pt ? L / 2 : Math.min(B.w * 0.45, L * 0.48), v = new THREE.Vector3();
+  for (let i = 0; i <= N; i++) { const u = i / N, x = u * L, q = f(u), b = q.n.clone().cross(q.d).normalize(), e = Math.min(x, L - x), es = e < r ? Math.sqrt(Math.max(0, 1 - ((r - e) / r) ** 2)) : 1;
+    const hw = B.w / 2 * Math.max(0.04, es) * (1 + 0.045 * nz611(x / 2.6, seed) + 0.02 * nz611(x / 0.9, seed + 3)), cx = 0.13 * nz611(x / 7, seed + 5), cr = B.c * (1 + 0.1 * nz611(x / 3.4, seed + 7)), kz = Math.max(0, 1 - Math.abs(x - (L - r * 0.95)) / (r * 0.8)), tm = ap611(A, u, -1, 0), tp = ap611(A, u, 1, 0), ce = ap611(A, u, 0), kr = ap611(A, u, 'k');
+    for (let j = 0; j <= Q; j++) { const t = -1 + 2 * j / Q, of = cx + t * hw, k = Math.min(1, Math.abs(of) / (B.w / 2)), bas = kr !== null ? kr + ((of < 0 ? tm : tp) - kr) * k : hw < B.w / 2 * 0.98 && ang611(s) ? (tm + tp) / 2 * (hw / (B.w / 2)) + ce * (1 - hw / (B.w / 2)) : tm + (tp - tm) * (t + 1) / 2;
+      const ri = Math.abs(Math.sin(Math.PI * ((x - 0.5 * 1.15 * t * t * B.pas) / B.pas))), top = Math.max(bas, sous611(A, u, of) + 0.1) + es * (cr * Math.pow(1 - t * t, 0.8) * (1 - 0.55 * kz * (1 - t * t)) + (pt ? 0 : s.proc === 141 ? 0.1 : 0.05) * (ri - 0.5) * (1 - t * t)) + 0.12 - 0.3 * Math.pow(Math.abs(t), 8) - 0.1 * (1 - es);
+      v.copy(q.p).addScaledVector(b, of).addScaledVector(q.n, top); P.push(v.x, v.y, v.z); UV.push(x / (B.pas * R.N) + seed * 0.137, (t + 1) / 2); AT.push(tps(u)); } }
+  for (let i = 0; i < N; i++) for (let j = 0; j < Q; j++) { const a = i * (Q + 1) + j, c = a + Q + 1; I.push(a, a + 1, c, a + 1, c + 1, c); }
+  const fin = (P, UV, AT, I, m) => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); geo.setAttribute('aT', new THREE.Float32BufferAttribute(AT, 1)); geo.setIndex(I); geo.computeVertexNormals(); const me = new THREE.Mesh(geo, m); g.add(me); return me; };
+  const bead = fin(P, UV, AT, I, M[s.proc === 141 ? 141 : 135]); bead.name = 'cordon';
+  /* zone chauffée : grille de 7 bandes qui suit les deux tôles, 6,5 mm autour du cordon */
+  { const P = [], UV = [], AT = [], I = [], X = [], st = L > 60 ? 2.2 : 1.1, Z = ZAT611, cut = []; for (let x = -Z; x < L + Z; x += st) X.push(x); X.push(L + Z);
+    X.forEach((x, i) => { const u = Math.max(0, Math.min(1, x / L)), q = f(u), b = q.n.clone().cross(q.d).normalize(), dx = x < 0 ? -x : x > L ? x - L : 0, over = x - u * L, ce = ap611(A, u, 0), C = [[-1, 2], [-1, 1], [-1, 0], [0, 0], [1, 0], [1, 1], [1, 2]];
+      C.forEach(([sg, k]) => { const of = sg * (B.w / 2 + k * Z / 2), h = sg ? ap611(A, u, sg, k) : ce, l = sg ? k * Z / 2 : 0; const hors = over && A.bout && (sg ? over * (over < 0 ? -1 : 1) > A.bout[over < 0 ? 0 : 1][sg] + 0.1 : Math.abs(over) > Math.max(A.bout[over < 0 ? 0 : 1][1], A.bout[over < 0 ? 0 : 1][-1]) + 0.1); cut.push(h === null || hors ? 1 : 0); v.copy(q.p).addScaledVector(q.d, over).addScaledVector(b, of).addScaledVector(q.n, (h === null ? 0 : h) + 0.13); P.push(v.x, v.y, v.z); UV.push(x / 42 + seed * 0.21, Math.min(1, Math.hypot(dx, l) / Z)); AT.push(tps(u)); }); });
+    for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < 6; j++) { const a = i * 7 + j, c = a + 7; if (cut[a] || cut[a + 1] || cut[c] || cut[c + 1]) continue; I.push(a, a + 1, c, a + 1, c + 1, c); }
+    const z = fin(P, UV, AT, I, M.z); z.name = 'zat'; z.renderOrder = 1; }
+  /* grattons (MAG) : quelques billes de 0,5 à 1 mm collées près du cordon */
+  if (s.proc === 135 && L > 8) { const n = Math.round(L / 6), G1 = new THREE.SphereGeometry(1, 8, 6), im = new THREE.InstancedMesh(G1, M.gr, n), mx = new THREE.Matrix4(), H = (i, k) => (nz611(i * 1.7 + 0.5, seed + 20 + k) + 1) / 2; let c = 0;
+    for (let i = 0; i < n; i++) { const u = H(i, 0), q = f(u), b = q.n.clone().cross(q.d).normalize(), sg = H(i, 1) > 0.5 ? 1 : -1, k = 0.25 + 0.75 * H(i, 2), h1 = ap611(A, u, sg, 0), h2 = ap611(A, u, sg, 1), h3 = ap611(A, u, sg, 2); if (h2 === null || h3 === null) continue; const ho = k < 0.5 ? h1 + (h2 - h1) * k * 2 : h2 + (h3 - h2) * (k * 2 - 1), ra = 0.22 + 0.3 * H(i, 3) ** 2;
+      mx.makeScale(ra, ra, ra); v.copy(q.p).addScaledVector(b, sg * (B.w / 2 + k * ZAT611)).addScaledVector(q.n, ho + ra * 0.5); mx.setPosition(v); im.setMatrixAt(c, mx); im.userData[c] = tps(u); c++; } im.count = c; im.userData.t = tps(1); im.name = 'grattons'; g.add(im); }
+  return g;
+}
+/* casse-coin rebouché : la tôle est mesurée tout autour du trou, la surface est tendue entre ces bords, chaque point y pose une goutte aplatie */
+function bord611(H, mods) { const rc = new THREE.Raycaster(), M = proche611(H.f, mods), dn = H.N.clone().negate(), K = 32, R = H.r + 0.9, ray = (x, y) => { rc.set(H.C.clone().addScaledVector(H.D, x).addScaledVector(H.B, y).addScaledVector(H.N, 16), dn); rc.near = 0; rc.far = 26; const c = rc.intersectObjects(M, false)[0]; return c ? 16 - c.distance : null; };
+  const h = []; for (let i = 0; i < K; i++) { const a = i / K * 2 * Math.PI; let v = null; for (let e = 0; e < 5 && (v === null || v < -7); e++) v = ray((R + e * 0.5) * Math.cos(a), (R + e * 0.5) * Math.sin(a)); h.push(v === null || v < -7 ? null : v); }
+  const ok = h.filter(x => x !== null), md = ok.slice().sort((a, b) => a - b)[ok.length >> 1] || 0, w = h.map((x, i) => { if (x !== null) return x; for (let k = 1; k < K; k++) { const a = h[(i + k) % K], b = h[(i - k + K) % K]; if (a !== null) return a; if (b !== null) return b; } return md; }), F = []; let m0 = 0;
+  for (let k = 0; k <= 6; k++) { let A = 0, B = 0; w.forEach((x, i) => { A += x * Math.cos(k * i / K * 2 * Math.PI); B += x * Math.sin(k * i / K * 2 * Math.PI); }); F.push([A * (k ? 2 : 1) / K, B * 2 / K]); } m0 = Math.max(...w) - F[0][0];
+  const at = (x, y) => { const r = Math.min(1, Math.hypot(x, y) / R), a = Math.atan2(y, x); return F.reduce((s, [A, B], k) => s + Math.pow(r, k) * (k ? A * Math.cos(k * a) + B * Math.sin(k * a) : A), 0) + 0.45 * m0 * (1 - r * r); };
+  return { R, at, ray, M, n: ok.length }; }
+function bouchon611(H, E, tk, seed, M) { const g = new THREE.Group(), rp = H.n === 1 ? E.R : Math.max(2.4, E.R - H.r * 0.5), v = new THREE.Vector3(), put = (x, y, z) => v.copy(H.C).addScaledVector(H.D, x).addScaledVector(H.B, y).addScaledVector(H.N, z);
+  H.P.forEach(([px, py], k) => { const P = [], UV = [], AT = [], I = [], NR = 9, NA = 28; for (let r = 0; r <= NR; r++) for (let a = 0; a <= NA; a++) { const q = r / NR, th = a / NA * 2 * Math.PI, rr = q * rp * (1 + 0.05 * nz611(a % NA / 3, seed + k)), x = px + rr * Math.cos(th), y = py + rr * Math.sin(th); put(x, y, E.at(x, y) + 0.14 + 0.06 * k + (H.n === 1 ? 0.55 : 0.5) * Math.pow(1 - q * q, 0.7) - 0.25 * Math.pow(q, 8)); P.push(v.x, v.y, v.z); UV.push(0.06 * q + seed * 0.11 + k * 0.13, 0.5 + 0.22 * q * Math.sin(th)); AT.push(tk[k]); }
+    for (let r = 0; r < NR; r++) for (let a = 0; a < NA; a++) { const i = r * (NA + 1) + a, j = i + NA + 1; I.push(i, j, i + 1, i + 1, j, j + 1); } const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); geo.setAttribute('aT', new THREE.Float32BufferAttribute(AT, 1)); geo.setIndex(I); geo.computeVertexNormals(); const me = new THREE.Mesh(geo, M[141]); me.name = 'point'; g.add(me); });
+  { const P = [], UV = [], AT = [], I = [], cut = [], NA = 40, X = [0, 1.6, 3.4, 5.5]; for (let a = 0; a <= NA; a++) { const th = a / NA * 2 * Math.PI; let p = null; X.forEach((o, k) => { const r = E.R - 0.5 + o, x = r * Math.cos(th), y = r * Math.sin(th), h = E.ray(x, y), bad = h === null || (p !== null && Math.abs(h - p) > 4) || h < -8; p = bad ? p : h; put(x, y, (bad ? 0 : h) + 0.13); P.push(v.x, v.y, v.z); UV.push(a / NA + seed * 0.1, o / 5.5); AT.push(tk[0]); cut.push(bad); }); }
+    for (let a = 0; a < NA; a++) for (let k = 0; k < 3; k++) { const i = a * 4 + k, j = i + 4; if (cut[i] || cut[i + 1] || cut[j] || cut[j + 1]) continue; I.push(i, j, i + 1, i + 1, j, j + 1); } const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); geo.setAttribute('aT', new THREE.Float32BufferAttribute(AT, 1)); geo.setIndex(I); geo.computeVertexNormals(); const z = new THREE.Mesh(geo, M.z); z.name = 'zat'; z.renderOrder = 1; g.add(z); }
+  return g; }
+/* cale : barre de cuivre Ø 11 présentée derrière le trou, poussée jusqu'à toucher la tôle */
+function cale611(H, E) { const rc = new THREE.Raycaster(), R = 5.5; let s = 1e9; for (let i = 0; i < 16; i++) { const a = i / 8 * Math.PI; rc.set(H.C.clone().addScaledVector(H.D, R * Math.cos(a)).addScaledVector(H.B, R * Math.sin(a)).addScaledVector(H.N, -24), H.N); rc.near = 0; rc.far = 30; const c = rc.intersectObjects(E.M, false)[0]; if (c) s = Math.min(s, c.distance); } const z = s > 1e8 ? -3 : -24 + s - 0.1, me = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 34, 28), new THREE.MeshStandardMaterial({ color: 0xc8743c, metalness: 0.85, roughness: 0.32 })); me.position.copy(H.C).addScaledVector(H.N, z - 17); me.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), H.N); me.name = 'cale'; me.userData.z = z;
+  /* la tôle la cache : même barre en transparence, pour voir où elle est tenue */
+  const tr = new THREE.Mesh(me.geometry, new THREE.MeshBasicMaterial({ color: 0xd9742e, transparent: true, opacity: 0.55, depthTest: false, depthWrite: false })); tr.name = 'cale2'; tr.renderOrder = 5; me.add(tr); return me; }
+const PLAT611 = [{ '-1': [0, 0, 0], 1: [0, 0, 0], c: 0, k: null, pf: [-9, -9, -9, -9, -9] }];
+/* instants de dépôt le long du cordon, d'après le geste */
+function depot611(s, ci, ev) { const K = 500, F = []; for (let i = 0; i <= K; i++) F.push(tig610(s, ci, i / K).f); return x => { let a = 0, b = K; while (b - a > 1) { const m = (a + b) >> 1; if (F[m] < x) a = m; else b = m; } const w = F[b] > F[a] ? (x - F[a]) / (F[b] - F[a]) : 0; return ev.t0 + ev.d * Math.max(0, Math.min(1, (a + Math.max(0, Math.min(1, w))) / K)); }; }
+
+/* bain de fusion : surface redessinée à chaque image */
+function bain611() {
+  const NR = 9, NA = 36, geo = new THREE.BufferGeometry(), n = 1 + NR * NA, P = new Float32Array(n * 3), I = []; for (let a = 0; a < NA; a++) { I.push(0, 1 + (a + 1) % NA, 1 + a); for (let r = 0; r < NR - 1; r++) { const p = 1 + r * NA + a, q = 1 + r * NA + (a + 1) % NA; I.push(p, q, p + NA, q, q + NA, p + NA); } }
+  const pa = new THREE.BufferAttribute(P, 3); geo.setAttribute('position', pa); geo.setIndex(I);
+  const me = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x6a2a0c, emissive: 0xb8410a, emissiveIntensity: 0.4, metalness: 0.9, roughness: 0.16, side: THREE.DoubleSide })); me.frustumCulled = false; me.name = 'bain';
+  /* w = { p, n, d } monde ; A = appuis ; B = cotes ; k = taille ; t = temps */
+  me.userData.pose = (q, u, A, B, an, k, t, lat, go) => { const b = q.n.clone().cross(q.d).normalize(), tm = ap611(A, u, -1, 0), tp = ap611(A, u, 1, 0), ce = ap611(A, u, 0), kr = ap611(A, u, 'k'), v = new THREE.Vector3(), W2 = B.w / 2;
+    const put = (i, rr, th) => { const c = Math.cos(th), sn = Math.sin(th), X = rr * k * (c > 0 ? B.av * c : B.ar * c), prof = Math.sqrt(Math.max(0, 1 - c * c * 0.92)), of = rr * k * W2 * 1.03 * sn * (1 + 0.05 * Math.sin(3 * th + t * 9)) + lat * 0.35, bord = k * W2 * prof, kk = Math.min(1, Math.abs(of) / W2);
+      const hs = o => { const z = Math.min(1, Math.abs(o) / W2); return an ? ce + ((o < 0 ? tm : tp) - ce) * z : tm + (tp - tm) * (o / W2 + 1) / 2; }, ch = kr !== null ? kr + ((of < 0 ? tm : tp) - kr) * kk : an ? (hs(-bord) + hs(bord)) / 2 + (hs(bord) - hs(-bord)) * (bord > 0.1 ? of / bord / 2 : 0) : hs(of);
+      const bul = B.c * (c > 0 ? 1 - 0.75 * rr * c : 1 + 0.25 * rr * -c) * k, on = 0.07 * Math.sin(X * 2.1 + t * 17) + 0.06 * Math.sin(of * 2.9 - t * 13) + 0.05 * Math.sin((X + of) * 1.7 + t * 23);
+      v.copy(q.p).addScaledVector(q.d, X).addScaledVector(b, of).addScaledVector(q.n, Math.max(ch, sous611(A, u, of) + 0.1) + (bul + on * k) * (1 - rr * rr) + 0.17 * (1 - rr) + (go ? 0.55 * go * Math.exp(-(((X - 1.4) ** 2 + of * of) / 1.4)) : 0) - 0.35 * k * Math.exp(-((X * X + (of - lat) ** 2) / 1.6)) + (rr > 0.99 ? 0.02 : 0.09)); P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z; };
+    put(0, 0, 0); for (let r = 0; r < NR; r++) for (let a = 0; a < NA; a++) put(1 + r * NA + a, Math.pow((r + 1) / NR, 0.85), a / NA * 2 * Math.PI); pa.needsUpdate = true; geo.computeVertexNormals(); };
+  return me;
+}
+/* étincelles du MAG : trajectoires calculées d'après le temps (arrêt sur image possible) */
+function etinc611() {
+  const N = 30, geo = new THREE.BufferGeometry(), P = new Float32Array(N * 6), C = new Float32Array(N * 6), pa = new THREE.BufferAttribute(P, 3), ca = new THREE.BufferAttribute(C, 3); geo.setAttribute('position', pa); geo.setAttribute('color', ca);
+  const me = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); me.frustumCulled = false; me.name = 'etincelles'; const h = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
+  me.userData.pose = (o, t) => { for (let i = 0; i < N; i++) { const T = 0.22 + 0.3 * h(i, 1), x = t / T + h(i, 2), c = Math.floor(x), a = (x - c) * T, on = h(i, c + 3) > 0.35 ? 1 : 0, az = 2 * Math.PI * h(i, c + 7), el = 0.15 + 1.1 * h(i, c + 11), v = 120 + 330 * h(i, c + 17); const at = q => [o.x + v * Math.cos(el) * Math.cos(az) * q, o.y + v * Math.sin(el) * q - 700 * q * q, o.z + v * Math.cos(el) * Math.sin(az) * q], p = at(a), r = at(Math.max(0, a - 0.022)), l = on * (1 - a / T);
+      P.set(p, i * 6); P.set(r, i * 6 + 3); C.set([l, 0.78 * l, 0.35 * l, 0.5 * l, 0.22 * l, 0.04 * l], i * 6); } pa.needsUpdate = true; ca.needsUpdate = true; };
+  return me;
+}
+/* reflets sombres : ce qu'on voit à travers le filtre de la cagoule */
+function noir611(R) { if (noir611.t) return noir611.t; const c = document.createElement('canvas'); c.width = 64; c.height = 32; const x = c.getContext('2d'); x.fillStyle = '#040608'; x.fillRect(0, 0, 64, 32); x.fillStyle = '#0b1118'; x.fillRect(0, 0, 64, 10); const t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; try { const pm = new THREE.PMREMGenerator(R); noir611.t = pm.fromEquirectangular(t).texture; pm.dispose(); } catch (e) { noir611.t = null; } return noir611.t; }
+
+/* cornières du cadre soudées vers le creux du L : près du creux, la torche se couche de 14° de plus pour loger la buse (Ø 25) */
+const inc611 = (s, ci, f) => { if (!s.Lcy) return 0; const r = (1 - f) * s.L[ci], x = Math.max(0, Math.min(1, (10 - r) / 5)); return 14 * x * x * (3 - 2 * x); };
+/* ---------- 3. torche MAG : contrôle de la poignée ---------- */
+/* buse, col de cygne, poignée et début du faisceau (cotes de torch575) contre les pièces visibles ; renvoie la distance du premier contact ou null */
+function magHit611(q, up, psi, mods, rc, inc, wk) {
+  const a = axL523(q.n, q.d).applyAxisAngle(q.n.clone().cross(q.d).normalize(), -(inc || 0) * Math.PI / 180).applyAxisAngle(q.d, (wk || 0) * Math.PI / 180), z0 = up.clone().addScaledVector(a, -up.dot(a)); if (z0.lengthSq() < 1e-4) z0.copy(q.d); z0.normalize(); const z = poig610(a, z0, { psi }), x = a.clone().cross(z), at = (y, zz) => q.p.clone().addScaledVector(a, y).addScaledVector(z, zz);
+  const R0 = 90, A5 = 50 * Math.PI / 180, dN = [Math.cos(A5), Math.sin(A5)], c1 = [145 + R0 * Math.sin(A5 / 2), R0 * (1 - Math.cos(A5 / 2))], c2 = [145 + R0 * Math.sin(A5), R0 * (1 - Math.cos(A5))], c3 = [c2[0] + 110 * dN[0], c2[1] + 110 * dN[1]], k = t => [c3[0] + t * dN[0], c3[1] + t * dN[1]];
+  const SG = [[[15, 0], [43, 0], 9.8, 12.8], [[43, 0], [95, 0], 13.1], [[95, 0], [145, 0], 10.2], [[145, 0], c1, 10.2], [c1, c2, 10.2], [c2, c3, 10.2], [c3, k(192), 22], [k(192), k(330), 16.8]];
+  for (const [p, r, ra, rb] of SG) { const A = at(...p), B = at(...r), d = B.clone().sub(A), l = d.length(); d.normalize(); const e1 = x, e2 = d.clone().cross(x).normalize();
+    for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4; const o = A.clone().addScaledVector(e1, ra * Math.cos(t)).addScaledVector(e2, ra * Math.sin(t)), g = rb ? B.clone().addScaledVector(e1, rb * Math.cos(t)).addScaledVector(e2, rb * Math.sin(t)).sub(o) : d; rc.set(o, rb ? g.normalize() : d); rc.near = 0; rc.far = l; const h = rc.intersectObjects(mods, false)[0]; if (h) return SG.findIndex(q => q[0] === p); } }
+  return null;
+}
+const NSG611 = ['buse', 'buse', 'col de cygne', 'col de cygne', 'col de cygne', 'col de cygne', 'poignée', 'faisceau'];
+function handle611(id, only) {
+  const G = build478(id); if (!G) return null; G.updateMatrixWorld(true); const rc = new THREE.Raycaster(), bad = [];
+  W526[id].seams().filter(s => s.proc === 135 && (!only || s.g === only)).forEach(s => { const mods = G.children.filter(m => s.vis.includes(P3D478[id].parts[m.userData.k].nom));
+    s.cords.forEach((f, i) => { const up = f(0.5).n, ec = ecart611(s, 'c', i), w = [0.02, 0.5, 0.98].map(u => magHit611(f(u), up, psi611(s, 'c', i), mods, rc, inc611(s, i, u) + ec.inc, ec.wk)).find(h => h !== null); if (w !== undefined) bad.push(`${s.g} cordon ${i + 1} : ${NSG611[w]}`); });
+    s.tacks.forEach((q, i) => { const ec = ecart611(s, 't', i), w = magHit611(q, q.n, psi611(s, 't', i), mods, rc, ec.inc, ec.wk); if (w !== null) bad.push(`${s.g} P${i + 1} : ${NSG611[w]}`); }); });
+  return bad;
+}
+/* recherche des positions (outil de préparation) : d'abord la poignée seule, puis un écart autour des 45° et l'inclinaison de 75 à 95°, en dernier
+   le cordon pris dans l'autre sens ; la position la plus proche de la position normale est gardée */
+function cherche611(id, only) {
+  const G = build478(id); G.updateMatrixWorld(true); const rc = new THREE.Raycaster(), PS = {}, RV = {}, ko = [], L = [35, 50, 20, 65, 5, 80, -10, -25, 95, -40, 110, -60, -80], WK = [0, 5, -5, 10, -10, 15, -15], IN = [0, -8, -15];
+  const rev = f => u => { const q = f(1 - u); return { p: q.p, n: q.n, d: q.d.clone().negate() }; };
+  W526[id].seams().filter(s => s.proc === 135 && (!only || s.g === only)).forEach(s => { const mods = G.children.filter(m => s.vis.includes(P3D478[id].parts[m.userData.k].nom)), o = {};
+    const cher = t => { for (const c of IN) for (const w of WK) for (const p of L) if (t(p, c, w)) return w || c ? [p, w, c] : p; return null; };
+    s.cords.forEach((f, i) => { const T = (f, d) => (p, c, w) => [0.02, 0.5, 0.98].every(u => magHit611(f(u), f(0.5).n, p, mods, rc, (d ? 0 : inc611(s, i, u)) + c, w) === null); let r = cher(T(f, 0)); if (r === null) { r = cher(T(rev(f), 1)); if (r !== null) (RV[s.g] = RV[s.g] || []).push(i); } if (r === null) ko.push(`${s.g} c${i}`); else if (r !== 35) o['c' + i] = r; });
+    s.tacks.forEach((q, i) => { const r = cher((p, c, w) => magHit611(q, q.n, p, mods, rc, c, w) === null); if (r === null) ko.push(`${s.g} t${i}`); else if (r !== 35) o['t' + i] = r; });
+    if (Object.keys(o).length) PS[s.g] = o; });
+  return { PS, RV, ko };
+}
+/* ---------- 4. scène ---------- */
+function mountW611(box, id) {
+  if (typeof THREE === 'undefined' || box.dataset.on) return;
+  const D3 = P3D478[id]; if (D3 && D3.step && !STP482[id]) { if (box.dataset.att) return; box.dataset.att = '1';   /* une seule attente : changer le texte relançait le montage en boucle */
+    box.innerHTML = '<p class="hint">Chargement de la maquette 3D (fichier STEP de TopSolid)…</p>'; load482(id).then(() => { delete box.dataset.att; if (STP482[id] && document.body.contains(box)) mountW611(box, id); }); return; }
+  box.dataset.on = '1';
+  if (W523.v) { try { W523.v.stop = true; W523.v.R.dispose(); } catch (e) { } W523.v = null; }
+  const CF = W526[id], S = CF.seams(), PL = plan523(S), G = build478(id); if (!G) return;
+  const steel = steel611(), PCS = G.children.slice();
+  PCS.forEach(m => { const p = D3.parts[m.userData.k]; m.material = steel; m.children.forEach(e => { if (e.material) e.material.opacity = 0.18; }); m.userData.nom = p.nom; m.castShadow = true; });
+  const R = new THREE.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); R.outputEncoding = THREE.sRGBEncoding; R.shadowMap.enabled = true;
+  box.innerHTML = '<div class="w523c"><b></b><span></span><i></i></div><button type="button" class="w611z" title="Agrandir ou réduire le gros plan"><em></em></button>'; box.appendChild(R.domElement);
+  const cap = box.querySelector('.w523c'), cB = cap.querySelector('b'), cS = cap.querySelector('span'), cI = cap.querySelector('i'), zB = box.querySelector('.w611z'), zL = zB.querySelector('em');
+  const S3 = new THREE.Scene(), BG = new THREE.Color(0x2f3438), BN = new THREE.Color(0x020304); S3.background = BG; env575.t = null; noir611.t = null; const env = env575(R), nuit = noir611(R);   /* reflets refaits pour chaque scène : ceux d'une scène fermée sont perdus */ if (env) S3.environment = env;
+  const C = new THREE.PerspectiveCamera(32, 1.6, 5, 20000), O = new THREE.OrbitControls(C, R.domElement); O.enableDamping = true;
+  const C2 = new THREE.PerspectiveCamera(30, 1.4, 2, 4000);   /* œil du soudeur */
+  const HL = new THREE.HemisphereLight(0xdfe7ee, 0x30363b, 0.55); S3.add(HL); const DL = new THREE.DirectionalLight(0xffffff, 0.55); DL.position.set(500, 900, 700); DL.castShadow = true; DL.shadow.mapSize.set(1024, 1024); DL.shadow.bias = -0.0006; DL.shadow.normalBias = 1.2; Object.assign(DL.shadow.camera, { left: -700, right: 700, top: 700, bottom: -700, near: 100, far: 3000 }); S3.add(DL);
+  const PG = new THREE.Group(); PG.matrixAutoUpdate = false; PG.add(G); S3.add(PG);
+  const uT = { value: 0 }, MA = { 141: mat611(141, uT), 135: mat611(135, uT), z: mat611('z', uT), gr: new THREE.MeshStandardMaterial({ color: 0x6d7278, metalness: 0.7, roughness: 0.35 }) }, CORDS = [], TACKS = [], rc = new THREE.Raycaster(), G0 = new THREE.Group(); G.add(G0);
+  S.forEach((s, si) => {
+    s.cords.forEach((f, ci) => { const lb = tag575(String(ci + 1), '#1f6fb2'); lb.position.copy(f(0.5).p).addScaledVector(f(0.5).n, 9); lb.visible = false; G.add(lb);
+      CORDS.push({ si, ci, f, me: null, lb, ev: PL.E.find(x => x.type === 'weld' && x.si === si && x.ci === ci) }); });
+    s.tacks.forEach((q, i) => { const lb = tag575('P' + (i + 1), '#b5531c'); lb.position.copy(q.p).addScaledVector(q.n, 9); lb.visible = false; G.add(lb); TACKS.push({ si, i, q, me: null, lb, ev: PL.E.find(x => x.type === 'tack' && x.si === si && x.i === i) }); });
+  });
+  /* casse-coins : la tôle est mesurée autour de chaque trou, les points se posent à sa vraie hauteur */
+  G.updateMatrixWorld(true); S.forEach(s => { if (s.bou) s.bou.forEach(H => { H.E = bord611(H, PCS.filter(m => s.vis.includes(m.userData.nom))); H.h = H.P.map(([x, y]) => H.E.at(x, y) + 0.4); H.cale = cale611(H, H.E); H.cale.visible = false; G.add(H.cale); }); });
+  /* cordons et points dessinés au moment où la soudure commence (les rayons sont lancés sur les pièces dans le repère de la maquette) */
+  const bati = {}, build = si => { if (bati[si]) return; bati[si] = 1; const s = S[si], B = cb611(s), mods = PCS.filter(m => s.vis.includes(m.userData.nom)), sv = PG.matrix.clone(), vs = PCS.map(m => m.visible); PG.matrix.identity(); PG.updateMatrixWorld(true);
+    CORDS.filter(c => c.si === si).forEach(c => { if (s.bou) { const H = s.bou[c.ci]; c.A = PLAT611; c.me = bouchon611(H, H.E, H.P.map((_, k) => c.ev.t0 + 0.15 + PT611 * (k + 0.3)), si * 3.7 + c.ci, MA); c.me.visible = false; G0.add(c.me); return; } const L = s.L[c.ci], A = appui611(s, c.f, L, B.w, rc, mods, c.f(0).d.dot(c.f(1).d) < 0.9995 ? 13 : 5); c.A = A; c.me = cordon611(s, c.f, L, B, A, depot611(s, c.ci, c.ev), si * 7.3 + c.ci * 1.9, MA); c.me.visible = false; G0.add(c.me); });
+    TACKS.filter(k => k.si === si).forEach(k => { const Lt = s.proc === 141 ? 4 : 5, q = k.q, f = u => ({ p: q.p.clone().addScaledVector(q.d, (u - 0.5) * Lt), n: q.n.clone(), d: q.d.clone() }), Bt = { w: B.w * 0.82, c: B.c * 0.7, pas: B.pas }, A = appui611(s, f, Lt, Bt.w, rc, mods, 1), t = k.ev.t0 + 0.12; k.A = A; k.f = f; k.me = cordon611(s, f, Lt, Bt, A, () => t, si * 5.1 + k.i, MA); k.me.visible = false; G0.add(k.me);
+      /* point refondu par le cordon qui passe dessus : il disparaît quand le bain l'atteint */
+      k.fin = 1e9; CORDS.filter(c => c.si === si).forEach(c => { let bd = 3.2, bu = -1; for (let i = 0; i <= 60; i++) { const d = c.f(i / 60).p.distanceTo(q.p); if (d < bd) { bd = d; bu = i / 60; } } if (bu >= 0) k.fin = Math.min(k.fin, depot611(s, c.ci, c.ev)(Math.max(0, bu - 4 / s.L[c.ci]))); }); });
+    PG.matrix.copy(sv); PG.updateMatrixWorld(true); };
+  const TT = { 141: torch575(141), 135: torch575(135) }; S3.add(TT[141], TT[135]);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 320, 12), new THREE.MeshStandardMaterial({ color: 0xb9774a, metalness: 0.85, roughness: 0.3 })); rod.castShadow = true; S3.add(rod);   /* baguette cuivrée */
+  const gout = new THREE.Mesh(new THREE.SphereGeometry(1.05, 14, 10), new THREE.MeshStandardMaterial({ color: 0xc9702c, emissive: 0xd8480c, emissiveIntensity: 0.9, metalness: 0.6, roughness: 0.2 })); S3.add(gout);
+  const bain = bain611(), eti = etinc611(); S3.add(bain, eti);
+  const arcL = new THREE.PointLight(0xc9dcff, 0, 420, 2); S3.add(arcL); const arcC = new THREE.PointLight(0xa9ccff, 0, 95, 1.6); S3.add(arcC);
+  const gl = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); stops.forEach(([a, k]) => gr.addColorStop(a, k)); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); };
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: gl([[0, 'rgba(255,255,255,1)'], [0.18, 'rgba(225,236,255,0.95)'], [0.4, 'rgba(160,195,255,0.35)'], [1, 'rgba(110,150,255,0)']]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); S3.add(glow);
+  const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 1.5, 1.7, 18, 1, true), new THREE.MeshBasicMaterial({ color: 0xbfd8ff, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); S3.add(cone);   /* arc TIG en cloche */
+  const V = { R, stop: false, S, PL, G, box, off: false, hold: null, id, C, O, TT, C2, CORDS, TACKS, big: 0, bain, build, S3 }; W523.v = V; window.__w523 = V;
+  zB.onclick = ev => { ev.stopPropagation(); V.big = V.big ? 0 : 1; box.classList.toggle('big611', !!V.big); };
+  const size = () => { const w = box.clientWidth || 640, h = box.closest && box.closest('#film524') && box.clientHeight ? box.clientHeight : Math.round(w / (w < 560 ? 1.15 : 1.6)); R.setSize(w, h, false); R.domElement.style.width = '100%'; R.domElement.style.height = h + 'px'; V.w = w; V.h = h; zB.style.top = (h - Math.round(h * 0.46) - 8) + 'px'; zB.style.height = Math.round(h * 0.46) + 'px'; C.aspect = w / h; C.updateProjectionMatrix(); };
+  size(); try { new ResizeObserver(size).observe(box); } catch (e) { }
+  try { new IntersectionObserver(es => es.forEach(e => { V.off = !e.isIntersecting; })).observe(box); } catch (e) { }
+  const ease = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u), Y = new THREE.Vector3(0, 1, 0), CEN = new THREE.Vector3(...CF.center);
+  const Wq = q => ({ p: q.p.clone().applyMatrix4(G.matrixWorld), n: q.n.clone().transformDirection(G.matrixWorld), d: q.d.clone().transformDirection(G.matrixWorld) });
+  let psiB = { psi: 35 }; const place = (proc, tip, a) => { const T = TT[proc], z = Y.clone().addScaledVector(a, -Y.dot(a)); if (z.lengthSq() < 1e-4) z.set(0, 0, 1); z.normalize(); z.copy(poig610(a, z, psiB)); const x = new THREE.Vector3().crossVectors(a, z); T.position.copy(tip); T.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, a, z)); };
+  /* le soudeur est du côté + Z, il avance vers la gauche : torche au repos à droite */
+  const REST = { p: new THREE.Vector3(170, 230, 150), a: new THREE.Vector3(0.4, 1, 0.2).normalize() };
+  /* œil du soudeur : premier regard qui voit le bain sans pièce devant (cherché une fois par cordon ou par point) */
+  const VUE = [[-0.5, 0.66, 0.78], [-0.45, 0.85, 0.65], [-0.5, 1, 0.5], [-0.75, 0.75, 0.4], [-0.6, 1.1, 0.3], [-0.85, 0.75, 0.1], [-0.7, 1.1, 0], [-0.6, 0.9, -0.4], [-0.9, 0.5, 0.2], [-0.9, 0.5, -0.2], [-0.2, 0.85, -0.75], [0.05, 0.8, -0.85], [-0.1, 0.65, 1]].map(v => new THREE.Vector3(...v).normalize());
+  const regard = (k, P) => { if (k.vue) return k.vue; const mods = PCS.filter(m => m.visible); let best = null, bn = 99; for (const dist of [84, 52]) { for (let i = 0; i < VUE.length && bn; i++) { let n = 0; P.forEach(w => { const b = w.n.clone().cross(w.d); [[0, 0], [2.2, 0], [-2.2, 0], [0, 4], [0, -6]].forEach(([x, y]) => { rc.set(w.p.clone().addScaledVector(w.n, Math.abs(x) + 0.6).addScaledVector(b, x).addScaledVector(w.d, y), VUE[i]); rc.near = 0; rc.far = dist + 12; if (rc.intersectObjects(mods, false).length) n++; }); }); if (n < bn) { bn = n; best = { v: VUE[i], dist }; } } if (!bn) break; } return k.vue = best; };
+  let t0 = performance.now(), last = t0, lastE = -1, lastT = -1; const CAM0 = new THREE.Vector3(-300, 380, 760), cP = new THREE.Vector3(), cT = new THREE.Vector3(); let cOk = false;
+  C.position.copy(CAM0); O.target.set(0, 0, 0);
+  function frame(ts) {
+    if (V.stop || !document.body.contains(R.domElement)) { try { R.dispose(); } catch (e) { } if (W523.v === V) W523.v = null; return; }
+    requestAnimationFrame(frame); const dt = Math.min(0.05, (ts - last) / 1000); last = ts; if (V.off) { t0 += dt * 1000; return; }
+    draw(V.hold !== null ? V.hold : ((ts - t0) / 1000) % PL.T, dt);
+  }
+  function draw(t, dt) {
+    const E = PL.E; let ei = E.findIndex(x => t < x.t1); if (ei < 0) ei = E.length - 1; const e = E[ei], u = Math.min(1, (t - e.t0) / e.d), s = S[e.si], saut = Math.abs(t - lastT) > 0.5; lastT = t; uT.value = t;
+    const vis = e.type === 'fin' && CF.finVis && u > 0.25 ? CF.finVis : e.type === 'pose' && u < 0.15 && e.from !== e.si ? S[e.from].vis : s.vis; PCS.forEach(m => { m.visible = vis.includes(m.userData.nom); });
+    let M;
+    if (e.type === 'fin') { const g = ease(cl523(u, 0, 0.3)), A = ori523(e.o), B = { Q: new THREE.Quaternion().setFromAxisAngle(Y, 2 * Math.PI * ease(cl523(u, 0.3, 1))), L: CEN }; M = matO523({ Q: A.Q.clone().slerp(B.Q, g), L: A.L.clone().lerp(B.L, g) }); }
+    else { const B = ori523(e.o); if ((e.type === 'tmove' || e.type === 'appr') && e.o0) { const A = ori523(e.o0), g = ease(cl523(u, 0, 0.6)); M = matO523({ Q: A.Q.clone().slerp(B.Q, g), L: A.L.clone().lerp(B.L, g) }); } else M = matO523(B); }
+    /* demi-tour : l'avance va vers la gauche, en TIG comme en MAG (supports, diapositives 31 et 37) */
+    { const r8 = k => (S[k].ry || 0) + Math.PI, k0 = e.type === 'pose' && u < 0.15 ? e.from : e.si, r1 = r8(k0), pv = E[ei - 1], r0 = e.type === 'tmove' && pv && pv.si !== e.si ? r8(pv.si) : r1, ry = e.type === 'fin' ? r1 * (1 - ease(cl523(u, 0, 0.3))) : r0 + (r1 - r0) * ease(cl523(u, 0, 0.6)); if (ry) M.premultiply(new THREE.Matrix4().makeRotationY(ry)); }
+    PG.matrix.copy(M); PG.updateMatrixWorld(true);
+    const cur = e.type !== 'pose' && e.type !== 'fin', fini = k => { const sk = S[k.si]; return sk.aras && t > (sk.tEnd577 || (sk.tEnd577 = Math.max(...E.filter(x => x.si === k.si).map(x => x.t1)))) + 0.6; };
+    TACKS.forEach(k => { const on = t >= k.ev.t0 + 0.12 && vis.includes(S[k.si].own) && !fini(k); if (on) build(k.si); if (k.me) k.me.visible = on && t < k.fin; k.lb.visible = cur && k.si === e.si && (e.type === 'tmove' || e.type === 'tack'); k.lb.material.opacity = t >= k.ev.t0 + 0.12 ? 0.45 : 1; });
+    CORDS.forEach(c => { const ev = c.ev, sa = S[c.si], on = t > ev.t0 && vis.includes(sa.own) && !fini(c); if (on) build(c.si); if (c.me) { c.me.visible = on; const g = c.me.getObjectByName('grattons'); if (g) g.visible = t > ev.t0 + ev.d * 0.6; }
+      if (sa.bou) sa.bou[c.ci].cale.visible = c.si === e.si && e.ci === c.ci && (e.type === 'weld' || (e.type === 'appr' && u > 0.3) || (e.type === 'lift' && u < 0.6));
+      c.lb.visible = cur && c.si === e.si && e.type !== 'tmove' && e.type !== 'tack' && !(t > ev.t0 && t < ev.t1); c.lb.material.opacity = t >= ev.t1 ? 0.4 : 1; });
+    let tip, a, arc = 0, pool = null, ob = null, gst = { f: -1, r: 1, lat: 0, i: 1, form: 1 }; const proc = s.proc;
+    const kI = e.type === 'tmove' || e.type === 'tack' ? ['t', e.i] : e.ci !== undefined ? ['c', e.ci] : ['c', 0]; psiB = { psi: psi611(s, ...kI) }; const ecB = ecart611(s, ...kI);
+    const ho = main611(t), hov = q => { const w = Wq(q), ax = axis523(w.n, w.d).applyAxisAngle(w.n.clone().cross(w.d).normalize(), -ecB.inc * Math.PI / 180).applyAxisAngle(w.d, ecB.wk * Math.PI / 180); return { tip: w.p.clone().addScaledVector(ax, 55), a: ax, w }; }, so = proc === 135 ? 0 : 1.5;
+    const tenue = (w, g) => { const b = w.n.clone().cross(w.d).normalize(), ax = axis523(w.n, w.d).applyAxisAngle(b, (ho.a - (g.inc || 0) - ecB.inc) * Math.PI / 180).applyAxisAngle(w.d, (ho.b + ecB.wk) * Math.PI / 180); return { tip: w.p.clone().addScaledVector(b, g.lat + ho.x).addScaledVector(ax, so), a: ax }; };
+    if (e.type === 'tmove' || e.type === 'appr') { const q = e.type === 'tmove' ? e.q : e.f(0), H = hov(q), from = { tip: REST.p, a: REST.a };
+      if (u < 0.6) { const g = ease(u / 0.6); tip = from.tip.clone().lerp(H.tip, g); a = from.a.clone().lerp(H.a, g).normalize(); } else { const g = ease((u - 0.6) / 0.4); tip = H.tip.clone().lerp(H.w.p.clone().addScaledVector(H.a, so), g); a = H.a; } }
+    else if (e.type === 'tack' || e.type === 'weld') { if (e.type === 'weld') { gst = tig610(s, e.ci, u); gst.inc = inc611(s, e.ci, gst.f); } else { gst.form = ease(cl523(u, 0.08, 0.45)); gst.f = 0.5; } const q = e.type === 'tack' ? e.q : e.f(gst.f); pool = Wq(q); ({ tip, a } = tenue(pool, gst)); arc = e.type === 'weld' || (u > 0.08 && u < 0.9) ? gst.i : 0; ob = e.type === 'weld' ? CORDS.find(c => c.ev === e) : TACKS.find(k => k.ev === e); if (!ob.A) build(e.si); }
+    else if (e.type === 'lift') { gst.inc = inc611(s, e.ci, 1); const w = Wq(e.f(1)), h = tenue(w, gst); tip = h.tip.addScaledVector(h.a, 55 * ease(cl523(u, 0.55, 1))); a = h.a; pool = w; ob = CORDS.find(c => c.si === e.si && c.ci === e.ci); }
+    else { tip = REST.p.clone(); a = REST.a.clone(); }
+    TT[141].visible = proc === 141; TT[135].visible = proc === 135; place(proc, tip, a);
+    /* bain : il se forme à l'amorçage, se referme quand l'arc s'éteint */
+    const kB = cB611(), BB = cb611(s); function cB611() { return e.type === 'weld' || e.type === 'tack' ? gst.form : e.type === 'lift' ? (proc === 141 ? 0.25 : 1) * (1 - ease(cl523(u, 0, 0.35))) : 0; }
+    bain.visible = !!(kB > 0.05 && pool && ob && ob.A); if (bain.visible) bain.userData.pose(pool, e.type === 'lift' ? 1 : gst.f, ob.A, e.type === 'tack' ? { w: BB.w * 0.82, c: BB.c * 0.7, av: BB.av * 0.8, ar: BB.av * 0.9 } : s.bou ? { w: 4.6, c: 0.5, av: 2.3, ar: 2.3 } : BB, ang611(s) && !s.bou, kB, t, gst.lat, proc === 141 && e.type === 'weld' ? Math.max(0, 1 - gst.r * 2.5) : 0);
+    rod.visible = proc === 141 && e.type === 'weld'; gout.visible = rod.visible && gst.r < 0.3;
+    if (rod.visible) { const rd = rod610(s, pool, Y, e.ci); rod.position.copy(bec610(s, pool)).addScaledVector(rd, 160 + REC611 * gst.r + (gst.f === 0 && !s.bou ? 14 * (1 - gst.form) : 0)); rod.quaternion.setFromUnitVectors(Y, rd); if (gout.visible) { gout.position.copy(bec610(s, pool)).addScaledVector(rd, 0.3 + REC611 * gst.r); gout.scale.setScalar(1 - 1.5 * gst.r); } }
+    /* arc : TIG stable, MAG qui crépite (court-circuit) ; mêmes éclats pour un même instant */
+    const ha = (k => k - Math.floor(k))(Math.sin(Math.floor(t * 60) * 12.9898) * 43758.5453), fl = arc ? arc * (proc === 141 ? 0.94 + 0.06 * ha : 0.55 + 0.45 * ha) : 0, pA = pool ? pool.p.clone().addScaledVector(pool.n.clone().cross(pool.d).normalize(), gst.lat) : null;
+    glow.visible = !!arc; cone.visible = !!arc && proc === 141; eti.visible = !!arc && proc === 135; arcL.intensity = (proc === 141 ? 0.6 : 1.3) * fl; arcC.intensity = 0;
+    if (arc) { arcL.position.copy(pA).addScaledVector(pool.n, 8); arcC.position.copy(pA).addScaledVector(pool.n, 4.5).addScaledVector(pool.d, 1.5); glow.position.copy(pA).addScaledVector(pool.n, 1.2); cone.position.copy(tip).addScaledVector(a, -0.5); cone.quaternion.setFromUnitVectors(Y, a); if (eti.visible) eti.userData.pose(pA, t); }
+    if (ei !== lastE) { const dir = C.position.clone().sub(O.target), L0 = dir.length(); if (e.type === 'fin') C.position.copy(O.target).addScaledVector(dir.normalize(), Math.max(L0, 1500)); else if (ei === 0 || E[lastE] && E[lastE].type === 'fin') { C.position.copy(CAM0); O.target.set(0, 0, 0); } lastE = ei; }
+    O.update();
+    /* vue d'ensemble, puis gros plan à travers la cagoule (ou l'inverse) */
+    const W = V.w, H = V.h, iw = Math.round(W * 0.38), ih = Math.round(H * 0.46), m = 8, gp = cur; zB.style.display = gp ? '' : 'none'; R.autoClear = true; R.shadowMap.autoUpdate = true; R.setScissorTest(true);
+    const vueA = (x, y, w, h) => { R.setViewport(x, y, w, h); R.setScissor(x, y, w, h); C.aspect = w / h; C.updateProjectionMatrix(); S3.background = BG; S3.environment = env; HL.intensity = 0.4; DL.intensity = 0.42; glow.material.opacity = 0.9 * fl; glow.scale.setScalar(proc === 135 ? 26 : 20); R.render(S3, C); };
+    const vueB = (x, y, w, h) => { const q = pool || (e.type === 'tmove' ? Wq(e.q) : Wq(e.f(0))), k = e.type === 'tmove' || e.type === 'tack' ? TACKS.find(z => z.si === e.si && z.i === e.i) : CORDS.find(z => z.si === e.si && z.ci === e.ci), D = !k.vue && (e.type === 'tmove' || e.type === 'appr') && u < 0.61 ? { v: VUE[0], dist: 84 } : regard(k, e.f ? [0.05, 0.5, 0.95].map(v => Wq(e.f(v))) : [q]), tg = q.p.clone().addScaledVector(q.d, -1.5).addScaledVector(q.n, 2), ps = tg.clone().addScaledVector(D.v, D.dist), g = saut || !cOk ? 1 : 1 - Math.exp(-dt * 7); cP.lerp(ps, g); cT.lerp(tg, g); cOk = true;
+      R.setViewport(x, y, w, h); R.setScissor(x, y, w, h); C2.aspect = w / h; C2.position.copy(cP); C2.lookAt(cT); C2.updateProjectionMatrix(); const on = arc > 0, lb = CORDS.concat(TACKS).filter(z => z.lb.visible); lb.forEach(z => { z.lb.visible = false; }); const c2 = s.bou && e.ci !== undefined ? s.bou[e.ci].cale.getObjectByName('cale2') : null; if (c2) c2.visible = false;
+      S3.background = on ? BN : BG; S3.environment = on ? nuit : env; HL.intensity = on ? 0.02 : 0.28; DL.intensity = on ? 0.02 : 0.32; const al = arcL.intensity; arcL.intensity = 0; arcC.intensity = on ? (proc === 141 ? 1.25 : 1.5) * fl : 0; glow.material.opacity = 0.85 * fl; glow.scale.setScalar(proc === 135 ? 7.5 : 4.2); const dm = [steel.metalness, steel.roughness, steel.envMapIntensity]; if (on) { steel.metalness = 0.12; steel.roughness = 0.72; } else steel.envMapIntensity = 0.52; R.shadowMap.autoUpdate = false; R.render(S3, C2); [steel.metalness, steel.roughness, steel.envMapIntensity] = dm; arcL.intensity = al; arcC.intensity = 0; lb.forEach(z => { z.lb.visible = true; }); if (c2) c2.visible = true;
+      zL.textContent = V.big ? 'Vue d’ensemble' : on ? 'Vue du soudeur (cagoule foncée)' : 'Vue du soudeur (arc éteint)'; };
+    if (!gp) vueA(0, 0, W, H); else if (!V.big) { vueA(0, 0, W, H); vueB(W - iw - m, m, iw, ih); } else { vueB(0, 0, W, H); R.shadowMap.autoUpdate = true; vueA(W - iw - m, m, iw, ih); }
+    R.setScissorTest(false); if (!gp) cOk = false;
+    const o5 = s.o575 || {}, done = CORDS.filter(c => t >= c.ev.t1).length, alt = s.cords.length > 1 ? (s.oTxt ? ' ' + s.oTxt : s.Lcy ? ' Dans chaque angle, les deux branches du L se soudent à la suite (aile à plat, puis aile debout du haut vers le creux) ; les angles en vis-à-vis.' : o5.cc ? ' En quinconce : vis-à-vis sur le contour, jamais à côté du cordon précédent' + (o5.g && o5.g.some(x => x > 0) ? ' ; le deuxième cycle reprend le même ordre.' : '.') : ' Du bord de la pièce vers le milieu : un bord, l’autre bord, le milieu, puis le milieu de chaque moitié' + (s.alt ? ', en alternant d’un joint à l’autre.' : '.')) : '';
+    const epS = (W526[id] && W526[id].ep) || EP577[id] || 1.5, flash = s.proc === 141 ? `point « flash » au TIG à l’intensité de soudage + 40 A, soit 30 × ${String(epS).replace('.', ',')} + 40 = ${Math.round(30 * epS + 40)} A, ` : '';
+    const tkO = s.tTxt ? s.tTxt : s.tacks.length < 3 ? 'points aux deux bouts' : o5.tc ? 'points en vis-à-vis pour que l’assemblage ne bouge pas' : 'un bord, l’autre bord, le milieu, puis le milieu de chaque moitié' + (s.nq ? ' ; un joint après l’autre, sans alterner, pour ne pas retourner la pièce pour rien' : s.tacks.length > 3 && s.alt ? ', en alternant d’un joint à l’autre' : '');
+    if (e.type === 'pose') { cB.textContent = e.nm ? CF.ph[s.m] : s.nom; const ck = e.nm && CF.ctl && CF.ctl[s.m - 1] ? 'Contrôle avant de continuer, ' + CF.ctl[s.m - 1] + ' ' : ''; cS.textContent = ck + (e.nm ? (s.m === 5 ? CF.pose5 : 'Pièces ajustées, prêtes à pointer. Pour chaque point et chaque cordon, la pièce est tournée pour souder à plat (PA) ou en angle à plat (PB) ; à l’atelier, elle est tenue sur un vireur ou un montage (non dessiné) et soudée à la main par le soudeur (pas de robot). EPI : cagoule, gants, manches longues ; aspiration des fumées en marche.') : 'On présente la pièce pour le joint suivant.'); cI.textContent = `${done} / ${CORDS.length} cordons`; }
+    else if (e.type === 'fin') { cB.textContent = CF.fin[0]; const lm = CF.ctl && CF.ctl[Math.max(...S.map(x => x.m))]; cS.textContent = (lm ? 'Contrôle du dernier module, ' + lm + ' ' : '') + CF.fin[1]; cI.textContent = `${CORDS.length} / ${CORDS.length} cordons`; }
+    else { cB.textContent = `${s.nom} · ${s.proc}`;
+      if (s.bou) cB.textContent = `${s.nom} · ${s.proc}`; cS.textContent = (e.type === 'tmove' || e.type === 'tack' ? `Pointage, point P${e.i + 1} / ${s.tacks.length} : ${flash}posé sur l’axe du cordon pour repasser dessus en soudant ; ${tkO}. On contrôle le jeu et l’alignement après pointage. ` : e.type === 'appr' ? `${s.bou ? 'Casse-coin' : 'Cordon'} ${e.ci + 1} / ${s.cords.length}.${alt} On tourne la pièce pour souder à plat. ` : `${s.bou ? 'Casse-coin' : 'Cordon'} ${e.ci + 1} / ${s.cords.length}. ` + (s.bou ? GESB611 + ' ' + (s.oTxt || '') + ' ' : s.proc === 141 ? GES610 + GESF611 + (s.L[e.ci] > 35 ? ' Milieu du cordon en accéléré. ' : ' ') : GESM611 + ' ')) + `${PROC523[s.proc]} ; position ${s.pos}.` + (s.hors && e.type === 'appr' ? ` Note : ${s.hors}.` : '');
+      cI.textContent = `${CF.ph[s.m].split(' :')[0]} · ${done} / ${CORDS.length} cordons · vitesse accélérée`; }
+  }
+  V.draw = t => draw(t, 0.016);
+  requestAnimationFrame(frame);
+}
+mountW526 = mountW611;
+{ const g0 = GAM517.pl; GAM517.pl = function () { const L = g0.apply(this, arguments), s = L.find(x => x.k === 'so'); if (s && !/Casse-coins/.test(s.txt)) s.txt += ' Casse-coins (trous des coins pliés) : rebouchés par points, sans changer le réglage, des bords vers le centre, en laissant refroidir entre deux points ; une cale en cuivre ou en aluminium derrière, si on en a une, évite l\'effondrement.'; return L; }; }
+/* films : le soudage dure plus longtemps (attente du bain, cratère, post-gaz) */
+DUR524.so = 35; if (FILM526.rt) FILM526.rt.dur.so = 28; if (FILM526.tc) FILM526.tc.dur.so = 33;
+{ const s = document.createElement('style'); s.id = 'st611'; s.textContent = '.w611z{position:absolute;right:8px;width:38%;padding:0;margin:0;background:transparent;border:2px solid rgba(250,250,247,.85);border-radius:8px;cursor:zoom-in;box-shadow:0 2px 10px rgba(0,0,0,.45);box-sizing:border-box}.w611z em{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;background:rgba(20,24,28,.78);color:#f4f5f3;font:600 11px/1.25 system-ui,"Segoe UI",sans-serif;font-style:normal;text-align:left;border-radius:0 0 6px 6px}#film524 .w611z em{display:none}.w611z:focus-visible{outline:3px solid #01A3DD}@media (max-width:520px){.w611z em{font-size:9.5px}.gm517 .w523{display:flex;flex-direction:column}.gm517 .w523 canvas{order:0}.gm517 .w523 .w523c{order:1;position:static;max-width:none;border-radius:0;box-shadow:none;font-size:12px}.gm517 .w523 .w523c i{font-size:11px}}'; document.head.appendChild(s); }
+window.V611 = { mountW611, cordon611, handle611, cherche611, psi611, cb611, appui611, bain611, PSI611, REV611 };
+CHG94.unshift([V611N, '16/12/2026', 'Soudage en 3D : cordons réalistes, gestes du soudeur, vue à travers la cagoule', [
+  ['Cordons redessinés sur les quatre pièces soudées en 3D : rides en arcs, pieds posés sur les deux tôles, couleurs de chauffe (bleu, violet, brun, paille), bain liquide brillant, métal rouge qui refroidit derrière la torche ; quelques grattons au MAG, aucun au TIG.', 'Pièces d\'alternance › Première › Réducteur sur bride › La fabrication pas à pas : onglet « Soudage ».', ['parcours']],
+  ['Nouvelle « vue du soudeur » dans un coin de la scène : gros plan sur le bain, la cagoule fonce quand l\'arc s\'allume et redevient claire quand il s\'éteint. Un clic dessus l\'agrandit.', 'Même onglet : cliquer sur le gros plan, puis sur la petite vue pour revenir.', ['parcours']],
+  ['Torche MAG corrigée d\'après le support « Soudage MIG-MAG » (diapositive 31) : poignée derrière le bain (elle passait devant), avance vers la gauche en poussant, attente du bain, légère oscillation en angle, arrêt pour remplir le cratère.', 'Conduit en 4 modules et Raccordement de transfert : regarder un cordon MAG (135).', ['parcours']],
+  ['TIG : le métal d\'apport fond dans l\'avant du bain (la baguette y trempe, la goutte le fait gonfler), jamais à côté ; on attend que le bain se forme avant d\'apporter la baguette ; en fin de cordon, évanouissement puis post-gaz, torche en place.', 'Plancha › onglet « Soudage ».', ['parcours']],
+  ['Plancha : les 18 casse-coins (pieds et haut du socle, corps, protection) sont rebouchés par points, au même réglage, des bords vers le centre, avec une cale en cuivre ou en aluminium derrière si on en a une.', 'Plancha › « Soudage » : après les coins de pieds, de la protection et du corps, et à la fin pour le haut du socle.', ['parcours']],
+  ['Conduit : la buse MAG touchait les brides ; torche remise à 34° de la bride, cordons de trois brides décalés (toujours 6 par bride).', 'Conduit en 4 modules › Soudage, brides des modules 2, 3 et 4.', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 611', ok: !!ok, lib, det: det || '' });
+  try {
+    const V = (x, y, z) => new THREE.Vector3(x, y, z), n = V(0, 1, 0), d = V(1, 0, 0), dg = v => Math.asin(v.y) * 180 / Math.PI, a = axL523(n, d), z = n.clone().addScaledVector(a, -n.dot(a)).normalize(), h = poig610(a, z, { psi: psi611({ proc: 135 }, 'c', 0) });
+    add(h.x < -0.6 && a.x < 0 && dg(a) >= 74.9 && dg(a) <= 95, 'MAG : torche poussée à 75°, poignée derrière le bain (support du formateur, diapositive 31)', `torche ${dg(a).toFixed(0)}°, poignée ${h.x < 0 ? 'derrière' : 'devant'}`);
+    const E = []; Object.keys(PSI611).forEach(id => Object.values(PSI611[id]).forEach(o => Object.values(o).forEach(p => { if (Array.isArray(p)) E.push(75 - p[2], Math.abs(p[1]) + 75); }))); add(E.every(x => x >= 75 && x <= 95), 'Positions adaptées à une pièce voisine : torche toujours entre 75 et 95°, à 15° au plus des 45°', E.length + ' valeurs');
+    const g = (p, ty, L) => { const s = { proc: p, type: ty, L: [L] }, o = []; for (let i = 0; i <= 600; i++) o.push(tig610(s, 0, i / 600)); return o; }, mono = o => o.every((x, i) => !i || x.f >= o[i - 1].f - 1e-9) && o[0].f === 0 && o[600].f === 1;
+    const mA = g(135, 'angle', 25), mB = g(135, 'bout', 25), tA = g(141, 'bout', 30), att = o => o.filter(x => x.f === 0).length, fin = o => o.filter(x => x.f === 1).length, lat = o => Math.max(...o.map(x => Math.abs(x.lat)));
+    add([mA, mB, tA].every(o => mono(o) && att(o) > 30 && fin(o) > 30 && o[0].form < 0.05), 'Gestes : le bain se forme avant d\'avancer, puis arrêt en fin de cordon ; jamais de retour en arrière', [mA, mB, tA].map(o => att(o) + '/' + fin(o)).join(' '));
+    add(lat(mA) > 0.5 && lat(mA) < 0.8 && lat(mB) === 0 && lat(tA) === 0, 'MAG : légère oscillation en angle (± 0,6 mm) ; cordon tiré sans balayage en bout à bout'); add(tA[600].i < 0.2 && tA[300].i === 1 && mA[600].i === 1, 'TIG : évanouissement en fin de cordon');
+    /* contrôle de la méthode : une tôle placée sous la poignée doit être trouvée */
+    { const q = { p: V(0, 0, 0), n, d }, m = new THREE.Mesh(new THREE.BoxGeometry(4, 400, 400), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.position.set(-150, 200, 0); m.updateMatrixWorld(true); const rc = new THREE.Raycaster(); add(magHit611(q, n, 35, [m], rc) !== null && magHit611(q, n, 35, [], rc) === null, 'Contrôle de contact de la torche MAG : une tôle dressée derrière le bain est bien détectée'); }
+    const ids = ['rb', 'rt'].concat(STP482.tc ? ['tc'] : []), hh = ids.map(id => [id, handle611(id)]).filter(x => !x[1] || x[1].length); add(!hh.length, 'Torche MAG : buse, col de cygne, poignée et début du faisceau sans contact, à chaque point et sur chaque cordon', hh.map(x => x[0] + ' ' + (x[1] || []).slice(0, 4).join(', ')).join(' ; ') || ids.join(', '));
+    if (!STP482.tc) { load482('tc'); add(false, 'Conduit : maquette chargée pour le contrôle de la torche MAG', 'vérification en cours : relancer l\'audit dans quelques secondes'); }
+    /* cordons : largeur, pieds posés sur la tôle */
+    { const G = build478('rb'); G.updateMatrixWorld(true); const rc = new THREE.Raycaster(), M = { 141: new THREE.MeshBasicMaterial(), 135: new THREE.MeshBasicMaterial(), z: new THREE.MeshBasicMaterial(), gr: new THREE.MeshBasicMaterial() }, bad = [], S = W526.rb.seams(); let nc = 0;
+      S.forEach(s => { const mods = G.children.filter(m => s.vis.includes(P3D478.rb.parts[m.userData.k].nom)), B = cb611(s), f = s.cords[0], A = appui611(s, f, s.L[0], B.w, rc, mods, 5), c = cordon611(s, f, s.L[0], B, A, u => u, 1, M).getObjectByName('cordon'), P = c.geometry.attributes.position, N = P.count / 13, k = Math.floor(N / 2) * 13, p0 = V(0, 0, 0).fromBufferAttribute(P, k), p1 = V(0, 0, 0).fromBufferAttribute(P, k + 12), w = p0.distanceTo(p1); nc++;
+        if (!(w > B.w * 0.85 && w < B.w * 1.5)) bad.push(`${s.g} largeur ${w.toFixed(1)}`); const q = f(0.5); [p0, p1].forEach(p => { rc.set(p.clone().addScaledVector(q.n, 6), q.n.clone().negate()); rc.near = 0; rc.far = 12; const t = rc.intersectObjects(mods, false)[0]; if (!t || Math.abs(t.distance - 6) > 0.9) bad.push(`${s.g} pied ${t ? (t.distance - 6).toFixed(1) : 'dans le vide'}`); }); if ([...P.array].some(x => !isFinite(x))) bad.push(s.g + ' forme'); });
+      add(!bad.length, 'Cordons du Réducteur : bonne largeur et pieds posés sur les deux tôles (à 0,9 mm)', bad.slice(0, 6).join(' ; ') || nc + ' soudures'); }
+    { const sum = W => W.reduce((a, [x, y, k]) => a + (y - x) / k, 0), bad = [], mk = id => { const S = W526[id].seams(); return { id, S, PL: plan523(S) }; }; [['rb', soWin524, DUR524.so]].concat(['rt', 'tc'].map(id => [id, FILM526[id] && FILM526[id].so, FILM526[id] && FILM526[id].dur.so])).forEach(([id, w, d]) => { const x = w ? sum(w(mk(id))) : 0; if (!w || x > d + 0.05 || d - x > 3) bad.push(id + ' ' + x.toFixed(1) + ' / ' + d + ' s'); }); add(!bad.length, 'Films de fabrication : le soudage est joué jusqu\'à la pièce finie', bad.join(' ; ')); }
+    { const s = { proc: 141, type: 'bout', L: [30] }, q = { p: V(0, 0, 0), n, d }, b = bec610(s, q), c = bec610({ hd: 1 }, q), B = CB611['141b']; add(b.x > 0.5 && b.x < B.av - 0.8 && Math.abs(b.z) < 0.1 && Math.hypot(c.x / B.av, c.z / (B.w / 2)) < 0.85, 'TIG : la baguette trempe dans le bain (à l\'avant), jamais à côté', `${b.x.toFixed(1)} mm devant l'électrode, bain de ${B.av} mm`);
+      const o = []; for (let i = 0; i <= 900; i++) o.push(point611(5, i / 900)); let on = 0; o.forEach((x, i) => { if (x.i && (!i || !o[i - 1].i)) on++; }); add(on === 5 && o.every(x => x.r > 0.01 || (x.i === 1 && x.form > 0.95)), 'Casse-coin : 5 points séparés, la goutte tombe toujours dans un bain formé', on + ' points'); }
+    { const S = W526.pl.seams(), H = S.filter(s => s.bou), g = S.map(s => s.g).join(), N = H.reduce((a, s) => a + s.bou.length, 0); add(N === 18 && g === 's1,s2,x1,p1,p2,x2,k1,x3,k2,a1,a2,x4,b2,b1', 'Plancha : 18 casse-coins rebouchés, chacun après la soudure de son coin', g);
+      if (STP482.pl) { const G = build478('pl'), D = P3D478.pl.parts, bad = [], M = { 141: new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), z: new THREE.MeshBasicMaterial() }, rc = new THREE.Raycaster(); G.updateMatrixWorld(true);
+        H.forEach(s => { const mods = G.children.filter(m => s.vis.includes(D[m.userData.k].nom)); s.bou.forEach((h, i) => { const E = bord611(h, mods), c = E.ray(0, 0); if (E.n < 28 || (c !== null && c > -6)) bad.push(`${s.g}${i + 1} : pas un trou (${c})`); const b = bouchon611(h, E, h.P.map(() => 0), 1, M); b.updateMatrixWorld(true); let vide = 0; for (let k = 0; k < 12; k++) { const a = k / 6 * Math.PI, r = k % 2 ? h.r * 0.9 : h.r * 0.45; rc.set(h.C.clone().addScaledVector(h.D, r * Math.cos(a)).addScaledVector(h.B, r * Math.sin(a)).addScaledVector(h.N, 16), h.N.clone().negate()); rc.near = 0; rc.far = 24; if (!rc.intersectObjects(b.children.filter(x => x.name === 'point'), false).length) vide++; } if (vide) bad.push(`${s.g}${i + 1} : reste ouvert (${vide}/12)`); const k = cale611(h, E); if (k.userData.z > Math.min(...h.P.map(([x, y]) => E.at(x, y)))) bad.push(`${s.g}${i + 1} : cale devant la tôle`); }); });
+        add(!bad.length, 'Casse-coins : vrais trous de la maquette, entièrement refermés, cale derrière la tôle', bad.slice(0, 6).join(' ; ') || N + ' trous'); } }
+    const sc = G611src(); add(/data-a|w611z/.test(sc) && /cagoule/.test(sc) && mountW526 === mountW611, 'Scène de soudage : vue du soudeur reliée');
+  } catch (e) { add(false, 'Contrôles V611', String(e && e.stack || e)); }
+  return R;
+});
+function G611src() { return String(mountW611); }
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
