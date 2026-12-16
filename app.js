@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V611';
+const APP_VER = 'V612';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -54958,7 +54958,7 @@ const CB611 = {   /* w = largeur, c = bombé, pas = rides, bain = avant / arriè
   '135b': { w: 6, c: 1.15, pas: 0.95, av: 2.9, ar: 5.6 }, '135a': { w: 5.8, c: 0.6, pas: 0.95, av: 2.8, ar: 5.2 } };
 const ZAT611 = 5.5;
 const ang611 = s => s.type === 'angle' || (s.type === undefined && /gouttière|angle/.test(s.pos || ''));
-const cb611 = s => CB611[(s.proc === 141 ? '141' : '135') + (ang611(s) ? 'a' : 'b')];
+const cb611 = s => s.cb || CB611[(s.proc === 141 ? '141' : '135') + (ang611(s) ? 'a' : 'b')];
 const GESM611 = 'Geste à la main, en poussant : torche à 75° dans le sens d’avance et à 45° environ entre les deux tôles (droite au-dessus du joint en bout à bout), poignée derrière le bain. On attend que le bain se forme, puis on avance régulièrement ; en angle, très légère oscillation avec un temps d’arrêt sur chaque bord. En fin de cordon, on s’arrête un instant pour remplir le cratère et on garde la torche au-dessus (gaz).';
 const GESF611 = ' On attend que le bain se forme avant d’apporter la baguette ; en fin de cordon, l’intensité descend (évanouisseur) et la torche reste en place pendant le post-gaz.';
 
@@ -55002,7 +55002,7 @@ Object.keys(W526).forEach(id => { const f0 = W526[id].seams; W526[id].seams = fu
 /* ---------- casse-coins (Pep, 17/12/2026) : « Casse coin rebouchés grâce à la soudure par point (garder le même réglage et mettre une cale en alu ou
    en cuivre si disponible pour éviter l'effondrement) ». Places relevées sur le STEP de la Plancha (arêtes rondes des trous, gros plans) :
    4 aux pieds du socle, 2 gros et 4 petits à l'arrière du corps, 2 gros et 2 petits à la protection, 4 en haut du socle, fermés par le corps posé.
-   La plaque de cuisson a aussi 4 casse-coins : non traités, aucun joint de la plaque n'est soudé dans la gamme (à trancher avec Pep). */
+   Plaque de cuisson : voir V612. */
 const BOU611 = { pl: (N, all) => { const SO = [...new Set(all('2').concat(all('3')))], CO = N('4'), SB = N('7'), PR = N('6'), h = (x, y, z, n, r, t) => ({ c: [x, y, z], v: n, r, n: r > 2.2 ? 5 : 1, t: t || 0 }), D = 'en diagonale, pour répartir la chaleur';
   return [
     { ap: 's2', m: 1, g: 'x1', nom: 'Socle : les 4 casse-coins des pieds, rebouchés par points', vis: SO, own: N('3'), bou: [h(-276, 55, -202, [-1, 0.3, -1], 3.7), h(276, 54.5, 240, [1, 0.3, 1], 3.7), h(276, 55, -202, [1, 0.3, -1], 3.7), h(-276, 54.5, 240, [-1, 0.3, 1], 3.7)], oTxt: 'Pied par pied, ' + D + '.' },
@@ -55300,7 +55300,7 @@ function mountW611(box, id) {
     if (!gp) vueA(0, 0, W, H); else if (!V.big) { vueA(0, 0, W, H); vueB(W - iw - m, m, iw, ih); } else { vueB(0, 0, W, H); R.shadowMap.autoUpdate = true; vueA(W - iw - m, m, iw, ih); }
     R.setScissorTest(false); if (!gp) cOk = false;
     const o5 = s.o575 || {}, done = CORDS.filter(c => t >= c.ev.t1).length, alt = s.cords.length > 1 ? (s.oTxt ? ' ' + s.oTxt : s.Lcy ? ' Dans chaque angle, les deux branches du L se soudent à la suite (aile à plat, puis aile debout du haut vers le creux) ; les angles en vis-à-vis.' : o5.cc ? ' En quinconce : vis-à-vis sur le contour, jamais à côté du cordon précédent' + (o5.g && o5.g.some(x => x > 0) ? ' ; le deuxième cycle reprend le même ordre.' : '.') : ' Du bord de la pièce vers le milieu : un bord, l’autre bord, le milieu, puis le milieu de chaque moitié' + (s.alt ? ', en alternant d’un joint à l’autre.' : '.')) : '';
-    const epS = (W526[id] && W526[id].ep) || EP577[id] || 1.5, flash = s.proc === 141 ? `point « flash » au TIG à l’intensité de soudage + 40 A, soit 30 × ${String(epS).replace('.', ',')} + 40 = ${Math.round(30 * epS + 40)} A, ` : '';
+    const epS = s.ep || (W526[id] && W526[id].ep) || EP577[id] || 1.5, flash = s.proc === 141 ? `point « flash » au TIG à l’intensité de soudage + 40 A, soit 30 × ${String(epS).replace('.', ',')} + 40 = ${Math.round(30 * epS + 40)} A, ` : '';
     const tkO = s.tTxt ? s.tTxt : s.tacks.length < 3 ? 'points aux deux bouts' : o5.tc ? 'points en vis-à-vis pour que l’assemblage ne bouge pas' : 'un bord, l’autre bord, le milieu, puis le milieu de chaque moitié' + (s.nq ? ' ; un joint après l’autre, sans alterner, pour ne pas retourner la pièce pour rien' : s.tacks.length > 3 && s.alt ? ', en alternant d’un joint à l’autre' : '');
     if (e.type === 'pose') { cB.textContent = e.nm ? CF.ph[s.m] : s.nom; const ck = e.nm && CF.ctl && CF.ctl[s.m - 1] ? 'Contrôle avant de continuer, ' + CF.ctl[s.m - 1] + ' ' : ''; cS.textContent = ck + (e.nm ? (s.m === 5 ? CF.pose5 : 'Pièces ajustées, prêtes à pointer. Pour chaque point et chaque cordon, la pièce est tournée pour souder à plat (PA) ou en angle à plat (PB) ; à l’atelier, elle est tenue sur un vireur ou un montage (non dessiné) et soudée à la main par le soudeur (pas de robot). EPI : cagoule, gants, manches longues ; aspiration des fumées en marche.') : 'On présente la pièce pour le joint suivant.'); cI.textContent = `${done} / ${CORDS.length} cordons`; }
     else if (e.type === 'fin') { cB.textContent = CF.fin[0]; const lm = CF.ctl && CF.ctl[Math.max(...S.map(x => x.m))]; cS.textContent = (lm ? 'Contrôle du dernier module, ' + lm + ' ' : '') + CF.fin[1]; cI.textContent = `${CORDS.length} / ${CORDS.length} cordons`; }
@@ -55346,7 +55346,7 @@ AUDIT_ETAPES.push(au => function () {
     { const sum = W => W.reduce((a, [x, y, k]) => a + (y - x) / k, 0), bad = [], mk = id => { const S = W526[id].seams(); return { id, S, PL: plan523(S) }; }; [['rb', soWin524, DUR524.so]].concat(['rt', 'tc'].map(id => [id, FILM526[id] && FILM526[id].so, FILM526[id] && FILM526[id].dur.so])).forEach(([id, w, d]) => { const x = w ? sum(w(mk(id))) : 0; if (!w || x > d + 0.05 || d - x > 3) bad.push(id + ' ' + x.toFixed(1) + ' / ' + d + ' s'); }); add(!bad.length, 'Films de fabrication : le soudage est joué jusqu\'à la pièce finie', bad.join(' ; ')); }
     { const s = { proc: 141, type: 'bout', L: [30] }, q = { p: V(0, 0, 0), n, d }, b = bec610(s, q), c = bec610({ hd: 1 }, q), B = CB611['141b']; add(b.x > 0.5 && b.x < B.av - 0.8 && Math.abs(b.z) < 0.1 && Math.hypot(c.x / B.av, c.z / (B.w / 2)) < 0.85, 'TIG : la baguette trempe dans le bain (à l\'avant), jamais à côté', `${b.x.toFixed(1)} mm devant l'électrode, bain de ${B.av} mm`);
       const o = []; for (let i = 0; i <= 900; i++) o.push(point611(5, i / 900)); let on = 0; o.forEach((x, i) => { if (x.i && (!i || !o[i - 1].i)) on++; }); add(on === 5 && o.every(x => x.r > 0.01 || (x.i === 1 && x.form > 0.95)), 'Casse-coin : 5 points séparés, la goutte tombe toujours dans un bain formé', on + ' points'); }
-    { const S = W526.pl.seams(), H = S.filter(s => s.bou), g = S.map(s => s.g).join(), N = H.reduce((a, s) => a + s.bou.length, 0); add(N === 18 && g === 's1,s2,x1,p1,p2,x2,k1,x3,k2,a1,a2,x4,b2,b1', 'Plancha : 18 casse-coins rebouchés, chacun après la soudure de son coin', g);
+    { const S = W526.pl.seams(), H = S.filter(s => s.bou), g = S.map(s => s.g).join(), N = H.reduce((a, s) => a + s.bou.length, 0); add(N === 20 && g === 's1,s2,x1,p1,p2,x2,k1,x3,k2,a1,a2,x4,b2,b1,q1,x5', 'Plancha : 20 casse-coins rebouchés, chacun après la soudure de son coin', g);
       if (STP482.pl) { const G = build478('pl'), D = P3D478.pl.parts, bad = [], M = { 141: new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), z: new THREE.MeshBasicMaterial() }, rc = new THREE.Raycaster(); G.updateMatrixWorld(true);
         H.forEach(s => { const mods = G.children.filter(m => s.vis.includes(D[m.userData.k].nom)); s.bou.forEach((h, i) => { const E = bord611(h, mods), c = E.ray(0, 0); if (E.n < 28 || (c !== null && c > -6)) bad.push(`${s.g}${i + 1} : pas un trou (${c})`); const b = bouchon611(h, E, h.P.map(() => 0), 1, M); b.updateMatrixWorld(true); let vide = 0; for (let k = 0; k < 12; k++) { const a = k / 6 * Math.PI, r = k % 2 ? h.r * 0.9 : h.r * 0.45; rc.set(h.C.clone().addScaledVector(h.D, r * Math.cos(a)).addScaledVector(h.B, r * Math.sin(a)).addScaledVector(h.N, 16), h.N.clone().negate()); rc.near = 0; rc.far = 24; if (!rc.intersectObjects(b.children.filter(x => x.name === 'point'), false).length) vide++; } if (vide) bad.push(`${s.g}${i + 1} : reste ouvert (${vide}/12)`); const k = cale611(h, E); if (k.userData.z > Math.min(...h.P.map(([x, y]) => E.at(x, y)))) bad.push(`${s.g}${i + 1} : cale devant la tôle`); }); });
         add(!bad.length, 'Casse-coins : vrais trous de la maquette, entièrement refermés, cale derrière la tôle', bad.slice(0, 6).join(' ; ') || N + ' trous'); } }
@@ -55355,6 +55355,49 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 function G611src() { return String(mountW611); }
+
+/* ===== V612 : Plancha, coins de la plaque de cuisson soudés et casse-coins rebouchés (Pep, 16/12/2026 : « Oui, souder ») =====
+   Relevé sur le STEP de la plaque (repère 5, tôle de 3 mm) :
+   - coins arrière : les deux rebords montent et se rejoignent (joint de 9 mm, ouvert de 0,7 mm dedans et de 5 mm dehors), avec un casse-coin dessous ;
+   - coins avant : le rebord de côté monte, la lèvre avant descend. Ils ne se touchent pas : ni joint, ni trou fermé. Rien à souder.
+   La plaque se soude seule, à part : elle reste démontable. Cordons côté extérieur, dans l'ouverture du coin. */
+const V612N = 'V612';
+const CB612 = { w: 4.7, c: 0.75, pas: 1.5, av: 2.6, ar: 3.5 };   /* cordon dans un coin ouvert de tôle de 3 mm : il reste entre les deux arêtes, l'arrière de la plaque touche le corps sans jeu */
+function seams612(S) {
+  const V = (x, y, z) => new THREE.Vector3(x, y, z), PL = P3D478.pl.parts.find(p => p.rep === '5').nom, F = 0.4;
+  /* axe : milieu de l'ouverture du coin, entre les deux arêtes extérieures (200,5 ; −175) et (197 ; −178,5) */
+  const c = s => { const n = V(s, 0, -1).normalize(), a = V(198.75 * s, 333.1, -176.75).addScaledVector(n, F), b = V(198.75 * s, 342.2, -176.75).addScaledVector(n, F), d = b.clone().sub(a).normalize(); return u => ({ p: a.clone().lerp(b, u), n: n.clone(), d: d.clone() }); };
+  const J = [c(1), c(-1)], o = { m: 6, proc: 141, type: 'bout', pos: 'PA (à plat)', vis: [PL], own: PL, ep: 3 };
+  S.push(Object.assign({}, o, { g: 'q1', nom: 'Plaque de cuisson : les 2 coins arrière pliés, soudés à l\'extérieur', cb: CB612, cords: J, L: [9.1, 9.1], tacks: J.flatMap(f => [0.2, 0.8].map(u => f(u))), o575: { n: 2, g: [0, 1], cc: 0, tc: 0 }, oTxt: 'Un coin, puis l’autre ; du casse-coin vers le haut du rebord.', tTxt: 'deux points par coin, en bas et en haut du rebord',
+    hors: 'coins non désignés sur le plan, soudés à la demande de l\'atelier ; tôle de 3 mm : 30 × 3 = 90 A ; les 2 coins avant n\'ont pas de joint (le rebord monte, la lèvre descend)' }));
+  const bou = [1, -1].map(s => trou611({ c: [196.2 * s, 328.9, -174.2], v: [s, -0.35, -1], r: 5.2, n: 5, t: 0 }));
+  S.push(Object.assign({}, o, { g: 'x5', nom: 'Plaque de cuisson : casse-coins des 2 coins arrière, rebouchés par points', bou, cords: bou.map(H => H.f), L: bou.map(H => 2 * H.r), tacks: [], o575: { n: 2, g: [0, 1], cc: 0, tc: 0 }, oTxt: 'Un coin, puis l’autre. Rien ne doit dépasser des rebords ni du dessous, sinon on meule : la plaque doit poser à plat dans le corps.', hors: 'trous relevés sur la maquette ; rebouchage demandé par l\'atelier' }));
+  return S;
+}
+{ const f0 = W526.pl.seams; W526.pl.seams = function () { return seams612(f0.apply(this, arguments)); }; }
+W526.pl.ph[6] = 'Plaque de cuisson : coins arrière pliés, soudée à part';
+CTLW577.pl[5] = 'bac : essai à l\'eau, aucune goutte dans les angles ; il coulisse sans forcer dans le corps.';
+CTLW577.pl[6] = 'plaque de cuisson : coins étanches (la graisse doit couler vers la lèvre avant), dessous à fleur, pas de vrille ; plaque, support brûleur et protection posés à blanc.';
+W526.pl.fin[1] = W526.pl.fin[1].replace('la plaque de cuisson et la protection.', 'la plaque de cuisson et la protection (leurs coins sont soudés, mais elles sont seulement posées).');
+{ const g0 = GAM517.pl; GAM517.pl = function () { const L = g0.apply(this, arguments), s = L.find(x => x.k === 'so'); if (s && !/Plaque de cuisson \(3 mm\)/.test(s.txt)) { s.tit = s.tit.replace('assemblage, bac', 'assemblage, bac, plaque de cuisson'); s.txt += ' Plaque de cuisson (3 mm), soudée à part à la fin : les 2 coins arrière sont soudés à l\'extérieur (30 × 3 = 90 A ; points à 130 A) et leurs casse-coins rebouchés. Les 2 coins avant restent ouverts : le rebord monte et la lèvre descend, il n\'y a pas de joint.'; } return L; }; }
+window.V612 = { seams612, CB612 };
+CHG94.unshift([V612N, '16/12/2026', 'Plancha : coins de la plaque de cuisson soudés, casse-coins rebouchés', [
+  ['Plaque de cuisson : les 2 coins arrière sont soudés à l\'extérieur en TIG (tôle de 3 mm, 90 A), puis leurs 2 casse-coins rebouchés par points avec une cale derrière. Les 2 coins avant restent ouverts : le rebord monte et la lèvre descend, les tôles ne se rejoignent pas.', 'Pièces d\'alternance › Première › Plancha › La fabrication pas à pas : onglet « Soudage », à la fin.', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 612', ok: !!ok, lib, det: det || '' });
+  try {
+    const S = W526.pl.seams(), q = S.find(s => s.g === 'q1'), x = S.find(s => s.g === 'x5'), pq = P3D478.pl.parts.find(p => p.rep === '5').nom;
+    add(q && x && q.cords.length === 2 && x.bou.length === 2 && [q, x].every(s => s.vis.join() === pq && s.m === 6 && s.ep === 3) && S.slice(-2).map(s => s.g).join() === 'q1,x5' && !S.some(s => s.m < 6 && s.vis.includes(pq)), 'Plaque de cuisson : 2 coins arrière soudés et 2 casse-coins rebouchés, plaque soudée seule, à la fin');
+    const s = GAM517.pl().find(v => v.k === 'so'); add(/Plaque de cuisson \(3 mm\)/.test(s.txt) && /90 A/.test(s.txt) && W526.pl.ph[6] && W526.pl.ctl[6], 'Gamme et contrôles : plaque de cuisson citée, réglage de la tôle de 3 mm');
+    if (STP482.pl) { const G = build478('pl'); G.updateMatrixWorld(true); const D = P3D478.pl.parts, mP = G.children.filter(m => D[m.userData.k].rep === '5'), rc = new THREE.Raycaster(), M = { 141: new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), z: new THREE.MeshBasicMaterial() }, v = new THREE.Vector3(); let mz = 1e9, mx = 0, ny = 1e9;
+      const bx = new THREE.Box3(), bx0 = 324.5; mP.forEach(m => bx.expandByObject(m));   /* bx0 : dessous du fond ; bx.min.y est la lèvre avant */
+      const voit = o => { const P = o.geometry.attributes.position; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); ny = Math.min(ny, v.y); mz = Math.min(mz, v.z); mx = Math.max(mx, Math.abs(v.x)); } };   /* sommets les plus en dehors, comparés à la tôle */
+      q.cords.forEach((f, i) => { const A = appui611(q, f, q.L[i], cb611(q).w, rc, mP, 5); voit(cordon611(q, f, q.L[i], cb611(q), A, u => u, 1, M).getObjectByName('cordon')); });
+      x.bou.forEach(h => { const E = bord611(h, mP); bouchon611(h, E, h.P.map(() => 0), 1, M).children.filter(c => c.name === 'point').forEach(voit); });
+      add(bx.min.z - mz < 0.1 && mx - bx.max.x < 0.5, 'Plaque de cuisson : cordons et points ne dépassent pas des rebords (arrière sans jeu dans le corps, 1 mm de jeu de chaque côté)', `arrière ${(mz - bx.min.z).toFixed(2)} mm, côtés ${(bx.max.x - mx).toFixed(2)} mm en retrait`); add(bx0 - ny < 0.2, 'Casse-coins de la plaque : rien ne dépasse sous le fond de plus de 0,2 mm', (bx0 - ny).toFixed(2) + ' mm'); }
+  } catch (e) { add(false, 'Contrôles V612', String(e && e.stack || e)); }
+  return R;
+});
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
