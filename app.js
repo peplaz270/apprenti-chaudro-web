@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V613';
+const APP_VER = 'V618';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -55235,9 +55235,9 @@ function mountW611(box, id) {
   const gl = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); stops.forEach(([a, k]) => gr.addColorStop(a, k)); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); };
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: gl([[0, 'rgba(255,255,255,1)'], [0.18, 'rgba(225,236,255,0.95)'], [0.4, 'rgba(160,195,255,0.35)'], [1, 'rgba(110,150,255,0)']]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); S3.add(glow);
   const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 1.5, 1.7, 18, 1, true), new THREE.MeshBasicMaterial({ color: 0xbfd8ff, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); S3.add(cone);   /* arc TIG en cloche */
-  const V = { R, stop: false, S, PL, G, box, off: false, hold: null, id, C, O, TT, C2, CORDS, TACKS, big: 0, bain, build, S3 }; W523.v = V; window.__w523 = V;
+  const V = { R, stop: false, S, PL, G, box, off: false, hold: null, id, C, O, TT, C2, CORDS, TACKS, big: 0, bain, build, S3, win: null, clk: 0, pause: false }; W523.v = V; window.__w523 = V; init614(V); V.CEN615 = new THREE.Vector3(...CF.center); try { V.dec = decor615(V, PCS); } catch (er) { V.dec = null; } init616(V);   /* V615 : table et case de l'atelier */
   zB.onclick = ev => { ev.stopPropagation(); V.big = V.big ? 0 : 1; box.classList.toggle('big611', !!V.big); };
-  const size = () => { const w = box.clientWidth || 640, h = box.closest && box.closest('#film524') && box.clientHeight ? box.clientHeight : Math.round(w / (w < 560 ? 1.15 : 1.6)); R.setSize(w, h, false); R.domElement.style.width = '100%'; R.domElement.style.height = h + 'px'; V.w = w; V.h = h; zB.style.top = (h - Math.round(h * 0.46) - 8) + 'px'; zB.style.height = Math.round(h * 0.46) + 'px'; C.aspect = w / h; C.updateProjectionMatrix(); };
+  const size = () => { const w = box.clientWidth || 640, h = box.closest && box.closest('#film524') && box.clientHeight ? box.clientHeight : haut614(w); R.setSize(w, h, false); R.domElement.style.width = '100%'; R.domElement.style.height = h + 'px'; V.w = w; V.h = h; zB.style.top = (h - Math.round(h * 0.46) - 8) + 'px'; zB.style.height = Math.round(h * 0.46) + 'px'; C.aspect = w / h; C.updateProjectionMatrix(); };
   size(); try { new ResizeObserver(size).observe(box); } catch (e) { }
   try { new IntersectionObserver(es => es.forEach(e => { V.off = !e.isIntersecting; })).observe(box); } catch (e) { }
   const ease = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u), Y = new THREE.Vector3(0, 1, 0), CEN = new THREE.Vector3(...CF.center);
@@ -55248,12 +55248,12 @@ function mountW611(box, id) {
   /* œil du soudeur : premier regard qui voit le bain sans pièce devant (cherché une fois par cordon ou par point) */
   const VUE = [[-0.5, 0.66, 0.78], [-0.45, 0.85, 0.65], [-0.5, 1, 0.5], [-0.75, 0.75, 0.4], [-0.6, 1.1, 0.3], [-0.85, 0.75, 0.1], [-0.7, 1.1, 0], [-0.6, 0.9, -0.4], [-0.9, 0.5, 0.2], [-0.9, 0.5, -0.2], [-0.2, 0.85, -0.75], [0.05, 0.8, -0.85], [-0.1, 0.65, 1]].map(v => new THREE.Vector3(...v).normalize());
   const regard = (k, P) => { if (k.vue) return k.vue; const mods = PCS.filter(m => m.visible); let best = null, bn = 99; for (const dist of [84, 52]) { for (let i = 0; i < VUE.length && bn; i++) { let n = 0; P.forEach(w => { const b = w.n.clone().cross(w.d); [[0, 0], [2.2, 0], [-2.2, 0], [0, 4], [0, -6]].forEach(([x, y]) => { rc.set(w.p.clone().addScaledVector(w.n, Math.abs(x) + 0.6).addScaledVector(b, x).addScaledVector(w.d, y), VUE[i]); rc.near = 0; rc.far = dist + 12; if (rc.intersectObjects(mods, false).length) n++; }); }); if (n < bn) { bn = n; best = { v: VUE[i], dist }; } } if (!bn) break; } return k.vue = best; };
-  let t0 = performance.now(), last = t0, lastE = -1, lastT = -1; const CAM0 = new THREE.Vector3(-300, 380, 760), cP = new THREE.Vector3(), cT = new THREE.Vector3(); let cOk = false;
+  let t0 = performance.now(), last = t0, lastE = -1, lastT = -1; const CAM0 = new THREE.Vector3(-345, 435, 900), cP = new THREE.Vector3(), cT = new THREE.Vector3(); let cOk = false;
   C.position.copy(CAM0); O.target.set(0, 0, 0);
   function frame(ts) {
     if (V.stop || !document.body.contains(R.domElement)) { try { R.dispose(); } catch (e) { } if (W523.v === V) W523.v = null; return; }
-    requestAnimationFrame(frame); const dt = Math.min(0.05, (ts - last) / 1000); last = ts; if (V.off) { t0 += dt * 1000; return; }
-    draw(V.hold !== null ? V.hold : ((ts - t0) / 1000) % PL.T, dt);
+    requestAnimationFrame(frame); const dt = Math.min(0.05, (ts - last) / 1000), dr = Math.max(0, Math.min(0.1, (ts - last) / 1000)); last = ts; if (V.off) return;
+    draw(V.hold !== null ? V.hold : clk614(V, dr), dt);   /* V614 : tout, ou la pièce et la soudure choisies, en boucle */
   }
   function draw(t, dt) {
     const E = PL.E; let ei = E.findIndex(x => t < x.t1); if (ei < 0) ei = E.length - 1; const e = E[ei], u = Math.min(1, (t - e.t0) / e.d), s = S[e.si], saut = Math.abs(t - lastT) > 0.5; lastT = t; uT.value = t;
@@ -55263,7 +55263,7 @@ function mountW611(box, id) {
     else { const B = ori523(e.o); if ((e.type === 'tmove' || e.type === 'appr') && e.o0) { const A = ori523(e.o0), g = ease(cl523(u, 0, 0.6)); M = matO523({ Q: A.Q.clone().slerp(B.Q, g), L: A.L.clone().lerp(B.L, g) }); } else M = matO523(B); }
     /* demi-tour : l'avance va vers la gauche, en TIG comme en MAG (supports, diapositives 31 et 37) */
     { const r8 = k => (S[k].ry || 0) + Math.PI, k0 = e.type === 'pose' && u < 0.15 ? e.from : e.si, r1 = r8(k0), pv = E[ei - 1], r0 = e.type === 'tmove' && pv && pv.si !== e.si ? r8(pv.si) : r1, ry = e.type === 'fin' ? r1 * (1 - ease(cl523(u, 0, 0.3))) : r0 + (r1 - r0) * ease(cl523(u, 0, 0.6)); if (ry) M.premultiply(new THREE.Matrix4().makeRotationY(ry)); }
-    PG.matrix.copy(M); PG.updateMatrixWorld(true);
+    PG.matrix.copy(M); PG.updateMatrixWorld(true); if (V.dec) V.dec(e, u);
     const cur = e.type !== 'pose' && e.type !== 'fin', fini = k => { const sk = S[k.si]; return sk.aras && t > (sk.tEnd577 || (sk.tEnd577 = Math.max(...E.filter(x => x.si === k.si).map(x => x.t1)))) + 0.6; };
     TACKS.forEach(k => { const on = t >= k.ev.t0 + 0.12 && vis.includes(S[k.si].own) && !fini(k); if (on) build(k.si); if (k.me) k.me.visible = on && t < k.fin; k.lb.visible = cur && k.si === e.si && (e.type === 'tmove' || e.type === 'tack'); k.lb.material.opacity = t >= k.ev.t0 + 0.12 ? 0.45 : 1; });
     CORDS.forEach(c => { const ev = c.ev, sa = S[c.si], on = t > ev.t0 && vis.includes(sa.own) && !fini(c); if (on) build(c.si); if (c.me) { c.me.visible = on; const g = c.me.getObjectByName('grattons'); if (g) g.visible = t > ev.t0 + ev.d * 0.6; }
@@ -55292,17 +55292,17 @@ function mountW611(box, id) {
     O.update();
     /* vue d'ensemble, puis gros plan à travers la cagoule (ou l'inverse) */
     const W = V.w, H = V.h, iw = Math.round(W * 0.38), ih = Math.round(H * 0.46), m = 8, gp = cur; zB.style.display = gp ? '' : 'none'; R.autoClear = true; R.shadowMap.autoUpdate = true; R.setScissorTest(true);
-    const vueA = (x, y, w, h) => { R.setViewport(x, y, w, h); R.setScissor(x, y, w, h); C.aspect = w / h; C.updateProjectionMatrix(); S3.background = BG; S3.environment = env; HL.intensity = 0.4; DL.intensity = 0.42; glow.material.opacity = 0.9 * fl; glow.scale.setScalar(proc === 135 ? 26 : 20); R.render(S3, C); };
+    const vueA = (x, y, w, h) => { R.setViewport(x, y, w, h); R.setScissor(x, y, w, h); C.aspect = w / h; C.updateProjectionMatrix(); S3.background = BG; S3.environment = env; nuit615(V, 0); HL.intensity = 0.4; DL.intensity = 0.42; glow.material.opacity = 0.9 * fl; glow.scale.setScalar(proc === 135 ? 26 : 20); R.render(S3, C); };
     const vueB = (x, y, w, h) => { const q = pool || (e.type === 'tmove' ? Wq(e.q) : Wq(e.f(0))), k = e.type === 'tmove' || e.type === 'tack' ? TACKS.find(z => z.si === e.si && z.i === e.i) : CORDS.find(z => z.si === e.si && z.ci === e.ci), D = !k.vue && (e.type === 'tmove' || e.type === 'appr') && u < 0.61 ? { v: VUE[0], dist: 84 } : regard(k, e.f ? [0.05, 0.5, 0.95].map(v => Wq(e.f(v))) : [q]), tg = q.p.clone().addScaledVector(q.d, -1.5).addScaledVector(q.n, 2), ps = tg.clone().addScaledVector(D.v, D.dist), g = saut || !cOk ? 1 : 1 - Math.exp(-dt * 7); cP.lerp(ps, g); cT.lerp(tg, g); cOk = true;
       R.setViewport(x, y, w, h); R.setScissor(x, y, w, h); C2.aspect = w / h; C2.position.copy(cP); C2.lookAt(cT); C2.updateProjectionMatrix(); const on = arc > 0, lb = CORDS.concat(TACKS).filter(z => z.lb.visible); lb.forEach(z => { z.lb.visible = false; }); const c2 = s.bou && e.ci !== undefined ? s.bou[e.ci].cale.getObjectByName('cale2') : null; if (c2) c2.visible = false;
-      S3.background = on ? BN : BG; S3.environment = on ? nuit : env; HL.intensity = on ? 0.02 : 0.28; DL.intensity = on ? 0.02 : 0.32; const al = arcL.intensity; arcL.intensity = 0; arcC.intensity = on ? (proc === 141 ? 1.25 : 1.5) * fl : 0; glow.material.opacity = 0.85 * fl; glow.scale.setScalar(proc === 135 ? 7.5 : 4.2); const dm = [steel.metalness, steel.roughness, steel.envMapIntensity]; if (on) { steel.metalness = 0.12; steel.roughness = 0.72; } else steel.envMapIntensity = 0.52; R.shadowMap.autoUpdate = false; R.render(S3, C2); [steel.metalness, steel.roughness, steel.envMapIntensity] = dm; arcL.intensity = al; arcC.intensity = 0; lb.forEach(z => { z.lb.visible = true; }); if (c2) c2.visible = true;
+      S3.background = on ? BN : BG; S3.environment = on ? nuit : env; nuit615(V, on); HL.intensity = on ? 0.02 : 0.28; DL.intensity = on ? 0.02 : 0.32; const al = arcL.intensity; arcL.intensity = 0; arcC.intensity = on ? (proc === 141 ? 1.25 : 1.5) * fl : 0; glow.material.opacity = 0.85 * fl; glow.scale.setScalar(proc === 135 ? 7.5 : 4.2); const dm = [steel.metalness, steel.roughness, steel.envMapIntensity]; if (on) { steel.metalness = 0.12; steel.roughness = 0.72; } else steel.envMapIntensity = 0.52; R.shadowMap.autoUpdate = false; R.render(S3, C2); [steel.metalness, steel.roughness, steel.envMapIntensity] = dm; arcL.intensity = al; arcC.intensity = 0; lb.forEach(z => { z.lb.visible = true; }); if (c2) c2.visible = true;
       zL.textContent = V.big ? 'Vue d’ensemble' : on ? 'Vue du soudeur (cagoule foncée)' : 'Vue du soudeur (arc éteint)'; };
     if (!gp) vueA(0, 0, W, H); else if (!V.big) { vueA(0, 0, W, H); vueB(W - iw - m, m, iw, ih); } else { vueB(0, 0, W, H); R.shadowMap.autoUpdate = true; vueA(W - iw - m, m, iw, ih); }
     R.setScissorTest(false); if (!gp) cOk = false;
     const o5 = s.o575 || {}, done = CORDS.filter(c => t >= c.ev.t1).length, alt = s.cords.length > 1 ? (s.oTxt ? ' ' + s.oTxt : s.Lcy ? ' Dans chaque angle, les deux branches du L se soudent à la suite (aile à plat, puis aile debout du haut vers le creux) ; les angles en vis-à-vis.' : o5.cc ? ' En quinconce : vis-à-vis sur le contour, jamais à côté du cordon précédent' + (o5.g && o5.g.some(x => x > 0) ? ' ; le deuxième cycle reprend le même ordre.' : '.') : ' Du bord de la pièce vers le milieu : un bord, l’autre bord, le milieu, puis le milieu de chaque moitié' + (s.alt ? ', en alternant d’un joint à l’autre.' : '.')) : '';
     const epS = s.ep || (W526[id] && W526[id].ep) || EP577[id] || 1.5, flash = s.proc === 141 ? `point « flash » au TIG à l’intensité de soudage + 40 A, soit 30 × ${String(epS).replace('.', ',')} + 40 = ${Math.round(30 * epS + 40)} A, ` : '';
     const tkO = s.tTxt ? s.tTxt : s.tacks.length < 3 ? 'points aux deux bouts' : o5.tc ? 'points en vis-à-vis pour que l’assemblage ne bouge pas' : 'un bord, l’autre bord, le milieu, puis le milieu de chaque moitié' + (s.nq ? ' ; un joint après l’autre, sans alterner, pour ne pas retourner la pièce pour rien' : s.tacks.length > 3 && s.alt ? ', en alternant d’un joint à l’autre' : '');
-    if (e.type === 'pose') { cB.textContent = e.nm ? CF.ph[s.m] : s.nom; const ck = e.nm && CF.ctl && CF.ctl[s.m - 1] ? 'Contrôle avant de continuer, ' + CF.ctl[s.m - 1] + ' ' : ''; cS.textContent = ck + (e.nm ? (s.m === 5 ? CF.pose5 : 'Pièces ajustées, prêtes à pointer. Pour chaque point et chaque cordon, la pièce est tournée pour souder à plat (PA) ou en angle à plat (PB) ; à l’atelier, elle est tenue sur un vireur ou un montage (non dessiné) et soudée à la main par le soudeur (pas de robot). EPI : cagoule, gants, manches longues ; aspiration des fumées en marche.') : 'On présente la pièce pour le joint suivant.'); cI.textContent = `${done} / ${CORDS.length} cordons`; }
+    if (e.type === 'pose') { cB.textContent = e.nm ? CF.ph[s.m] : s.nom; const ck = e.nm && CF.ctl && CF.ctl[s.m - 1] ? 'Contrôle avant de continuer, ' + CF.ctl[s.m - 1] + ' ' : ''; cS.textContent = ck + (e.nm ? (s.m === 5 ? CF.pose5 : 'Pièces ajustées, prêtes à pointer. Pour chaque point et chaque cordon, la pièce est tournée pour souder à plat (PA) ou en angle à plat (PB) ; elle est posée sur la table de la cabine, avec des cales ; serre-joints, étau ou vireur non dessinés ; soudée à la main par le soudeur (pas de robot). EPI : cagoule, gants, manches longues ; aspiration des fumées en marche.') : 'On présente la pièce pour le joint suivant.'); cI.textContent = `${done} / ${CORDS.length} cordons`; }
     else if (e.type === 'fin') { cB.textContent = CF.fin[0]; const lm = CF.ctl && CF.ctl[Math.max(...S.map(x => x.m))]; cS.textContent = (lm ? 'Contrôle du dernier module, ' + lm + ' ' : '') + CF.fin[1]; cI.textContent = `${CORDS.length} / ${CORDS.length} cordons`; }
     else { cB.textContent = `${s.nom} · ${s.proc}`;
       if (s.bou) cB.textContent = `${s.nom} · ${s.proc}`; cS.textContent = (e.type === 'tmove' || e.type === 'tack' ? `Pointage, point P${e.i + 1} / ${s.tacks.length} : ${flash}posé sur l’axe du cordon pour repasser dessus en soudant ; ${tkO}. On contrôle le jeu et l’alignement après pointage. ` : e.type === 'appr' ? `${s.bou ? 'Casse-coin' : 'Cordon'} ${e.ci + 1} / ${s.cords.length}.${alt} On tourne la pièce pour souder à plat. ` : `${s.bou ? 'Casse-coin' : 'Cordon'} ${e.ci + 1} / ${s.cords.length}. ` + (s.bou ? GESB611 + ' ' + (s.oTxt || '') + ' ' : s.proc === 141 ? (s.coin ? GES613 : GES610) + GESF611 + (s.L[e.ci] > 35 ? ' Milieu du cordon en accéléré. ' : ' ') : GESM611 + ' ')) + `${PROC523[s.proc]} ; position ${s.pos}.` + (s.hors && e.type === 'appr' ? ` Note : ${s.hors}.` : '');
@@ -55430,6 +55430,538 @@ AUDIT_ETAPES.push(au => function () {
     add(/Départ dans le coin extérieur/.test(GES613) && !/couchée vers le cordon/.test(GES613) && /s\.coin \? GES613/.test(String(mountW611)), 'Protection : le texte du geste dit la même chose que l\'animation');
     if (STP482.pl) { const j = jeu613('pl', 'p1'); add(j.jeu > 0.5, 'Protection : buse, corps de torche et coiffe passent entre les parois du coin', `jeu mini ${j.jeu.toFixed(1)} mm (${j.ou})`); }
   } catch (e) { add(false, 'Contrôles V613', String(e && e.stack || e)); }
+  return R;
+});
+
+/* ===== V614 : fabrication pas à pas, un onglet par machine, choix de la pièce puis du pli ou de la soudure dans la fenêtre 3D =====
+   Pep (16/12/2026) : « rajoute la possibilité de choisir la pièce dans un onglet dans la fenêtre et faire pareil pour le pliage afin d'avoir un seul
+   onglet et que ça soit moins gros sur la page. ça permettra aussi de se concentrer seulement sur une pièce, ou une soudure, un pli spécifique ».
+   Choix : deux listes en haut de la fenêtre, toutes les machines regroupées. Le regroupement est fait à l'affichage : GAM517 (gamme) et les films
+   gardent leurs étapes. Presse : message {t:'sel614', i} (pli i rejoué en boucle, −1 = tout) et &pli=n dans l'adresse (fig596.js, fig521_presse.js).
+   Soudage : V.win = [début, fin] dans la chronologie, lue par clk614 (mountW611). Pause : vis516 (scie, perceuse, presse), __simSpeed (plasma),
+   bouton de la page (rouleuse), V.pause (soudage). */
+const V614N = 'V614';
+const MAC614 = { plasma: 'Plasma', scie: 'Scie', perceuse: 'Perçage', presse: 'Presse', rouleuse: 'Rouleuse', so: 'Soudage', mt: 'Assemblage' };
+const G614 = { mem: {}, pli: {}, sou: {}, S: {}, pause: false, ouv: false };
+const fr614 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR');
+function grp614(s) { const m = (String(s.src || '').match(/^machines\/(\w+)\//) || [])[1]; return m || (s.w523 ? 'so' : s.p3d ? 'mt' : s.k); }
+function groups614(L) { const R = []; L.forEach(s => { const g = grp614(s); let x = R.find(r => r.g === g); if (!x) R.push(x = { g, lab: MAC614[g] || s.ab || s.tit, L: [] }); x.L.push(s); }); return R; }
+/* nom de la pièce dans la liste, d'après le nom court de l'étape (« Presse : support de bac » → « Support de bac ») */
+const NOM614 = { 'Rouleuse : transfert': 'Virole de transfert', 'Rouleuse : éjection': 'Virole d\'éjection', 'Presse : croquage': 'Demi-transformations' };
+function nom614(s) { if (NOM614[s.ab]) return NOM614[s.ab]; const g = grp614(s); let t = String(s.ab || '').replace(/^(Plasma|Scie|Presse|Rouleuse|Perçage)\s*:?\s*/, ''); if (!t) t = g === 'presse' ? 'demi-trémies' : g === 'perceuse' ? 'bride' : s.tit; if (g === 'plasma') t = 'tôle de ' + t; if (g === 'rouleuse' && /^Ø/.test(t)) t = 'virole ' + t; return t.charAt(0).toUpperCase() + t.slice(1); }
+/* plis joués par la page de la presse, dans l'ordre de pliage */
+function plis614(s) {
+  const m = String(s.src || '').match(/#(fig596|fig521)&k=(\w+)/); if (!m) return [];
+  try { if (m[1] === 'fig596') return window.FIG596[m[2]].steps.map((p, i, A) => `${i + 1} / ${A.length} · ${fr614(p.ang)}°`);
+    const J = window.FIG521[m[2]]; if (J.chain && J.chain.length) return []; const O = J.order && J.order.length ? J.order : J.dv.map((_, i) => i + 1); return O.map((k, i) => `${i + 1} / ${O.length} · ligne ${k} · ${fr614(Math.abs(J.dv[k - 1]))}°`); } catch (e) { return []; }
+}
+function soud614(id) { return G614.S[id] || (G614.S[id] = W526[id] ? { ph: W526[id].ph, L: W526[id].seams().map(s => ({ m: s.m, nom: s.nom })) } : { ph: {}, L: [] }); }
+function st614(id) { return G614.sou[id] || (G614.sou[id] = { m: 0, si: -1 }); }
+const opt614 = (v, t, cur) => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${esc(t)}</option>`;
+/* position voisine (d = −1 ou 1) : { k, i } pour une machine, { m, si } pour le soudage ; null au bout */
+function vois614(id, s, d) {
+  if (s.w523) { const T = soud614(id), q = st614(id); if (d > 0) { const n = q.si >= 0 ? q.si + 1 : q.m ? T.L.findIndex(x => x.m === q.m) : 0; return T.L[n] ? { m: T.L[n].m, si: n } : null; } return q.si > 0 ? { m: T.L[q.si - 1].m, si: q.si - 1 } : q.si === 0 || q.m ? { m: 0, si: -1 } : null; }
+  const A = groups614(GAM517[id]()).find(x => x.g === grp614(s)).L, p = A.findIndex(x => x.k === s.k), n = plis614(s).length, i = n ? pli614(id, s) : -1;
+  if (d > 0) { if (n && i < n - 1) return { k: s.k, i: i + 1 }; const b = A[p + 1]; return b ? { k: b.k, i: i >= 0 && plis614(b).length ? 0 : -1 } : null; }
+  if (i >= 0) return { k: s.k, i: i - 1 }; return A[p - 1] ? { k: A[p - 1].k, i: -1 } : null;
+}
+function pli614(id, s) { const v = G614.pli[id + '|' + s.k]; return v >= 0 && v < plis614(s).length ? v : -1; }
+function bar614(id, s) {
+  if (s.prep || (!s.src && !s.w523)) return ''; let a, b = '', mot = 'Pièce';
+  if (s.w523) { const T = soud614(id), q = st614(id), M = [...new Set(T.L.map(x => x.m))]; mot = 'Soudure';
+    a = `<label><span>Pièce</span><select data-s614="mod">${opt614(0, 'Toutes', q.m)}${M.map(m => opt614(m, T.ph[m], q.m)).join('')}</select></label>`;
+    const li = m => T.L.map((x, i) => [x, i]).filter(([x]) => x.m === m).map(([x, i]) => opt614(i, `${i + 1}. ${x.nom}`, q.si)).join('');
+    b = `<label><span>Soudure</span><select data-s614="sou">${opt614(-1, 'Toutes', q.si)}${q.m ? li(q.m) : M.map(m => `<optgroup label="${esc(T.ph[m])}">${li(m)}</optgroup>`).join('')}</select></label>`; }
+  else { const A = groups614(GAM517[id]()).find(x => x.g === grp614(s)).L, P = plis614(s), i = pli614(id, s);
+    a = A.length > 1 ? `<label><span>Pièce</span><select data-s614="piece">${A.map(x => opt614(x.k, nom614(x), s.k)).join('')}</select></label>` : `<span class="b614n"><span>Pièce</span><b>${esc(nom614(s))}</b></span>`;
+    if (P.length) { mot = 'Pli'; b = `<label class="b614p"><span>Pli</span><select data-s614="pli">${opt614(-1, P.length > 1 ? `Tous (${P.length})` : 'Tout', i)}${P.map((t, n) => opt614(n, t, i)).join('')}</select></label>`; } }
+  const nav = (d, ic) => { const t = mot + (d < 0 ? ' précédent' : ' suivant') + (mot === 'Pli' ? '' : 'e'); return `<button type="button" data-a614="${d}"${vois614(id, s, d) ? '' : ' disabled'} aria-label="${t}" title="${t}">${ic}</button>`; };
+  const seul = !s.w523 && groups614(GAM517[id]()).find(x => x.g === grp614(s)).L.length < 2 && plis614(s).length < 1;
+  return `<div class="b614" data-b614="${esc(id)}|${esc(s.k)}">${a}${b}<span class="b614b">${seul ? '' : nav(-1, '‹')}<button type="button" data-a614="pp" aria-label="${G614.pause ? 'Lecture' : 'Pause'}" title="${G614.pause ? 'Lecture' : 'Pause'}">${G614.pause ? '▶' : '❚❚'}</button>${seul ? '' : nav(1, '›')}</span></div>`;
+}
+/* ---------- onglets et fenêtre ---------- */
+tabsHtml517 = function (id, L, cur) {
+  return groups614(L).map((x, i) => { const on = x.L.some(s => s.k === cur), mem = G614.mem[id + '|' + x.g], k = on ? cur : x.L.some(s => s.k === mem) ? mem : x.L[0].k; if (on) G614.mem[id + '|' + x.g] = cur;
+    return `<button type="button" class="${on ? 'on' : ''}${x.L.every(s => s.prep) ? ' prep' : ''}" data-g517="${esc(id)}|${k}" aria-pressed="${on}"><b>${i + 1}</b> ${esc(x.lab)}${x.L.length > 1 ? ` <small>${x.L.length} ${x.g === 'plasma' ? 'tôles' : 'pièces'}</small>` : ''}</button>`; }).join('');
+};
+stepHtml517 = (f0 => function (id, s, P) {
+  G614.pause = false; let h = f0.apply(this, arguments); const b = bar614(id, s), i = s.src ? pli614(id, s) : -1; if (b) h = h.replace('<div class="gm517s">', () => '<div class="gm517s f614">' + b);
+  if (i >= 0) h = h.replace(`src="${s.src}"`, () => `src="${s.src}&pli=${i + 1}"`);
+  return h.replace(/(<div class="gm517x"><p class="gm517h">[\s\S]*?<\/p>)([\s\S]*)<\/div>$/, (_, t, r) => `${t}<details class="x614"${G614.ouv ? ' open' : ''}><summary>${/ctl577/.test(r) ? 'Explications et contrôle de l\'étape' : 'Explications'}</summary>${r}</details></div>`);
+})(stepHtml517);
+function cur614(box) { const b = box.querySelector('.b614'); if (!b) return null; const [id, k] = b.dataset.b614.split('|'), s = GAM517[id]().find(x => x.k === k); return { b, id, s, f: box.querySelector('.gm517s iframe') }; }
+function maj614(box, c) { const a = document.activeElement, w = a && c.b.contains(a) ? (a.dataset.s614 ? `[data-s614="${a.dataset.s614}"]` : a.dataset.a614 ? `[data-a614="${a.dataset.a614}"]` : '') : ''; c.b.outerHTML = bar614(c.id, c.s); if (w) { const n = box.querySelector('.b614 ' + w); if (n && !n.disabled) n.focus(); } }
+function piece614(box, id, k) { const L = GAM517[id](), s = L.find(x => x.k === k); ST517[id] = k; box.querySelector('.gm517t').innerHTML = tabsHtml517(id, L, k); box.querySelector('.gm517c').innerHTML = stepHtml517(id, s, pie418(id)); }
+function joue614(c, on) {
+  if (c.s.w523) { if (W523.v) W523.v.pause = !on; return; } const w = c.f && c.f.contentWindow; if (!w) return;
+  try { const g = grp614(c.s); if (g === 'plasma') { if (!on) { w.__v614 = w.__simSpeed || 1; w.__simSpeed = 1e-9; } else if (w.__v614) w.__simSpeed = w.__v614; }
+    else if (g === 'rouleuse') { if (w.__rouleuse && w.__rouleuse.etat().play !== on) w.document.getElementById('b-play').click(); }
+    else w.postMessage({ t: 'vis516', on }, '*'); } catch (e) { }
+}
+/* pli envoyé à la page de la presse, dès qu'elle est prête (choix fait pendant le chargement) ; c'est le dernier choix qui part */
+function pli614env(f, cle, n) { if (!f || !f.isConnected || (n || 0) > 80) return; const w = f.contentWindow; if (w && (w.__fig596 || w.__fig521)) { w.postMessage({ t: 'sel614', i: G614.pli[cle] }, '*'); if (G614.pause) w.postMessage({ t: 'vis516', on: false }, '*'); } else if (f.dataset.att614 !== cle || n) { f.dataset.att614 = cle; setTimeout(() => pli614env(f, cle, (n || 0) + 1), 250); } }
+function sel614(box, c, v) {   /* v = { k, i } ou { m, si } */
+  if (c.s.w523) { G614.sou[c.id] = { m: +v.m, si: +v.si }; G614.pause = false; if (W523.v && W523.v.id === c.id) { init614(W523.v); W523.v.pause = false; } maj614(box, c); return; }
+  G614.pli[c.id + '|' + v.k] = +v.i; if (v.k !== c.s.k) { const a = document.activeElement, w = a && c.b.contains(a) ? (a.dataset.s614 ? `[data-s614="${a.dataset.s614}"]` : `[data-a614="${a.dataset.a614}"]`) : ''; piece614(box, c.id, v.k); if (w) { const n = box.querySelector('.b614 ' + w); if (n && !n.disabled) n.focus(); } return; }
+  if (G614.pause) joue614(c, true); G614.pause = false; pli614env(c.f, c.id + '|' + v.k); maj614(box, c);
+}
+document.addEventListener('change', e => {
+  const t = e.target.closest && e.target.closest('[data-s614]'); if (!t) return; const box = t.closest('.gm517'), c = box && cur614(box); if (!c) return; const k = t.dataset.s614, v = t.value;
+  if (k === 'piece') sel614(box, c, { k: v, i: -1 }); else if (k === 'pli') sel614(box, c, { k: c.s.k, i: v }); else if (k === 'mod') sel614(box, c, { m: v, si: -1 }); else { const T = soud614(c.id), q = st614(c.id); sel614(box, c, { m: +v >= 0 ? T.L[+v].m : q.m, si: v }); }
+});
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-a614]'); if (!t) return; const box = t.closest('.gm517'), c = box && cur614(box); if (!c) return; e.preventDefault();
+  if (t.dataset.a614 === 'pp') { G614.pause = !G614.pause; joue614(c, !G614.pause); maj614(box, c); return; }
+  const v = vois614(c.id, c.s, +t.dataset.a614); if (v) sel614(box, c, v);
+});
+document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('x614')) G614.ouv = e.target.open; }, true);
+/* ---------- soudage : partie de la chronologie jouée en boucle ---------- */
+function win614(V, m, si) { const E = V.PL.E.filter(x => x.type !== 'fin' && (si >= 0 ? x.si === si : V.S[x.si].m === m)); return E.length && (m || si >= 0) ? [Math.min(...E.map(x => x.t0)), Math.max(...E.map(x => x.t1))] : null; }
+function init614(V) { if (V.box.closest && V.box.closest('#film524')) return; const q = G614.sou[V.id]; V.win = q ? win614(V, q.m, q.si) : null; V.clk = V.win ? V.win[0] : 0; }
+function clk614(V, dr) { const w = V.win || [0, V.PL.T]; if (!(V.clk >= w[0])) V.clk = w[0]; if (!V.pause) V.clk += dr; if (V.clk >= w[1] + (V.win ? 0.9 : 0)) V.clk = w[0]; return Math.min(V.clk, w[1] - 0.001); }
+/* hauteur de la fenêtre : la même pour toutes les machines */
+const haut614 = w => Math.min(Math.round(w / (w < 560 ? 1.15 : 1.6)), Math.max(300, Math.min(500, Math.round(innerHeight * 0.6))));
+/* le film remet les machines en marche quand on le ferme */
+{ const c0 = close524; close524 = function () { const on = F524.st; c0.apply(this, arguments); if (on && G614.pause) { G614.pause = false; document.querySelectorAll('.gm517').forEach(b => { const c = cur614(b); if (c) { joue614(c, true); maj614(b, c); } }); } }; }
+{ const s = document.createElement('style'); s.id = 'st614'; s.textContent = '.gm517t button small{opacity:.7;font-size:.75rem;margin-left:.15rem}.gm517s.f614{border-radius:10px;overflow:hidden;background:#1f2429}.gm517s.f614 iframe{border-radius:0;aspect-ratio:auto;height:clamp(300px,60vh,500px)}.gm517s.f614 .w523{border-radius:0}.b614{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem;padding:.4rem .6rem;color:#eef1f3;font-size:.88rem}.b614 label,.b614n{display:flex;align-items:center;gap:.4rem;flex:1 1 12rem;min-width:0;margin:0;color:inherit}.b614 label.b614p{flex:0 1 13rem}.b614 label>span,.b614n>span{color:#b9c2c9;font-size:.8rem}.b614 select{flex:1;min-width:0;width:100%;max-width:100%;min-height:2rem;padding:.2rem .4rem;border:1px solid #59636b;border-radius:6px;background:#2d343a;color:#f4f6f7;font:inherit;text-overflow:ellipsis}.b614 select option,.b614 select optgroup{background:#fff;color:#15181b}.b614b{display:flex;gap:.3rem;margin-left:auto}.b614b button{min-width:2.3rem;min-height:2rem;border:1px solid #59636b;border-radius:6px;background:#2d343a;color:#f4f6f7;font-size:.8rem;line-height:1;cursor:pointer}.b614b button:not([data-a614="pp"]){font-size:1.35rem;padding-bottom:.2rem}.b614b button:disabled{opacity:.35;cursor:default}.b614 select:focus-visible,.b614b button:focus-visible{outline:3px solid #01A3DD;outline-offset:1px}.x614{margin:.2rem 0 .4rem}.x614 summary{cursor:pointer;font-size:.9rem;color:var(--mute)}@media (max-width:560px){.gm517s.f614 iframe{height:auto;aspect-ratio:1.15}.b614{gap:.35rem .5rem;padding:.4rem}.b614 label,.b614 label.b614p,.b614n{flex:1 1 100%}.b614 label>span,.b614n>span{flex:0 0 3.6rem}.b614b{flex:1 1 100%}.b614b button{flex:1;min-height:2.3rem}}'; document.head.appendChild(s); }
+window.V614 = { G614, groups614, nom614, plis614, soud614, vois614, win614, init614, clk614, bar614 };
+
+CHG94.unshift([V614N, '16/12/2026', 'Fabrication pas à pas : un onglet par machine, une pièce, un pli ou une soudure à la fois', [
+  ['Un seul onglet par machine (Plasma, Scie, Perçage, Presse, Rouleuse, Soudage, Assemblage) : la Plancha passe de 13 onglets à 4. La pièce se choisit dans la barre en haut de la fenêtre 3D.', 'Pièces d\'alternance › Première › Plancha › La fabrication pas à pas : onglet « Presse », liste « Pièce ».', ['parcours']],
+  ['Presse : la liste « Pli » rejoue en boucle le pli choisi, et lui seul. « Tous » rejoue toute la pièce.', 'Plancha › « Presse » › Corps › pli 4, puis les flèches.', ['parcours']],
+  ['Soudage : choix de la pièce, puis de la soudure ; le pointage et les cordons de cette soudure tournent en boucle. Flèches et pause pour toutes les machines.', 'Plancha › « Soudage » › Protection › onglet du rebord.', ['parcours']],
+  ['Bloc moins haut : fenêtre 3D plus basse, explications et contrôle de l\'étape à déplier sous la fenêtre.', null, null]]]);
+
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 614', ok: !!ok, lib, det: det || '' });
+  const sv = JSON.stringify([G614.mem, G614.pli, G614.sou]), st = Object.assign({}, ST517), pa = G614.pause;
+  try {
+    const ids = ['pl', 'rb', 'rt', 'tc'], n = ids.map(id => groups614(GAM517[id]()).length), bad = [];
+    ids.forEach(id => { const L = GAM517[id](), G = groups614(L); if (G.reduce((a, x) => a + x.L.length, 0) !== L.length || G.some(x => !MAC614[x.g])) bad.push(id); const T = tabsHtml517(id, L, L[0].k); if ((T.match(/data-g517=/g) || []).length !== G.length) bad.push(id + ' onglets'); G.forEach(x => { const N = x.L.map(nom614); if (new Set(N).size !== N.length) bad.push(id + ' ' + x.g + ' : noms en double'); }); });
+    add(!bad.length && n[0] === 4, 'Un onglet par machine, aucune étape perdue, pièces aux noms différents', bad.join(' ; ') || ids.map((id, i) => id + ' ' + n[i]).join(', '));
+    const b2 = [], tot = {}; ids.forEach(id => GAM517[id]().filter(s => grp614(s) === 'presse').forEach(s => { const P = plis614(s); tot[id] = (tot[id] || 0) + P.length; if (!P.length) b2.push(id + ' ' + s.k); G614.pli[id + '|' + s.k] = P.length - 1; const h = stepHtml517(id, s, pie418(id)); if (!h.includes(`${s.src}&pli=${P.length}"`) || !/data-s614="pli"/.test(h)) b2.push(id + ' ' + s.k + ' : adresse'); delete G614.pli[id + '|' + s.k]; if (/&pli=/.test(stepHtml517(id, s, pie418(id)))) b2.push(id + ' ' + s.k + ' : tout'); }));
+    add(!b2.length, 'Presse : chaque pli de chaque pièce peut être choisi et rejoué seul', b2.join(' ; ') || Object.keys(tot).map(k => k + ' ' + tot[k] + ' plis').join(', '));
+    const b3 = []; ids.forEach(id => { const S = W526[id].seams(), V = { S, PL: plan523(S), id }; let f = 0; S.forEach((s, si) => { const w = win614(V, s.m, si), E = V.PL.E.filter(x => x.t0 >= w[0] - 1e-9 && x.t1 <= w[1] + 1e-9); if (E.some(x => x.si !== si) || E.filter(x => x.type === 'weld').length !== s.cords.length || E.filter(x => x.type === 'tack').length !== s.tacks.length || w[0] < f - 1e-9) b3.push(id + ' ' + s.g); f = w[1];
+      const C = { PL: V.PL, win: w }; let lo = 1e9, hi = -1; for (let i = 0; i < 3000; i++) { const t = clk614(C, 0.1); lo = Math.min(lo, t); hi = Math.max(hi, t); } if (lo < w[0] || hi >= w[1] || hi < w[1] - 0.2) b3.push(id + ' ' + s.g + ' boucle'); }); if (win614(V, 0, -1) !== null) b3.push(id + ' tout'); });
+    add(!b3.length, 'Soudage : chaque soudure choisie joue ses points et ses cordons, en boucle, et rien d\'autre', b3.join(' ; ') || ids.map(id => id + ' ' + soud614(id).L.length).join(', '));
+    const b4 = []; ids.forEach(id => { const so = GAM517[id]().find(s => s.k === 'so'); G614.sou[id] = { m: 0, si: -1 }; let c = 0, v; while ((v = vois614(id, so, 1)) && c < 99) { G614.sou[id] = v; c++; } if (c !== soud614(id).L.length) b4.push(id + ' ' + c); const A = groups614(GAM517[id]()).find(x => x.g === 'presse').L; let s = A[0], k = 0; A.forEach(x => { G614.pli[id + '|' + x.k] = -1; }); while ((v = vois614(id, s, 1)) && k < 199) { s = A.find(x => x.k === v.k); G614.pli[id + '|' + s.k] = v.i; k++; } if (k !== A.reduce((a, x) => a + plis614(x).length, 0)) b4.push(id + ' plis ' + k); });
+    add(!b4.length, 'Flèches : elles passent par tous les plis et toutes les soudures, une fois', b4.join(' ; '));
+    const rd = u => { const x = new XMLHttpRequest(); x.open('GET', u, false); x.send(); return x.status === 200 ? x.responseText : ''; }, mh = rd('machines/presse/machine.html?v=614'), fj = rd('machines/presse/fig596.js?v=614');
+    add(/sel614/.test(mh) && /sel614/.test(fj), 'Page de la presse : pli seul reconnu (vraie tôle et croquage)', fj ? 'fichiers lus' : 'fichiers illisibles');
+    const h = stepHtml517('pl', GAM517.pl().find(s => s.k === 'prc'), pie418('pl')), h2 = stepHtml517('rb', GAM517.rb().find(s => s.k === 'pr'), pie418('rb')); add([h, h2].every(x => /class="b614"/.test(x) && /<details class="x614"/.test(x)) && /<summary>Explications et contrôle[\s\S]*ctl577/.test(h2), 'Fenêtre : barre de choix en haut, explications et contrôle repliés dessous');
+  } catch (e) { add(false, 'Contrôles V614', String(e && e.stack || e)); }
+  finally { [G614.mem, G614.pli, G614.sou] = JSON.parse(sv); G614.pause = pa; Object.keys(ST517).forEach(k => delete ST517[k]); Object.assign(ST517, st); }
+  return R;
+});
+
+/* ===== V615 : soudage en 3D, la pièce posée sur la vraie table de l'atelier, dans une cabine =====
+   Pep (16/12/2026) : « ajoute ensuite la table sur laquelle sera posée la pièce en atelier. J'ai déposé tout ce qu'il faut pour modéliser les cabines
+   et les tables […] Adapte le visuel autour de ça pour donner encore plus de réalisme et completer notre atelier en 3d. »
+   Sources : table = « table monté.stp » (plateau 1 200 × 750 × 10, pieds et traverses en tube 80 × 80, vérins de pied, dessus à 922 mm) ; case en
+   parpaings, bras d'aspiration Kemper, tube lumineux = photos de l'atelier (cabines TIG, 13/11/2026), cotes estimées ; largeur de case 1 640 mm (TopSolid).
+   Le joint reste à l'origine de la scène (torche, vues) : c'est la cabine qui se place sous la pièce. À chaque image, le point le plus bas des pièces
+   visibles touche le plateau (points extrêmes ext615) ; quand la pièce ne repose pas à plat, des cales en acier sont posées dessous (cales615). */
+const V615N = 'V615';
+const TAB615 = { L: 1200, P: 750, e: 10, H: 922, t: 80, px: 455, pz: 220, yb: 352 };   /* mm : plateau, hauteur du dessus, tube, axes des pieds, axe des traverses au-dessus du sol */
+const CAB615 = { gx: 220, gz: 60, H: 2020 };   /* jeu table / murs de côté, table / mur du fond, hauteur des murs */
+function rnd615(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function tex615(w, h, f, rx, ry) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx || 1, ry || 1); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; }
+/* matières dessinées d'après les photos */
+function mats615() {
+  const r = rnd615(615), gr = (g, w, h, n, a, s) => { for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${r() > 0.5 ? '255,255,255' : '0,0,0'},${r() * a})`; const k = 0.5 + r() * s; g.fillRect(r() * w, r() * h, k, k); } };
+  const par = tex615(1024, 820, (g, w, h) => {   /* 2 blocs de 500 × 4 rangs de 200 (motif de 1 000 × 800 mm) */
+    g.fillStyle = '#d6d2c6'; g.fillRect(0, 0, w, h); const bw = w / 2, bh = h / 4;
+    for (let y = 0; y < 4; y++) for (let x = -1; x < 3; x++) { const v = 172 + r() * 26 | 0, X = x * bw + (y % 2 ? bw / 2 : 0), Y = y * bh; g.save(); g.beginPath(); g.rect(X + 5, Y + 5, bw - 10, bh - 10); g.clip(); g.fillStyle = `rgb(${v},${v - 5},${v - 18})`; g.fillRect(X, Y, bw, bh);
+      for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${r() > 0.6 ? '245,242,232' : '30,28,24'},${r() * 0.3})`; const k = 0.8 + r() * 3.4; g.beginPath(); g.ellipse(X + r() * bw, Y + r() * bh, k, k * 0.7, r() * 3, 0, 7); g.fill(); } g.restore(); }
+    gr(g, w, h, 9000, 0.12, 2); });
+  const tol = tex615(1024, 640, (g, w, h) => {   /* plateau en acier brut : calamine, traces de meulage, projections */
+    g.fillStyle = '#8f8d89'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 150; i++) { const x = r() * w, y = r() * h, R = 30 + r() * 130, q = g.createRadialGradient(x, y, 0, x, y, R), c = r() > 0.55 ? '196,194,188' : r() > 0.6 ? '74,75,80' : '128,106,86'; q.addColorStop(0, `rgba(${c},${0.08 + r() * 0.2})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x - R, y - R, 2 * R, 2 * R); }
+    g.lineCap = 'round'; for (let i = 0; i < 260; i++) { const x = r() * w, y = r() * h, a = (r() - 0.5) * 0.9 + (r() > 0.7 ? 1.5 : 0), l = 10 + r() * 90; g.strokeStyle = `rgba(${r() > 0.35 ? '205,203,198' : '30,30,32'},${0.06 + r() * 0.2})`; g.lineWidth = 0.4 + r() * 1.1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    for (let i = 0; i < 240; i++) { const x = r() * w, y = r() * h, k = 0.5 + r() * 1.5; g.fillStyle = r() > 0.4 ? 'rgba(28,27,27,.8)' : 'rgba(190,186,178,.7)'; g.beginPath(); g.arc(x, y, k, 0, 7); g.fill(); } gr(g, w, h, 14000, 0.1, 1.6); });
+  const sol = tex615(512, 512, (g, w, h) => { g.fillStyle = '#b5ad9d'; g.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { const x = r() * w, y = r() * h, R = 30 + r() * 90, q = g.createRadialGradient(x, y, 0, x, y, R); q.addColorStop(0, `rgba(40,38,34,${r() * 0.12})`); q.addColorStop(1, 'rgba(40,38,34,0)'); g.fillStyle = q; g.fillRect(x - R, y - R, 2 * R, 2 * R); } gr(g, w, h, 9000, 0.12, 2); }, 2, 3);
+  const ga = tex615(16, 64, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#0b0c0d'); q.addColorStop(0.45, '#4a4d50'); q.addColorStop(0.6, '#2a2c2e'); q.addColorStop(1, '#0b0c0d'); g.fillStyle = q; g.fillRect(0, 0, w, h); }); ga.rotation = Math.PI / 2;
+  const M = (c, me, ro, o) => { const m = new THREE.MeshStandardMaterial(Object.assign({ color: c, metalness: me, roughness: ro }, o || {})); if (!m.map) m.color.convertSRGBToLinear(); return m; };
+  return { par: M(0xffffff, 0, 0.96, { map: par, vertexColors: true, envMapIntensity: 0.35 }), tol: M(0xffffff, 0.3, 0.5, { map: tol, envMapIntensity: 0.75 }), cha: M(0x6b6a68, 0.6, 0.5), noir: M(0x26282b, 0.35, 0.55, { envMapIntensity: 0.5 }), sol: M(0xffffff, 0, 0.9, { map: sol, envMapIntensity: 0.3 }),
+    gai: M(0xffffff, 0.05, 0.7, { map: ga, envMapIntensity: 0.4 }), gal: M(0xb4bac0, 0.85, 0.34), ora: M(0xd9641c, 0.05, 0.5), gris: M(0x8e9499, 0.4, 0.5), cal: M(0x7d7a74, 0.7, 0.45, { envMapIntensity: 0.6 }), neo: new THREE.MeshBasicMaterial({ color: 0xf6fbff }) };
+}
+/* table de l'atelier (repère : dessus du plateau à y = 0, centre en x / z) */
+function table615(m) {
+  const g = new THREE.Group(), T = TAB615, b = (w, h, d, x, y, z, k) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), k); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; }, c = (r, h, x, y, z, k) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 16), k); o.position.set(x, y, z); o.castShadow = true; g.add(o); };
+  b(T.L, T.e, T.P, 0, -T.e / 2, 0, [m.cha, m.cha, m.tol, m.cha, m.cha, m.cha]).name = 'plateau'; const y = h => h - T.H;   /* hauteur au-dessus du sol → repère du plateau */
+  [-1, 1].forEach(s => { [-1, 1].forEach(q => { b(T.t, 800, T.t, s * T.px, y(512), q * T.pz, m.noir); b(79, 6, 79, s * T.px, y(109), q * T.pz, m.noir); c(6, 100, s * T.px, y(56), q * T.pz, m.gal); b(69.5, 6, 69.5, s * T.px, y(3), q * T.pz, m.noir); }); b(T.t, T.t, 360, s * T.px, y(T.yb), 0, m.noir); });
+  b(824, T.t, T.t, 0, y(T.yb), 0, m.noir); return g;
+}
+/* case en parpaings : fond et deux côtés (visibles de l'intérieur seulement), sol, tube lumineux */
+function case615(m) {
+  const g = new THREE.Group(), T = TAB615, y0 = -T.H, w = T.L + 2 * CAB615.gx, zb = -T.P / 2 - CAB615.gz, P = 2200, H = CAB615.H;
+  const mur = (L, pos, ry, u0) => { const q = new THREE.PlaneGeometry(L, H, 24, 20), p = q.attributes.position, uv = q.attributes.uv, col = []; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i) + H / 2; uv.setXY(i, (x + L / 2 + u0) / 1000, y / 800);
+      const h = y - T.H, f = Math.exp(-Math.pow((h - 230) / 330, 2)) * Math.exp(-Math.pow(x / (L * 0.36), 2)), k = (1 - 0.72 * f) * (0.82 + 0.18 * Math.min(1, y / 500)); col.push(k, k, k * (1 - 0.03 * f)); }   /* noircissement par les fumées au-dessus de la table */
+    q.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); const o = new THREE.Mesh(q, m.par); o.position.set(...pos); o.rotation.y = ry; o.receiveShadow = true; g.add(o); };
+  mur(w, [0, y0 + H / 2, zb], 0, 0); mur(P, [-w / 2, y0 + H / 2, zb + P / 2], Math.PI / 2, 250); mur(P, [w / 2, y0 + H / 2, zb + P / 2], -Math.PI / 2, 500);
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(w + 2000, P + 1600), m.sol); s.rotation.x = -Math.PI / 2; s.position.set(0, y0, zb + P / 2 + 800); s.receiveShadow = true; g.add(s);
+  const n = new THREE.Mesh(new THREE.CylinderGeometry(19, 19, 1200, 12), m.neo); n.rotation.x = Math.PI / 2; n.position.set(-w / 2 + 60, y0 + H - 110, zb + 760); g.add(n); const b = new THREE.Mesh(new THREE.BoxGeometry(50, 60, 1230), m.gris); b.position.set(-w / 2 + 26, y0 + H - 100, zb + 760); g.add(b);
+  return g;
+}
+/* bras d'aspiration Kemper : arrivée galvanisée, collier orange, gaine noire en S, capteur bordé d'orange */
+function bras615(m) {
+  const g = new THREE.Group(), T = TAB615, A = new THREE.Vector3(-330, 800, -T.P / 2 + 130), V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const d = new THREE.Mesh(new THREE.CylinderGeometry(80, 80, 420, 28), m.gal); d.position.set(A.x, A.y + 250, A.z); g.add(d); const c = new THREE.Mesh(new THREE.CylinderGeometry(98, 98, 34, 28), m.ora); c.position.set(A.x, A.y + 30, A.z); g.add(c);
+  const q = new THREE.Mesh(new THREE.BoxGeometry(210, 8, 250), m.gris); q.position.set(A.x, A.y + 10, A.z - 10); g.add(q);
+  const gi = new THREE.Mesh(new THREE.BufferGeometry(), m.gai); gi.castShadow = true; g.add(gi);
+  const C = new THREE.Group(), col = new THREE.Mesh(new THREE.CylinderGeometry(66, 72, 70, 24), m.gris); col.position.y = 125; C.add(col);
+  const hd = new THREE.CylinderGeometry(95, 190, 110, 4, 1, true); hd.rotateY(Math.PI / 4); hd.scale(1.12, 1, 0.74); const h = new THREE.Mesh(hd, new THREE.MeshStandardMaterial({ color: 0x17191b, metalness: 0, roughness: 0.75, envMapIntensity: 0.15, side: THREE.DoubleSide })); h.position.y = 40; h.castShadow = true; C.add(h);
+  const l = 190 * Math.SQRT1_2; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([x, z]) => { const r = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, z ? 2 * l * 1.12 : 2 * l * 0.74, 10), m.ora); if (z) r.rotation.z = Math.PI / 2; else r.rotation.x = Math.PI / 2; r.position.set(x * l * 1.12, -15, z * l * 0.74); C.add(r); }); g.add(C);
+  let last = null; g.userData.pose = p => { if (last && last.distanceTo(p) < 3) return; last = p.clone(); C.position.copy(p); C.rotation.set(0.5, 0, 0); const top = V3(0, 160, 0).applyEuler(C.rotation).add(p), hy = Math.max(A.y + 60, top.y + 210);
+    const cv = new THREE.CatmullRomCurve3([A, V3(A.x, A.y - 130, A.z), V3(A.x + 70, A.y - 235, A.z + 10), V3(A.x + 170, A.y - 130, A.z + 20), V3((A.x + 200 + top.x) / 2, hy, (A.z + top.z) / 2), V3(top.x, (hy + top.y) / 2 + 40, top.z - 30), top]); const L = cv.getLength();
+    gi.geometry.dispose(); gi.geometry = new THREE.TubeGeometry(cv, 90, 72, 14, false); const uv = gi.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), uv.getX(i) * L / 26); };
+  m.gai.map.rotation = 0; return g;
+}
+/* points extrêmes d'une pièce dans 420 directions : assez pour poser une virole au demi-millimètre */
+const DIR615 = (() => { const D = [], n = 420; for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + 0.5) / n, r = Math.sqrt(1 - y * y), a = i * 2.399963; D.push([r * Math.cos(a), y, r * Math.sin(a)]); } return D; })();
+function ext615(me) {
+  const p = me.geometry.attributes.position, S = new Map(), v = new THREE.Vector3(), P = []; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(me.matrix); const k = Math.round(v.x * 2) + ',' + Math.round(v.y * 2) + ',' + Math.round(v.z * 2); if (!S.has(k)) { S.set(k, 1); P.push(v.x, v.y, v.z); } }
+  const K = new Set(); DIR615.forEach(([a, b, c]) => { let m = -1e9, j = 0; for (let i = 0; i < P.length; i += 3) { const d = P[i] * a + P[i + 1] * b + P[i + 2] * c; if (d > m) { m = d; j = i; } } K.add(j); }); return [...K].map(i => new THREE.Vector3(P[i], P[i + 1], P[i + 2]));
+}
+/* boîte des pièces visibles dans la scène (M = matrice de la pièce) */
+function boite615(L, M) { const e = M.elements; let a = 1e9, b = -1e9, c = 1e9, d = -1e9, f = 1e9, g = -1e9; L.forEach(P => P.forEach(p => { const x = e[0] * p.x + e[4] * p.y + e[8] * p.z + e[12], y = e[1] * p.x + e[5] * p.y + e[9] * p.z + e[13], z = e[2] * p.x + e[6] * p.y + e[10] * p.z + e[14]; if (x < a) a = x; if (x > b) b = x; if (y < c) c = y; if (y > d) d = y; if (z < f) f = z; if (z > g) g = z; })); return { x0: a, x1: b, y0: c, y1: d, z0: f, z1: g }; }
+/* place de la table sous la pièce : centrée, jamais dans le mur du fond ni dans ceux de côté */
+function place615(B) { return new THREE.Vector3((B.x0 + B.x1) / 2, B.y0, Math.min((B.z0 + B.z1) / 2, B.z0 + TAB615.P / 2 + CAB615.gz - 15)); }
+/* cales : pavés d'acier entre le plateau et le dessous de la pièce, là où elle ne touche pas la table */
+function cales615(PCS, B, rc) {
+  const L = [], mods = PCS.filter(m => m.visible), w = B.x1 - B.x0, d = B.z1 - B.z0, cx = (B.x0 + B.x1) / 2, cz = (B.z0 + B.z1) / 2, up = new THREE.Vector3(0, 1, 0), o = new THREE.Vector3();
+  const haut = (x, z) => { rc.set(o.set(x, B.y0 - 2, z), up); rc.near = 0; rc.far = 420; const h = rc.intersectObjects(mods, false)[0]; return h ? h.distance - 2 : null; };
+  [[-0.32, -0.3], [0.32, -0.3], [-0.32, 0.3], [0.32, 0.3]].forEach(([a, b]) => { for (const k of [1, 0.75, 1.2, 0.5]) { const x = cx + a * k * w, z = cz + b * k * d, h0 = haut(x, z); if (h0 === null) continue; if (h0 < 5) return; if (h0 > 170) continue; const s = Math.max(15, h0 / 5), H = [[s, s], [-s, s], [s, -s], [-s, -s]].map(([i, j]) => haut(x + i, z + j)).filter(v => v !== null).concat(h0); const h = Math.min(...H); if (h < 5) return; L.push({ x, z, h, s }); return; } });
+  return L;
+}
+/* décor complet d'une scène de soudage ; renvoie la fonction appelée à chaque image, après la pose de la pièce */
+function decor615(V, PCS) {
+  const m = mats615(), D = new THREE.Group(), BR = bras615(m), K = new THREE.Group(), PT = new Map(), rc = new THREE.Raycaster(), PG = V.G.parent; D.add(table615(m), cas616(V, m), BR); V.S3.add(D, K); PCS.forEach(p => { p.updateMatrix(); PT.set(p, ext615(p)); });
+  const li = new THREE.PointLight(0xf1f5ff, 0.75, 3200, 1.2); li.position.set(-560, 850, 300); D.add(li); V.dec615 = { D, K, li, PT, neo: m.neo }; let cle = '', F = null; const AY = new THREE.Vector3(0, 1, 0);
+  return (e, u) => {
+    const L = PCS.filter(p => p.visible).map(p => PT.get(p)); if (!L.length) return; const B = boite615(L, PG.matrix), P = place615(B);
+    let an = 0; if (e.type === 'fin' && u > 0.3) { if (!F) F = place615(boite615(L, matO523({ Q: new THREE.Quaternion(), L: V.CEN615 }))); const w = (u - 0.3) / 0.7; an = 2 * Math.PI * w * w * (3 - 2 * w); P.copy(F).applyAxisAngle(AY, an); } D.rotation.y = an;   /* pièce finie : on fait le tour de la table, la pièce ne bouge pas dessus */
+    D.position.copy(P); K.position.set(0, 0, 0); const top = B.y1 - P.y, hx = Math.max(-330, Math.min(330, 170 - P.x)), hy = Math.max(400, Math.min(860, Math.max(top, -P.y) + 210)); BR.userData.pose(new THREE.Vector3(hx, hy, -TAB615.P / 2 + 150));
+    /* cales posées quand la pièce ne bouge plus */
+    const fixe = e.type === 'tack' || e.type === 'weld' || e.type === 'lift' || e.type === 'pose' && u > 0.3 || (e.type === 'tmove' || e.type === 'appr') && u > 0.62; K.visible = fixe; if (!fixe) return;
+    const n = e.si + '|' + PG.matrix.elements.map(x => Math.round(x * 20)).join() + L.length; if (n === cle) return; cle = n; K.children.slice().forEach(c => { K.remove(c); c.geometry.dispose(); });
+    cales615(PCS, B, rc).forEach(c => { const o = new THREE.Mesh(new THREE.BoxGeometry(2 * c.s, c.h, 2 * c.s), m.cal); o.position.set(c.x, B.y0 + c.h / 2, c.z); o.castShadow = o.receiveShadow = true; K.add(o); });
+  };
+}
+/* sous la cagoule, la lumière de la case disparaît */
+function nuit615(V, on) { const d = V.dec615; if (!d) return; d.li.intensity = on ? 0.01 : 0.75; d.neo.color.setHex(on ? 0x10151a : 0xf6fbff); }
+window.V615 = { TAB615, CAB615, table615, case615, bras615, ext615, boite615, place615, cales615, decor615 };
+if (window.ATL120 && window.ATL120.mods) window.ATL120.mods = window.ATL120.mods.concat(['tabsoud', 'clopost']);
+
+CHG94.unshift([V615N, '16/12/2026', 'Soudage sur la vraie table de l\'atelier, dans une cabine ; cabines détaillées dans l\'atelier 3D', [
+  ['Soudage en 3D : la pièce est posée sur la table de l\'atelier (plateau de 1 200 × 750 × 10, pieds en tube de 80, 922 mm de haut), avec des cales quand elle ne repose pas à plat. Autour : case en parpaings noircis par les fumées, bras d\'aspiration Kemper, tube lumineux.', 'Pièces d\'alternance › Première › Plancha › La fabrication pas à pas : onglet « Soudage ».', ['parcours']],
+  ['Atelier 3D : les 15 cases fixes ont leurs parpaings, leur table et leur bras Kemper ; les cabines mobiles prennent la structure en tube de 50 des plans TopSolid, avec la table et le support d\'angle.', 'Outils › Notre atelier en 3D : « Cabines de soudage fixes », puis « Cabines de soudage mobiles ».', null],
+  ['Atelier 3D, « Déplacer machines » : deux éléments de plus à ajouter, la table de soudage et la cloison de poste individuel.', 'Mode formateur › Notre atelier en 3D › Déplacer machines › Ajouter.', null]]]);
+
+const G615 = { etat: '' };
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 615', ok: !!ok, lib, det: det || '' });
+  try {
+    const T = TAB615, m0 = new THREE.MeshBasicMaterial(), k = { tol: m0, cha: m0, noir: m0, gal: m0 }, tb = table615(k), B = new THREE.Box3().setFromObject(tb), pc = [B.max.x - B.min.x, B.max.z - B.min.z, B.max.y - B.min.y].map(v => Math.round(v));
+    add(pc.join() === '1200,750,922', 'Table de soudage : cotes du STEP « table monté » (1 200 × 750, dessus à 922 mm)', pc.join(' × '));
+    const ids = ['rb', 'rt'].concat(STP482.pl ? ['pl'] : [], STP482.tc ? ['tc'] : []), bad = [], Y = new THREE.Vector3(0, 1, 0); let n = 0, hm = 1e9;
+    ids.forEach(id => { const G = build478(id); G.updateMatrixWorld(true); const D3 = P3D478[id], E = new Map(), S = W526[id].seams(); plan523(S); G.children.forEach(c => { if (c.userData.k !== undefined) E.set(D3.parts[c.userData.k].nom, (E.get(D3.parts[c.userData.k].nom) || []).concat(ext615(c))); });
+      S.forEach(s => { const L = s.vis.map(v => E.get(v)).filter(Boolean), ry = new THREE.Matrix4().makeRotationY((s.ry || 0) + Math.PI); s.cords.map(f => f(0.5)).concat(s.tacks).forEach(q => { const M = matO523(ori523(q)).premultiply(ry), b = boite615(L, M), P = place615(b); n++; hm = Math.min(hm, -b.y0);
+        if (b.x1 - b.x0 > T.L || b.z0 - P.z < -T.P / 2 - CAB615.gz || b.y0 > 0.5 || Math.abs(P.y - b.y0) > 1e-9) bad.push(`${id} ${s.g} ${(b.x1 - b.x0).toFixed(0)} × ${(b.z1 - b.z0).toFixed(0)}`); }); }); });
+    add(!bad.length, 'Soudage : à chaque point et à chaque cordon, la pièce touche le plateau par son point le plus bas, tient dans la longueur de la table et n\'entre pas dans le mur', bad.slice(0, 5).join(' ; ') || `${ids.join(', ')} : ${n} positions, joint au plus bas à ${hm.toFixed(0)} mm du plateau`);
+    { const w = new THREE.Mesh(new THREE.BoxGeometry(100, 4, 100), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); w.position.set(0, 60, 0); w.updateMatrixWorld(true); const c = cales615([w], { x0: -50, x1: 50, y0: 0, y1: 62, z0: -50, z1: 50 }, new THREE.Raycaster()); add(c.length === 4 && c.every(x => Math.abs(x.h - 58) < 0.1), 'Cales : posées entre le plateau et le dessous de la pièce, à la bonne hauteur', c.map(x => x.h.toFixed(1)).join(', ')); }
+    const sc = String(mountW611); add(/decor615\(V, PCS\)/.test(sc) && /V\.dec\(e, u\)/.test(sc) && /nuit615\(V, on\)/.test(sc) && !/non dessiné\)/.test(sc), 'Scène de soudage : table et case reliées, éclairage de la case coupé sous la cagoule');
+    if (!G615.etat) { G615.etat = 'en cours'; fetch('atelier.html', { cache: 'no-store' }).then(r => r.text()).then(t => { G615.t = t; G615.etat = 'fait'; }).catch(e => { G615.t = ''; G615.etat = 'échec ' + e; }); }
+    const a = G615.t || ''; add(/function table615\(/.test(a) && /function bras615\(/.test(a) && /box\(g,1\.2,\.01,\.75,tolM,0,\.917,0\)/.test(a) && /tabsoud\(g0/.test(a) && /clopost\(g0/.test(a) && ['tabsoud', 'clopost'].every(x => window.ATL120.mods.includes(x)), 'Atelier 3D : même table que dans la scène de soudage, bras Kemper, cabines en tube et deux éléments à ajouter', G615.etat === 'fait' ? 'atelier.html lu' : 'vérification en cours : relancer l\'audit dans quelques secondes');
+  } catch (e) { add(false, 'Contrôles V615', String(e && e.stack || e)); }
+  return R;
+});
+/* ===== V616 : cabines en tube d'après la vidéo de l'atelier, équipement réglable ; scène de soudage en cabine tube ou en case parpaings =====
+   Pep (16/12/2026) : « Ce que tu m'as montré est la partie gauche près de la porte sectionelle, les cabines en tube sont à droite entre le robot et le skid
+   […] laisse-moi la possibilité de pouvoir modifier […] Ajoute les rideaux, les supports pour les postes tig, les postes directement dans la cabine, la
+   caisse à outil ». Sources : vidéo de l'atelier (0:06 à 0:54), STEP « Ass std post ind complet » (cloison de 2,50 m), « Support TIG » (L en tube de 50,
+   600 × 300, tôle pliée 610 × 310). Atelier : scripts/edit616_atelier.py (réglage m.o, 11e valeur de la disposition).
+   Scène : la table est le long de la cloison, la tablette du poste TIG dans l'angle du fond, à droite du soudeur ; rideau de façade à sa gauche. */
+const V616N = 'V616';
+const CB616 = { pl: 'tube' };   /* Plancha : tout en TIG, cabine en tube ; les autres pièces (TIG et MAG) : case en parpaings. Le bouton change pour toutes */
+function cab616(id) { let v = null; try { v = localStorage.getItem('ac_cab616'); } catch (e) { } return v === 'tube' || v === 'parp' ? v : CB616[id] || 'parp'; }
+const TB616 = { xg: -1030, xd: 1370, ha: 1981, ya: [411, 1051, 1956], tole: 950 };   /* mm : rideau de façade à gauche, fond à droite, hauteurs des lisses, tôle haute */
+function poste616(m) {   /* générateur TIG, face avant vers +Z (mm) */
+  const g = new THREE.Group(), b = (w, h, d, x, y, z, k) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), k); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); }, M = (c, me, ro) => { const k = new THREE.MeshStandardMaterial({ color: c, metalness: me, roughness: ro, envMapIntensity: 0.5 }); k.color.convertSRGBToLinear(); return k; }, no = M(0x1b1d20, 0.1, 0.55), bl = M(0x1767ad, 0.1, 0.45), cl = M(0xdfe2e4, 0.05, 0.5), al = M(0xb9bfc4, 0.7, 0.35);
+  b(200, 360, 420, 0, 200, 0, no); [-104, 104].forEach(x => b(10, 300, 400, x, 200, -8, bl)); b(172, 124, 8, 0, 300, 211, cl); b(74, 40, 4, -30, 312, 217, no); b(30, 46, 300, 0, 420, 0, no);
+  const c = (r, h, x, y, z, k) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 20), k); o.rotation.x = Math.PI / 2; o.position.set(x, y, z); g.add(o); }; c(19, 16, 48, 302, 222, no); [-52, 0, 52].forEach(x => c(15, 26, x, 66, 220, al));
+  [[150, 10, 20, 205, 250, 0.05, 0.1], [172, 9, -30, 165, 268, 0.1, -0.15], [132, 10, 40, 140, 284, -0.1, 0.2]].forEach(([R, r, x, y, z, a, e]) => { const o = new THREE.Mesh(new THREE.TorusGeometry(R, r, 8, 40), no); o.position.set(x, y, z); o.rotation.set(a, e, 0); o.castShadow = true; g.add(o); }); return g;
+}
+function tube616(m) {
+  const g = new THREE.Group(), T = TAB615, y0 = -T.H, zb = -T.P / 2 - CAB615.gz, Q = TB616, Z1 = zb + 1417, M = (c, me, ro, o) => { const k = new THREE.MeshStandardMaterial(Object.assign({ color: c, metalness: me, roughness: ro, envMapIntensity: 0.45 }, o || {})); k.color.convertSRGBToLinear(); return k; };
+  const no = M(0x212428, 0.35, 0.42), ro = M(0xa92a22, 0, 0.34, { side: THREE.DoubleSide, transparent: true, opacity: 0.9, envMapIntensity: 0.3 }), al = M(0xb4bac0, 0.6, 0.4);
+  const b = (x0, x1, h0, h1, z0, z1, k, sh) => { const o = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, h1 - h0, z1 - z0), k); o.position.set((x0 + x1) / 2, y0 + (h0 + h1) / 2, (z0 + z1) / 2); o.castShadow = !!sh; o.receiveShadow = true; g.add(o); return o; };
+  /* cloison derrière la table : lisses, tôle basse, tôle haute côté façade, rideau côté fond */
+  const zc = zb - 26; [[Q.xg, 50], [Q.xd, 50]].forEach(([x]) => b(x - 25, x + 25, 0, Q.ha, zc - 25, zc + 25, no)); Q.ya.forEach((h, i) => b(Q.xg, Q.xd, h - (i ? 25 : 15), h + (i ? 25 : 15), zc - 25, zc + 25, no)); const xt = Q.xg + 25 + Q.tole; b(xt, xt + 50, 1076, 1931, zc - 25, zc + 25, no); b(Q.xg + 25, Q.xd - 25, 426, 1026, zc - 1, zc + 1, no); b(Q.xg + 25, xt, 1076, 1931, zc - 1, zc + 1, no);
+  const lam = (n, f) => { for (let i = 0; i < n; i++) f(i, i % 2 ? 11 : -5); }; { const a = xt + 55, w = Q.xd - 30 - a, n = 5; lam(n, (i, d) => b(a + i * w / n - 28, a + (i + 1) * w / n + 28, 1080, 1930, zc + d - 1.5, zc + d + 1.5, ro)); }
+  /* fond de la cabine (à droite) et rideau de façade (à gauche) */
+  [Q.xd].forEach(x => { Q.ya.forEach((h, i) => b(x - 25, x + 25, h - (i ? 25 : 15), h + (i ? 25 : 15), zc, Z1, no)); b(x - 1, x + 1, 426, 1026, zc + 25, Z1 - 25, no); lam(5, (i, d) => b(x + d - 1.5, x + d + 1.5, 1080, 1930, zc + 25 + i * 272 - 25, zc + 25 + (i + 1) * 272 + 25, ro)); });
+  b(Q.xg - 25, Q.xg + 25, 1931, 1981, zc, Z1, no); lam(5, (i, d) => b(Q.xg + d - 1.5, Q.xg + d + 1.5, 380 + (i % 3) * 12, 1900, zc + 30 + i * 272 - 25, zc + 30 + (i + 1) * 272 + 25, ro));
+  /* tablette « Support TIG » dans l'angle du fond, générateur dessus */
+  const xs = Q.xd - 25; b(xs - 600, xs, 1025, 1075, zc + 25, zc + 75, no, 1); b(xs - 50, xs, 1025, 1075, zc + 75, zc + 325, no, 1); b(xs - 610, xs, 1076, 1078, zc + 25, zc + 335, al, 1); const p = poste616(m); p.position.set(xs - 330, y0 + 1078, zc + 215); p.rotation.y = -0.35; g.add(p);
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(4600, 4200), m.sol); s.rotation.x = -Math.PI / 2; s.position.set(0, y0, 900); s.receiveShadow = true; g.add(s);
+  const n = new THREE.Mesh(new THREE.CylinderGeometry(18, 18, 1200, 12), m.neo); n.rotation.z = Math.PI / 2; n.position.set(0, y0 + 1890, zb + 420); g.add(n); b(-620, 620, 1905, 1945, zb + 400, zb + 440, al); return g;
+}
+function cas616(V, m) { V.m616 = m; V.cab616 = cab616(V.id); return V.cab616 === 'tube' ? tube616(m) : case615(m); }
+const tx616 = V => V.cab616 === 'tube' ? 'Cabine en tube' : 'Case en parpaings';
+function init616(V) { if (!V.dec615 || (V.box.closest && V.box.closest('#film524'))) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'w616'; b.textContent = tx616(V); b.title = 'Changer de cabine'; b.setAttribute('aria-label', 'Changer de cabine : ' + tx616(V)); b.onclick = e => { e.stopPropagation(); chg616(V, V.cab616 === 'tube' ? 'parp' : 'tube'); }; V.box.appendChild(b); V.b616 = b; }
+function chg616(V, k) { try { localStorage.setItem('ac_cab616', k); } catch (e) { } const D = V.dec615.D, o = D.children[1], n = cas616(V, V.m616); V.cab616 = k; o.parent = null; n.parent = D; D.children[1] = n; o.traverse(x => { if (x.geometry) x.geometry.dispose(); }); if (V.b616) { V.b616.textContent = tx616(V); V.b616.setAttribute('aria-label', 'Changer de cabine : ' + tx616(V)); } }
+{ const s = document.createElement('style'); s.id = 'st616'; s.textContent = '.w616{position:absolute;left:8px;bottom:8px;padding:4px 9px;border:1px solid rgba(250,250,247,.6);border-radius:6px;background:rgba(20,24,28,.78);color:#f4f5f3;font:600 11.5px/1.3 system-ui,"Segoe UI",sans-serif;cursor:pointer}.w616::before{content:"⇄ "}.w616:focus-visible{outline:3px solid #01A3DD}@media (max-width:520px){.gm517 .w616{bottom:auto;top:8px;font-size:10.5px}}'; document.head.appendChild(s); }
+/* atelier : cabines en tube aux cotes du STEP (6 cellules de 1,467 m, 2,50 m de profondeur, 1,98 m de haut) */
+{ const r = window.ATL120 && window.ATL120.mach0.find(m => m[0] === 'cabch'); if (r) r.splice(5, 5, 8.85, 2.55, 1.98, 'cmo', 'Cabines en tube (rideaux rouges)'); }
+window.V616 = { cab616, tube616, case615, chg616, init616, poste616, TB616 };
+
+CHG94.unshift([V616N, '16/12/2026', 'Cabines en tube d\'après la vidéo de l\'atelier, équipement réglable', [
+  ['Atelier 3D : les cabines en tube (à droite, entre le robot et le skid) ont leurs rideaux à lanières, fermés ou relevés, la tablette d\'angle avec le poste TIG, la bouteille, l\'étau, le tabouret, la caisse à outils, le bras d\'aspiration et les caisses palettes.', 'Outils › Notre atelier en 3D › « Cabines de soudage en tube ».', null],
+  ['Mode formateur, « Déplacer machines » : un clic sur les cabines ouvre « Équipement des cabines ». On choisit une cabine ou toutes, le rideau, le côté de la table et chaque équipement ; on change aussi le nombre de cabines.', 'Mode formateur › Notre atelier en 3D › Déplacer machines › cliquer les cabines, régler, enregistrer, recharger.', null],
+  ['Soudage en 3D : la scène se passe dans une cabine en tube ou dans une case en parpaings ; le bouton en bas à gauche de la fenêtre passe de l\'une à l\'autre.', 'Pièces d\'alternance › Première › Plancha › « Soudage », bouton « Cabine en tube ».', ['parcours']]]]);
+
+const G616 = { etat: '' };
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 616', ok: !!ok, lib, det: det || '' });
+  let sv = null; try { sv = localStorage.getItem('ac_cab616'); } catch (e) { }
+  try {
+    const m0 = new THREE.MeshBasicMaterial(), g = tube616({ sol: m0, neo: m0 }), B = new THREE.Box3().setFromObject(g), T = TAB615; g.updateMatrixWorld(true);
+    const K = []; g.traverse(o => { if (!o.isMesh || o.material === m0) return; const b = new THREE.Box3().setFromObject(o); if (b.max.x > -T.L / 2 + 5 && b.min.x < T.L / 2 - 5 && b.max.z > -T.P / 2 + 5 && b.min.z < T.P / 2 - 5 && b.max.y > 5 && b.min.y < 900) K.push(Math.round(b.min.y)); });
+    add(Math.round(B.min.y) === -922 && !K.length, 'Cabine en tube de la scène : sol sous la table, rien au-dessus du plateau (cloison, tablette et poste à côté)', K.join(', '));
+    try { localStorage.removeItem('ac_cab616'); } catch (e) { } const d = [cab616('pl'), cab616('rb')]; try { localStorage.setItem('ac_cab616', 'parp'); } catch (e) { } add(d.join() === 'tube,parp' && cab616('pl') === 'parp', 'Choix de la cabine : Plancha en cabine tube, autres pièces en parpaings, le bouton garde le choix', d.join(', '));
+    const r = window.ATL120.mach0.find(m => m[0] === 'cabch'); add(r && r[5] === 8.85 && r[6] === 2.55 && !window.ATL120.check(window.ATL120.mach0).filter(x => /cabch/.test(x)).length, 'Atelier 3D : cabines en tube aux cotes du STEP, sans toucher une autre machine', r ? r.slice(2, 9).join(' ; ') : 'absentes');
+    if (!G616.etat) { G616.etat = 'en cours'; fetch('atelier.html', { cache: 'no-store' }).then(x => x.text()).then(t => { G616.t = t; G616.etat = 'fait'; }).catch(e => { G616.t = ''; G616.etat = 'échec ' + e; }); }
+    const a = G616.t || ''; add(['cell616', 'tig616', 'sup616', 'gaz616', 'cai616', 'rid616', 'pan616', 'put616'].every(k => a.includes('function ' + k + '(')) && /id="mvo"/.test(a) && /m\.n,m\.o\]/.test(a), 'Atelier 3D : rideaux, tablette et poste TIG, bouteille, caisse à outils ; panneau « Équipement des cabines » et réglage enregistré', G616.etat === 'fait' ? 'atelier.html lu' : 'vérification en cours : relancer l\'audit dans quelques secondes');
+    add(/init616\(V\)/.test(String(mountW611)) && /cas616\(V, m\)/.test(String(decor615)), 'Scène de soudage : bouton de changement de cabine relié');
+  } catch (e) { add(false, 'Contrôles V616', String(e && e.stack || e)); }
+  finally { try { sv === null ? localStorage.removeItem('ac_cab616') : localStorage.setItem('ac_cab616', sv); } catch (e) { } }
+  return R;
+});
+/* ===== V617 : atelier 3D — passage piéton, deux couloirs, halle et petite visite guidée =====
+   Pep (17/12/2026) : « Améliore maintenant le visuel du passage piéton et des deux couloirs et de l'environnement de l'atelier en général. Si on fait
+   référence au plan, on est en bas. Fichiers dans Google drive > Couloir. Les photos sont dans l'ordre de visite normalement. Ça fait une petite visite
+   guidée ». Montage d'atelier.html : scripts/edit617_atelier.py (halle : atelier617.js ; éléments : fab617.js). Ici : disposition d'origine recopiée
+   d'atelier.html par V617_apply.py, modèles connus, contrôle des chevauchements, nouveautés, contrôles d'audit. */
+const V617N = 'V617';
+window.ATL120.mach0 = [
+['cabfix','cab',4.38,3.875,0,8.76,7.75,2.2,'cabfix','Cabines fixes de soudage'],
+['pas1','pas',29.83,0.6,0,35.73,1.2,0.02,'passage','Passage piéton'],['pas2','',11.55,6.45,90,10.75,1.2,0.02,'passage','Passage piéton'],
+['rackinox','sto',1.9,11.6,0,3.2,0.75,1.95,'rack','Rack tôle et profilés inox / alu'],
+['cis','cis',15.1,10,0,4.82,3.76,1.82,'maq:cisaille','Cisaille guillotine Boutillon CIPJ 3008'],
+['rackto','sto',18.59,10.9,0,2.15,1.25,2.05,'maq:rack-tole','Rack à tôle pleine'],['rackch','sto',20.55,11.5,0,1.2,0.56,0.93,'rack','Rack à tôle (chutes)'],
+['plasma','pla',23.5,9.07,180,4.66,5.76,2.35,'maq:plasma','Table de découpe plasma Thundercut et source Powermax85'],
+['sciej','sci',27.19,8.95,270,3.96,1.62,1.72,'maq:scie-mk','Scie à ruban Metallkraft'],['scieb','sci',29.49,8.87,270,3.96,1.37,1.78,'maq:scie-fmb','Scie à ruban FMB Calipso'],
+['chariot-sciej','sci',28.15,5.95,270,1.25,0.85,1,'maq:chariot','Chariot et palette (Metallkraft)'],['rack-sciej','sto',28.38,7.21,270,1.24,0.56,1.55,'maq:rack-chutes','Rack à chutes (Metallkraft)'],['benne-sciej','sci',27.08,6.17,270,1.1,0.6,0.55,'maq:benne','Benne à chutes (Metallkraft)'],
+['chariot-scieb','sci',30.75,5.85,270,1.25,0.85,1,'maq:chariot','Chariot et palette (FMB)'],['rack-scieb','sto',30.53,7.13,270,1.24,0.56,1.55,'maq:rack-chutes','Rack à chutes (FMB)'],['benne-scieb','sci',29.38,6.09,270,1.1,0.6,0.55,'maq:benne','Benne à chutes (FMB)'],
+['racktu','sto',29.7,11.45,0,3,1,2,'rack','Rack à tubes'],
+['robot','rob',33.9,9.4,0,4.86,4.75,2.36,'maq:robot','Cellule robot Yaskawa AR1440'],
+['cabch','cmo',43.76,10.5,0,8.85,2.55,1.98,'cmo','Cabines en tube (rideaux rouges)'],
+['tuy2','tuy',52.17,10.5,0,2.95,1.42,2.61,'maq:skid','Structure tuyauterie (skid)'],['tuy1','chz',52.05,7.35,180,2.8,3.5,2.96,'maq:chantier','Zone chantier (ensemble anti-retour)'],
+['etag','tuy',53.47,1.65,0,2,0.5,1.47,'rack','Étagère rangement tuyauterie'],['serv1','arm',53.87,2.7,90,1.2,0.75,0.91,'armoire','Servante'],
+['durma','rou',48.1,6,90,1.59,0.69,1.16,'maq:rouleuse-durma','Rouleuse manuelle Durma RB 1003'],['bombled','rou',37.55,6.15,0,1.7,0.65,1.15,'maq:rouleuse-bombled','Rouleuse manuelle Bombled Paris'],
+['roumk','rou',30.4,2.05,180,1.63,0.7,1.2,'maq:rouleuse-mk','Rouleuse motorisée Metallkraft RBM 1050-30 E'],
+['p60','pre',33.3,2.35,180,2.86,2.28,2.4,'maq:presse-60','Plieuse Jean Perrot 60 t'],['p40','pre',26.9,2.35,180,2.01,2.28,2.4,'maq:presse-40','Plieuse Jean Perrot 40 t'],
+['armp','arm',28.6,1.75,180,1.2,0.6,1.95,'armoire','Armoire outils de plieuse'],
+['tab4','mar',40.6,6.66,90,2.5,1.25,1.01,'table','Table chaudronnerie'],['tab6','mar',46,6.66,90,2.5,1.25,1.01,'table','Table chaudronnerie'],['tab9','mar',13.8,6.5,0,2.5,1.25,1.01,'table','Table chaudronnerie'],
+['tas1','mar',22.82,3.5,0,1.5,1,0.9,'table','Table d\'assemblage'],['tas2','mar',25.07,3.5,0,1.5,1,0.9,'table','Table d\'assemblage'],
+['per1','per',15.55,2.8,0,0.54,0.75,2.23,'maq:perceuse','Perceuse à colonne Optimum DH 32 GSV'],['per2','per',13.65,2.8,0,0.54,0.75,2.23,'maq:perceuse','Perceuse à colonne Optimum DH 32 GSV'],
+['meuble','arm',10.45,5.7,90,4.2,0.65,1.95,'meuble','Armoires bleues près des cabines'],['rackpro','sto',9.3,6.1,90,5,0.5,1.8,'rack','Rack à profilés'],['serv2','arm',9.4,1.7,180,1.2,0.75,0.91,'armoire','Servante'],
+/* V617 : passage, couloirs, portes et murs équipés (photos du formateur, plans TopSolid) */
+['cabpas','cmo',43.45,2.5,180,13.25,2.55,1.98,'cmo','Cabines en tube le long du passage','RTBCESL,rTBCESLG,RTBCESL,rTBCESLG,RTBCESL,rTBCESLG,RTBCESL,rTBCESLG,RTBCESL'],
+['cou1','pas',35.975,0,0,1.59,0.25,3.6,'porte-cou','Couloir 1 : porte orange, vestiaire hommes'],['cou2','pas',22.255,0,0,1.59,0.25,3.6,'porte-cou-i','Couloir 2 : porte orange, vestiaire'],
+['pvit','',15.46,0,0,1.6,0.25,2.65,'porte-vit','Salle vitrée'],['pb1','',12.435,0,0,0.95,0.25,2.1,'porte-pie','Porte'],['pb2','',14.01,0,0,0.9,0.25,2.1,'porte-pie-i','Porte'],['pb3','',41.16,0,0,0.9,0.25,2.1,'porte-pie','Porte'],['pb4','',48.52,0,0,0.9,0.25,2.1,'porte-pie','Porte'],['pb5','',53.72,0,0,0.9,0.25,2.1,'porte-pie','Porte'],
+['psec','',10.61,12,180,5.15,0.25,4,'porte-sec','Porte sectionnelle'],['ph1','',6.1,12,180,1,0.25,2.1,'porte-pie','Porte'],['ph2','',49.37,12,180,1,0.25,2.1,'porte-pie','Porte'],
+['fin1','',47.69,0.57,270,1.12,0.1,2.6,'cloporte','Salle 002 (bout du passage)'],['fin2','',51.1,1.16,0,6.74,0.1,2.6,'cloison','Cloison de la salle 002'],
+['inc1','',34.2,0.15,180,1.3,0.3,2,'incendie','Poste incendie'],['lav1','',31.9,0.225,180,1.7,0.45,1.7,'lavabo','Lavabo'],['vit1','',30,0.1,180,1.2,0.2,2,'vitrine','Vitrine d\'affichage'],['lav2','',27.9,0.225,180,1.7,0.45,1.7,'lavabo','Lavabo'],['enr1','',26.2,0.1,180,0.5,0.2,1.5,'enrouleur','Enrouleur'],
+['arme','',24,0.25,180,1.6,0.5,2.1,'armelec','Armoire électrique'],['sec1','',20.7,0.15,180,0.9,0.3,2,'secours','Premiers secours'],['aff1','',19.6,0.05,180,0.6,0.1,2.1,'affiche','Affiche de prévention (bruit)'],['tab1','',18.2,0.05,180,1.2,0.1,2.1,'tableau','Tableau blanc'],
+['cof1','',37.4,0.08,180,0.25,0.16,1.7,'coffret','Coffret de prises'],['aff2','',38.3,0.05,180,0.75,0.1,2.15,'affiche','Affiche : grue de chantier'],['cof2','',39.7,0.08,180,0.25,0.16,1.7,'coffret','Coffret de prises'],
+['bar1','',33.3,1.12,0,2.6,0.1,1.1,'barriere','Garde-corps du passage'],['bar2','',30.2,1.12,0,2.2,0.1,1.1,'barriere','Garde-corps du passage'],['bar3','',27,1.12,0,2.2,0.1,1.1,'barriere','Garde-corps du passage'],['bar4','',19,1.12,0,3,0.1,1.1,'barriere','Garde-corps du passage'],['bar5','',15.6,1.12,0,2.2,0.1,1.1,'barriere','Garde-corps du passage'],
+['por1','',31.7,0.6,180,0.2,1.2,2.75,'portique','Descente de câbles'],['por2','',28.8,0.6,180,0.2,1.2,2.75,'portique','Descente de câbles'],['por3','',25.6,0.6,180,0.2,1.2,2.75,'portique','Descente de câbles'],
+['rackpas','sto',18.6,1.95,0,3.2,0.9,2,'rack','Rack à tôles du passage'],['palet','sto',10.9,0.5,0,1.24,0.84,1.1,'palettes','Palettes'],['stan','arm',10.1,1.1,0,2.4,0.3,0.5,'caisses','Caisses à outils'],['nac1','',34.6,4.7,0,1.5,0.8,1.95,'nacelle','Nacelle à ciseaux']];
+window.ATL120.mods = window.ATL120.mods.concat(['porte-cou', 'porte-cou-i', 'porte-vit', 'cloporte', 'cloison', 'affiche', 'coffret', 'incendie', 'secours', 'lavabo', 'vitrine', 'tableau', 'enrouleur', 'armelec', 'barriere', 'portique', 'palettes', 'caisses', 'nacelle']);
+/* portes, couloirs (dans l'épaisseur du mur) et éléments muraux ne comptent pas comme des machines qui se touchent */
+const PLAT617 = m => /^(porte-|passage$|allee$|affiche$|coffret$|vitrine$|tableau$|incendie$|secours$|enrouleur$|portique$)/.test(m[8]);
+{ const c0 = window.ATL120.check; window.ATL120.check = L => c0(L.filter(m => !PLAT617(m))); }
+window.V617 = { PLAT617 };
+
+CHG94.unshift([V617N, '17/12/2026', 'Atelier 3D : passage piéton, couloirs et petite visite guidée', [
+  ['Nouveau bouton « Visite des couloirs » : treize étapes, dans l\'ordre de vos photos, du couloir 1 à la porte sectionnelle, avec Précédent, Suivant et Lecture.', 'Outils › Notre atelier en 3D › « Visite des couloirs ».', null],
+  ['Passage piéton : sol gris, filet jaune, garde-corps, descentes de câbles, gaines ; poste incendie, lavabos, vitrine, armoire électrique, premiers secours, salle vitrée. Les deux couloirs ont leur porte orange, leur vestiaire et leurs affiches.', 'Outils › Notre atelier en 3D › « Marcher » : entrer dans les couloirs.', null],
+  ['La halle : toiture en sheds et poutres en treillis, murs en béton, baie du fond, porte sectionnelle, portes à leur place du plan. Deuxième rangée de neuf cabines en tube le long du passage ; cases en parpaings ouvertes sur leur allée et numérotées de 1 à 15.', 'Outils › Notre atelier en 3D › « À hauteur d\'homme ».', null],
+  ['Places changées d\'après vos photos et la vidéo : plieuses, rouleuse Metallkraft, armoire d\'outils, armoires bleues et rack à profilés. Chaque élément se déplace, se règle ou se supprime.', 'Mode formateur › Notre atelier en 3D › « Déplacer machines ».', null]]]);
+
+const G617 = { etat: '' };
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], M0 = window.ATL120.mach0;
+  /* contrôles écrits pour les anciennes places : repris ci-dessous */
+  for (let i = RL.length - 1; i >= 0; i--) if (/^Version (39[01]|388|392)$/.test(RL[i].grp) && /Metallkraft de la disposition d'origine/.test(RL[i].lib)) RL.splice(i, 1);
+  const old = [['120', /^Atelier 3D : chaque machine a un modèle connu/], ['386', /éléments dans la disposition d'origine, identifiants uniques/], ['393', /les trois rouleuses prennent leur maquette/]];
+  for (let i = RL.length - 1; i >= 0; i--) if (old.some(o => RL[i].grp === 'Version ' + o[0] && o[1].test(RL[i].lib))) RL.splice(i, 1);
+  const add = (ok, lib, det) => RL.push({ grp: 'Version 617', ok: !!ok, lib, det: ok ? '' : det || '' }), g = k => M0.find(m => m[0] === k) || [];
+  try {
+    const t = window.ATL120.check(M0); add(M0.length >= 77 && !t.length, 'Atelier 3D : disposition d\'origine sans chevauchement ni sortie de halle (' + M0.length + ' éléments)', t.join(', '));
+    const x = ['pb1', 'pb2', 'pvit', 'cou2', 'cou1', 'pb3', 'pb4', 'pb5'].map(k => [g(k)[2] - g(k)[5] / 2, g(k)[2] + g(k)[5] / 2]), P = [[11.96, 12.91], [13.56, 14.46], [14.66, 16.26], [21.46, 23.05], [35.18, 36.77], [40.71, 41.61], [48.07, 48.97], [53.27, 54.17]];
+    add(x.every((a, i) => Math.abs(a[0] - P[i][0]) < .02 && Math.abs(a[1] - P[i][1]) < .02), 'Atelier 3D : portes, salle vitrée et couloirs aux ouvertures du mur relevées dans TopSolid', JSON.stringify(x));
+    const o = ['p60', 'roumk', 'armp', 'p40', 'arme'].map(k => g(k)[2]); add(o.every((v, i) => !i || v < o[i - 1]) && o[0] < g('cou1')[2] && o[4] > g('cou2')[2], 'Atelier 3D : entre les deux couloirs, plieuse 60 t, rouleuse Metallkraft, armoire d\'outils, plieuse 40 t, armoire électrique (ordre des photos)', o.join(' ; '));
+    add(g('roumk')[8] === 'maq:rouleuse-mk' && g('roumk')[5] === 1.63 && g('roumk')[6] === 0.7 && g('roumk')[7] === 1.2, 'Atelier 3D : la Metallkraft garde sa maquette et les cotes de sa plaque', JSON.stringify(g('roumk')));
+    const ids = M0.map(m => m[0]), parc = ['maq:cisaille', 'maq:plasma', 'maq:scie-fmb', 'maq:scie-mk', 'maq:robot', 'maq:presse-60', 'maq:presse-40', 'maq:rouleuse-durma', 'maq:rouleuse-mk', 'maq:rouleuse-bombled', 'maq:skid', 'maq:chantier'], nb = k => M0.filter(m => m[8] === k).length;
+    add(new Set(ids).size === ids.length && parc.every(k => nb(k) === 1) && ['maq:chariot', 'maq:rack-chutes', 'maq:benne', 'maq:perceuse'].every(k => nb(k) === 2), 'Atelier 3D : identifiants uniques, parc machine complet (cisaille, plasma, 2 scies avec chariot, rack et benne, robot, 2 plieuses, 3 rouleuses, 2 perceuses)', parc.filter(k => nb(k) !== 1).join(', '));
+    const ko = M0.filter(m => !(window.ATL120.mods.includes(m[8]) && m[9] && [5, 6, 7].every(i => m[i] > 0) && (m.length === 10 || (m.length === 11 && /^[RrTBCESKPLG,-]+$/.test(m[10]))))); add(!ko.length, 'Atelier 3D : chaque élément a un modèle connu, un nom et des cotes positives', ko.map(m => m[0]).join(', '));
+    if (!G617.etat) { G617.etat = 'en cours'; fetch('atelier.html', { cache: 'no-store' }).then(r => r.text()).then(t => { G617.t = t; G617.etat = 'fait'; }).catch(e => { G617.t = ''; G617.etat = 'échec ' + e; }); }
+    const a = G617.t || '', d = G617.etat === 'fait' ? 'absent d\'atelier.html' : 'vérification en cours : relancer l\'audit dans quelques secondes';
+    const v = /const VIS617=\[([\s\S]*?)\n?\];\nlet v7i/.exec(a.replace(/\r/g, '')); add(v && v[1].trim().split('\n').length === 13 && /id="b-cou"/.test(a) && /function v7go\(/.test(a), 'Atelier 3D : visite des couloirs en treize étapes', d);
+    add(/\['durma','rou',48\.1,6,90,[^\]]*'maq:rouleuse-durma'/.test(a) && /\['roumk','rou',30\.4,2\.05,180,[^\]]*'maq:rouleuse-mk'/.test(a) && /\['bombled','rou',[^\]]*'maq:rouleuse-bombled'/.test(a), 'Atelier 3D : les trois rouleuses prennent leur maquette (Durma, Metallkraft, Bombled)', d);
+    add(/function mur7\(/.test(a) && /function cou7\(/.test(a) && /const W617=/.test(a) && /function mig617\(/.test(a) && /sat:1,v617:1/.test(a), 'Atelier 3D : murs percés, couloirs, cases ouvertes ; une ancienne disposition enregistrée est complétée sans déplacer ce que le formateur a placé', d);
+  } catch (e) { add(false, 'Contrôles V617', String(e && e.stack || e)); }
+  return R;
+});
+
+/* ===== V618 : postes à souder refaits d'après les photos de l'atelier =====
+   Pep (17/12/2026) : « Améliore le visuel des postes mais sinon tout est validé ». Sources : photos des cases en parpaings (Drive « Photos atelier
+   machine › Cabine soudage TIG ») : générateur TIG bleu Coolertig 11 DC sur groupe de refroidissement et chariot, chariot porte-bouteille noir,
+   poste MIG MAG noir sur chariot avec la bouteille à l'arrière. Modèles communs : scripts/postes618.js (ici et dans atelier.html, monté par
+   scripts/edit618_atelier.py). Cotes estimées sur les photos, à vérifier. */
+const V618N = 'V618';
+/* V618 : postes à souder de l'atelier, d'après les photos des cases en parpaings (dossier « Cabine soudage TIG ») :
+   générateur TIG bleu « Coolertig 11 DC » sur groupe de refroidissement et chariot, faisceau enroulé sur la poignée arrière ;
+   chariot porte-bouteille noir ; poste MIG MAG noir sur chariot, bouteille à l'arrière. Cotes estimées sur les photos (à vérifier).
+   Mètres, sol en y = 0 (générateur seul : dessous en y = 0), face avant vers +Z. Code commun à app.js (scène de soudage) et atelier.html. */
+const P618 = (() => {
+  let K = null;
+  const tex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; };
+  const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  function mats() {
+    if (K) return K;
+    const M = (c, me, ro, o) => { const m = new THREE.MeshStandardMaterial(Object.assign({ color: c, metalness: me, roughness: ro }, o || {})); m.color.convertSRGBToLinear(); return m; };
+    const fTig = tex(256, 384, (g, w, h) => {   /* façade du générateur : cadre noir, pupitre, autocollant jaune et rouge, étiquette blanche */
+      g.fillStyle = '#18191b'; g.fillRect(0, 0, w, h); g.fillStyle = '#26292d'; rr(g, 20, 18, 216, 150, 10); g.fill();
+      g.fillStyle = '#0d1a24'; rr(g, 40, 34, 92, 40, 4); g.fill(); g.fillStyle = '#7fd0ff'; g.font = '700 26px monospace'; g.fillText('125', 54, 64);
+      g.fillStyle = '#3a3e43'; [[56, 104], [104, 104], [152, 104], [200, 104], [56, 138], [104, 138]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); });
+      g.fillStyle = '#e6c13a'; [[150, 46], [178, 46], [206, 46]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); });
+      g.fillStyle = '#f1f2ee'; g.fillRect(28, 186, 96, 120); g.fillStyle = '#9aa1a6'; for (let i = 0; i < 9; i++) g.fillRect(36, 196 + i * 12, 78 - (i % 3) * 14, 4);
+      g.fillStyle = '#f2c21b'; g.fillRect(132, 186, 96, 120); g.fillStyle = '#c42224'; g.fillRect(132, 186, 96, 30); g.fillStyle = '#111'; g.font = '700 15px sans-serif'; g.fillText('DANGER', 148, 207);
+      g.beginPath(); g.moveTo(180, 232); g.lineTo(204, 276); g.lineTo(156, 276); g.closePath(); g.fill(); g.fillStyle = '#f2c21b'; g.fillRect(178, 246, 4, 18);
+      g.fillStyle = '#2b2e32'; g.fillRect(20, 322, 216, 46); });
+    const fCool = tex(256, 192, (g, w, h) => {   /* façade du groupe de refroidissement : grille noire, nom du modèle */
+      g.fillStyle = '#1767b0'; g.fillRect(0, 0, w, h); g.fillStyle = '#16181a'; rr(g, 14, 10, 228, 86, 8); g.fill(); g.fillStyle = '#2d3135'; for (let i = 0; i < 8; i++) g.fillRect(26, 20 + i * 9.5, 204, 4);
+      g.fillStyle = '#ffffff'; g.font = '700 30px sans-serif'; g.fillText('COOLERTIG', 22, 142); g.font = '700 26px sans-serif'; g.fillText('11 DC', 22, 176); g.fillStyle = '#d6dde3'; g.fillRect(168, 150, 64, 26); });
+    const fMag = tex(256, 384, (g, w, h) => {   /* façade du poste MIG MAG : pupitre gris clair à bandeau rouge et afficheurs */
+      g.fillStyle = '#151618'; g.fillRect(0, 0, w, h); g.fillStyle = '#d9dcde'; rr(g, 26, 16, 204, 176, 12); g.fill(); g.fillStyle = '#b41f24'; rr(g, 26, 16, 204, 34, 12); g.fill(); g.fillRect(26, 34, 204, 16);
+      g.fillStyle = '#ffffff'; g.font = '700 17px sans-serif'; g.fillText('MIG / MAG', 82, 39);
+      g.fillStyle = '#121416'; rr(g, 40, 62, 80, 40, 4); g.fill(); rr(g, 136, 62, 80, 40, 4); g.fill(); g.fillStyle = '#ff3b2f'; g.font = '700 26px monospace'; g.fillText('8.5', 52, 92); g.fillText('21.0', 140, 92);
+      g.fillStyle = '#6d7277'; [[80, 140], [176, 140]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 20, 0, 7); g.fill(); }); g.fillStyle = '#3b3f43'; [[128, 170], [104, 170], [152, 170]].forEach(([x, y]) => g.fillRect(x - 8, y - 6, 16, 12));
+      g.fillStyle = '#26292c'; g.fillRect(26, 214, 204, 150); g.fillStyle = '#f1f2ee'; g.fillRect(150, 226, 66, 44); });
+    const fSide = tex(256, 128, (g, w, h) => { g.fillStyle = '#1767b0'; g.fillRect(0, 0, w, h); g.fillStyle = '#1b5d9e'; for (let i = 0; i < 6; i++) g.fillRect(160, 20 + i * 14, 80, 6); g.fillStyle = '#e9edf0'; g.fillRect(18, 22, 110, 30); g.fillStyle = '#7d868d'; g.fillRect(24, 30, 90, 4); g.fillRect(24, 40, 70, 4); });
+    K = { bleu: M(0x1767b0, 0.15, 0.38), flanc: M(0xffffff, 0.15, 0.42, { map: fSide }), noir: M(0x17191b, 0.05, 0.62), anth: M(0x2a2d31, 0.3, 0.45), chrome: M(0xc9cfd4, 0.85, 0.22), pneu: M(0x0d0e0f, 0, 0.9),
+      moyeu: M(0x8d959b, 0.6, 0.35), gris: M(0x8f979c, 0.2, 0.42), vert: M(0x2f8f4a, 0.15, 0.38), rouge: M(0xb41f24, 0.1, 0.42), bleuc: M(0x2a6fd6, 0.1, 0.4), jaune: M(0xe8b417, 0.1, 0.45), blanc: M(0xeceeee, 0.05, 0.5),
+      gaine: M(0x101112, 0, 0.55), tig: M(0xffffff, 0.05, 0.55, { map: fTig }), cool: M(0xffffff, 0.1, 0.45, { map: fCool }), mag: M(0xffffff, 0.05, 0.5, { map: fMag }) };
+    return K;
+  }
+  const sh = o => { o.castShadow = true; o.receiveShadow = true; return o; };
+  const B = (g, w, h, d, m, x, y, z) => { const o = sh(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m)); o.position.set(x, y, z); g.add(o); return o; };
+  const C = (g, r1, r2, h, m, x, y, z, ax, n) => { const o = sh(new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, n || 22), m)); o.position.set(x, y, z); if (ax === 'x') o.rotation.z = Math.PI / 2; if (ax === 'z') o.rotation.x = Math.PI / 2; g.add(o); return o; };
+  const P = (g, w, h, m, x, y, z, ry) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.rotation.y = ry || 0; o.receiveShadow = true; g.add(o); return o; };
+  /* caisson arrondi : arêtes avant-arrière arrondies (rayon r), centré en (x, y, z) */
+  const RB = (g, w, h, d, r, m, x, y, z) => { const s = new THREE.Shape(), a = w / 2, b = h / 2; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.quadraticCurveTo(a, -b, a, -b + r); s.lineTo(a, b - r); s.quadraticCurveTo(a, b, a - r, b); s.lineTo(-a + r, b); s.quadraticCurveTo(-a, b, -a, b - r); s.lineTo(-a, -b + r); s.quadraticCurveTo(-a, -b, -a + r, -b);
+    const q = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 5 }); q.translate(0, 0, -d / 2); const o = sh(new THREE.Mesh(q, m)); o.position.set(x, y, z); g.add(o); return o; };
+  const roue = (g, r, l, x, y, z, k) => { C(g, r, r, l, k.pneu, x, y, z, 'x', 26); C(g, r * 0.55, r * 0.55, l + 0.006, k.moyeu, x, y, z, 'x', 18); C(g, r * 0.16, r * 0.16, l + 0.02, k.noir, x, y, z, 'x', 10); };
+  const tube = (g, pts, r, m) => { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2]))); g.add(sh(new THREE.Mesh(new THREE.TubeGeometry(c, Math.max(12, pts.length * 10), r, 8, false), m))); };
+  /* faisceau enroulé pendu à un crochet : boucles qui tombent sous le crochet (x, y, z), plan des boucles selon X */
+  const rouleau = (g, x, y, z, R, n, m) => { for (let i = 0; i < n; i++) { const q = []; const rr2 = R * (1 - 0.06 * i), dz = (i - (n - 1) / 2) * 0.022; for (let j = 0; j <= 28; j++) { const a = j / 28 * Math.PI * 2; q.push([x + Math.sin(a) * rr2 * (0.9 + 0.1 * (i % 2)), y - rr2 + Math.cos(a) * rr2, z + dz + Math.sin(a * 2) * 0.01]); } tube(g, q, 0.011, m); } };
+  /* générateur seul (dessous en y = 0) : caisson bleu, cadres noirs avant et arrière, poignée, prises */
+  function gen(k, W, H, D) {
+    const g = new THREE.Group();
+    RB(g, W, H - 0.02, D - 0.1, 0.03, k.bleu, 0, H / 2, 0); P(g, D - 0.16, H * 0.42, k.flanc, W / 2 + 0.001, H * 0.55, 0, Math.PI / 2); P(g, D - 0.16, H * 0.42, k.flanc, -W / 2 - 0.001, H * 0.55, 0, -Math.PI / 2);
+    [1, -1].forEach(s => { RB(g, W + 0.02, H, 0.05, 0.035, k.noir, 0, H / 2, s * (D / 2 - 0.025)); });
+    P(g, W - 0.02, H - 0.03, k.tig, 0, H / 2, D / 2 + 0.0015);
+    [-0.07, 0.07].forEach(x => { C(g, 0.017, 0.017, 0.035, k.noir, x, 0.055, D / 2 + 0.018, 'z'); C(g, 0.009, 0.009, 0.04, k.chrome, x, 0.055, D / 2 + 0.022, 'z'); });
+    C(g, 0.008, 0.008, 0.025, k.bleuc, 0.02, 0.04, D / 2 + 0.012, 'z'); C(g, 0.008, 0.008, 0.025, k.rouge, -0.02, 0.04, D / 2 + 0.012, 'z');
+    [-0.11, 0.11].forEach(z => B(g, 0.03, 0.05, 0.03, k.noir, 0, H + 0.025, z)); B(g, 0.03, 0.03, 0.28, k.noir, 0, H + 0.055, 0);
+    return g;
+  }
+  /* bouteille (dessous en y = 0) : corps gris, ogive verte, garde chromé avec manomètre */
+  function bouteille(g, x, y, z, k, h) {
+    h = h || 1.05; C(g, 0.1, 0.1, h, k.gris, x, y + h / 2, z, 0, 28); const o = sh(new THREE.Mesh(new THREE.SphereGeometry(0.1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), k.vert)); o.scale.y = 0.75; o.position.set(x, y + h, z); g.add(o);
+    C(g, 0.1, 0.1, 0.05, k.vert, x, y + h - 0.02, z, 0, 28); C(g, 0.03, 0.045, 0.06, k.moyeu, x, y + h + 0.08, z);
+    [0, 1].forEach(i => { const t = sh(new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.007, 6, 24), k.chrome)); t.rotation.x = Math.PI / 2; t.position.set(x, y + h + 0.08 + i * 0.1, z); g.add(t); });
+    [0, 1, 2, 3].forEach(i => { const a = i * Math.PI / 2 + 0.4; C(g, 0.006, 0.006, 0.12, k.chrome, x + 0.068 * Math.cos(a), y + h + 0.13, z + 0.068 * Math.sin(a)); });
+    const ar = sh(new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.008, 6, 20, Math.PI), k.chrome)); ar.position.set(x, y + h + 0.18, z); g.add(ar);
+    C(g, 0.028, 0.028, 0.012, k.blanc, x, y + h + 0.12, z + 0.05, 'z'); C(g, 0.012, 0.012, 0.03, k.jaune, x + 0.04, y + h + 0.1, z + 0.03, 'x');
+  }
+  /* Coolertig 11 DC sur son chariot ; bouteille sur un chariot à part si o.bot */
+  function tig(o) {
+    const k = mats(), g = new THREE.Group(), W = 0.3, D = 0.62; o = o || {};
+    B(g, 0.34, 0.03, 0.7, k.noir, 0, 0.115, 0); [-0.16, 0.16].forEach(x => B(g, 0.02, 0.06, 0.7, k.noir, x, 0.12, 0));
+    [-0.2, 0.2].forEach(x => roue(g, 0.13, 0.05, x, 0.13, -0.26, k)); C(g, 0.01, 0.01, 0.46, k.anth, 0, 0.13, -0.26, 'x');
+    [-0.12, 0.12].forEach(x => { B(g, 0.03, 0.04, 0.03, k.anth, x, 0.08, 0.28); C(g, 0.045, 0.045, 0.03, k.pneu, x, 0.045, 0.3, 'x', 18); });
+    RB(g, W, 0.25, D - 0.06, 0.02, k.bleu, 0, 0.26, 0); P(g, W - 0.01, 0.24, k.cool, 0, 0.26, (D - 0.06) / 2 + 0.002); B(g, W + 0.01, 0.012, D, k.noir, 0, 0.39, 0);
+    const G = gen(k, W, 0.4, D); G.position.y = 0.396; g.add(G);
+    [-0.13, 0.13].forEach(x => { C(g, 0.012, 0.012, 1.02, k.noir, x, 0.6, -0.355); }); C(g, 0.012, 0.012, 0.28, k.noir, 0, 1.1, -0.355, 'x');
+    [-0.08, 0.08].forEach(x => { tube(g, [[x, 1.02, -0.355], [x, 1.07, -0.41], [x, 1.03, -0.44]], 0.008, k.noir); });
+    rouleau(g, 0.0, 1.06, -0.43, 0.19, 5, k.gaine);
+    tube(g, [[-0.08, 0.45, 0.31], [-0.17, 0.42, 0.34], [-0.2, 0.7, 0.2], [-0.19, 0.95, -0.15], [-0.1, 1.06, -0.4]], 0.012, k.gaine);
+    tube(g, [[0.07, 0.45, 0.31], [0.19, 0.4, 0.3], [0.21, 0.25, 0.25], [0.18, 0.12, 0.33]], 0.012, k.gaine); B(g, 0.05, 0.08, 0.03, k.rouge, 0.18, 0.08, 0.34);
+    const t = new THREE.Group(); C(t, 0.014, 0.012, 0.16, k.noir, 0, 0, 0); C(t, 0.008, 0.012, 0.07, k.anth, 0, 0.1, 0.02); B(t, 0.02, 0.03, 0.03, k.rouge, 0, -0.02, 0.016); t.position.set(-0.19, 0.6, 0.17); t.rotation.z = 0.25; g.add(t);
+    if (o.bot) { const b = chariotBot(k); b.position.set(o.bot, 0, -0.05); g.add(b); }
+    return g;
+  }
+  /* chariot porte-bouteille noir : semelle, deux montants, poignée, deux roues, sangle */
+  function chariotBot(k) {
+    const g = new THREE.Group(); B(g, 0.3, 0.015, 0.22, k.noir, 0, 0.03, 0.02); [-0.12, 0.12].forEach(x => { C(g, 0.012, 0.012, 1.05, k.noir, x, 0.55, -0.1); roue(g, 0.1, 0.04, x * 1.25, 0.1, -0.13, k); }); C(g, 0.012, 0.012, 0.26, k.noir, 0, 1.07, -0.1, 'x');
+    tube(g, [[-0.12, 1.07, -0.1], [-0.12, 1.12, -0.16], [0.12, 1.12, -0.16], [0.12, 1.07, -0.1]], 0.012, k.noir);
+    bouteille(g, 0, 0.038, 0.02, k); [0.55, 0.85].forEach(y => { const s = sh(new THREE.Mesh(new THREE.TorusGeometry(0.104, 0.008, 6, 28), k.noir)); s.rotation.x = Math.PI / 2; s.position.set(0, y, 0.02); g.add(s); });
+    return g;
+  }
+  /* poste MIG MAG compact sur chariot, dévidoir derrière la porte de droite, bouteille sur la plateforme arrière */
+  function mag() {
+    const k = mats(), g = new THREE.Group(), W = 0.4, D = 0.82, H = 0.56;
+    B(g, 0.42, 0.03, 1.1, k.noir, 0, 0.12, -0.12); [-0.19, 0.19].forEach(x => B(g, 0.025, 0.07, 1.1, k.noir, x, 0.12, -0.12));
+    [-0.24, 0.24].forEach(x => roue(g, 0.15, 0.055, x, 0.15, -0.46, k)); C(g, 0.012, 0.012, 0.54, k.anth, 0, 0.15, -0.46, 'x');
+    [-0.15, 0.15].forEach(x => { B(g, 0.03, 0.05, 0.03, k.anth, x, 0.085, 0.36); C(g, 0.05, 0.05, 0.035, k.pneu, x, 0.05, 0.38, 'x', 18); });
+    RB(g, W, H, D - 0.06, 0.035, k.anth, 0, 0.14 + H / 2, 0.04); [1, -1].forEach(s => RB(g, W + 0.016, H + 0.016, 0.04, 0.04, k.noir, 0, 0.14 + H / 2, 0.04 + s * (D / 2 - 0.02)));
+    P(g, W - 0.03, H - 0.03, k.mag, 0, 0.14 + H / 2, 0.04 + D / 2 + 0.0015);
+    B(g, 0.006, H - 0.12, D - 0.22, k.noir, W / 2 + 0.004, 0.14 + H / 2, 0.04); B(g, 0.02, 0.025, 0.08, k.chrome, W / 2 + 0.012, 0.14 + H / 2, 0.24); [-0.15, 0.15].forEach(z => C(g, 0.01, 0.01, 0.05, k.chrome, W / 2 + 0.008, 0.14 + H * 0.82, z));
+    C(g, 0.026, 0.026, 0.04, k.chrome, -0.06, 0.24, 0.04 + D / 2 + 0.02, 'z'); C(g, 0.017, 0.017, 0.035, k.noir, 0.09, 0.22, 0.04 + D / 2 + 0.02, 'z');
+    [-0.15, 0.15].forEach(x => { C(g, 0.014, 0.014, D - 0.1, k.noir, x, 0.14 + H + 0.06, 0.04, 'z'); [-0.3, 0.32].forEach(z => B(g, 0.025, 0.06, 0.025, k.noir, x, 0.14 + H + 0.03, z)); });
+    B(g, 0.38, 0.02, 0.3, k.noir, 0, 0.14, -0.55); [-0.17, 0.17].forEach(x => C(g, 0.013, 0.013, 1.05, k.noir, x, 0.66, -0.71)); C(g, 0.013, 0.013, 0.34, k.noir, 0, 1.18, -0.71, 'x');
+    bouteille(g, 0, 0.15, -0.56, k, 1.02); const s = sh(new THREE.Mesh(new THREE.TorusGeometry(0.104, 0.006, 6, 28), k.chrome)); s.rotation.x = Math.PI / 2; s.position.set(0, 0.95, -0.56); g.add(s);
+    rouleau(g, 0.0, 1.14, -0.76, 0.2, 5, k.gaine);
+    tube(g, [[-0.06, 0.24, 0.47], [-0.13, 0.2, 0.52], [-0.24, 0.5, 0.4], [-0.23, 0.9, 0.0], [-0.12, 1.12, -0.6]], 0.013, k.gaine);
+    const t = new THREE.Group(); C(t, 0.016, 0.014, 0.18, k.noir, 0, 0, 0); C(t, 0.009, 0.012, 0.12, k.chrome, 0, 0.14, 0.03); t.rotation.x = 0.4; t.position.set(-0.24, 0.5, 0.43); g.add(t);
+    return g;
+  }
+  /* générateur TIG posé sur une tablette (sans chariot ni groupe de refroidissement), faisceau enroulé dessus */
+  function tigSeul() { const k = mats(), g = gen(k, 0.26, 0.38, 0.56); for (let i = 0; i < 3; i++) { const t = sh(new THREE.Mesh(new THREE.TorusGeometry(0.11 - i * 0.012, 0.011, 6, 26), k.gaine)); t.rotation.x = Math.PI / 2; t.position.set(0.01 * i, 0.47 + i * 0.022, -0.08); g.add(t); } return g; }
+  return { tig, mag, tigSeul, chariotBot, mats };
+})();
+/* scène de soudage en cabine tube : le générateur seul sur la tablette « Support TIG », long côté le long de la cloison (tube616 le pose et le tourne de −0,35 rad) */
+poste616 = function () { const g = new THREE.Group(), p = P618.tigSeul(); p.scale.setScalar(1000); p.rotation.y = -Math.PI / 2 + 0.35; p.position.set(13.2, 0, -36.8); g.add(p); return g; };
+window.ATL120.mods = window.ATL120.mods.concat(['pmag', 'ptig']);
+window.V618 = { P618 };
+
+CHG94.unshift([V618N, '17/12/2026', 'Postes à souder dessinés d\'après les photos de l\'atelier', [
+  ['Postes TIG : générateur bleu Coolertig 11 DC sur son groupe de refroidissement et son chariot, faisceau enroulé sur la poignée, torche et pince de masse ; bouteille sur un chariot porte-bouteille noir à côté.', 'Outils › Notre atelier en 3D › allée des cases en parpaings.', null],
+  ['Poste MIG MAG noir sur chariot, pupitre à afficheurs, porte du dévidoir, bouteille sur la plateforme arrière (une case sur trois dans l\'allée).', 'Outils › Notre atelier en 3D › allée des cases.', null],
+  ['Cabines en tube et scène de soudage de la Plancha : le générateur TIG posé sur la tablette d\'angle, long côté le long de la cloison.', 'Pièce Plancha › Soudage › bouton de cabine « en tube ».', null],
+  ['Mode formateur, « Déplacer machines › Ajouter » : « Poste à souder MIG MAG » et « Poste TIG sur chariot » prennent ces modèles.', 'Mode formateur › Notre atelier en 3D › Déplacer machines › Ajouter.', null]]]);
+
+const G618 = { etat: '' };
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [];
+  const add = (ok, lib, det) => RL.push({ grp: 'Version 618', ok: !!ok, lib, det: ok ? '' : det || '' });
+  try {
+    add(APP_VER === V618N && CHG94[0][0] === V618N, 'Numéro de version V618 en tête des nouveautés', APP_VER + ' / ' + CHG94[0][0]);
+    const box = o => { o.updateMatrixWorld(true); return new THREE.Box3().setFromObject(o); };
+    const t = box(P618.tig({ bot: 0.42 })), m = box(P618.mag()), s = box(P618.tigSeul());
+    add(Math.abs(t.min.y) < 0.002 && t.max.y > 1.1 && t.max.y < 1.4 && t.max.x - t.min.x < 0.9 && t.max.z - t.min.z < 0.95, 'Poste TIG sur chariot : posé au sol, 1,1 à 1,4 m de haut, bouteille comprise dans 0,9 × 0,95 m', JSON.stringify([t.min, t.max]));
+    add(Math.abs(m.min.y) < 0.002 && m.max.y > 1.1 && m.max.y < 1.5 && m.max.x - m.min.x < 0.6 && m.max.z - m.min.z < 1.45, 'Poste MIG MAG sur chariot : posé au sol, bouteille à l\'arrière, moins de 1,5 m de haut, dans 0,6 × 1,45 m', JSON.stringify([m.min, m.max]));
+    add(Math.abs(s.min.y) < 0.002 && s.max.x - s.min.x < 0.31 && s.max.z - s.min.z < 0.61, 'Générateur TIG seul : tient sur la tablette « Support TIG » (610 × 310)', JSON.stringify([s.min, s.max]));
+    const p = poste616({}); p.rotation.y = -0.35; const b = box(p); add(b.max.x - b.min.x < 610 && b.max.z - b.min.z < 310 && Math.abs(b.min.y) < 2, 'Scène de soudage : le générateur tient sur la tablette (' + Math.round(b.max.x - b.min.x) + ' × ' + Math.round(b.max.z - b.min.z) + ' mm, posé comme dans la cabine)', JSON.stringify([b.min, b.max]));
+    add(['pmag', 'ptig'].every(k => window.ATL120.mods.includes(k)), 'Atelier 3D : modèles « pmag » et « ptig » connus');
+    if (!G618.etat) { G618.etat = 'en cours'; fetch('atelier.html', { cache: 'no-store' }).then(r => r.text()).then(x => { G618.t = x; G618.etat = 'fait'; }).catch(e => { G618.t = ''; G618.etat = 'échec ' + e; }); }
+    const a = G618.t || ''; add(/const P618 = /.test(a) && /P618\.tigSeul\(\)/.test(a) && /P618\.mag\(\)/.test(a) && /\npmag\(g\)/.test(a) && /\nptig\(g\)/.test(a), 'Atelier 3D : postes TIG et MIG MAG des photos dans les cabines, l\'allée des cases et « Ajouter »', G618.etat === 'fait' ? 'absent d\'atelier.html' : 'vérification en cours : relancer l\'audit dans quelques secondes');
+  } catch (e) { add(false, 'Contrôles V618', String(e && e.stack || e)); }
   return R;
 });
 

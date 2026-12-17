@@ -719,7 +719,7 @@ if(/pliage/.test(location.hash)) setTimeout(() => btnAnim.click(), 600);
 requestAnimationFrame(frame);
 /* V596 : mode « vraie tôle » (#fig596&k=<clé>) : tôle du STEP, programme ESA, opérateur qui fait les gestes ; code dans fig596.js */
 if(/fig596/.test(location.hash)){ window.__p596 = {get S(){ return S; }, get root(){ return root; }, get V(){ return V; }, get PUNCH(){ return PUNCH; }, DIE_TOP, OPEN, scene, camera, controls, BUT, setBut, setRam, outil, pedale, noAnim(){ anim = null; }};
-  const s596 = document.createElement('script'); s596.src = 'fig596.js?v=ec8ea5a003'; document.body.appendChild(s596); }
+  const s596 = document.createElement('script'); s596.src = 'fig596.js?v=bbfce85344'; document.body.appendChild(s596); }
 /* ---------- V521 : mode figure « croquage » (gamme animée d'une pièce) : #fig521&k=<clé> ----------
    Travail lu dans window.parent.FIG521[clé] = {TT, BB (bouts des lignes dans le développé, mm : côté rond, côté carré), dv (déviation de chaque
    ligne 1..n, degrés), e (mm), order (lignes dans l'ordre de pliage), pz, v, nom}. Tôle à facettes : la facette i est entre les lignes i et i+1 ;
@@ -818,12 +818,17 @@ html.fig521 #stage canvas{width:100%!important;height:100%!important;display:blo
     const z0 = Math.min(...P.map(p => p.z)), E = P.filter(p => p.z < z0 + 0.0015), a = Math.min(...E.map(p => p.x))*1000, b = Math.max(...E.map(p => p.x))*1000, m = (a + b)/2;
     if(b - a >= 180) return {g: Math.round(a + 45), d: Math.round(b - 45)};
     return m <= 0 ? {g: Math.round(m), d: G574.d} : {g: G574.g, d: Math.round(m)}; }
-  let lastX572 = null; let t0 = performance.now(), off = false, lastS = -1, man521 = 0; try { controls.addEventListener('start', () => { man521 = performance.now(); }); } catch(err){}
-  addEventListener('message', ev => { const d = ev.data; if(d && d.t === 'vis516') off = !d.on; });
+  let lastX572 = null; let off = false, lastS = -1, man521 = 0, clk = 0, lastN = performance.now(), SEL = null, neuf = true;
+  /* V614 : pli seul (adresse &pli=n, ou message {t:'sel614', i}, -1 = tout), rejoué en boucle */
+  const win614 = () => SEL == null ? [0, TOT] : [SEL*CY, (SEL + 1)*CY];
+  const sel614 = i => { SEL = !CH595 && i >= 0 && i < order.length ? i : null; clk = win614()[0]; neuf = true; }; sel614(+((location.hash.match(/[&#]pli=(\d+)/) || [])[1] || 0) - 1);
+   try { controls.addEventListener('start', () => { man521 = performance.now(); }); } catch(err){}
+  addEventListener('message', ev => { const d = ev.data; if(!d) return; if(d.t === 'vis516') off = !d.on; else if(d.t === 'sel614') sel614(d.i); });
   function step(now){
-    requestAnimationFrame(step); if(off) return;
-    if(CH595 && (now - t0)/1000 >= TOT + 1.5 && !window.__hold595){ const h = location.hash.replace(/&i=\d+/, '') + '&i=' + ((CI595 + 1) % CH595.length); location.replace(location.pathname + location.search + h); location.reload(); return; }   /* V595 */
-    frame(((now - t0)/1000) % TOT);
+    requestAnimationFrame(step); const dt = Math.max(0, Math.min(0.1, (now - lastN)/1000)); lastN = now; if(off && !neuf) return; neuf = false; if(!off) clk += dt;
+    if(CH595 && clk >= TOT + 1.5 && !window.__hold595){ const h = location.hash.replace(/&i=\d+/, '') + '&i=' + ((CI595 + 1) % CH595.length); location.replace(location.pathname + location.search + h); location.reload(); return; }   /* V595 */
+    const [a, b] = win614(); if(!CH595 && clk >= b + (SEL == null ? 0 : 0.6)) clk = a;
+    frame(CH595 ? clk % TOT : Math.min(clk, b - 0.001));
   }
   function frame(t){
     const S2 = state(t), k = S2.s < order.length ? order[S2.s] : order[order.length - 1];
@@ -864,8 +869,8 @@ html.fig521 #stage canvas{width:100%!important;height:100%!important;display:blo
       if(xt !== lastX572){ lastX572 = xt; try { BUT[S.k].X = xt; setBut(); } catch(e){} } }
     return {s:S2.s, k, ph, tip};
   }
-  setTimeout(() => { anim = null; const cx = J.bout ? XE521 - 0.04 : 0; if(J.hum){ camera.position.set(1.0, DIE_TOP + 0.85, 2.9); controls.target.set(-0.25, DIE_TOP - 0.1, 0.2); } else { camera.position.set(cx + 0.30, DIE_TOP + 0.62, 0.52); controls.target.set(cx, DIE_TOP, -0.02); } controls.update(); requestAnimationFrame(step); }, 600);   /* V595 : vue large avec l'opérateur */
-  window.__fig521 = {J, shape, poseFor, state, order, LS, FAC, TOT, at:t => { off = true; return frame(t); }, play:() => { off = false; }};
+  setTimeout(() => { anim = null; const cx = J.bout ? XE521 - 0.04 : 0; if(J.hum){ camera.position.set(1.0, DIE_TOP + 0.85, 2.9); controls.target.set(-0.25, DIE_TOP - 0.1, 0.2); } else { camera.position.set(cx + 0.30, DIE_TOP + 0.62, 0.52); controls.target.set(cx, DIE_TOP, -0.02); } controls.update(); lastN = performance.now(); requestAnimationFrame(step); }, 600);   /* V595 : vue large avec l'opérateur */
+  window.__fig521 = {J, CY, sel:sel614, get etat(){ return {SEL, clk, off}; }, shape, poseFor, state, order, LS, FAC, TOT, at:t => { off = true; return frame(t); }, play:() => { off = false; }};
 })();
 
 window.__presse = { outil, portes, get but(){ return BUT[S.k]; }, setBut(o){ Object.assign(BUT[S.k], o); setBut(); }, get scene(){ return scene; }, get rend(){ return renderer; }, get cam(){ return camera; }, choose, vue(p, t){ camera.position.set(...p); controls.target.set(...t); anim = null; }, get etat(){ return S && {k:S.k, tipY:S.tipY, ram:S.P.ram.position.y, but:S.P.butee.position.z, tx:S.P.tx, tW:S.P.tW}; }, calc(s){ if(!A) btnAnim.click(); A.fix = s; animate(performance.now()); S.P.tole.updateMatrixWorld(true); return S.P.tm; }, start(){ if(!A) btnAnim.click(); }, stop(){ if(A) btnAnim.click(); }, figer(s){ if(!A) btnAnim.click(); A.fix = s; anim = null; }, duree:TA, get pre(){ return PRE; } };

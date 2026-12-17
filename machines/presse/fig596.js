@@ -197,12 +197,16 @@ html.fig596 #stage canvas{width:100%!important;height:100%!important;display:blo
     return {tg, pos: new T3.Vector3(cx + sd*0.55*k, DIE_TOP + 0.30*k, 0.85*k)}; });
   const cam605 = (s, f) => { const c = CAMS605[Math.max(0, Math.min(N - 1, s))]; if(!c) return; camera.position.lerp(c.pos, f); controls.target.lerp(c.tg, f); controls.update(); };
   /* ---------- boucle ---------- */
-  let t0 = performance.now(), off = false;
-  addEventListener('message', ev => { const d = ev.data; if(d && d.t === 'vis516') off = !d.on; });
-  function step(now){ requestAnimationFrame(step); if(off || window.__hold596 != null) return; const tt = (now - t0)/1000*(window.__simSpeed || 1), lp = Math.floor(tt/TOT); if(lp !== lastLoop){ lastLoop = lp; if(lp > 0 && performance.now() - man596 > 6000) CAM0(); } const r605 = frame(tt % TOT); if(r605 && r605.ph !== 'ctl' && performance.now() - man596 > 6000) cam605(r605.s, 0.035); }   /* V605 : la vue suit le poste du pli */
-  const CAM0 = () => cam605(0, 1);   /* V605 : vue du premier pli, centrée sur son poste */   /* vue de départ : la tôle, le poinçon, la butée, de trois quarts */
+  /* V614 : pli seul (adresse &pli=n, ou message {t:'sel614', i}, -1 = tout), rejoué en boucle ; horloge propre : la pause ne fait plus sauter l'image */
+  let off = false, clk = 0, lastN = performance.now(), SEL = null, neuf = true;
+  const win614 = () => SEL == null ? [0, TOT] : [SEL*CY, (SEL + 1)*CY];
+  const sel614 = i => { SEL = i >= 0 && i < N ? i : null; clk = win614()[0]; man596 = 0; neuf = true; };
+  addEventListener('message', ev => { const d = ev.data; if(!d) return; if(d.t === 'vis516') off = !d.on; else if(d.t === 'sel614') sel614(d.i); });
+  function step(now){ requestAnimationFrame(step); const dt = Math.max(0, Math.min(0.1, (now - lastN)/1000)); lastN = now; if(window.__hold596 != null || (off && !neuf)) return;
+    if(!off) clk += dt*(window.__simSpeed || 1); const [a, b] = win614(); if(clk >= b + (SEL == null ? 0 : 0.8)){ clk = a; if(performance.now() - man596 > 6000) CAM0(); } if(neuf){ neuf = false; CAM0(); } const r605 = frame(Math.min(clk, b - 0.001)); if(r605 && r605.ph !== 'ctl' && performance.now() - man596 > 6000) cam605(r605.s, 0.035); }   /* V605 : la vue suit le poste du pli */
+  const CAM0 = () => cam605(SEL || 0, 1);   /* V605 : vue du premier pli, centrée sur son poste */   /* vue de départ : la tôle, le poinçon, la butée, de trois quarts */
   let man596 = 0; try { controls.addEventListener('start', () => { man596 = performance.now(); }); } catch(err){}
-  let lastLoop = -1;
-  setTimeout(() => { X5.noAnim(); CAM0(); requestAnimationFrame(step); }, 600);
-  window.__fig596 = {J, TOT, CY, N, POSE, contact: FING604, cams: CAMS605, cam: cam605, frame, state, at: t => frame(t), sheet: SH, ghost: GH, hold: t => { window.__hold596 = t; return frame(t); }, play: () => { window.__hold596 = null; }};
+  sel614(+((location.hash.match(/[&#]pli=(\d+)/) || [])[1] || 0) - 1);
+  setTimeout(() => { X5.noAnim(); CAM0(); lastN = performance.now(); requestAnimationFrame(step); }, 600);
+  window.__fig596 = {J, TOT, CY, N, POSE, contact: FING604, cams: CAMS605, cam: cam605, frame, state, at: t => frame(t), sheet: SH, ghost: GH, sel: sel614, get etat(){ return {SEL, clk, off}; }, hold: t => { window.__hold596 = t; return frame(t); }, play: () => { window.__hold596 = null; }};
 })();
