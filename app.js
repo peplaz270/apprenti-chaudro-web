@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V618';
+const APP_VER = 'V619';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -55302,11 +55302,11 @@ function mountW611(box, id) {
     const o5 = s.o575 || {}, done = CORDS.filter(c => t >= c.ev.t1).length, alt = s.cords.length > 1 ? (s.oTxt ? ' ' + s.oTxt : s.Lcy ? ' Dans chaque angle, les deux branches du L se soudent à la suite (aile à plat, puis aile debout du haut vers le creux) ; les angles en vis-à-vis.' : o5.cc ? ' En quinconce : vis-à-vis sur le contour, jamais à côté du cordon précédent' + (o5.g && o5.g.some(x => x > 0) ? ' ; le deuxième cycle reprend le même ordre.' : '.') : ' Du bord de la pièce vers le milieu : un bord, l’autre bord, le milieu, puis le milieu de chaque moitié' + (s.alt ? ', en alternant d’un joint à l’autre.' : '.')) : '';
     const epS = s.ep || (W526[id] && W526[id].ep) || EP577[id] || 1.5, flash = s.proc === 141 ? `point « flash » au TIG à l’intensité de soudage + 40 A, soit 30 × ${String(epS).replace('.', ',')} + 40 = ${Math.round(30 * epS + 40)} A, ` : '';
     const tkO = s.tTxt ? s.tTxt : s.tacks.length < 3 ? 'points aux deux bouts' : o5.tc ? 'points en vis-à-vis pour que l’assemblage ne bouge pas' : 'un bord, l’autre bord, le milieu, puis le milieu de chaque moitié' + (s.nq ? ' ; un joint après l’autre, sans alterner, pour ne pas retourner la pièce pour rien' : s.tacks.length > 3 && s.alt ? ', en alternant d’un joint à l’autre' : '');
-    if (e.type === 'pose') { cB.textContent = e.nm ? CF.ph[s.m] : s.nom; const ck = e.nm && CF.ctl && CF.ctl[s.m - 1] ? 'Contrôle avant de continuer, ' + CF.ctl[s.m - 1] + ' ' : ''; cS.textContent = ck + (e.nm ? (s.m === 5 ? CF.pose5 : 'Pièces ajustées, prêtes à pointer. Pour chaque point et chaque cordon, la pièce est tournée pour souder à plat (PA) ou en angle à plat (PB) ; elle est posée sur la table de la cabine, avec des cales ; serre-joints, étau ou vireur non dessinés ; soudée à la main par le soudeur (pas de robot). EPI : cagoule, gants, manches longues ; aspiration des fumées en marche.') : 'On présente la pièce pour le joint suivant.'); cI.textContent = `${done} / ${CORDS.length} cordons`; }
+    if (e.type === 'pose') { cB.textContent = e.nm ? CF.ph[s.m] : s.nom; const ck = e.nm && CF.ctl && CF.ctl[s.m - 1] ? 'Contrôle avant de continuer, ' + CF.ctl[s.m - 1] + ' ' : ''; cS.textContent = ck + (e.nm ? (s.m === 5 ? CF.pose5 : 'Pièces ajustées, prêtes à pointer. Pour chaque point et chaque cordon, la pièce est tournée pour souder à plat (PA) ou en angle à plat (PB) ; elle est posée sur la table de la cabine et calée pour rester stable ; des pinces la tiennent pendant le pointage, retirées avant de souder ; soudée à la main par le soudeur (pas de robot). EPI : cagoule, gants, manches longues ; aspiration des fumées en marche.') : 'On présente la pièce pour le joint suivant.') + (V.tx619 || ''); cI.textContent = `${done} / ${CORDS.length} cordons`; }
     else if (e.type === 'fin') { cB.textContent = CF.fin[0]; const lm = CF.ctl && CF.ctl[Math.max(...S.map(x => x.m))]; cS.textContent = (lm ? 'Contrôle du dernier module, ' + lm + ' ' : '') + CF.fin[1]; cI.textContent = `${CORDS.length} / ${CORDS.length} cordons`; }
     else { cB.textContent = `${s.nom} · ${s.proc}`;
       if (s.bou) cB.textContent = `${s.nom} · ${s.proc}`; cS.textContent = (e.type === 'tmove' || e.type === 'tack' ? `Pointage, point P${e.i + 1} / ${s.tacks.length} : ${flash}posé sur l’axe du cordon pour repasser dessus en soudant ; ${tkO}. On contrôle le jeu et l’alignement après pointage. ` : e.type === 'appr' ? `${s.bou ? 'Casse-coin' : 'Cordon'} ${e.ci + 1} / ${s.cords.length}.${alt} On tourne la pièce pour souder à plat. ` : `${s.bou ? 'Casse-coin' : 'Cordon'} ${e.ci + 1} / ${s.cords.length}. ` + (s.bou ? GESB611 + ' ' + (s.oTxt || '') + ' ' : s.proc === 141 ? (s.coin ? GES613 : GES610) + GESF611 + (s.L[e.ci] > 35 ? ' Milieu du cordon en accéléré. ' : ' ') : GESM611 + ' ')) + `${PROC523[s.proc]} ; position ${s.pos}.` + (s.hors && e.type === 'appr' ? ` Note : ${s.hors}.` : '');
-      cI.textContent = `${CF.ph[s.m].split(' :')[0]} · ${done} / ${CORDS.length} cordons · vitesse accélérée`; }
+      cS.textContent += V.tx619 || ''; cI.textContent = `${CF.ph[s.m].split(' :')[0]} · ${done} / ${CORDS.length} cordons · vitesse accélérée`; }
   }
   V.draw = t => draw(t, 0.016);
   requestAnimationFrame(frame);
@@ -55962,6 +55962,210 @@ AUDIT_ETAPES.push(au => function () {
     if (!G618.etat) { G618.etat = 'en cours'; fetch('atelier.html', { cache: 'no-store' }).then(r => r.text()).then(x => { G618.t = x; G618.etat = 'fait'; }).catch(e => { G618.t = ''; G618.etat = 'échec ' + e; }); }
     const a = G618.t || ''; add(/const P618 = /.test(a) && /P618\.tigSeul\(\)/.test(a) && /P618\.mag\(\)/.test(a) && /\npmag\(g\)/.test(a) && /\nptig\(g\)/.test(a), 'Atelier 3D : postes TIG et MIG MAG des photos dans les cabines, l\'allée des cases et « Ajouter »', G618.etat === 'fait' ? 'absent d\'atelier.html' : 'vérification en cours : relancer l\'audit dans quelques secondes');
   } catch (e) { add(false, 'Contrôles V618', String(e && e.stack || e)); }
+  return R;
+});
+
+/* ===== V619 : soudage en 3D, pièce stable sur la table (cales, chandelles), pinces pour l'accostage et le pointage =====
+   Pep (17/12/2026) : « Garde l'oscillation de 0,6 mm en MAG et fait en sorte que les pièces soient bien en contact avec la table et sont stables.
+   Tu peux ajouter de pince etau ou serre joint pour l'accostage/pointage des pièces et les enlever pour le soudage »
+   Stabilité : à chaque point et à chaque cordon, la pièce (toutes les tôles visibles) repose sur le plateau par ses points les plus bas ; son centre de
+   gravité (surfaces des tôles) doit tomber dans le polygone d'appui, à une marge près. Sinon on ajoute des appuis sous la pièce, là où elle est la plus
+   basse : cales empilées jusqu'à 130 mm, chandelle réglable au-delà (appuis611 → appuis619). Pinces : là où une pince peut vraiment se poser (mors sur
+   deux faces de tôle qui serrent la pièce rapportée contre l'autre, corps hors de la matière, loin des points et du côté ouvert du joint) ; posées pendant
+   la présentation et le pointage, retirées avant de souder. Oscillation MAG ± 0,6 mm gardée (choix de Pep, point so-oscillation). */
+const C619 = { tol: 1.0, cel: 10, hmax: 520, nmax: 4, foot: 2, chand: 130, pile: 50 };
+/* triangles d'une pièce dans le repère de la maquette (matrice de la pièce appliquée) */
+function loc619(me) {
+  const g = me.geometry, p = g.attributes.position, ix = g.index, n = ix ? ix.count : p.count, a = new Float32Array(n * 3), v = new THREE.Vector3();
+  for (let i = 0; i < n; i++) { v.fromBufferAttribute(p, ix ? ix.getX(i) : i).applyMatrix4(me.matrix); a[3 * i] = v.x; a[3 * i + 1] = v.y; a[3 * i + 2] = v.z; }
+  return a;
+}
+function hull619(P) {
+  P = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (P.length < 3) return P; const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+  for (const p of P) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 1e-9) lo.pop(); lo.push(p); }
+  for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 1e-9) up.pop(); up.push(p); }
+  up.pop(); lo.pop(); return lo.concat(up);
+}
+/* marge : distance du centre de gravité au bord du polygone d'appui (négative : il tombe dehors, la pièce bascule) */
+function marge619(H, x, z) {
+  if (H.length < 3) { if (!H.length) return -1e3; const [a, b] = [H[0], H[H.length - 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return -(L < 1e-6 ? Math.hypot(x - a[0], z - a[1]) : 0.001); }
+  let m = 1e9; for (let i = 0; i < H.length; i++) { const a = H[i], b = H[(i + 1) % H.length], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < 1e-6) continue; m = Math.min(m, (dx * (z - a[1]) - dz * (x - a[0])) / L); }
+  return m;
+}
+/* appuis de la pièce : T = triangles des tôles visibles (repère maquette), M = matrice de pose, J = joint soudé (repère monde), tb = plateau { x, z } (centre) */
+function appuis619(T, M, J, tb) {
+  const e = M.elements, W = []; let y0 = 1e9, A = 0, gx = 0, gz = 0, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  T.forEach(a => { for (let i = 0; i < a.length; i += 3) { const x = a[i], y = a[i + 1], z = a[i + 2], X = e[0] * x + e[4] * y + e[8] * z + e[12], Y = e[1] * x + e[5] * y + e[9] * z + e[13], Z = e[2] * x + e[6] * y + e[10] * z + e[14]; W.push(X, Y, Z); if (Y < y0) y0 = Y; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Z < z0) z0 = Z; if (Z > z1) z1 = Z; } });
+  const tx0 = tb ? tb.x - TAB615.L / 2 + 15 : -1e9, tx1 = tb ? tb.x + TAB615.L / 2 - 15 : 1e9, tz0 = tb ? tb.z - TAB615.P / 2 + 15 : -1e9, tz1 = tb ? tb.z + TAB615.P / 2 - 15 : 1e9, sur = (x, z) => x > tx0 && x < tx1 && z > tz0 && z < tz1;
+  const c = C619.cel, nx = Math.max(1, Math.ceil((x1 - x0) / c) + 1), nz = Math.max(1, Math.ceil((z1 - z0) / c) + 1), hm = new Float32Array(nx * nz).fill(Infinity), ny = new Float32Array(nx * nz), K = new Map();
+  for (let i = 0; i < W.length; i += 9) {
+    const ax = W[i], ay = W[i + 1], az = W[i + 2], bx = W[i + 3], by = W[i + 4], bz = W[i + 5], cx = W[i + 6], cy = W[i + 7], cz = W[i + 8];
+    const ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az, Nx = uy * vz - uz * vy, Ny = uz * vx - ux * vz, Nz = ux * vy - uy * vx, ar = 0.5 * Math.hypot(Nx, Ny, Nz);
+    A += ar; gx += ar * (ax + bx + cx) / 3; gz += ar * (az + bz + cz) / 3;
+    [[ax, ay, az], [bx, by, bz], [cx, cy, cz]].forEach(([x, y, z]) => { if (y < y0 + C619.tol && sur(x, z)) K.set(Math.round(x / 2) + ',' + Math.round(z / 2), [x, z]); });
+    const d = ux * vz - uz * vx; if (Math.abs(d) < 1e-6) continue; const nyy = Math.abs(Ny) / (2 * ar || 1);
+    const i0 = Math.max(0, Math.floor((Math.min(ax, bx, cx) - x0) / c)), i1 = Math.min(nx - 1, Math.ceil((Math.max(ax, bx, cx) - x0) / c)), j0 = Math.max(0, Math.floor((Math.min(az, bz, cz) - z0) / c)), j1 = Math.min(nz - 1, Math.ceil((Math.max(az, bz, cz) - z0) / c));
+    for (let ii = i0; ii <= i1; ii++) for (let jj = j0; jj <= j1; jj++) { const px = x0 + ii * c - ax, pz = z0 + jj * c - az, s = (px * vz - pz * vx) / d, t = (ux * pz - uz * px) / d; if (s < -1e-6 || t < -1e-6 || s + t > 1 + 1e-6) continue; const y = ay + s * uy + t * vy, k = ii * nz + jj; if (y < hm[k]) { hm[k] = y; ny[k] = nyy; } }
+  }
+  /* chants des tôles minces : chaque sommet marque aussi sa case */
+  for (let i = 0; i < W.length; i += 3) { const ii = Math.round((W[i] - x0) / c), jj = Math.round((W[i + 2] - z0) / c), k = ii * nz + jj; if (W[i + 1] < hm[k]) { hm[k] = W[i + 1]; ny[k] = 1; } }
+  gx /= A; gz /= A; const B0 = hull619([...K.values()]), dim = Math.min(x1 - x0, z1 - z0), m0 = Math.min(25, Math.max(4, 0.15 * dim));
+  const R = { y0, G: [gx, gz], base: B0, sup: [], m: marge619(B0, gx, gz), m0, box: { x0, x1, z0, z1 } }; if (R.m >= m0) return R;
+  /* appuis possibles : sous la pièce, face pas trop raide, hauteur prise au plus bas sous le pied de la cale, loin du joint */
+  const Cd = [], f = C619.foot;
+  const st = Math.max(2, Math.ceil(Math.sqrt(nx * nz / 260))), sx = nx <= 12 ? 1 : st, sz = nz <= 12 ? 1 : st, rg = (n, s) => { const a = []; for (let i = 0; i < n; i += s) a.push(i); if (a[a.length - 1] !== n - 1) a.push(n - 1); return a; };
+  for (const ii of rg(nx, sx)) for (const jj of rg(nz, sz)) { const k = ii * nz + jj; if (!isFinite(hm[k]) || ny[k] < 0.15) continue; const x = x0 + ii * c, z = z0 + jj * c; if (!sur(x, z)) continue;
+    let h = 1e9; for (let a = -f; a <= f; a++) for (let b = -f; b <= f; b++) { const i2 = ii + a, j2 = jj + b; if (i2 < 0 || j2 < 0 || i2 >= nx || j2 >= nz) continue; const v = hm[i2 * nz + j2]; if (v < h) h = v; }
+    h -= y0; if (h < C619.tol || h > C619.hmax) continue; if (J && Math.hypot(x - J.x, y0 + h - J.y, z - J.z) < 12) continue; Cd.push({ x, z, h }); }
+  /* le moins d'appuis possible, puis les plus bas : un seul, puis toutes les paires, puis on complète au mieux */
+  const mg = L => marge619(hull619(B0.concat(L.map(q => [q.x, q.z]))), gx, gz), sh = L => L.reduce((s, q) => s + q.h, 0);
+  let best = R.m, bl = [], ok = null;
+  Cd.forEach(q => { const m = mg([q]); if (m >= m0 && (!ok || q.h < sh(ok))) ok = [q]; if (m > best) { best = m; bl = [q]; } });
+  if (!ok) for (let i = 0; i < Cd.length; i++) for (let j = i + 1; j < Cd.length; j++) { const L = [Cd[i], Cd[j]], m = mg(L); if (m >= m0 && (!ok || sh(L) < sh(ok))) ok = L; if (m > best) { best = m; bl = L; } }
+  if (ok) { R.sup = ok; best = mg(ok); } else { R.sup = bl.slice(); while (R.sup.length < C619.nmax && best < m0) { let pick = null, pm = best; Cd.forEach(q => { if (R.sup.includes(q)) return; const m = mg(R.sup.concat([q])); if (m > pm + 0.05 || pick && m > pm - 0.05 && q.h < pick.h && m >= pm) { pm = m; pick = q; } }); if (!pick) break; R.sup.push(pick); best = pm; } }
+  /* appuis inutiles retirés (les plus hauts d'abord) */
+  if (best >= m0) R.sup.slice().sort((a, b) => b.h - a.h).forEach(q => { const o = R.sup.filter(x => x !== q), m = marge619(hull619(B0.concat(o.map(x => [x.x, x.z]))), gx, gz); if (m >= m0) R.sup = o; });
+  R.m = marge619(hull619(B0.concat(R.sup.map(x => [x.x, x.z]))), gx, gz); return R;
+}
+/* ---------- dessins ---------- */
+const box619 = (w, h, d, k) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), k); o.castShadow = o.receiveShadow = true; return o; };
+const cyl619 = (r, h, k, n) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, n || 18), k); o.castShadow = o.receiveShadow = true; return o; };
+/* appui posé sur le plateau (y = 0), haut à h : cales d'acier empilées, ou chandelle réglable au-delà de 130 mm */
+function cale619(m, h, i) {
+  const g = new THREE.Group(); g.userData.h = h;
+  if (h <= C619.chand) { const n = Math.max(1, Math.ceil(h / C619.pile)), e = h / n, L = [44, 38, 48]; for (let k = 0; k < n; k++) { const b = box619(L[(k + i) % 3], e - (k < n - 1 ? 0.3 : 0), L[(k + i + 1) % 3] - 4, m.cal); b.position.y = k * e + e / 2; b.rotation.y = 0.12 * ((k + i) % 3 - 1); g.add(b); } return g; }
+  const pl = box619(120, 10, 120, m.gris); pl.position.y = 5; g.add(pl); const tu = cyl619(22, h - 66, m.gris); tu.position.y = 10 + (h - 66) / 2; g.add(tu);
+  const vi = cyl619(11, 40, m.gal); vi.position.y = h - 36; g.add(vi); const ec = cyl619(19, 12, m.noir, 6); ec.position.y = h - 50; g.add(ec); const br = cyl619(4, 90, m.noir, 10); br.rotation.z = Math.PI / 2; br.position.y = h - 50; g.add(br);
+  const te = box619(60, 8, 60, m.cal); te.position.y = h - 4; g.add(te); g.userData.ch = 1; return g;
+}
+/* pièce de la pince entre deux points */
+function lien619(a, b, sx, sy, k, up) {
+  const d = b.clone().sub(a), L = d.length(); if (L < 0.5) return null; const o = box619(sx, L, sy, k); o.position.copy(a).add(b).multiplyScalar(0.5);
+  const yv = d.clone().normalize(), xv = (up || new THREE.Vector3(0, 0, 1)).clone().cross(yv); if (xv.lengthSq() < 1e-6) xv.set(1, 0, 0).cross(yv); xv.normalize(); const zv = xv.clone().cross(yv).normalize();
+  o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xv, yv, zv)); return o;
+}
+/* pince-étau à souder (mâchoires en C) ou serre-joint à vis : J1, J2 = points des mors, w = côté du corps, T = profondeur de col */
+function pince619(m, P) {
+  const g = new THREE.Group(), { J1, J2, c, w, T, k } = P, V3 = v => v.clone(), at = (p, s) => V3(p).addScaledVector(w, s), add = o => { if (o) g.add(o); }, u = V3(c).cross(w).normalize();
+  const pad = (p, s) => { const o = cyl619(8, 5, m.noir, 14); o.position.copy(p).addScaledVector(c, s * 2.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), c); g.add(o); };
+  pad(J1, -1); pad(J2, 1);
+  if (k === 'pince') {
+    const a1 = V3(J1).addScaledVector(c, -6), a2 = V3(J2).addScaledVector(c, 6), p1 = at(a1, T), p2 = at(a2, T), piv = V3(p1).lerp(p2, 0.5).addScaledVector(w, 14);
+    add(lien619(a1, p1, 9, 13, m.gal, u)); add(lien619(a2, p2, 9, 13, m.gal, u)); add(lien619(p1, piv, 10, 14, m.gal, u)); add(lien619(p2, piv, 10, 14, m.gal, u));
+    const h1 = at(piv, 120).addScaledVector(c, -12), h2 = at(piv, 115).addScaledVector(c, 12); add(lien619(piv, h1, 11, 16, m.gal, u)); add(lien619(piv, h2, 10, 14, m.gal, u));
+    const gr = lien619(at(piv, 55).addScaledVector(c, -10), V3(h1), 14, 19, m.ora, u); add(gr); const kn = cyl619(6, 22, m.gal, 12); kn.position.copy(at(h1, 10)); kn.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), w); g.add(kn);
+  } else {
+    const a1 = V3(J1).addScaledVector(c, -26), a2 = V3(J2).addScaledVector(c, 8), r1 = at(a1, T), r2 = at(a2, T);
+    add(lien619(V3(r1).addScaledVector(c, -30), V3(r2).addScaledVector(c, 40), 7, 22, m.gal, u)); add(lien619(a2, r2, 12, 18, m.ora, u)); add(lien619(a1, r1, 12, 18, m.ora, u));
+    const vi = lien619(V3(J1).addScaledVector(c, -5), V3(J1).addScaledVector(c, -60), 9, 9, m.gal, u); add(vi); const ma = cyl619(12, 70, m.ora2 || m.ora, 14); ma.position.copy(J1).addScaledVector(c, -95); ma.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), c); g.add(ma);
+  }
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
+}
+/* ---------- où poser les pinces (repère de la maquette) ---------- */
+function sites619(s, mods, rc, Q0) {
+  const own = s.own, R = 330, H = 22, out = [], P = [], L = s.cords.reduce((x, f, i) => x + (s.L ? s.L[i] || 0 : 0), 0), nmax = L > 600 ? 3 : L > 150 ? 2 : 1, cand = [];
+  if (!own || s.bou) return out;
+  /* rayons lancés sur la seule zone de la soudure (copie des triangles à moins de 420 mm du joint) : 50 fois plus rapide sur les maquettes STEP */
+  const WT = mods.map(me => { const g = me.geometry, p = g.attributes.position, ix = g.index, n = ix ? ix.count : p.count, M = me.matrixWorld, a = new Float32Array(n * 3), v = new THREE.Vector3(); for (let i = 0; i < n; i++) { v.fromBufferAttribute(p, ix ? ix.getX(i) : i).applyMatrix4(M); a[3 * i] = v.x; a[3 * i + 1] = v.y; a[3 * i + 2] = v.z; } return { a, nom: me.userData.nom }; }), MB = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+  const zone = (C, r) => { const r2 = r * r; return WT.map(({ a, nom }) => { const A = []; for (let i = 0; i < a.length; i += 9) { let k = false; for (let j = 0; j < 9 && !k; j += 3) { const dx = a[i + j] - C.x, dy = a[i + j + 1] - C.y, dz = a[i + j + 2] - C.z; k = dx * dx + dy * dy + dz * dz < r2; } if (k) for (let j = 0; j < 9; j++) A.push(a[i + j]); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(A, 3)); const m = new THREE.Mesh(g, MB); m.matrixAutoUpdate = false; m.updateMatrixWorld(true); m.userData.nom = nom; return m; }).filter(m => m.geometry.attributes.position.count); };
+  let essais = 0;
+  /* poses du pointage (et de la présentation) : la pince ne doit jamais descendre sous le dessous de la pièce, donc dans la table */
+  const ry = new THREE.Matrix4().makeRotationY((s.ry || 0) + Math.PI), PO = s.tacks.map(q => { const M = matO523(ori523(q)).premultiply(ry), e = M.elements; let y0 = 1e9; WT.forEach(({ a }) => { for (let i = 0; i < a.length; i += 3) { const y = e[1] * a[i] + e[5] * a[i + 1] + e[9] * a[i + 2] + e[13]; if (y < y0) y0 = y; } }); return { e, y0 }; });
+  /* nombre de premiers points pendant lesquels la pince reste au-dessus de la table : elle est retirée avant que la pièce ne tourne vers un point où elle gênerait */
+  const haut = pts => { let i = 0; while (i < PO.length && pts.every(p => PO[i].e[1] * p.x + PO[i].e[5] * p.y + PO[i].e[9] * p.z + PO[i].e[13] > PO[i].y0 + 4)) i++; return i; };
+  s.cords.forEach(f => { for (let k = 0; k <= 12; k++) cand.push(f(0.06 + 0.88 * k / 12)); }); cand.sort((a, b) => Math.min(...s.tacks.map(t => t.p.distanceTo(b.p))) - Math.min(...s.tacks.map(t => t.p.distanceTo(a.p))));
+  const hits = (o, dir, far) => { rc.set(o, dir); rc.near = 0; rc.far = far; return rc.intersectObjects(mods, false); };
+  const nrm = h => h.face.normal.clone().transformDirection(h.object.matrixWorld);
+  for (const q of cand) {
+    if (out.length >= nmax || essais >= 26) break; if (s.tacks.some(t => t.p.distanceTo(q.p) < 18) || P.some(p => p.distanceTo(q.p) < 70)) continue; essais++;
+    if (mods.zq) mods.forEach(m => m.geometry.dispose()); mods = zone(q.p, 340); mods.zq = 1;
+    const b = q.n.clone().cross(q.d).normalize(), F = [], O = [];
+    [-1, 1].forEach(g => { const h = hits(q.p.clone().addScaledVector(q.n, H).addScaledVector(b, g * 14), q.n.clone().negate(), H + 20)[0]; if (h) { F.push(nrm(h)); O.push(h.object); } });
+    const ax = F.concat([q.n, b]).map(v => v.clone().addScaledVector(q.d, -v.dot(q.d))).filter(v => v.lengthSq() > 0.2).map(v => v.normalize());
+    let best = null;
+    for (const [al, be] of [[-3, 0], [-7, 0], [-3, 5], [-3, -5], [-7, 9], [-7, -9], [-13, 0]]) { if (best) break; const o = q.p.clone().addScaledVector(q.n, al).addScaledVector(b, be); ax.forEach(c => {
+      const hs = hits(o.clone().addScaledVector(c, -R), c, 2 * R).map(h => ({ t: h.distance - R, h })), pos = hs.filter(x => x.t >= -0.3).sort((a, b) => a.t - b.t), neg = hs.filter(x => x.t <= 0.3).sort((a, b) => b.t - a.t);
+      const bout = (L, sg) => { for (let i = 0; i < L.length; i++) { const nx = L[i + 1]; if (!nx || Math.abs(nx.t - L[i].t) >= 25) return L[i]; } return null; }, jp = bout(pos), jn = bout(neg); if (!jp || !jn) return;
+      const sp = jp.t - jn.t; if (sp < 2 || sp > 300) return; const prt = new Set(hs.filter(x => x.t >= jn.t - 0.01 && x.t <= jp.t + 0.01).map(x => x.h.object.userData.nom)); if (!prt.has(own) || prt.size < 2) return;
+      if ([jp, jn].some(j => Math.abs(nrm(j.h).dot(c)) < 0.7)) return; const J2 = o.clone().addScaledVector(c, jp.t), J1 = o.clone().addScaledVector(c, jn.t); if ([J1, J2].some(J => J.distanceTo(q.p) < 9)) return;
+      const k = sp <= 70 ? 'pince' : 'sj', T = k === 'pince' ? 52 : 105, cw = c.clone().cross(q.d).normalize();
+      const W = [q.d, q.d.clone().negate(), cw, cw.clone().negate()].sort((a, b) => a.dot(q.n) - b.dot(q.n));
+      for (const w of W) { const e1 = J1.clone().addScaledVector(c, -8), e2 = J2.clone().addScaledVector(c, 8), f1 = e1.clone().addScaledVector(w, T), f2 = e2.clone().addScaledVector(w, T), ex = k === 'pince' ? f1.clone().lerp(f2, 0.5).addScaledVector(w, 135) : null;
+        const seg = [[e1, f1], [e2, f2], k === 'pince' ? [f1, f2] : [f1.clone().addScaledVector(c, -48), f2.clone().addScaledVector(c, 40)]].concat(ex ? [[f1.clone().lerp(f2, 0.5), ex]] : [[e1, e1.clone().addScaledVector(c, -150)]]);
+        /* loin de chaque point et de la torche au-dessus (axe du joint jusqu'à 120 mm), et des autres pinces de la soudure */
+        const loin = ([a, z]) => { const l = new THREE.Line3(a, z), x = new THREE.Vector3(), d = p => l.closestPointToPoint(p, true, x).distanceTo(p); return s.tacks.every(t => [0, 40, 80, 120].every(k => d(t.p.clone().addScaledVector(t.n, k)) > (k ? 38 : 30))) && out.every(o => o.seg.every(([b, y]) => { for (let i = 0; i <= 10; i++) if (d(b.clone().lerp(y, i / 10)) < 28) return false; return true; })); };
+        const nv = haut([].concat(...seg)); if (!nv || !seg.concat([[J1, J2]]).every(loin) || seg.some(([a, z]) => { const d = z.clone().sub(a), l = d.length(); return hits(a, d.normalize(), l).length > 0; })) continue;
+        if (!best || nv > best.nv || nv === best.nv && sp < best.sp) best = { J1, J2, c, w: w.clone(), T, k, sp, nv, seg: seg.concat([[J1, J2]]) }; }
+    }); }
+    if (best) { out.push(best); P.push(q.p); }
+  }
+  if (mods.zq) mods.forEach(m => m.geometry.dispose()); MB.dispose();
+  return out;
+}
+/* pince posée quand la pièce est tournée vers le premier point, gardée pour les premiers points (P.nv), toujours retirée avant le premier cordon */
+const vis619 = (e, u, si, P) => e.si === si && (e.type === 'tmove' && (e.i > 0 || u > 0.62) || e.type === 'tack') && e.i < (P ? P.nv : 1);
+/* ---------- décor de la scène : decor615 refait avec les appuis et les pinces ---------- */
+function decor619(V, PCS) {
+  const m = mats615(), D = new THREE.Group(), BR = bras615(m), K = new THREE.Group(), PT = new Map(), LT = new Map(), rc = new THREE.Raycaster(), PG = V.G.parent;
+  m.ora2 = new THREE.MeshStandardMaterial({ color: 0x8a5a2c, metalness: 0, roughness: 0.8 });
+  D.add(table615(m), cas616(V, m), BR, K); V.S3.add(D); PCS.forEach(p => { p.updateMatrix(); PT.set(p, ext615(p)); LT.set(p, loc619(p)); });
+  const li = new THREE.PointLight(0xf1f5ff, 0.75, 3200, 1.2); li.position.set(-560, 850, 300); D.add(li); V.dec615 = { D, K, li, PT, neo: m.neo }; let cle = '', F = null; const AY = new THREE.Vector3(0, 1, 0);
+  /* pinces de chaque soudure, calculées une fois, pièce à plat (repère de la maquette) */
+  const PN = {}, pinces = si => { if (PN[si]) return PN[si]; const s = V.S[si], sv = PG.matrix.clone(); PG.matrix.identity(); PG.updateMatrixWorld(true); const mods = PCS.filter(p => s.vis.includes(p.userData.nom));
+    let L = []; try { L = sites619(s, mods, rc); } catch (er) { L = []; } PG.matrix.copy(sv); PG.updateMatrixWorld(true); const g = new THREE.Group(); L.forEach(P => { const o = pince619(m, P); o.userData.P = P; g.add(o); }); g.visible = false; V.G.add(g); g.userData.L = L; return PN[si] = g; };
+  V.pin619 = pinces; V.app619 = null;
+  /* pinces calculées à l'avance, une soudure à la fois entre deux images */
+  { let i = 0; const pre = () => { if (V.stop || !document.body.contains(V.box) || i >= V.S.length) return; pinces(i++); setTimeout(pre, 200); }; setTimeout(pre, 1200); }
+  return (e, u) => {
+    const vp = PCS.filter(p => p.visible), L = vp.map(p => PT.get(p)); if (!L.length) return; const B = boite615(L, PG.matrix), P = place615(B);
+    let an = 0; if (e.type === 'fin' && u > 0.3) { if (!F) F = place615(boite615(L, matO523({ Q: new THREE.Quaternion(), L: V.CEN615 }))); const w = (u - 0.3) / 0.7; an = 2 * Math.PI * w * w * (3 - 2 * w); P.copy(F).applyAxisAngle(AY, an); } D.rotation.y = an;   /* pièce finie : on fait le tour de la table */
+    D.position.copy(P); const top = B.y1 - P.y, hx = Math.max(-330, Math.min(330, 170 - P.x)), hy = Math.max(400, Math.min(860, Math.max(top, -P.y) + 210)); BR.userData.pose(new THREE.Vector3(hx, hy, -TAB615.P / 2 + 150));
+    Object.keys(PN).forEach(k => { PN[k].visible = false; }); const pg = e.si !== undefined && e.type !== 'fin' ? pinces(e.si) : null; let np = 0, npe = 0; if (pg) { pg.visible = true; pg.children.forEach(o => { o.visible = vis619(e, u, e.si, o.userData.P); if (o.visible) { np++; if (o.userData.P.k === 'pince') npe++; } }); }
+    const nsj = np - npe, qui = [npe ? (npe === 1 ? 'une pince-étau' : npe + ' pinces-étaux') : '', nsj ? (nsj === 1 ? 'un serre-joint' : nsj + ' serre-joints') : ''].filter(Boolean).join(' et ');
+    const ret = !np && pg && pg.children.length && (e.type === 'tmove' || e.type === 'tack');
+    /* appuis posés quand la pièce ne bouge plus (et pendant le tour de la pièce finie) */
+    const fixe = e.type === 'tack' || e.type === 'weld' || e.type === 'lift' || e.type === 'pose' && u > 0.3 || (e.type === 'tmove' || e.type === 'appr') && u > 0.62 || e.type === 'fin' && u > 0.3; K.visible = fixe;
+    if (fixe) { const n = (e.type === 'fin' ? 'fin' : e.si + '|' + PG.matrix.elements.map(x => Math.round(x * 20)).join()) + '|' + vp.length; if (n !== cle) { cle = n; K.children.slice().forEach(c => { K.remove(c); c.traverse(o => { if (o.geometry) o.geometry.dispose(); }); });
+      const M = e.type === 'fin' ? matO523({ Q: new THREE.Quaternion(), L: V.CEN615 }) : PG.matrix, Bt = e.type === 'fin' ? F : P, q = e.type === 'tack' || e.type === 'tmove' ? e.q : e.f ? e.f(0.5) : null, J = q ? q.p.clone().applyMatrix4(V.G.matrixWorld) : null;
+      let R = null; try { R = appuis619(vp.map(p => LT.get(p)), M, e.type === 'fin' ? null : J, { x: Bt.x, z: Bt.z }); } catch (er) { R = null; } V.app619 = R;
+      if (R) R.sup.forEach((s, i) => { const c = cale619(m, s.h, i); c.position.set(s.x - Bt.x, 0, s.z - Bt.z); K.add(c); }); } }
+    const R = V.app619, ns = R && fixe ? R.sup.length : 0, nc = R && fixe ? R.sup.filter(s => s.h > C619.chand).length : 0;
+    V.tx619 = (np ? ` Accostage : pièce tenue par ${qui} pendant les premiers points ; on ${np > 1 ? 'les' : npe ? 'la' : 'le'} retire avant de tourner la pièce ou de souder.` : ret ? ' Pinces retirées : les premiers points tiennent l\'assemblage.' : '') + (fixe && R ? ` Pièce stable sur la table${ns ? ` : ${ns - nc ? (ns - nc) + ' cale' + (ns - nc > 1 ? 's' : '') : ''}${nc && ns - nc ? ' et ' : ''}${nc ? nc + ' chandelle' + (nc > 1 ? 's' : '') + ' réglable' + (nc > 1 ? 's' : '') : ''} dessous` : ', posée à plat'}.` : '');
+  };
+}
+decor615 = decor619;
+window.V619 = { C619, loc619, hull619, marge619, appuis619, cale619, pince619, sites619, vis619, decor619 };
+
+/* ---------- nouveautés ---------- */
+CHG94.unshift(['V619', '17/12/2026', 'Soudage en 3D : pièce stable sur la table, pinces pour le pointage', [
+  ['Soudage en 3D : à chaque point et à chaque cordon, la pièce repose sur le plateau et son centre de gravité tombe dans ses appuis ; sinon des cales d\'acier (jusqu\'à 130 mm) ou une chandelle réglable sont posées dessous, là où la pièce est la plus basse.', 'Pièces d\'alternance › Plancha, Réducteur, Raccordement ou Conduit › La fabrication pas à pas › onglet « Soudage » : regarder sous la pièce pendant un cordon.', ['parcours']],
+  ['Pointage : pinces-étaux (petites ouvertures) ou serre-joints tiennent la pièce rapportée contre l\'autre pendant la présentation et le pointage, là où une pince peut vraiment se poser ; elles sont retirées avant le premier cordon.', 'Même endroit : regarder un pointage, puis le premier cordon qui suit.', ['parcours']],
+  ['MAG en angle : légère oscillation de ± 0,6 mm gardée (choix du formateur).', null, null]]]);
+
+/* ---------- contrôles ---------- */
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 619', ok: !!ok, lib, det: det || '' });
+  try {
+    add(APP_VER === 'V619', 'Numéro de version', APP_VER);
+    /* marge et calage sur un cas connu : plaque 200 × 100 posée à plat (stable), puis la même plaque sur une arête (calée) */
+    { const pl = new THREE.Mesh(new THREE.BoxGeometry(200, 4, 100)); pl.updateMatrix(); const T = [loc619(pl)], a = appuis619(T, new THREE.Matrix4(), null, { x: 0, z: 0 });
+      const r = new THREE.Matrix4().makeRotationX(Math.PI / 2 - 0.3), b = appuis619(T, r, null, { x: 0, z: 0 });
+      add(a.sup.length === 0 && Math.abs(a.m - 50) < 0.6 && b.m >= b.m0 && b.sup.length >= 1 && b.sup.every(s => s.h > 1 && s.h <= C619.hmax), 'Stabilité : plaque à plat sans cale (marge 50 mm), plaque sur l\'arête calée dessous', `à plat ${a.m.toFixed(1)} mm ; sur l'arête ${b.sup.length} appui(s) de ${b.sup.map(s => s.h.toFixed(0)).join(', ')} mm, marge ${b.m.toFixed(1)} mm`); }
+    /* toutes les positions de soudage des pièces : appuis trouvés, marge tenue */
+    const ids = ['rb', 'rt'].concat(STP482.pl ? ['pl'] : [], STP482.tc ? ['tc'] : []), bad = []; let n = 0, nc = 0, hmx = 0;
+    ids.forEach(id => { const G = build478(id); G.updateMatrixWorld(true); const D3 = P3D478[id], S = W526[id].seams(), Tm = new Map(); G.children.forEach(c => { if (c.userData.k !== undefined && c.geometry) Tm.set(D3.parts[c.userData.k].nom, (Tm.get(D3.parts[c.userData.k].nom) || []).concat([loc619(c)])); });
+      S.forEach((s, si) => { const T = [].concat(...s.vis.map(v => Tm.get(v) || [])), ry = new THREE.Matrix4().makeRotationY((s.ry || 0) + Math.PI); s.tacks.concat(s.cords.map(f => f(0.5))).forEach((q, k) => { if (ids.length > 2 && (id === 'pl' || id === 'tc') && k % 3) return; const M = matO523(ori523(q)).premultiply(ry), J = q.p.clone().applyMatrix4(M), a = appuis619(T, M, J, null); n++; nc += a.sup.length; a.sup.forEach(x => { hmx = Math.max(hmx, x.h); }); if (a.m < Math.min(a.m0, 3.5)) bad.push(`${id} ${s.g} ${k} ${a.m.toFixed(1)}`); }); }); });
+    add(!bad.length, 'Soudage : à chaque point et chaque cordon, la pièce repose sur la table avec son centre de gravité dans ses appuis (cales ou chandelles si besoin)', bad.slice(0, 6).join(' ; ') || `${ids.join(', ')} : ${n} positions, ${nc} appuis en tout, le plus haut ${hmx.toFixed(0)} mm`);
+    /* pinces : jamais dans la matière, retirées pour souder */
+    { let np = 0, ko = []; ['rb', 'rt'].forEach(id => { const G = build478(id), D3 = P3D478[id], S = W526[id].seams(), rc = new THREE.Raycaster(); G.updateMatrixWorld(true); G.children.forEach(c => { if (c.userData.k !== undefined) c.userData.nom = D3.parts[c.userData.k].nom; });
+      S.forEach(s => { const mods = G.children.filter(c => c.geometry && s.vis.includes(c.userData.nom)), L = sites619(s, mods, rc), ry = new THREE.Matrix4().makeRotationY((s.ry || 0) + Math.PI); np += L.length;
+        L.forEach(P => { const l = P.J2.distanceTo(P.J1); if (l < 2 || l > 300 || !(P.nv >= 1) || s.tacks.some(t => t.p.distanceTo(P.J1.clone().lerp(P.J2, 0.5)) < 18)) ko.push(id + ' ' + s.g);
+          s.tacks.slice(0, P.nv).forEach(q => { const M = matO523(ori523(q)).premultiply(ry), y0 = boite615(G.children.filter(c => c.geometry && s.vis.includes(c.userData.nom)).map(c => ext615(c)), M).y0; if ([P.J1, P.J2].some(J => J.clone().applyMatrix4(M).y < y0)) ko.push(id + ' ' + s.g + ' table'); }); }); }); });
+      const P2 = { nv: 2 }, ok = vis619({ si: 0, type: 'tack', i: 0 }, 0.5, 0, P2) && vis619({ si: 0, type: 'tack', i: 1 }, 0.5, 0, P2) && !vis619({ si: 0, type: 'tack', i: 2 }, 0.5, 0, P2) && !vis619({ si: 0, type: 'weld', ci: 0 }, 0.5, 0, P2) && !vis619({ si: 0, type: 'appr', ci: 0 }, 0.5, 0, P2) && !vis619({ si: 0, type: 'pose' }, 0.6, 0, P2) && !vis619({ si: 1, type: 'tack', i: 0 }, 0.5, 0, P2);
+      add(np > 0 && !ko.length && ok, 'Pinces : mors sur deux faces de tôle, loin des points, jamais dans la table, posées pour les premiers points et retirées avant de souder', ko.slice(0, 4).join(' ; ') || `Réducteur et Raccordement : ${np} pince(s)`); }
+    const sc = String(mountW611); add(decor615 === decor619 && /decor615\(V, PCS\)/.test(sc) && /V\.tx619/.test(sc), 'Scène de soudage : décor V619 (appuis et pinces) relié, texte sous l\'image');
+  } catch (er) { add(false, 'Contrôles V619', String(er)); }
   return R;
 });
 
