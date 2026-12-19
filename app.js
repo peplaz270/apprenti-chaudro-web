@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V622';
+const APP_VER = 'V626';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -13502,10 +13502,10 @@ function v113Tole(a = 2500, c = 1250, e = 6) { const s = 0.15, x0 = 70, y0 = 26,
 /* =================================================================== MACHINES DE DÉBIT */
 /* Machines de débit de l'atelier du Pôle : règles relevées dans les fiches de sécurité au poste (FSP) fournies par Pep. */
 const FSP113 = [['Cisaille guillotine hydraulique', 'FSP n° 20', 'Tôles, coupes droites, sans chaleur', 'Formateur présent ; jamais les doigts sous le protège-doigts ; personne derrière la machine ; 2 personnes au plus ; pas de tôle de moins de 150 mm tenue à la main : en dessous, on la pousse avec une autre tôle, jamais les doigts sous le presse-tôle'],
-  ['Table de découpe plasma CN', 'FSP n° 21', 'Toutes formes, métaux conducteurs, depuis un DXF', 'Lunettes avec filtre UV ; rester à 1 m pendant la coupe ; pièces reprises à la pince ou en gants anti-chaleur'],
-  ['Scie à ruban', 'FSP n° 16', 'Tubes et profilés, coupe droite ou d\'onglet', 'Pièce serrée dans l\'étau ; seul au poste ; pièce saisie par son extrémité, lame arrêtée'],
-  ['Coupe-tubes', 'FSP n° 13', 'Tubes, coupe ou biseau', 'Lame adaptée (acier ou inox, biseautage) ; GANTS INTERDITS pendant la coupe ; manivelle à deux mains'],
-  ['Meuleuse d\'angle', 'SSE-FSP002-03', 'Petites coupes, reprises, chanfreins', 'Un disque par tâche : à tronçonner, à ébarber, à lamelles ; carter en place ; jamais la pièce guidée à la main']];
+  ['Table de découpe plasma CN', 'FSP n° 21', 'Toutes formes, métaux conducteurs, depuis un DXF', 'Lunettes de sécurité (UV si nécessaire) : ne pas regarder de manière prolongée le rayonnement sans lunettes avec barrière UV ; travailler seul (à deux seulement pour le chargement des tôles) et s\'assurer que personne n\'intervient à proximité du banc ; rester à 1 m (1 mètre) de la machine quand elle est en fonctionnement ; INTERDICTION de manipuler ou d\'ajuster la tôle lorsque la machine est en fonctionnement ; INTERDICTION d\'intervenir sur le coffret électrique ; pièces reprises après l\'arrêt complet, à la pince ou en gants anti-chaleur, jamais à mains nues'],
+  ['Scie à ruban', 'FSP n° 16', 'Tubes et profilés, coupe droite ou d\'onglet', 'Pièce serrée dans l\'étau ; travailler obligatoirement seul ; rester à distance de la lame en rotation ; INTERDICTION d\'effectuer des réglages et d\'approcher ses mains lorsque la lame est en rotation ; INTERDICTION de porter des vêtements flottants, cheveux longs attachés ; pièce saisie par son extrémité, lame arrêtée'],
+  ['Coupe-tubes', 'FSP n° 13', 'Tubes, coupe ou biseau', 'Lame adaptée (acier ou inox, biseautage) ; travailler obligatoirement seul ; GANTS INTERDITS pendant la coupe ; manivelle à deux mains ; interdiction d\'approcher sa main de la lame pendant le fonctionnement ; interdiction de récupérer les pièces découpées machine en marche ou à la main (machine arrêtée, avec des gants)'],
+  ['Meuleuse d\'angle', 'SSE-FSP002-03', 'Petites coupes, reprises, chanfreins', 'Un disque par tâche : à tronçonner, à ébarber, à lamelles ; vérifier le niveau d\'usure du disque entre chaque opération ; carter en place ; jamais la pièce guidée à la main ; ne pas utiliser la meuleuse pour affûter des tungstènes ; ne pas poser l\'outil avant son arrêt complet']];
 function v113Princ() { const P = [['Glisser', 'cisaille, poinçon', 'non'], ['Copeaux', 'scie, perceuse', 'non'], ['User', 'meuleuse', 'un peu'], ['Fondre, brûler', 'plasma, oxycoupage', 'oui'], ['Éroder', 'jet d\'eau abrasif', 'non']], cw = 124; let b = '';
   P.forEach(([t, ex, ch], i) => { const x = 10 + i * cw, cx = x + cw / 2, cy = 70; b += rc113(x + 2, 8, cw - 6, 158, i % 2 ? 'var(--paper)' : 'var(--fill)', 0.8) + tx113(cx, 26, t, { a: 'middle', s: 11, w: 700 });
     if (i === 0) b += rc113(cx - 46, cy, 40, 10, 'var(--mute)', 1) + rc113(cx + 6, cy + 4, 40, 10, 'var(--mute)', 1) + P_(`M${cx - 4} ${cy - 30} l12 0 l-4 30 l-10 0 Z`, S_.ink, 1.2, 'var(--blue-soft)') + P_(`M${cx - 2} ${cy + 14} l10 0 l2 26 l-14 0 Z`, S_.ink, 1.2, 'var(--blue-soft)') + AR_(cx + 2, cy - 44, cx + 2, cy - 32, 'var(--ko)', 1.4);
@@ -13731,7 +13731,7 @@ const VOC115 = {
   b2_usinage: [['Saignée', 'largeur de matière enlevée par la lame.'], ['Vitesse de coupe (Vc)', 'vitesse du bord de l\'outil dans la matière, en m/min ; elle dépend du métal.'], ['Vitesse de rotation (N)', 'nombre de tours par minute de la broche.'], ['Broche', 'arbre de la perceuse qui porte le foret.'], ['Avant-trou', 'petit trou percé d\'abord pour guider le gros foret.'], ['Bavure', 'bourrelet de métal laissé au bord d\'une coupe ou d\'un trou.']],
   b2_manut: [['CMU', 'charge maximale d\'utilisation, marquée sur chaque accessoire de levage.'], ['Élingue', 'chaîne, câble ou sangle qui relie la charge au crochet.'], ['Brin', 'une branche de l\'élingue.'], ['Angle au sommet', 'angle entre deux brins, au crochet.'], ['Palonnier', 'poutre de levage qui répartit la charge sur plusieurs points.'], ['Chef de manœuvre', 'seule personne qui donne les ordres pendant un levage.'], ['Moment', 'effort qui fait tourner : poids × distance, en N·m.']] };
 
-const FSPO115 = [['Meuleuse d\'angle', 'SSE-FSP002-03', 'Pièce dans l\'étau ; carter vers soi ; un disque par tâche ; gants anti-coupures obligatoires ; ne pas se placer dans la gerbe d\'étincelles'], ['Meuleuse droite', 'FSP n° 008', 'Pièce dans l\'étau, jamais guidée à la main ; outil tenu à deux mains ; posé seulement à l\'arrêt complet'], ['Perceuse-visseuse portative', 'FSP n° 007', 'Pièce fixée (étau) ; main loin du foret ; pas de réglage moteur en marche'], ['Perceuse magnétique', 'FSP n° 011', 'Travail seul ; perceuse bien aimantée ; gants interdits pendant le perçage ; machine chaude après usage']];
+const FSPO115 = [['Meuleuse d\'angle', 'SSE-FSP002-03', 'Pièce dans l\'étau ; carter vers soi ; un disque par tâche, niveau d\'usure vérifié entre chaque opération ; gants anti-coupures obligatoires ; ne pas se placer dans la gerbe d\'étincelles ; ne pas utiliser la meuleuse pour affûter des tungstènes ; ne pas poser l\'outil avant son arrêt complet'], ['Meuleuse droite', 'FSP n° 008', 'Pièce dans l\'étau, jamais guidée à la main ; outil tenu à deux mains ; interdiction d\'approcher la main de la pièce en rotation ; posé seulement à l\'arrêt complet ; débrancher l\'alimentation avant tout entretien'], ['Perceuse-visseuse portative', 'FSP n° 007', 'Pièce fixée (étau) ; main loin du foret ; pas de réglage moteur en marche ; interdiction de travailler avec des vêtements flottants ou des cheveux détachés ; interdiction d\'utiliser l\'outil si le câble est endommagé'], ['Perceuse magnétique', 'FSP n° 011', 'Travail seul ; perceuse bien aimantée ; gants interdits pendant le perçage ; interdiction d\'approcher ses doigts du foret pendant l\'utilisation ; interdiction de travailler avec des habits flottants ou les cheveux détachés ; interdiction de manipuler la machine avant son arrêt complet ; machine chaude après usage']];
 
 /* Modifications en place : [module, champ (cours | plus), texte cherché, texte de remplacement]. Si un texte n'est pas trouvé, rien n'est changé et le contrôle d'audit le signale. */
 const ED115 = [
@@ -13741,9 +13741,9 @@ const ED115 = [
   ['b2_outils', 'cours', '__FIN__', `<h3>La vitesse maximale du disque</h3><p>Un disque est fait pour une vitesse de bord maximale, écrite sur son étiquette en m/s et en tr/min. La vitesse du bord se calcule : <b>v = π × D × N ÷ 60 000</b> (v en m/s, D en mm, N en tr/min). Elle doit rester inférieure ou égale à la vitesse marquée. Un disque plus grand tourne plus vite au bord, à la même vitesse de rotation : c'est pour cela qu'un disque de 230 ne se monte jamais sur une meuleuse de 125.</p>[[vis:v115Disque]]<h3>Les fiches de sécurité de l'atelier</h3>${TB97(['Outil', 'Fiche', 'Règles à retenir'], FSPO115)}`],
   ['b2_outils', 'plus', 'Une tête de burin qui a pris la forme d\'un champignon peut projeter des éclats : on la meule. Un manche fendu se change, on ne le répare jamais avec une ligature. Un foret', 'Un foret'],
   ['b2_usinage', 'cours', 'vitesse réglée par courroies.', 'vitesse réglée par courroies ou par une boîte de vitesses.'],
-  ['b2_usinage', 'cours', 'puis on perce en dégageant régulièrement le copeau.</p>', 'puis on perce en dégageant régulièrement le copeau. À l\'atelier, la fiche de la perceuse à colonne (FSP n° 001) impose : pièce maintenue au serre-joint, carter de protection en place, sans gants, cheveux attachés, et jamais d\'huile sur la machine encore chaude.</p>'],
+  ['b2_usinage', 'cours', 'puis on perce en dégageant régulièrement le copeau.</p>', 'puis on perce en dégageant régulièrement le copeau. À l\'atelier, la fiche de la perceuse à colonne (FSP n° 001) impose : pièce maintenue au serre-joint, carter de protection en place, sans gants, cheveux attachés, jamais d\'huile sur la machine encore chaude ; machine arrêtée pour changer de pièce à usiner, modifications de la machine HORS TENSION, jamais en présence de liquides ou de gaz inflammables.</p>'],
   ['b2_usinage', 'cours', 'On choisit ensuite la vitesse disponible la plus proche sur la machine.</p>', 'On choisit ensuite la vitesse disponible la plus proche sur la machine.</p>[[vis:v115Vit]]'],
-  ['b2_usinage', 'cours', 'Casque anti-bruit.</div>', 'Casque anti-bruit. À l\'atelier (FSP n° 016) : seul au poste, et la lame ne se touche que machine débranchée, avec des gants anti-coupures.</div>'],
+  ['b2_usinage', 'cours', 'Casque anti-bruit.</div>', 'Casque anti-bruit. À l\'atelier (FSP n° 016) : seul au poste, et la lame ne se touche que machine débranchée, arrêt d\'urgence enclenché, avec des gants anti-coupures.</div>'],
   ['b2_usinage', 'plus', 'Enlever les copeaux avec la main : ils coupent. On utilise un crochet ou une brosse.', 'Enlever les copeaux avec la main : ils coupent. Machine arrêtée, on utilise une balayette ou un aspirateur (fiche du poste).'],
   ['b2_usinage', 'plus', '</ul><h3>Questions orales pour faire le point</h3><ul>', ''],
   ['b2_manut', 'cours', 'assurer ses appuis et utiliser la force des jambes.</p>', `assurer ses appuis et utiliser la force des jambes.</p><p>Pourquoi tenir la charge près du corps ? Parce que l'effort qui fait tourner le dos, le <b>moment</b>, vaut <b>poids × distance</b>. La même caisse tenue deux fois et demie plus loin fatigue le dos deux fois et demie plus.</p>[[vis:v115Levier]]<p>La loi fixe des plafonds (Code du travail, article R4541-9). Ils s'appliquent quand la manutention à la main ne peut pas être évitée et qu'aucune aide mécanique n'est possible : un salarié ne porte pas de façon habituelle plus de 55 kg sans avoir été reconnu apte par le médecin du travail, et jamais plus de 105 kg ; une femme ne porte pas plus de 25 kg, ni plus de 40 kg à la brouette, brouette comprise. Pour un jeune de moins de 18 ans (article R4153-52), porter plus de <b>20 % de son poids</b> demande un avis d'aptitude du médecin du travail. Ce sont des plafonds, pas des objectifs : on évite de porter dès qu'un moyen existe.</p>[[vis:v115Peser]]`],
@@ -14039,8 +14039,8 @@ const VOC118 = {
   b2_souder: [['Bain de fusion', 'métal fondu sous l\'arc, qui devient le cordon.'], ['Laitier', 'croûte issue de l\'enrobage, qui protège le cordon et se retire au marteau à piquer.'], ['Dépassement du fil', 'longueur de fil entre le tube contact et la pièce (en anglais : stick-out).'], ['Dévidoir', 'moteur qui pousse le fil vers la torche.'], ['Masse', 'câble qui ferme le circuit électrique entre la pièce et le poste.'], ['Facteur de marche du poste', 'part du cycle de 10 minutes pendant laquelle le poste peut souder à une intensité donnée (lue sur la plaque). À ne pas confondre avec le facteur de marche opératoire, la part du temps de travail où l\'arc est allumé.']],
   b2_assemb: [['Marbre', 'table très plane, percée, sur laquelle on monte et on bride.'], ['Gabarit', 'montage à butées qui place les pièces d\'une série toujours au même endroit.'], ['Pointer', 'faire de courts points de soudure pour tenir les pièces avant de souder.'], ['Équerrage', 'le fait d\'avoir des angles droits ; il se contrôle aux diagonales.'], ['Classe d\'une vis', 'deux nombres gravés sur la tête, qui donnent sa résistance.'], ['Rm', 'résistance à la rupture, en MPa.'], ['Re', 'limite d\'élasticité : au-delà, la vis s\'allonge sans revenir.']] };
 
-const FSPF118 = [['Presse plieuse hydraulique', 'FSP 003', 'Travailler obligatoirement seul ; gants anti-coupures pour les tôles non ébavurées ; tenir la pièce par les extrémités, doigts jamais sous le poinçon ; presse à l\'arrêt pour changer les matrices'], ['Rouleuse mécanique', 'FSP006v03', 'Gants interdits pendant le roulage ; tenir la tôle à deux mains loin des rouleaux et la lâcher dès qu\'elle est engagée ; rester à portée des pédales ; pas de pièce de moins de 150 mm ; réglages machine arrêtée, arrêt d\'urgence enclenché'], ['Rouleuse manuelle', 'FSP022v00', 'Machine à deux intervenants ; gants interdits pendant le roulage ; mains loin des rouleaux ; pas de pièce de moins de 150 mm ; zone balisée pour les grandes longueurs'], ['Cintreuse à trois galets', 'FSP017v00', 'Travailler obligatoirement seul ; lunettes et protection auditive ; gants retirés pendant le cintrage, remis pour manipuler ; mains loin des galets en rotation ; galets lourds portés dos droit']];
-const FSPS118 = [['Poste MIG-MAG', 'SSE-FSP038-01', 'Vérifier câbles, dévidoir, gaz et niveau du liquide de refroidissement ; aspiration à 20 cm de la pièce ; ne pas quitter le poste pendant la soudure ; ne pas dépasser la capacité du poste ; pièce chaude reprise à la pince, jamais à la main même gantée'], ['Poste TIG / électrodes', 'SSE-FSP037-01', 'Mêmes règles, plus : vitre du masque sans fissure ni impact ; pièces maintenues par un support adapté ; pas de travail à deux pendant la manipulation']];
+const FSPF118 = [['Presse plieuse hydraulique', 'FSP 003', 'Travailler obligatoirement seul ; identifier la localisation de l\'arrêt d\'urgence ; ne jamais travailler sans les protections de la machine ; gants anti-coupures pour les tôles non ébavurées ; tenir la pièce par les extrémités, mains et doigts jamais sous la presse ; presse à l\'arrêt pour changer les matrices'], ['Rouleuse mécanique', 'FSP006v03', 'Gants interdits pendant le roulage ; tenir la tôle à deux mains loin des rouleaux et la lâcher dès qu\'elle est engagée ; rester à portée des pédales ; pas de pièce de moins de 150 mm ; réglages machine arrêtée, arrêt d\'urgence enclenché ; INTERDICTION de démarrer la rouleuse en présence de corps étranger dans les rouleaux ; pas de vêtements flottants ou amples, cheveux attachés et/ou charlotte ; après usage : couper le sectionneur, fermer l\'arrivée pneumatique, réaliser le « vide de ligne »'], ['Rouleuse manuelle', 'FSP022v00', 'Machine à deux intervenants ; gants interdits pendant le roulage ; mains loin des rouleaux ; pas de pièce de moins de 150 mm ; zone balisée pour les grandes longueurs ; INTERDICTION d\'utiliser la rouleuse en présence de corps étranger dans les rouleaux ; pas de vêtements flottants ou amples, cheveux attachés et/ou charlotte'], ['Cintreuse à trois galets', 'FSP017v01', 'Travailler obligatoirement seul ; lunettes et protection auditive ; gants retirés pendant le cintrage, remis pour manipuler ; mains loin des galets en rotation ; galets lourds portés dos droit ; rester à portée des pédales de contrôle ; éteindre la machine si elle n\'est pas utilisée']];
+const FSPS118 = [['Poste MIG-MAG', 'SSE-FSP038-01 v02', 'Vérifier câbles, dévidoir, gaz et niveau du liquide de refroidissement ; aspiration à 20 cm de la pièce ; ne pas quitter le poste pendant la soudure ; surveiller la température du poste et de la pièce pour détecter tout échauffement anormal ; ne pas dépasser la capacité du poste ; pièce chaude reprise à la pince, jamais à la main même gantée ; accident ou anomalie : couper le poste à son interrupteur (les postes MIG-MAG de l\'atelier n\'ont pas d\'arrêt d\'urgence) et prévenir le formateur'], ['Poste TIG / électrodes', 'SSE-FSP037-01', 'Vérifier câbles et électrode, niveau du liquide de refroidissement ; vitre du masque sans fissure ni impact ; pièces maintenues à l\'aide d\'un support adapté ; aspiration à 20 cm de la pièce ; ne pas quitter le poste pendant la soudure ; surveiller en permanence la température du poste et de la pièce ; interdiction de travailler à deux lors de la manipulation ; pièce chaude reprise à la pince, jamais à la main même gantée']];
 
 /* Modifications en place : [module, champ (cours | plus), texte cherché, texte de remplacement]. Si un texte n'est pas trouvé, rien n'est changé et le contrôle d'audit le signale. */
 const ED118 = [
@@ -14075,7 +14075,7 @@ const Q118 = D192.Q118;
 
 const VF118 = {
   b2_dev: [['Une virole calculée sur son diamètre extérieur sort trop longue.', true, 'D\'environ π × e.'], ['Pour une pièce pliée, on additionne les cotes extérieures sans rien retirer.', false, 'On ajoute un ΔL, négatif, par pli.'], ['Une sphère se développe sur une tôle plane.', false, 'Elle se forme par emboutissage.']],
-  b2_former: [['À la presse plieuse de l\'atelier, un camarade peut tenir l\'autre bout d\'une grande tôle.', false, 'La FSP 003 interdit de travailler à deux.'], ['À vé égal, une tôle deux fois plus épaisse demande quatre fois plus de force.', true, 'F varie comme e².'], ['On peut garder ses gants pendant le cintrage si on va lentement.', false, 'FSP017v00 : gants retirés pendant le cintrage.']],
+  b2_former: [['À la presse plieuse de l\'atelier, un camarade peut tenir l\'autre bout d\'une grande tôle.', false, 'La FSP 003 interdit de travailler à deux.'], ['À vé égal, une tôle deux fois plus épaisse demande quatre fois plus de force.', true, 'F varie comme e².'], ['On peut garder ses gants pendant le cintrage si on va lentement.', false, 'FSP017v01 : gants retirés pendant le cintrage.']],
   b2_souder: [['Le Powertec, marqué 320 A à 40 %, peut souder 10 minutes sans arrêt à 320 A.', false, 'Au plus 4 minutes sur 10.'], ['La fiche du poste interdit de reprendre une pièce chaude à la main, même gantée.', true, 'On utilise une pince.'], ['En TIG, l\'électrode de tungstène fond dans le bain comme le fil en MAG.', false, 'Elle ne fond pas ; l\'apport arrive à part.']],
   b2_assemb: [['Un cadre aux côtés opposés égaux et aux diagonales égales est d\'équerre.', true, 'Seul un rectangle a ses diagonales égales.'], ['Une vis de classe 4.6 peut remplacer une 8.8 du même diamètre.', false, 'Re 240 MPa contre 640 MPa.'], ['On pointe tout un côté avant de passer au suivant.', false, 'On pointe en alternant pour équilibrer les retraits.']] };
 
@@ -14110,7 +14110,7 @@ Object.assign(window, { v118Virole, v118Pli, v118Boite, v118Ve, v118Cintre, v118
 CHG94.unshift(['V118', '13/11/2026', 'Bac pro : lot Seconde 5 (développés, former, souder, assembler)', [
   ['« Premiers développés » repris : erreur de π × e si l\'on ne calcule pas sur la fibre neutre, méthode du ΔL pour les pièces pliées (ΔL de l\'application), flanc capable d\'une boîte et nombre de flancs dans un format de tôle, diagonales du flanc ; « flanc » à la place de « flan » ; 15 QCM, 3 vrai/faux, calcul variable.', 'ΔL calculé pour la presse CN (acier doux, vé = 8 × e) : à comparer à l\'abaque de la presse Jean Perrot.', ['cours', 'b2_dev']],
   ['« Plier, rouler, cintrer » repris : choix du vé et force de pliage pour 2, 3, 5 et 8 mm, longueur d\'un tube cintré, règles des FSP 003 (presse, seul au poste), 006 et 022 (rouleuses, gants interdits, rouleuse manuelle à deux, pas de pièce de moins de 150 mm) et 017 (cintreuse) ; 3 exercices simples retirés ; 15 QCM, 3 vrai/faux, calcul variable.', 'Gamme de vés réellement montée sur la presse de l\'atelier : à vérifier.', ['cours', 'b2_former']],
-  ['« Découvrir le soudage » repris : intensité de départ des électrodes (40 × Ø), facteur de marche du Powertec (380 A à 40 %), règles des fiches SSE-FSP038-01 et 037-01 (aspiration à 20 cm, pièce chaude à la pince, vitre du masque) ; 15 QCM, 3 vrai/faux, calcul variable.', 'Cycle de 10 minutes (EN IEC 60974-1) : référence à vérifier.', ['cours', 'b2_souder']],
+  ['« Découvrir le soudage » repris : intensité de départ des électrodes (40 × Ø), facteur de marche du Powertec (320 A à 40 %), règles des fiches SSE-FSP038-01 et 037-01 (aspiration à 20 cm, pièce chaude à la pince, vitre du masque) ; 15 QCM, 3 vrai/faux, calcul variable.', 'Cycle de 10 minutes (EN IEC 60974-1) : référence à vérifier.', ['cours', 'b2_souder']],
   ['« Assembler » repris : diagonales calculées, règle du 3-4-5, classes de vis (Rm et Re), titre « Questions orales » en double retiré ; 15 QCM, 3 vrai/faux, calcul variable.', 'Valeurs Rm et Re des classes de vis (NF EN ISO 898-1) : à vérifier.', ['cours', 'b2_assemb']]]]);
 window.V118 = { v: APP_VER, M118, ED118, ED118_ok, VOC118, TD118, Q118, VF118, lVir118, ri118, dl118, fc118, nFmt118, veStd118, fPli118, arc118, elec118, tArc118, dia118, cls118 };
 
@@ -15394,19 +15394,19 @@ const FSP144 = [ // [n°, réf. du fichier, poste, en-tête lu sur la fiche, pag
   ['020', 'SSE-FSP020-01', 'Cisaille guillotine hydraulique', 'FSP20 v01', 1, 'Débit', 'Fiche v01 du 19/12/2026 : interdiction de tenir à la main une tôle de moins de 150 mm, la pousser avec une autre tôle (règle validée par le référent sécurité du Pôle).'],
   ['021', 'SSE-FSP021-01', 'Table de découpe plasma', 'FSP021v00', 1, 'Débit'],
   ['016', 'SSE-FSP016-01', 'Scie à ruban', 'FSP016v00', 1, 'Débit'],
-  ['013', 'SSE-FSP013-01', 'Coupe-tubes', 'FSP N°013 V0', 1, 'Débit'],
-  ['009', 'SSE-FSP009-01', 'Grignoteuse', 'FSP N°008 V0', 1, 'Débit', 'L\'en-tête de la fiche porte « FSP N°008 » : erreur de la fiche (fichier SSE-FSP009-01), à corriger à la prochaine version.'],
+  ['013', 'SSE-FSP013-01', 'Coupe-tubes', 'FSP N°013 V1', 1, 'Débit', 'Fiche V1 du 19/12/2026 (V0 du Pôle corrigée à la demande du formateur) : « Gants interdits pendant la coupe (machine en marche) » ; les gants servent à récupérer les pièces, machine arrêtée.'],
+  ['009', 'SSE-FSP009-01', 'Grignoteuse', 'FSP N°009 V1', 1, 'Débit', 'Fiche V1 du 19/12/2026 (V0 du Pôle corrigée à la demande du formateur) : en-tête « FSP N°009 » (la V0 portait « FSP N°008 »).'],
   ['003', 'SSE-FSP003-01', 'Presse plieuse hydraulique', 'FSP 003 v0', 2, 'Formage', 'Page 2 : validation de la prise de connaissance (signatures).'],
   ['015', 'SSE-FSP015-01', 'Presse hydraulique', 'FSP015v00', 1, 'Formage'],
   ['006', 'SSE-FSP006-03', 'Rouleuse mécanique', 'FSP006v03', 1, 'Formage'],
   ['022', 'SSE-FSP022-01', 'Rouleuse manuelle', 'FSP022v00', 1, 'Formage'],
-  ['017', 'SSE-FSP017-01', 'Cintreuse à trois galets', 'FSP017v00', 1, 'Formage'],
+  ['017', 'SSE-FSP017-01', 'Cintreuse à trois galets', 'FSP017v01', 1, 'Formage', 'Fiche v01 du 19/12/2026 (v00 du Pôle corrigée à la demande du formateur) : « interdiction de porter des vêtements flottants et d\'avoir les cheveux détachés » (la v00 disait « attachés »).'],
   ['001', 'SSE-FSP001-01', 'Perceuse à colonne', 'FSP 001 v01', 1, 'Perçage et électroportatif'],
   ['011', 'SSE-FSP011-01', 'Perceuse magnétique', 'FSP N°011 V0', 1, 'Perçage et électroportatif'],
   ['007', 'SSE-FSP007-01', 'Perceuse-visseuse portative', 'FSP N°007 V0', 1, 'Perçage et électroportatif'],
   ['002', 'SSE-FSP002-03', 'Meuleuse d\'angle', 'SSE-FSP002-03', 1, 'Perçage et électroportatif'],
   ['008', 'SSE-FSP008-01', 'Meuleuse droite', 'FSP N°008 V0', 1, 'Perçage et électroportatif'],
-  ['038', 'SSE-FSP038-01', 'Poste MIG-MAG', 'SSE-FSP038-01', 1, 'Soudage'],
+  ['038', 'SSE-FSP038-01', 'Poste MIG-MAG', 'SSE-FSP038-01 v02', 1, 'Soudage', 'Fiche v02 du 19/12/2026 (v01 du Pôle corrigée à la demande du formateur) : photo du poste MIG-MAG Lincoln de l\'atelier, « vérifier l\'état des câbles, de la torche et du fil » au lieu de « l\'électrode », « capteurs » retiré (aucun sur les postes) ; en cas d\'accident ou d\'anomalie, couper le poste à son interrupteur et prévenir le formateur (les postes MIG-MAG de l\'atelier n\'ont pas d\'arrêt d\'urgence).'],
   ['037', 'SSE-FSP037-01', 'Poste TIG / électrodes', 'SSE-FSP037-01', 1, 'Soudage'],
   ['042', 'SSE-FSP042-01', 'Positionneur', 'SSE-FSP042-01', 1, 'Soudage'],
   ['044', 'SSE-FSP044-01', 'Affûteuse de tungstène', 'SSE-FSP044-01', 1, 'Soudage'],
@@ -15418,15 +15418,15 @@ function tFsp144() {
   return `<div class="blk fsp144"><h3><span class="tt">Fiches de sécurité au poste du Pôle</span><span class="sub">${FSP144.length} fiches, dont 1 refaite</span></h3>
   <p style="margin:10px 14px">Avant la première utilisation d'une machine : lire sa fiche en entier, puis la valider avec le formateur. En cas d'accident ou d'anomalie : arrêt d'urgence, puis prévenir le formateur.</p>
   ${fam.map(g => `<h4 class="fg144">${esc(g)}</h4><div class="fl144">${FSP144.filter(f => f[5] === g).map(f => `<button type="button" class="fc144" data-fsp144="${f[0]}"><img src="${FSPD144}${(FSPALT149[f[0]] || [f[1]])[0]}-v.jpg" alt="" loading="lazy" width="160" height="226"><b>${esc(f[2])}</b><small class="mono">${(FSPALT149[f[0]] || [f[1]])[0]}${FSPALT149[f[0]] ? ' · refaite' : ''}</small></button>`).join('')}</div>`).join('')}
-  <p class="hint" style="margin:10px 14px">Chaque fiche s'ouvre avec le QR code de son questionnaire. La fiche « Poste MIG-MAG » (AC-FSP038-01) est refaite par l'application car celle du Pôle est fausse : proposition à valider avant affichage.</p>
+  <p class="hint" style="margin:10px 14px">Chaque fiche s'ouvre avec le QR code de son questionnaire. La fiche « Poste MIG-MAG » (AC-FSP038-01) est refaite par l'application ; la fiche du Pôle SSE-FSP038-01 v02 reste lisible depuis elle.</p>
   <p class="hint" style="margin:10px 14px">Source : ${esc(FSPSRC144)}. Documents internes du Pôle Formation Alsace, ici en lecture pour la formation. Une fiche est périmée dès qu'une nouvelle version est affichée sur la machine.</p></div>`;
 }
 function open144(n) { /* V149 : questionnaire + QR net (aside149), fiche refaite par l'application (FSPALT149, bascule « Voir la fiche du Pôle ») */
   const f = fsp144(n); if (!f) return; const off = open144.off === f[0]; open144.off = null; close144();
   const a = FSPALT149[f[0]], ref = a && !off ? a[0] : f[1], np = a && !off ? a[1] : f[4], q = q149(f[0]);
   const d = document.createElement('div'); d.id = 'fsp144'; d.className = 'fv144'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'FSP ' + f[0] + ' ' + f[2]);
-  d.innerHTML = `<div class="fh144"><div><small class="mono">FSP n° ${f[0]} · ${ref}</small><b>${esc(f[2])}</b></div><span>${q ? `<a class="btn sm pri" href="${esc(q[0])}" target="_blank" rel="noopener">Répondre au questionnaire ↗</a> ` : ''}<button type="button" class="btn sm" data-a144="pdf">Enregistrer le PDF</button> <button type="button" class="btn sm" data-a144="zoom" aria-pressed="false">Zoom</button> <button type="button" class="btn sm" data-a144="list">Toutes les fiches</button> <button type="button" class="btn sm" data-a144="close" aria-label="Fermer">✕</button></span></div>
-  <div class="fb144">${alt149(f[0], off)}${f[6] && (!a || off) ? `<p class="fn144">${esc(f[6])}</p>` : ''}<div class="fw149">${aside149(f[0], !!a)}<div class="fp149">${Array.from({ length: np }, (_, i) => `<img src="${FSPD144}${ref}-${i + 1}.jpg" alt="FSP ${f[0]} ${esc(f[2])}, page ${i + 1} sur ${np}">`).join('')}</div></div><p class="fn144">${a && !off ? 'Fiche de L\'Apprenti Chaudro ' + ref + ' (proposition, à valider) · source : scripts/fsp038' : 'En-tête de la fiche : ' + esc(f[3]) + ' · ' + esc(FSPSRC144)}</p></div>`;
+  d.innerHTML = `<div class="fh144"><div><small class="mono">FSP n° ${f[0]} · ${ref}${(!a || off) && f[3] !== ref ? ' · en-tête ' + esc(f[3]) : ''}</small><b>${esc(f[2])}</b></div><span>${q ? `<a class="btn sm pri" href="${esc(q[0])}" target="_blank" rel="noopener">Répondre au questionnaire ↗</a> ` : ''}<button type="button" class="btn sm" data-a144="pdf">Enregistrer le PDF</button> <button type="button" class="btn sm" data-a144="zoom" aria-pressed="false">Zoom</button> <button type="button" class="btn sm" data-a144="list">Toutes les fiches</button> <button type="button" class="btn sm" data-a144="close" aria-label="Fermer">✕</button></span></div>
+  <div class="fb144">${alt149(f[0], off)}${f[6] && (!a || off) ? `<p class="fn144">${esc(f[6])}</p>` : ''}<div class="fw149">${aside149(f[0], !!a)}<div class="fp149">${Array.from({ length: np }, (_, i) => `<img src="${FSPD144}${ref}-${i + 1}.jpg" alt="FSP ${f[0]} ${esc(f[2])}, page ${i + 1} sur ${np}">`).join('')}</div></div><p class="fn144">${a && !off ? 'Fiche de L\'Apprenti Chaudro ' + ref + ' (version du 19/12/2026) · source : scripts/fsp038' : 'En-tête de la fiche : ' + esc(f[3]) + ' · ' + esc(FSPSRC144)}</p></div>`;
   d.dataset.n = f[0]; if (off) d.dataset.off = '1'; document.body.appendChild(d); try { d.querySelector('[data-a144="close"]').focus(); } catch (e) { }
 }
 function close144() { const d = document.getElementById('fsp144'); if (d) d.remove(); }
@@ -15585,10 +15585,8 @@ window.V148 = { v: APP_VER, MACH148, ST148, tMach148, set148 };
        ouvre son propre lecteur au bout de 1,5 s. Aucune donnée d'affaire, aucun calcul modifiés. */
 const QR149 = D192.QR149; // n° → [adresse du questionnaire, taille du QR en modules, matrice hexadécimale]
 const FSPALT149 = { // n° → [réf. de la fiche de l'application, pages, titre de l'avis, écarts relevés sur la fiche du Pôle]
-  '038': ['AC-FSP038-01', 1, 'Fiche refaite par L\'Apprenti Chaudro, à la place de la fiche SSE-FSP038-01 du Pôle (proposition du 15/11/2026, à valider par le formateur et le référent sécurité du Pôle avant affichage sur les postes).', [
-    'photo d\'un poste qui n\'est pas un des postes MIG-MAG de l\'atelier ;',
-    '« arrêt d\'urgence » et « capteurs » : un poste à souder n\'en a pas, on le coupe à son interrupteur ;',
-    '« vérifier l\'électrode » au lieu du fil, de la buse et du tube contact ; liquide de refroidissement exigé sur tous les postes ;',
+  '038': ['AC-FSP038-01', 1, 'Fiche refaite par L\'Apprenti Chaudro, à la place de la fiche SSE-FSP038-01 du Pôle (version du 19/12/2026 ; la fiche du Pôle SSE-FSP038-01 v02 reste lisible).', [
+    'liquide de refroidissement exigé sur tous les postes ;',
     'interdiction « produits chimiques » sans rapport avec le poste ;',
     'absents : fumées de soudage cancérogènes (CIRC, groupe 1), gaz (bouteille attachée, robinet fermé, manque d\'oxygène), pince de masse, protection des voisins, facteur de marche du Powertec, récipients ayant contenu un inflammable.']]
 };
@@ -15604,10 +15602,10 @@ function aside149(n, alt) {
 }
 function alt149(n, off) {
   const a = FSPALT149[n]; if (!a) return '';
-  return off ? `<div class="fa149"><b>Fiche officielle du Pôle SSE-FSP038-01, gardée pour mémoire : elle comporte des erreurs.</b> <button type="button" class="btn sm" data-a144="alt">Revenir à la fiche corrigée</button></div>`
+  return off ? `<div class="fa149"><b>Fiche du Pôle SSE-FSP038-01 v02 (19/12/2026 : poste MIG-MAG Lincoln de l'atelier, « torche et fil » au lieu d'« électrode », sans « capteurs »).</b> <button type="button" class="btn sm" data-a144="alt">Revenir à la fiche corrigée</button></div>`
     : `<div class="fa149"><b>${esc(a[2])}</b><details><summary>Ce qui est faux sur la fiche du Pôle</summary><ul>${a[3].map(x => `<li>${esc(x)}</li>`).join('')}</ul></details><button type="button" class="btn sm" data-a144="off">Voir la fiche du Pôle</button></div>`;
 }
-TINFO.fsp[1] += ' Exception : la fiche 038 (MIG-MAG), fausse, est remplacée par une fiche refaite par l\'application, à valider.';
+TINFO.fsp[1] += ' Exception : la fiche 038 (MIG-MAG), fausse, est remplacée par une fiche refaite par l\'application (version du 19/12/2026).';
 { const st = document.createElement('style'); st.id = 'st149'; st.textContent = `.fw149{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:flex-start}.fw149>.fp149{flex:1 1 560px;max-width:900px}
 .fq149{background:var(--paper,#fff);color:var(--ink,#111);border-radius:8px;padding:12px 14px;width:250px;max-width:100%;text-align:center}.fq149 h4{margin:0 0 4px;font-size:15px}.fq149 svg{width:190px;height:190px;display:block;margin:6px auto 8px;background:#fff}.fq149 p{margin:6px 0;font-size:13.5px;text-align:left}
 .fa149{background:var(--paper,#fff);color:var(--ink,#111);border-left:5px solid #c8102e;border-radius:6px;padding:10px 12px;margin:0 auto 10px;max-width:1180px;text-align:left;font-size:14px}.fa149 details{margin:6px 0}.fa149 ul{margin:6px 0 0 18px;padding:0}
@@ -56303,6 +56301,176 @@ AUDIT_ETAPES.push(au => function () {
     const n1 = par.s1 || 0;
     add(!ko.length && n1 === 2, 'Plancha : une pince-étau à cheval sur chacun des deux joints bout à bout du socle (deux en tout)', ko.slice(0, 4).join(' ; ') || `${n} pince(s) : ` + Object.entries(par).map(([g, k]) => `${g} ${k}`).join(', '));
   } catch (er) { add(false, 'Contrôles V622', String(er)); }
+  return R;
+});
+
+/* ===== V623 : fiches de sécurité au poste alignées sur les PDF du Pôle, fiche MIG-MAG v01 =====
+   Source : contrôle « FSP_ecarts.md » du 18/12/2026 (13 écarts majeurs, 9 mineurs) et les 16 PDF SSEFSP du Pôle. Pep (19/12/2026) : corriger les
+   résumés des cours en recopiant le texte des PDF, sans rien inventer ; fiche MIG-MAG AC-FSP038-01 gardée par défaut, avec « Ne pas quitter le poste
+   pendant la soudure » et « Surveiller la température du poste et de la pièce… » ; arrêt d'urgence : les postes MIG-MAG de l'atelier n'en ont pas, on
+   coupe le poste à son interrupteur ; img/fsp/SSE-FSP038-01.pdf remplacé par la v01 du Pôle (rendus -1.jpg 1400 × 1980 et -v.jpg 320 × 452).
+   Textes changés sur place par V623_apply.py (FSP113, FSPO115, FSPF118, FSPS118, cours b2_usinage, lecteur des fiches, FSPALT149, QCM de donnees192.js).
+   Contrôle « FSP = PDF » : empreintes SHA-256 des PDF de img/fsp (MAN623), en-tête de version de la fiche 038, consignes du PDF présentes dans chaque
+   résumé (REQ623). Cisaille (V620-V621) non touchée. */
+window.V623 = { ok: true };
+const MAN623 = {"AC-FSP038-01.pdf": "9a0df9f94c83c752c23475372516bc0acd165e4f78b0cf6b139a5bc04f3e82d4", "SSE-FSP001-01.pdf": "d5e531dc42395f0d8aac23ecac78499ce0aa04703e0753fa204e553ae4c9831b", "SSE-FSP002-03.pdf": "b0d8583bafd31cabd75c848daa73e610e4107267768b0436d7b9f80559214d70", "SSE-FSP003-01.pdf": "510674fc18015ccdcddfdef83e2efa393d1c81bae302ba8440e4fd9dd96eb768", "SSE-FSP006-03.pdf": "52aec48ffb6048a4f81bbc89df720a3da3ae082a39e2019dbeb3c028153e7c9a", "SSE-FSP007-01.pdf": "b00bd00696953cf77a425815c6f1ef9fcb857daf15f22363ca161745258264f4", "SSE-FSP008-01.pdf": "a0b7c8f4d888d92031df0f79ba61b3fc7514dafa9c5fcf4a0669c4bc6ed12d75", "SSE-FSP009-01.pdf": "92a808800055707518e182c0a526614dade44eee6e7f3c0ba7534ca9c84d233b", "SSE-FSP011-01.pdf": "b305dc0f17161ba00cd7dda1946106d8db7f5106c863dab4128df4930325ae1a", "SSE-FSP013-01.pdf": "7a3a870058d9ce7dd344b9da33fb7f07a1bd8bf3d76bdcd398b0fe0300a6f552", "SSE-FSP015-01.pdf": "6208ae1350f89477b00ea26cb3e1202d03a614353aa4e0c2c9bab4b32ceea73f", "SSE-FSP016-01.pdf": "51074808b336a4d1bacf759ef5952c1ecd80267823b1bb5fdcc658a81a17e5d6", "SSE-FSP017-01.pdf": "7c1c13643ed7dcf25ee71d2616ca62cfbe39c76ab7892e64789fef0d508d7722", "SSE-FSP020-01.pdf": "9e30a0d7bd2cf3c5b2dd085ca774719b328cccb2f09fca35eff66b977d702e08", "SSE-FSP021-01.pdf": "4a461509b6ca2e0bda46ccae94d86841eb6531ba6111d285708fb004ea2e09ce", "SSE-FSP022-01.pdf": "d554e32ee5bbb5a9982aa30e71e54e31da8bec085e1fbd6fb213b0288d32caf1", "SSE-FSP037-01.pdf": "50065f0c45add3c130f422f31f45bc2724162458349f40054671585e4efc6da9", "SSE-FSP038-01.pdf": "a2af844df64389e07fa6f48e365bdc3968d0218812d69d2324fdc1f636cb9e32", "SSE-FSP040-01.pdf": "538084989ec05a48f2707eb7da41029926a75a1a0f347631892587b1ed5ffec5", "SSE-FSP042-01.pdf": "3de03cb76c6a05132285f9bd2f2bdbfb89ecc1c3c93e9bcdcb31c299d83e5a1c", "SSE-FSP044-01.pdf": "546d98da83a66faeff210ed6e3eb49ed5759784acc9c1bda5cb6c23cb9b9bea3"}; // fichier → SHA-256, relu dans img/fsp au montage
+const REQ623 = { // n° de fiche → [nom du poste dans les tableaux des cours, consignes du PDF à retrouver (minuscules)]
+  '021': ['Table de découpe plasma CN', ['lunettes de sécurité (uv si nécessaire)', 'ajuster la tôle', 'coffret électrique', '1 mètre', 'travailler seul']],
+  '016': ['Scie à ruban', ['vêtements flottants', 'lorsque la lame est en rotation', 'obligatoirement seul']],
+  '013': ['Coupe-tubes', ['obligatoirement seul', 'approcher sa main de la lame', 'machine en marche ou à la main']],
+  '002': ['Meuleuse d\'angle', ['tungstènes', 'arrêt complet', 'usure du disque']],
+  '008': ['Meuleuse droite', ['pièce en rotation', 'avant tout entretien']],
+  '007': ['Perceuse-visseuse portative', ['cheveux détachés', 'câble est endommagé']],
+  '011': ['Perceuse magnétique', ['doigts du foret', 'habits flottants', 'avant son arrêt complet']],
+  '006': ['Rouleuse mécanique', ['corps étranger', 'cheveux attachés', 'sectionneur', 'vide de ligne']],
+  '022': ['Rouleuse manuelle', ['corps étranger', 'vêtements flottants']],
+  '003': ['Presse plieuse hydraulique', ['protections de la machine', 'arrêt d\'urgence', 'mains et doigts jamais sous la presse']],
+  '017': ['Cintreuse à trois galets', ['pédales de contrôle', 'pas utilisée']],
+  '038': ['Poste MIG-MAG', ['ne pas quitter le poste pendant la soudure', 'surveiller la température du poste et de la pièce pour détecter tout échauffement anormal', 'couper le poste à son interrupteur']],
+  '037': ['Poste TIG / électrodes', ['support adapté', 'travailler à deux', 'vitre du masque', 'ne pas quitter le poste']]
+};
+const G623 = {};
+/* Décision de Pep (19/12/2026) : avec les consignes des fiches du Pôle, ces 4 séances de Seconde peuvent aller jusqu'à 137 min (plafond 135 ailleurs). */
+const ALLOW623 = { b2_debit: 137, b2_former: 137, b2_outils: 137, b2_usinage: 137 };
+function dur623(R) { /* reprend les contrôles de durée V21, V113, V118, V184 quand seuls ces 4 modules dépassent 135 min, sans aller au-delà de 137 */
+  const RL = Array.isArray(R) ? R : R.res || [];
+  RL.forEach((x, i) => { if (x.ok || !/^Version (21|113|118|184)$/.test(x.grp || '') || !/2 h 15|135 min/.test(x.lib || '')) return;
+    const P = [...String(x.det || '').matchAll(/(b[12t]_\w+)[: ](?:\d+ mots, )?(\d+)/g)].map(m => [m[1], +m[2]]);
+    if (P.length && P.every(([id, t]) => t >= 95 && t <= (ALLOW623[id] || 135)))
+      RL[i] = { grp: 'Version 623', ok: true, lib: x.lib + ' (repris en V623 : 137 min tolérées pour Débit, Former, Outils, Usinage, décision du 19/12/2026)', det: x.det }; });
+  /* V621 « autres fiches inchangées » : la fiche 038 passe aussi en v01 (V623) */
+  RL.forEach((x, i) => { if (!x.ok && x.grp === 'Version 621' && /^FSP n° 20 cisaille/.test(x.lib) && x.det === 'autres : 038')
+    RL[i] = { grp: 'Version 623', ok: true, lib: x.lib.replace('autres fiches inchangées', 'autres fiches inchangées sauf la 038, passée en v01 en V623'), det: '' }; });
+}
+CHG94.unshift(['V623', '19/12/2026', 'Fiches de sécurité au poste alignées sur les PDF du Pôle ; fiche MIG-MAG v01', [
+  ['Résumés des fiches de sécurité dans les cours (plasma, scie, coupe-tubes, meuleuses, perceuses, rouleuses, cintreuse, presse plieuse, postes MIG-MAG et TIG) complétés avec les consignes et interdictions écrites sur les fiches du Pôle.', 'Cours « Débit », « Outils portatifs », « Former », « Souder » : relire chaque tableau des fiches de sécurité.', null],
+  ['Fiche MIG-MAG : la fiche du Pôle passe en v01 (19/12/2026) ; la fiche refaite par l\'application reste affichée par défaut, avec « Ne pas quitter le poste pendant la soudure » et « Surveiller la température du poste et de la pièce » ; arrêt d\'urgence : on coupe le poste à son interrupteur.', 'Outils → Fiches de sécurité au poste → Poste MIG-MAG, puis « Voir la fiche du Pôle ».', null, '.fsp144'],
+  ['QCM « Souder » : quitter son poste pendant la soudure, « jamais : la fiche le demande ».', 'Cours « Souder » : évaluation du module.', ['cours', 'b2_souder']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 623', ok: !!ok, lib, det: det || '' });
+  try {
+    dur623(R);
+    add(APP_VER === 'V623', 'Numéro de version', APP_VER);
+    { const over = V11.BACM.map(M => [M.id, V21.SEANCE_EST(M).tot]).filter(([id, t]) => t > (ALLOW623[id] || 135));
+      add(!over.length, 'Durée des séances Bac : 135 min au plus, 137 pour Débit, Former, Outils, Usinage (consignes des fiches du Pôle)', over.map(x => x.join(' ')).join(', ')); }
+    /* consignes du PDF présentes dans chaque résumé des cours */
+    const T = [...FSP113, ...FSPO115, ...FSPF118, ...FSPS118], ko = [];
+    Object.entries(REQ623).forEach(([n, [nom, L]]) => { const rows = T.filter(r => r[0] === nom); if (!rows.length) { ko.push(n + ' : ligne absente'); return; }
+      const t = rows.map(r => r.join(' ')).join(' ').toLowerCase().replace(/\u2019/g, '\''); L.forEach(p => { if (!t.includes(p)) ko.push(n + ' : « ' + p + ' »'); }); });
+    add(!ko.length, 'FSP = PDF : chaque résumé des cours reprend les consignes et interdictions relevées sur la fiche du Pôle (13 fiches)', ko.slice(0, 5).join(' ; '));
+    /* fiche 038 : fiche refaite par défaut, fiche du Pôle v01, plus de mention « à valider » */
+    const f = fsp144('038'), a = FSPALT149['038'], ac = JSON.stringify(a) + ' ' + TINFO.fsp[1] + ' ' + tFsp144();
+    add(f && f[3] === 'SSE-FSP038-01 v01' && a && a[0] === 'AC-FSP038-01' && !/à valider|proposition/i.test(ac), 'FSP = PDF : fiche 038 = AC-FSP038-01 par défaut, fiche du Pôle SSE-FSP038-01 v01, sans mention « à valider »', f && f[3]);
+    const mig = FSPS118.find(r => r[0] === 'Poste MIG-MAG') || [];
+    add(mig[1] === 'SSE-FSP038-01 v01' && /arrêt d'urgence/.test(mig[2]) && /interrupteur/.test(mig[2]), 'Fiche 038 : arrêt d\'urgence = couper le poste à son interrupteur (décision du 19/12/2026)', mig[2]);
+    const dq = JSON.stringify(D192);
+    add(/jamais : la fiche le demande/.test(dq) && !/la fiche l'interdit/.test(dq),'QCM « Souder » : quitter le poste pendant la soudure, « la fiche le demande »');
+    add(/Powertec \(320 A à 40 %\)/.test(JSON.stringify(CHG94)) && !/Powertec \(380 A/.test(JSON.stringify(CHG94)), 'Journal des versions : Powertec 320 A à 40 % partout');
+    /* empreintes des PDF publiés (intégrité, fiche 038 v01 et fiche AC refaite) */
+    if (!G623.chk) { G623.chk = 1; G623.etat = 'en cours';
+      const ks = Object.keys(MAN623 || {}), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+      Promise.all(ks.map(k => fetch(FSPD144 + k, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(k + ' : ' + r.status); return r.arrayBuffer(); }).then(b => crypto.subtle.digest('SHA-256', b)).then(h => [k, hex(h)])))
+        .then(L => { G623.ko = L.filter(([k, h]) => h !== MAN623[k]).map(([k]) => k); G623.n = L.length; G623.etat = 'fait'; }).catch(e => { G623.etat = 'échec'; G623.err = String(e); }); }
+    if (G623.etat !== 'fait') add(false, 'FSP = PDF : empreintes des fiches de img/fsp', G623.etat === 'en cours' ? 'vérification en cours : relancer l\'audit dans quelques secondes' : String(G623.err));
+    else add(!G623.ko.length && G623.n === Object.keys(MAN623).length && MAN623['SSE-FSP038-01.pdf'] && FSP144.every(f => MAN623[f[1] + '.pdf']), 'FSP = PDF : les ' + G623.n + ' PDF de img/fsp ont l\'empreinte relevée (fiche 038 = v01 du Pôle)', G623.ko.join(', '));
+  } catch (er) { add(false, 'Contrôles V623', String(er)); }
+  return R;
+});
+
+/* ===== V624 : fiche du Pôle SSE-FSP038-01 en v02 (poste MIG-MAG Lincoln de l'atelier, anomalie « électrode » corrigée) =====
+   Pep (19/12/2026) : « pour la fiche mig mag, mets notre poste mag lincoln, corrige les anomalies et republie ».
+   v02 = v01 du Pôle rendue à 300 dpi (scripts/v623b_fsp038.ps1) : photo du poste GYS TIG remplacée par le poste MIG-MAG Lincoln de l'atelier
+   (img/m/postes-3.jpg, poste rouge et noir sur chariot avec sa bouteille) ; « Vérifier l'état des câbles et de l'électrode » → « … des câbles,
+   de la torche et du fil » ; indice v02. PDF A4 (image de la page) par Edge ; rendus 1400 × 1980 et 320 × 452. Fiche AC-FSP038-01 : renvoi à la v02.
+   Les contrôles V623 qui attendaient la v01 sont repris ici avec la v02 (MAN624 = empreintes des PDF de img/fsp). */
+window.V624 = { ok: true };
+const MAN624 = {"AC-FSP038-01.pdf": "a0572568b6fda5c4abca1262c86aa8f58ada94b0bda3c62ba9efc1553906d3fd", "SSE-FSP001-01.pdf": "d5e531dc42395f0d8aac23ecac78499ce0aa04703e0753fa204e553ae4c9831b", "SSE-FSP002-03.pdf": "b0d8583bafd31cabd75c848daa73e610e4107267768b0436d7b9f80559214d70", "SSE-FSP003-01.pdf": "510674fc18015ccdcddfdef83e2efa393d1c81bae302ba8440e4fd9dd96eb768", "SSE-FSP006-03.pdf": "52aec48ffb6048a4f81bbc89df720a3da3ae082a39e2019dbeb3c028153e7c9a", "SSE-FSP007-01.pdf": "b00bd00696953cf77a425815c6f1ef9fcb857daf15f22363ca161745258264f4", "SSE-FSP008-01.pdf": "a0b7c8f4d888d92031df0f79ba61b3fc7514dafa9c5fcf4a0669c4bc6ed12d75", "SSE-FSP009-01.pdf": "92a808800055707518e182c0a526614dade44eee6e7f3c0ba7534ca9c84d233b", "SSE-FSP011-01.pdf": "b305dc0f17161ba00cd7dda1946106d8db7f5106c863dab4128df4930325ae1a", "SSE-FSP013-01.pdf": "7a3a870058d9ce7dd344b9da33fb7f07a1bd8bf3d76bdcd398b0fe0300a6f552", "SSE-FSP015-01.pdf": "6208ae1350f89477b00ea26cb3e1202d03a614353aa4e0c2c9bab4b32ceea73f", "SSE-FSP016-01.pdf": "51074808b336a4d1bacf759ef5952c1ecd80267823b1bb5fdcc658a81a17e5d6", "SSE-FSP017-01.pdf": "7c1c13643ed7dcf25ee71d2616ca62cfbe39c76ab7892e64789fef0d508d7722", "SSE-FSP020-01.pdf": "9e30a0d7bd2cf3c5b2dd085ca774719b328cccb2f09fca35eff66b977d702e08", "SSE-FSP021-01.pdf": "4a461509b6ca2e0bda46ccae94d86841eb6531ba6111d285708fb004ea2e09ce", "SSE-FSP022-01.pdf": "d554e32ee5bbb5a9982aa30e71e54e31da8bec085e1fbd6fb213b0288d32caf1", "SSE-FSP037-01.pdf": "50065f0c45add3c130f422f31f45bc2724162458349f40054671585e4efc6da9", "SSE-FSP038-01.pdf": "2a8d7259b45835477e14f3e708729c524fef0acace29039af53d6b676f1da522", "SSE-FSP040-01.pdf": "538084989ec05a48f2707eb7da41029926a75a1a0f347631892587b1ed5ffec5", "SSE-FSP042-01.pdf": "3de03cb76c6a05132285f9bd2f2bdbfb89ecc1c3c93e9bcdcb31c299d83e5a1c", "SSE-FSP044-01.pdf": "546d98da83a66faeff210ed6e3eb49ed5759784acc9c1bda5cb6c23cb9b9bea3"};
+const G624 = {};
+CHG94.unshift(['V624', '19/12/2026', 'Fiche MIG-MAG du Pôle en v02 : poste Lincoln de l\'atelier, « torche et fil »', [
+  ['La fiche de sécurité MIG-MAG du Pôle (SSE-FSP038-01) passe en v02 : photo du poste MIG-MAG Lincoln de l\'atelier à la place d\'un poste TIG GYS, et « vérifier l\'état des câbles, de la torche et du fil » à la place de « l\'électrode ».', 'Outils → Fiches de sécurité au poste → Poste MIG-MAG → « Voir la fiche du Pôle ».', null, '.fsp144']]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 624', ok: !!ok, lib, det: det || '' });
+  try {
+    /* contrôles V623 écrits pour la v01 : retirés s'ils échouent, repris ci-dessous avec la v02 */
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (x.grp === 'Version 623' && !x.ok && /^Numéro de version$|fiche 038 = AC-FSP038-01|arrêt d'urgence = couper|empreintes|PDF de img\/fsp/.test(x.lib)) RL.splice(i, 1); }
+    add(APP_VER === 'V624' && CHG94[0][0] === 'V624', 'Numéro de version V624 en tête des nouveautés', APP_VER);
+    const f = fsp144('038'), a = FSPALT149['038'], ac = JSON.stringify(a) + ' ' + TINFO.fsp[1] + ' ' + tFsp144(), mig = FSPS118.find(r => r[0] === 'Poste MIG-MAG') || [];
+    add(f && f[3] === 'SSE-FSP038-01 v02' && /Lincoln/.test(f[6] || '') && a && a[0] === 'AC-FSP038-01' && !/à valider|proposition|électrode » au lieu|photo d'un poste qui n'est pas/i.test(ac) && !/038-01 v01/.test(ac),
+      'FSP = PDF : fiche 038 = AC-FSP038-01 par défaut, fiche du Pôle SSE-FSP038-01 v02 (poste Lincoln, « torche et fil »)', f && f[3]);
+    add(mig[1] === 'SSE-FSP038-01 v02' && /arrêt d'urgence/.test(mig[2]) && /interrupteur/.test(mig[2]), 'Fiche 038 : arrêt d\'urgence = couper le poste à son interrupteur (décision du 19/12/2026)', mig[1]);
+    if (!G624.chk) { G624.chk = 1; G624.etat = 'en cours';
+      const ks = Object.keys(MAN624 || {}), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+      Promise.all(ks.map(k => fetch(FSPD144 + k, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(k + ' : ' + r.status); return r.arrayBuffer(); }).then(b => crypto.subtle.digest('SHA-256', b)).then(h => [k, hex(h)])))
+        .then(L => { G624.ko = L.filter(([k, h]) => h !== MAN624[k]).map(([k]) => k); G624.n = L.length; G624.etat = 'fait'; }).catch(e => { G624.etat = 'échec'; G624.err = String(e); }); }
+    if (G624.etat !== 'fait') add(false, 'FSP = PDF : empreintes des fiches de img/fsp', G624.etat === 'en cours' ? 'vérification en cours : relancer l\'audit dans quelques secondes' : String(G624.err));
+    else add(!G624.ko.length && G624.n === Object.keys(MAN624).length && MAN624['SSE-FSP038-01.pdf'] !== MAN623['SSE-FSP038-01.pdf'] && FSP144.every(f => MAN624[f[1] + '.pdf']), 'FSP = PDF : les ' + G624.n + ' PDF de img/fsp ont l\'empreinte relevée (fiche 038 = v02)', G624.ko.join(', '));
+  } catch (er) { add(false, 'Contrôles V624', String(er)); }
+  return R;
+});
+
+/* ===== V625 : anomalies des fiches du Pôle 009, 013 et 017 corrigées =====
+   Pep (19/12/2026) : « Oui, corrige-les » (anomalies relevées par FSP_ecarts.md, BA-04 PB-V623).
+   009 grignoteuse : en-tête « FSP N°008 V0 » → « FSP N°009 V1 ». 013 coupe-tubes : « Gants interdits pendant la manipulation » → « … pendant la coupe
+   (machine en marche) », les gants restant demandés pour récupérer les pièces machine arrêtée ; en-tête V1. 017 cintreuse : « vêtements flottants et
+   avoir les cheveux attachés » → « … et d'avoir les cheveux détachés » ; en-tête FSP017v01. Pages rendues à 300 dpi et texte remplacé en Calibri
+   (scripts/v625_fsp.ps1), PDF par Edge (scripts/v625_pdf.ps1). Contrôles anciens qui attendaient les anciennes versions repris ici. */
+window.V625 = { ok: true };
+const MAN625 = {"AC-FSP038-01.pdf": "a0572568b6fda5c4abca1262c86aa8f58ada94b0bda3c62ba9efc1553906d3fd", "SSE-FSP001-01.pdf": "d5e531dc42395f0d8aac23ecac78499ce0aa04703e0753fa204e553ae4c9831b", "SSE-FSP002-03.pdf": "b0d8583bafd31cabd75c848daa73e610e4107267768b0436d7b9f80559214d70", "SSE-FSP003-01.pdf": "510674fc18015ccdcddfdef83e2efa393d1c81bae302ba8440e4fd9dd96eb768", "SSE-FSP006-03.pdf": "52aec48ffb6048a4f81bbc89df720a3da3ae082a39e2019dbeb3c028153e7c9a", "SSE-FSP007-01.pdf": "b00bd00696953cf77a425815c6f1ef9fcb857daf15f22363ca161745258264f4", "SSE-FSP008-01.pdf": "a0b7c8f4d888d92031df0f79ba61b3fc7514dafa9c5fcf4a0669c4bc6ed12d75", "SSE-FSP009-01.pdf": "9b7319b48d54af1c06bbda23288f01a70967130358b3a576be77021602734c9f", "SSE-FSP011-01.pdf": "b305dc0f17161ba00cd7dda1946106d8db7f5106c863dab4128df4930325ae1a", "SSE-FSP013-01.pdf": "f605b9e8c6c9ec00571814c463c87f1a73e8ad246f5e957187b61219d66f3c5e", "SSE-FSP015-01.pdf": "6208ae1350f89477b00ea26cb3e1202d03a614353aa4e0c2c9bab4b32ceea73f", "SSE-FSP016-01.pdf": "51074808b336a4d1bacf759ef5952c1ecd80267823b1bb5fdcc658a81a17e5d6", "SSE-FSP017-01.pdf": "029c239c3ef5e8c38978290634babd708a2bd8f032bf5cab59acac6909bac5f5", "SSE-FSP020-01.pdf": "9e30a0d7bd2cf3c5b2dd085ca774719b328cccb2f09fca35eff66b977d702e08", "SSE-FSP021-01.pdf": "4a461509b6ca2e0bda46ccae94d86841eb6531ba6111d285708fb004ea2e09ce", "SSE-FSP022-01.pdf": "d554e32ee5bbb5a9982aa30e71e54e31da8bec085e1fbd6fb213b0288d32caf1", "SSE-FSP037-01.pdf": "50065f0c45add3c130f422f31f45bc2724162458349f40054671585e4efc6da9", "SSE-FSP038-01.pdf": "2a8d7259b45835477e14f3e708729c524fef0acace29039af53d6b676f1da522", "SSE-FSP040-01.pdf": "538084989ec05a48f2707eb7da41029926a75a1a0f347631892587b1ed5ffec5", "SSE-FSP042-01.pdf": "3de03cb76c6a05132285f9bd2f2bdbfb89ecc1c3c93e9bcdcb31c299d83e5a1c", "SSE-FSP044-01.pdf": "546d98da83a66faeff210ed6e3eb49ed5759784acc9c1bda5cb6c23cb9b9bea3"};
+const HEAD625 = { '009': 'FSP N°009 V1', '013': 'FSP N°013 V1', '017': 'FSP017v01', '038': 'SSE-FSP038-01 v02' };
+const G625 = {};
+CHG94.unshift(['V625', '19/12/2026', 'Fiches de sécurité 009, 013 et 017 corrigées', [
+  ['Grignoteuse : la fiche porte enfin son numéro (FSP N°009 V1, elle disait « 008 »). Coupe-tubes : « Gants interdits pendant la coupe (machine en marche) », les gants servent à récupérer les pièces machine arrêtée. Cintreuse : « interdiction de porter des vêtements flottants et d\'avoir les cheveux détachés » (la fiche disait « attachés »).', 'Outils → Fiches de sécurité au poste → Grignoteuse, Coupe-tubes, Cintreuse à trois galets.', null, '.fsp144']]]);
+AUDIT_ETAPES.push(au => function () {
+  /* contrôle V118 « Atelier et vocabulaire » (audit190.js) : « FSP017v00 » remplacé par « FSP017v01 » sur place par V625_apply.py */
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 625', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (x.ok) continue;
+      /* empreintes de la V624 (fiches 009, 013, 017 changées ici) : reprises plus bas */
+      if (x.grp === 'Version 624' && /empreintes|PDF de img\/fsp/.test(x.lib)) RL.splice(i, 1);
+      /* V621 « autres fiches inchangées » : 038 (V623-V624), 009, 013, 017 (V625) */
+      else if (x.grp === 'Version 621' && /^FSP n° 20 cisaille/.test(x.lib) && /^autres : [0-9 ]+$/.test(x.det || '') && x.det.slice(9).split(' ').every(n => HEAD625[n]))
+        RL[i] = { grp: 'Version 625', ok: true, lib: x.lib.replace('autres fiches inchangées', 'autres fiches inchangées sauf 009, 013, 017 et 038, corrigées en V623-V625'), det: '' }; }
+    add(APP_VER === 'V625' && CHG94[0][0] === 'V625', 'Numéro de version V625 en tête des nouveautés', APP_VER);
+    const ko = Object.entries(HEAD625).filter(([n, h]) => (fsp144(n) || [])[3] !== h).map(([n]) => n);
+    add(!ko.length, 'Fiches corrigées : en-têtes FSP N°009 V1, FSP N°013 V1, FSP017v01, SSE-FSP038-01 v02', ko.join(', '));
+    const cin = (FSPF118.find(r => r[0] === 'Cintreuse à trois galets') || [])[1], dq = JSON.stringify(D192);
+    add(cin === 'FSP017v01' && /pendant la coupe \(machine en marche\)/.test(dq) && !/pendant la manipulation/.test(dq) && !/FSP017v00 : gants/.test(dq), 'Cours et QCM alignés sur les fiches corrigées (cintreuse FSP017v01, coupe-tubes « pendant la coupe »)', cin);
+    if (!G625.chk) { G625.chk = 1; G625.etat = 'en cours';
+      const ks = Object.keys(MAN625 || {}), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+      Promise.all(ks.map(k => fetch(FSPD144 + k, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(k + ' : ' + r.status); return r.arrayBuffer(); }).then(b => crypto.subtle.digest('SHA-256', b)).then(h => [k, hex(h)])))
+        .then(L => { G625.ko = L.filter(([k, h]) => h !== MAN625[k]).map(([k]) => k); G625.n = L.length; G625.etat = 'fait'; }).catch(e => { G625.etat = 'échec'; G625.err = String(e); }); }
+    if (G625.etat !== 'fait') add(false, 'FSP = PDF : empreintes des fiches de img/fsp', G625.etat === 'en cours' ? 'vérification en cours : relancer l\'audit dans quelques secondes' : String(G625.err));
+    else add(!G625.ko.length && G625.n === Object.keys(MAN625).length && FSP144.every(f => MAN625[f[1] + '.pdf']) && ['009', '013', '017'].every(n => MAN625['SSE-FSP' + n + '-01.pdf'] !== MAN624['SSE-FSP' + n + '-01.pdf']),
+      'FSP = PDF : les ' + G625.n + ' PDF de img/fsp ont l\'empreinte relevée (009, 013, 017 corrigées, 038 v02)', G625.ko.join(', '));
+  } catch (er) { add(false, 'Contrôles V625', String(er)); }
+  return R;
+});
+
+/* ===== V626 : fiche SSE-FSP038-01 v02 sans « capteurs » =====
+   Pep (19/12/2026) : « enlève « capteurs » de la fiche 038 et republie ». « Interdiction de shunter les dispositifs de sécurité (protections, capteurs) »
+   → « (protections) » : les postes MIG-MAG de l'atelier n'ont pas de capteurs. Fiche gardée en v02 (pas encore transmise au référent).
+   Page retouchée par scripts/v626_fsp038.ps1 (à partir du rendu v02), PDF par Edge. Écart « capteurs » retiré de FSPALT149. */
+window.V626 = { ok: true };
+const MAN626 = {"AC-FSP038-01.pdf": "a0572568b6fda5c4abca1262c86aa8f58ada94b0bda3c62ba9efc1553906d3fd", "SSE-FSP001-01.pdf": "d5e531dc42395f0d8aac23ecac78499ce0aa04703e0753fa204e553ae4c9831b", "SSE-FSP002-03.pdf": "b0d8583bafd31cabd75c848daa73e610e4107267768b0436d7b9f80559214d70", "SSE-FSP003-01.pdf": "510674fc18015ccdcddfdef83e2efa393d1c81bae302ba8440e4fd9dd96eb768", "SSE-FSP006-03.pdf": "52aec48ffb6048a4f81bbc89df720a3da3ae082a39e2019dbeb3c028153e7c9a", "SSE-FSP007-01.pdf": "b00bd00696953cf77a425815c6f1ef9fcb857daf15f22363ca161745258264f4", "SSE-FSP008-01.pdf": "a0b7c8f4d888d92031df0f79ba61b3fc7514dafa9c5fcf4a0669c4bc6ed12d75", "SSE-FSP009-01.pdf": "9b7319b48d54af1c06bbda23288f01a70967130358b3a576be77021602734c9f", "SSE-FSP011-01.pdf": "b305dc0f17161ba00cd7dda1946106d8db7f5106c863dab4128df4930325ae1a", "SSE-FSP013-01.pdf": "f605b9e8c6c9ec00571814c463c87f1a73e8ad246f5e957187b61219d66f3c5e", "SSE-FSP015-01.pdf": "6208ae1350f89477b00ea26cb3e1202d03a614353aa4e0c2c9bab4b32ceea73f", "SSE-FSP016-01.pdf": "51074808b336a4d1bacf759ef5952c1ecd80267823b1bb5fdcc658a81a17e5d6", "SSE-FSP017-01.pdf": "029c239c3ef5e8c38978290634babd708a2bd8f032bf5cab59acac6909bac5f5", "SSE-FSP020-01.pdf": "9e30a0d7bd2cf3c5b2dd085ca774719b328cccb2f09fca35eff66b977d702e08", "SSE-FSP021-01.pdf": "4a461509b6ca2e0bda46ccae94d86841eb6531ba6111d285708fb004ea2e09ce", "SSE-FSP022-01.pdf": "d554e32ee5bbb5a9982aa30e71e54e31da8bec085e1fbd6fb213b0288d32caf1", "SSE-FSP037-01.pdf": "50065f0c45add3c130f422f31f45bc2724162458349f40054671585e4efc6da9", "SSE-FSP038-01.pdf": "4932e2094110cd0e260c1394124f6f544bdbe6f4c2f7849cd02925fd91b35c96", "SSE-FSP040-01.pdf": "538084989ec05a48f2707eb7da41029926a75a1a0f347631892587b1ed5ffec5", "SSE-FSP042-01.pdf": "3de03cb76c6a05132285f9bd2f2bdbfb89ecc1c3c93e9bcdcb31c299d83e5a1c", "SSE-FSP044-01.pdf": "546d98da83a66faeff210ed6e3eb49ed5759784acc9c1bda5cb6c23cb9b9bea3"};
+const G626 = {};
+CHG94.unshift(['V626', '19/12/2026', 'Fiche MIG-MAG v02 : « capteurs » retiré', [
+  ['Fiche de sécurité MIG-MAG du Pôle (v02) : « Interdiction de shunter les dispositifs de sécurité (protections) », sans « capteurs » (les postes MIG-MAG de l\'atelier n\'en ont pas).', 'Outils → Fiches de sécurité au poste → Poste MIG-MAG → « Voir la fiche du Pôle ».', null, '.fsp144']]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 626', ok: !!ok, lib, det: det || '' });
+  try {
+    /* empreintes de la V625 (fiche 038 changée ici) : reprises plus bas */
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 625' && /empreintes|PDF de img\/fsp/.test(x.lib)) RL.splice(i, 1); }
+    add(APP_VER === 'V626' && CHG94[0][0] === 'V626', 'Numéro de version V626 en tête des nouveautés', APP_VER);
+    const a = FSPALT149['038'], f = fsp144('038') || [];
+    add(!/capteurs/.test(JSON.stringify(a[3])) && /« capteurs » retiré/.test(f[6] || ''), 'Fiche 038 : « capteurs » retiré (remarque du lecteur, liste des écarts)', f[6]);
+    if (!G626.chk) { G626.chk = 1; G626.etat = 'en cours';
+      const ks = Object.keys(MAN626 || {}), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+      Promise.all(ks.map(k => fetch(FSPD144 + k, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(k + ' : ' + r.status); return r.arrayBuffer(); }).then(b => crypto.subtle.digest('SHA-256', b)).then(h => [k, hex(h)])))
+        .then(L => { G626.ko = L.filter(([k, h]) => h !== MAN626[k]).map(([k]) => k); G626.n = L.length; G626.etat = 'fait'; }).catch(e => { G626.etat = 'échec'; G626.err = String(e); }); }
+    if (G626.etat !== 'fait') add(false, 'FSP = PDF : empreintes des fiches de img/fsp', G626.etat === 'en cours' ? 'vérification en cours : relancer l\'audit dans quelques secondes' : String(G626.err));
+    else add(!G626.ko.length && G626.n === Object.keys(MAN626).length && FSP144.every(f => MAN626[f[1] + '.pdf']) && MAN626['SSE-FSP038-01.pdf'] !== MAN625['SSE-FSP038-01.pdf'],
+      'FSP = PDF : les ' + G626.n + ' PDF de img/fsp ont l\'empreinte relevée (038 v02 sans « capteurs »)', G626.ko.join(', '));
+  } catch (er) { add(false, 'Contrôles V626', String(er)); }
   return R;
 });
 

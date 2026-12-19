@@ -32,7 +32,7 @@
     const d = DATA[n]; if (!d) return; close(); style(); close.back = document.activeElement;
     const alt = /^AC-/.test(d[0]);
     const v = document.createElement('div'); v.id = 'f149'; v.className = 'f149'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'FSP ' + n + ' ' + d[1]);
-    v.innerHTML = `<header><div><small>FSP n° ${n} · ${esc(d[0])}${alt ? ' (refaite par L\'Apprenti Chaudro, à valider)' : ''}</small><b>${esc(d[1])}</b></div><span><a class="bt pri" href="${esc(d[2])}" target="_blank" rel="noopener">Répondre au questionnaire ↗</a> <button type="button" class="bt" data-c149>✕ Fermer</button></span></header>
+    v.innerHTML = `<header><div><small>FSP n° ${n} · ${esc(d[0])}${alt ? ' (refaite par L\'Apprenti Chaudro)' : ''}</small><b>${esc(d[1])}</b></div><span><a class="bt pri" href="${esc(d[2])}" target="_blank" rel="noopener">Répondre au questionnaire ↗</a> <button type="button" class="bt" data-c149>✕ Fermer</button></span></header>
 <main><aside><h4>Questionnaire de la fiche</h4>${qr(n)}<p>Scanner avec le téléphone, ou toucher « Répondre au questionnaire ».</p><p>Formulaire Microsoft Forms du Pôle, le même que le QR code imprimé sur la fiche${alt ? ' du Pôle' : ''}.</p></aside><img src="${BASE}${d[0]}-1.jpg" alt="Fiche de sécurité au poste FSP ${n} : ${esc(d[1])}" width="1406" height="1988"></main>`;
     document.body.appendChild(v); v.querySelector('[data-c149]').focus();
   }
