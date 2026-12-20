@@ -21,7 +21,12 @@
   }
 
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function () { });
+    // updateViaCache 'none' : sw.js jamais lu dans le cache HTTP (GitHub Pages le garde 10 min).
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+      verifier(reg);
+      // L'appli de l'écran d'accueil reste souvent ouverte en arrière-plan : on revérifie au retour.
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') verifier(reg); });
+    }).catch(function () { });
 
     // iPhone / iPad dans Safari, pas encore sur l'écran d'accueil.
     var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -34,10 +39,30 @@
     }
   });
 
+  // Mise à jour à chaque ouverture (V652, demande de Pep : « toujours à jour à chaque relance ») :
+  // compare version.txt en ligne à la version en cache ; si elle a changé, le nouveau service worker
+  // s'installe et l'appli se recharge seule si l'on vient de l'ouvrir (sinon bandeau « Recharger »).
+  var debut = Date.now();
+  var cle = (document.currentScript && document.currentScript.getAttribute('data-cle')) || '';
+  function verifier(reg) {
+    if (!navigator.onLine) return;
+    fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
+      v = (v || '').trim();
+      if (!v || !cle || v === cle) return;
+      if (!reg.installing && !reg.waiting) reg.update().catch(function () { });
+      if (!document.getElementById('pwa-maj')) {
+        var d = bandeau('<b>Mise à jour vers ' + v.split('-')[0] + ' en cours…</b> L’appli se rechargera toute seule.');
+        if (d) d.id = 'pwa-maj';
+      }
+    }).catch(function () { });
+  }
+
   // Nouvelle version installée pendant que l'appli était ouverte.
   var avait = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', function () {
     if (!avait) { avait = true; return; }
+    // Juste après l'ouverture (ou si la mise à jour était annoncée) : rechargement automatique.
+    if (Date.now() - debut < 60000 || document.getElementById('pwa-maj')) { location.reload(); return; }
     var d = bandeau('<b>Nouvelle version prête.</b> <button type="button" style="margin-left:6px;padding:6px 12px;border:0;border-radius:8px;' +
       'background:#fff;color:#005677;font-weight:700;cursor:pointer">Recharger</button>');
     if (d) d.querySelector('button:not([aria-label])').onclick = function () { location.reload(); };

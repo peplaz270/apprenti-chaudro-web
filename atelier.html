@@ -221,8 +221,9 @@ function applySaved(v){if(!v||v.v!==2||!Array.isArray(v.mach))return false;const
 applySaved(readLocal());
 (function(){
 if(!window.THREE){$('#err').style.display='flex';return;}
-let R;try{R=new THREE.WebGLRenderer({antialias:true});}catch(e){$('#err').style.display='flex';return;}
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.86;stage.appendChild(R.domElement);
+const LT638={on:(()=>{try{return matchMedia('(max-width:760px)').matches||(navigator.deviceMemory>0&&navigator.deviceMemory<=4)}catch(e){return false}})(),dirty:1,t:0,last:-1e9,sh:-1e9,nb:0};/* V638 : téléphone allégé */
+let R;try{R=new THREE.WebGLRenderer({antialias:!LT638.on});}catch(e){$('#err').style.display='flex';return;}
+R.setPixelRatio(Math.min(devicePixelRatio,LT638.on?1.25:2));R.shadowMap.enabled=true;R.shadowMap.type=LT638.on?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;if(LT638.on)R.shadowMap.autoUpdate=false;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.86;stage.appendChild(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color(0x1a2a31);S.fog=new THREE.Fog(0x1a2a31,70,150);
 const C=new THREE.PerspectiveCamera(48,1,.1,300);const O=new THREE.OrbitControls(C,R.domElement);O.enableDamping=true;O.maxPolarAngle=Math.PI*.495;O.maxDistance=110;
 const WX=x=>x-HL/2,WZ=y=>HW/2-y;
@@ -294,7 +295,7 @@ lot7(hall,g=>{const a=9.2,b=Math.min(HL-2.5,52);if(b-a<4)return;const l=b-a,x=WX
 Object.assign(sun.shadow.camera,{left:-HL/2-4,right:HL/2+4,top:HW/2+4,bottom:-HW/2-4});sun.shadow.camera.updateProjectionMatrix();
 roofTop(roofH)}
 const cre2=L7(0xe6e2d8,0,.92,{side:THREE.DoubleSide});
-S.add(new THREE.HemisphereLight(0xeef5fa,0x8a867c,.78));const sun=new THREE.DirectionalLight(0xfff6e6,.85);sun.position.set(-14,30,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-32,right:32,top:16,bottom:-16,far:90});sun.shadow.bias=-.0006;S.add(sun);
+S.add(new THREE.HemisphereLight(0xeef5fa,0x8a867c,.78));const sun=new THREE.DirectionalLight(0xfff6e6,.85);sun.position.set(-14,30,12);sun.castShadow=true;sun.shadow.mapSize.set(LT638.on?1024:2048,LT638.on?1024:2048);Object.assign(sun.shadow.camera,{left:-32,right:32,top:16,bottom:-16,far:90});sun.shadow.bias=-.0006;S.add(sun);
 for(let x=-24;x<=24;x+=12){const l=new THREE.PointLight(0xfff1dd,.28,26,2);l.position.set(x,6,0);S.add(l)}
 buildHall();
 // le passage piéton est une « machine » déplaçable (modèle passage)
@@ -740,7 +741,7 @@ addEventListener('keydown',e=>{if(!WK.on||/INPUT|TEXTAREA|SELECT/.test((document
 addEventListener('keyup',e=>{delete WK.k[e.key]});addEventListener('blur',()=>{WK.k={}});
 document.querySelectorAll('#wpad [data-wk]').forEach(b=>{const k=b.dataset.wk,on=v=>{if(v)WK.p[k]=1;else delete WK.p[k];b.classList.toggle('on',!!v)};
   b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}on(1)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>on(0)));b.addEventListener('contextmenu',e=>e.preventDefault())});
-(function loop(n){requestAnimationFrame(loop);walkStep(n);if(fly){const q=Math.min(1,(n-fly.s)/(window.A11d?A11d(fly.d):fly.d)),k=q*q*(3-2*q);C.position.lerpVectors(fly.p0,fly.p1,k);O.target.lerpVectors(fly.t0,fly.t1,k);if(q>=1)fly=null}O.update();R.render(S,C);if(showPins){const r=stage.clientWidth,h=stage.clientHeight;pins.forEach(q=>{proj.copy(q.v).project(C);const vis=!q.off&&proj.z<1&&Math.abs(proj.x)<1&&Math.abs(proj.y)<1;q.el.style.display=vis?'':'none';if(vis){q.el.style.left=(proj.x*.5+.5)*r+'px';q.el.style.top=(-proj.y*.5+.5)*h+'px'}})}})(0);
+(function loop(n){requestAnimationFrame(loop);walkStep(n);if(fly){const q=Math.min(1,(n-fly.s)/(window.A11d?A11d(fly.d):fly.d)),k=q*q*(3-2*q);C.position.lerpVectors(fly.p0,fly.p1,k);O.target.lerpVectors(fly.t0,fly.t1,k);if(q>=1)fly=null}{const ch=O.update();if(!LT638.on)R.render(S,C);else if(ch||fly||WK.on||LT638.dirty||n-LT638.t<800||n-LT638.last>500){LT638.dirty=0;LT638.last=n;LT638.nb++;if(n-LT638.sh>500){LT638.sh=n;R.shadowMap.needsUpdate=true}R.render(S,C)}}if(showPins){const r=stage.clientWidth,h=stage.clientHeight;pins.forEach(q=>{proj.copy(q.v).project(C);const vis=!q.off&&proj.z<1&&Math.abs(proj.x)<1&&Math.abs(proj.y)<1;q.el.style.display=vis?'':'none';if(vis){q.el.style.left=(proj.x*.5+.5)*r+'px';q.el.style.top=(-proj.y*.5+.5)*h+'px'}})}})(0);
 /* ---------- V387 : plan d'implantation coté (vue de dessus en 2D, normalisée) ----------
    Pep : « Crée aussi une vue cotée (en respectant la norme) de l'atelier type plan d'implantation pour que je puisse placer plus
    précisément mes machines et que je puisse moduler la taille de l'atelier, ajouter les portes, couloirs, etc » ; choix : dans l'atelier
@@ -939,6 +940,7 @@ function v7open(on){if(on&&mov)return;$('#vis617').hidden=!on;$('#b-cou').classL
 $('#b-cou').onclick=()=>v7open($('#vis617').hidden);$('#v7x').onclick=()=>v7open(false);$('#v7p').onclick=()=>{v7auto(false);v7go(v7i-1)};$('#v7s').onclick=()=>{v7auto(false);v7go(v7i+1)};$('#v7a').onclick=()=>v7auto(!v7tm);
 ['b-all','b-plan','b-pov','b-tour','b-pl2','b-mov','b-walk'].forEach(id=>{const e=$('#'+id);if(e)e.addEventListener('click',()=>{if(!$('#vis617').hidden)v7open(false)},true)});
 lst.addEventListener('click',()=>{if(!$('#vis617').hidden)v7open(false)},true);
-window.__atelier={v:398,v616:1,v617:1,VIS617,v7go,v7open,buildHall,mig617,W617,C617,HOLE7,R,eq616,nb616,def616,put616,WK,walkOn,walkStep,walkFree,MAQ,MQ,maq386,copy386,up386,sat386,OFF386,C,O,S,MACHS,LIST:()=>LIST,MACH0,CAT,clash,foot,quad,sat,setMov,selM,save,add,del,revert,glb:()=>MACHS.filter(g=>isGlb(g.userData.m)).map(g=>[g.userData.m.id,g.userData.glb||0]),dirty:()=>dirty,plan:PLX};
+['pointerdown','pointermove','pointerup','wheel','touchmove','keydown','click'].forEach(ev=>addEventListener(ev,()=>{LT638.dirty=1;LT638.t=performance.now()},{passive:true,capture:true}));
+window.__atelier={v:398,LT638,v616:1,v617:1,VIS617,v7go,v7open,buildHall,mig617,W617,C617,HOLE7,R,eq616,nb616,def616,put616,WK,walkOn,walkStep,walkFree,MAQ,MQ,maq386,copy386,up386,sat386,OFF386,C,O,S,MACHS,LIST:()=>LIST,MACH0,CAT,clash,foot,quad,sat,setMov,selM,save,add,del,revert,glb:()=>MACHS.filter(g=>isGlb(g.userData.m)).map(g=>[g.userData.m.id,g.userData.glb||0]),dirty:()=>dirty,plan:PLX};
 })();
 </script></body></html>
