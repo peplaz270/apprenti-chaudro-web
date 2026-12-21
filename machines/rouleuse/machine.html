@@ -778,7 +778,7 @@ cwBox.innerHTML = `<div class="cwh"><b>Coupe en direct</b><span class="cwp"></sp
 document.getElementById('stage').appendChild(cwBox);
 const cwCan = cwBox.querySelector('canvas'), cwVal = cwBox.querySelector('.cwv'), cwPl = cwBox.querySelector('.cwp');
 const cutCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.05, 10);
-const CW = {on:!matchMedia('(max-width:760px)').matches, cy:YP + 0.115, cz:-0.01, hh:0.235, zoom:10, x:XCUT};
+const CW = {on:!Q518 && !matchMedia('(max-width:760px)').matches,   /* V660 (Pep, 21/12) : pas de coupe en direct (allongement) dans la fabrication pas à pas et les films ; bouton gardé */ cy:YP + 0.115, cz:-0.01, hh:0.235, zoom:10, x:XCUT};
 const btnCw = document.createElement('button'); btnCw.id = 't-cw'; btnCw.type = 'button'; btnCw.textContent = 'Coupe en direct';
 document.getElementById('t-rep').before(btnCw);
 function cwShow(v){ CW.on = v; cwBox.hidden = !v; btnCw.setAttribute('aria-pressed', v); }
