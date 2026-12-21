@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V654';
+const APP_VER = 'V655';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -58058,6 +58058,46 @@ AUDIT_ETAPES.push(au => function () {
     const H = JSON.stringify([SM538, SM539, S533.cn04]);
     add(!/construits par Claude, à valider|Construits par Claude, à valider|\(coût global\) : à valider/.test(H), 'Exercices construits pour les séances : hypothèses pédagogiques validées (21/12/2026)', '');
   } catch (e) { add(false, 'Contrôles V654', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V655 — Film de fabrication de la Plancha =====
+   Demande de Pep (essai iPhone du 19/12, « un film pour chaque pièce d'alternance », 21/12 « tu finiras les films ») :
+   la Plancha avait son pas à pas 3D complet (V587 à V650) mais FILM526.pl était vide (bouton masqué). On lui donne
+   ses durées, ses résumés, ses cartons et ses fenêtres de soudage, sur le modèle du Conduit (V568). Rien d'autre ne change. */
+Object.assign(window.FILM526.pl, {
+  dur: { pl15: 18, pl3: 9, prs1: 14, prs2: 8, prc: 14, prr: 12, prp: 10, prb: 10, prk: 12, prg: 8, prn: 6, so: 45 },
+  res: { pl15: 'Les 10 flancs de 1,5 mm (socle, corps, protection, supports, bac à graisse et poignée) : prise d\'origine sur la tôle (coins A et B), buse conseillée par l\'abaque, puis découpe (accélérée).',
+    pl3: 'La plaque de cuisson de 3 mm, seule sur sa tôle : même prise d\'origine, buse pour 3 mm (accéléré).',
+    prs1: 'Demi-socle gauche : 5 plis en 4 coups de presse, la pièce calée au milieu ou au bout de l\'outil selon le pli.',
+    prs2: 'Même méthode pour le demi-socle droit.',
+    prc: 'Corps : les rebords d\'abord (le dernier pièce retournée), puis le U, l\'aile déjà pliée contre la butée au 2e pli.',
+    prr: 'Protection : rebord et retour, puis le U ; le R 1 250 est déjà découpé au plasma.',
+    prp: 'Plaque de cuisson : côtés courts, puis rebord arrière et lèvre avant à 120°, pièce retournée.',
+    prb: 'Support brûleur : pli à 60°, puis pli à 90° (col de cygne P1084).',
+    prk: 'Support de bac : 4 plis dans l\'ordre de l\'atelier, la tôle sortie et tournée entre les plis.',
+    prg: 'Bac à graisse : un U 30 · 50 · 30.',
+    prn: 'Poignée : un pli à 90°, outil court au milieu de la presse.',
+    so: 'Montré, tout en TIG (141) sur 1,5 mm : un joint du socle, un coin de pied, un casse-coin rebouché par points, un coin du corps, le corps sur le socle à l\'arrière, le bac à graisse et un coin de la plaque.' },
+  fin: ['Plancha terminée', 'Soudures TIG arasées sur le socle et le corps, bac à graisse étanche, contrôle des cotes 453 × 408 au corps, 175 de haut et 168 sous le corps, puis fiche de conformité.', 'Le montage pas à pas est dans la maquette 3D, plus bas dans la page.'],
+  so: V => { const E = V.PL.E, S = V.S, gi = g => S.findIndex(s => s.g === g), ev = (type, si, n) => E.filter(x => x.type === type && x.si === si)[n || 0], fin = E[E.length - 1];
+    return ['s1', 's2', 'x1', 'k1', 'a1', 'b1', 'q1'].map((g, i) => { const si = gi(g); return [ev(i ? 'appr' : 'tmove', si).t0, ev('lift', si).t1, i ? 1.3 : 1.4]; }).sort((a, b) => a[0] - b[0]).concat([[fin.t0, fin.t1, 1]]); } });
+window.V655 = { film_pl: window.FILM526.pl };
+CHG94.unshift(['V655', '21/12/2026', 'Plancha : film de fabrication', [
+  ['Page de la Plancha, « La fabrication pas à pas » : bouton « Film de la fabrication » ; les 12 étapes défilent seules sur les machines 3D (plasma 1,5 et 3 mm, 9 pièces à la presse, soudage TIG), avec un carton entre chaque, une barre de chapitres, pause et plein écran. Les gestes répétés sont résumés.', 'Pièces d\'alternance › Première › Plancha › La fabrication pas à pas › Film de la fabrication', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 655', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && ((x.grp === 'Version 654' && /^Numéro de version/.test(x.lib)) || (x.grp === 'Version 610' && /pas de bouton de film incomplet/.test(x.lib)))) RL.splice(i, 1); }
+    { const s = GAM517.pl().find(q => q.k === 'so') || {}; add(s.w523 === 'pl' && !s.prep && s.task === 'sou' && /data-f524="pl"/.test(blk517(pie418('pl'))), 'Plancha : étape « Soudage » jouée et bouton « Film de la fabrication » affiché (remplace le contrôle V610 « pas de bouton de film incomplet », le film étant maintenant complet)'); }
+    add(APP_VER === 'V655' && CHG94[0][0] === 'V655', 'Numéro de version V655 en tête des nouveautés', APP_VER);
+    const A = shots524('pl'), K = GAM517.pl().filter(s => !s.prep && (s.src || s.w523)).map(s => s.k);
+    add(A.length === 12 && A.map(s => s.k).join() === K.join() && A.every(s => s.res), 'Film de la Plancha : les 12 étapes de la gamme, dans son ordre, chacune avec son résumé', A.map(s => s.k).join(' '));
+    const F = film524('pl'); add(F.T >= 120 && F.T <= 240, 'Film de la Plancha : environ 2 à 4 minutes', Math.round(F.T) + ' s');
+    const C = FILM526.pl, S = W526.pl.seams(), W = C.so({ id: 'pl', S, PL: plan523(S) }), x = W.reduce((a, [t0, t1, k]) => a + (t1 - t0) / k, 0), T = plan523(S).E.slice(-1)[0].t1;
+    add(W.every(w => isFinite(w[0]) && w[1] > w[0]) && W[W.length - 1][1] === T && x <= C.dur.so + 0.05 && C.dur.so - x <= 3, 'Film de la Plancha : le soudage est joué jusqu\'à la pièce finie, dans la durée prévue', x.toFixed(1) + ' / ' + C.dur.so + ' s');
+    add(!/à plat|\(PA\)/.test(C.res.so) && /TIG \(141\)/.test(C.res.so), 'Film de la Plancha : le résumé du soudage n\'annonce pas de position fausse (pas de « soudé à plat »)', C.res.so.slice(0, 60));
+  } catch (e) { add(false, 'Contrôles V655', String(e && e.stack || e).slice(0, 300)); }
   return R;
 });
 
