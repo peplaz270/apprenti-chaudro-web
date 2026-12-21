@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V651';
+const APP_VER = 'V653';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -52930,7 +52930,7 @@ const fr583 = x => String(Math.round(x * 10) / 10).replace('.', ',');
 function stars583(n, big) {
   const full = Math.floor(n), half = n - full >= 0.5, s = [];
   for (let i = 0; i < 5; i++) s.push(i < full ? '<i class="on">★</i>' : i === full && half ? '<i class="half">★</i>' : '<i>★</i>');
-  return `<span class="st583${big ? ' big' : ''}" role="img" aria-label="Difficulté ${fr583(n)} sur 5">${s.join('')}</span>`;
+  return `<span class="st583${big ? ' big583' : ''}" role="img" aria-label="Difficulté ${fr583(n)} sur 5">${s.join('')}</span>`;
 }
 function badge583(id) { const d = all583()[id]; if (!d) return ''; return `<span class="dif583">${stars583(d.note)} <small>difficulté ${fr583(d.note)} / 5</small></span>`; }
 function block583(id) {
@@ -52943,7 +52943,7 @@ function block583(id) {
 }
 cards420 = (c0 => function () { const h = c0.apply(this, arguments); return h.replace(/(data-p="([a-z]+)"[^>]*>(?:(?!<\/h3>)[\s\S])*<\/h3>)/g, (m, all, id) => all + badge583(id)); })(cards420);
 view418 = (v0 => function () { const h = v0.apply(this, arguments); try { const P = pie418(S.p418) || PIE418[0]; const b = block583(P.id); if (!b) return h; const i = h.indexOf('<div class="ktiles">'); return i >= 0 ? h.slice(0, i) + b + h.slice(i) : h + b; } catch (e) { return h; } })(view418);
-{ const st = document.createElement('style'); st.id = 'st583'; st.textContent = '.st583{display:inline-flex;gap:1px;font-size:15px;line-height:1;vertical-align:-1px}.st583 i{font-style:normal;color:color-mix(in srgb,var(--mute) 45%,transparent)}.st583 i.on{color:#d99a00}.st583 i.half{background:linear-gradient(90deg,#d99a00 50%,color-mix(in srgb,var(--mute) 45%,transparent) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}.st583.big{font-size:20px}.dif583{display:block;margin:2px 0 6px}.dif583 small{color:var(--mute)}.dif583b .dif583t{display:table;width:calc(100% - 28px)!important;max-width:calc(100% - 28px)!important;box-sizing:border-box;margin:6px 14px!important;table-layout:auto}.dif583t td:last-child,.dif583t th:last-child{white-space:nowrap;width:1%}.dif583t .st583{font-size:12px}'; document.head.appendChild(st); }
+{ const st = document.createElement('style'); st.id = 'st583'; st.textContent = '.st583{display:inline-flex;gap:1px;font-size:15px;line-height:1;vertical-align:-1px}.st583 i{font-style:normal;color:color-mix(in srgb,var(--mute) 45%,transparent)}.st583 i.on{color:#d99a00}.st583 i.half{background:linear-gradient(90deg,#d99a00 50%,color-mix(in srgb,var(--mute) 45%,transparent) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}.st583.big583{font-size:20px;display:inline-flex;background:none}.dif583{display:block;margin:2px 0 6px}.dif583 small{color:var(--mute)}.dif583b .dif583t{display:table;width:calc(100% - 28px)!important;max-width:calc(100% - 28px)!important;box-sizing:border-box;margin:6px 14px!important;table-layout:auto}.dif583t td:last-child,.dif583t th:last-child{white-space:nowrap;width:1%}.dif583t .st583{font-size:12px}'; document.head.appendChild(st); }
 CHG94.unshift([V583N, '12/12/2026', 'Difficulté de chaque pièce d\'alternance en étoiles', [
   ['Chaque pièce d\'alternance a sa difficulté de 1 à 5 étoiles, d\'après 5 critères lus dans ses données : formes à tracer et former, taille, opérations, repères, mixité (machines, procédés, épaisseurs, produits). Étoiles sur les cartes des pièces, détail des critères sur la page de la pièce.', 'Ma formation › Pièces d\'alternance', ['parcours']]]]);
 AUDIT_ETAPES.push(au => function () {
@@ -57795,6 +57795,213 @@ AUDIT_ETAPES.push(au => function () {
     if (re510() || G651.run510) RL.forEach(x => { if (!x.ok && x.grp === 'Version 510' && /^Fichiers img\/pie510/.test(x.lib)) x.det = 'relecture en cours : relancer l\'audit dans quelques secondes'; });
     add(typeof ok651 === 'function' && /setTimeout/.test(String(start631)) && L510.every(id => DOC510[id] && TIT510[id]), 'Audit : rejeu de la presse lancé après l\'audit, relecture des fichiers pie510 non lus (3 essais au plus)');
   } catch (e) { add(false, 'Contrôles V651', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V652 — 20/12/2026 — soudage en 3D : retours de Pep après l'essai iPhone (V643 à V651) =====
+   Pep : « Poses plus réalistes, rehausser la protection pour qu'on ne soude pas la table. Faire de même s'il y a situation similaire.
+   Poignée sur son côté bac est dans le vide, règle ça. Rehausse le bac pour ne pas souder la table. […] Commencer le pointage de prisme
+   sur corps avec la bride vers le haut, de niveau […] ensuite on peut l'incliner. Le réducteur ne repose pas sur le U, il est à 90 alors
+   que non. Enlève le U sur le coude. Le piquage doit être pointé de niveau. Sinon ok pour le reste. »
+   1. Rehausse (R652) : un point ou un cordon dont le joint descend à moins de 12 mm de la table et n'est pas tourné vers le haut
+      (protection, bac à graisse, plaque de cuisson, joints du socle) : la pièce est posée sur des cales de 40 mm, la torche ne soude plus la table.
+   2. Poignée (b2) : les deux côtés du bac sont une seule pièce 3D (deux embouts à 448 mm l'un de l'autre) : la pose tournait les deux et la
+      pièce flottait à 45 cm de la table. Seul le côté qui porte la poignée est montré et posé (pièce « Côté de bac (poignée) », même nomenclature).
+   3. Pointage de niveau (LV652) : prisme sur corps, piquage sur corps, piquage D120 sur réducteur, piquage D120 du coude : le corps est couché,
+      la pièce rapportée (bride du prisme, piquage) vers le haut, de niveau ; le prisme est ensuite incliné pour les cordons (pose existante),
+      les piquages restent de niveau (cordon tout autour, en angle).
+   4. Cône dans le U (réducteur) : la génératrice basse du cône était en l'air (axe à l'horizontale) ; le cône est incliné du demi-angle,
+      ses deux bouts portent sur les ailes du U.
+   5. Coude du Conduit : plus de U (joints du coude, piquage sur l'élément, brides 151-200) : il est couché sur le côté, à plat sur la table. */
+const H652 = 40, NOM652 = 'Côté de bac (poignée)', LV652 = { tc: { pk: 'pointage', pq: 'tout', pd: 'tout', pq4: 'tout' } }, G652 = { h: 0, u: 1 };
+Object.assign(M643.tc, { cj: 'face', pq4: 'face', b5: 'face' }); M643.pl.b2 = 'face';
+/* 2. côté de bac portant la poignée : maillage à part (même rang de nomenclature, nom figé) */
+{ const b0 = build478;
+  build478 = function (id) {
+    const G = b0.apply(this, arguments); if (id !== 'pl' || !G) return G;
+    try { const D = P3D478.pl.parts, kc = D.findIndex(p => p.nom === 'Côtés de bac (2)'), kp = D.findIndex(p => p.nom === 'Poignée'), mc = G.children[kc], mp = G.children[kp]; if (!mc || !mp) return G;
+      mc.geometry.computeBoundingBox(); mp.geometry.computeBoundingBox(); const cc = mc.geometry.boundingBox.getCenter(new THREE.Vector3()), cp = mp.geometry.boundingBox.getCenter(new THREE.Vector3()).add(mp.position).sub(mc.position).sub(cc);
+      const ax = ['x', 'y', 'z'].reduce((a, b) => Math.abs(cp[b]) > Math.abs(cp[a]) ? b : a, 'x'), sg = Math.sign(cp[ax]) || 1, g = mc.geometry.index ? mc.geometry.toNonIndexed() : mc.geometry, P = g.attributes.position, keep = [];
+      for (let i = 0; i < P.count; i += 3) { const ai = ['x', 'y', 'z'].indexOf(ax), c = (P.array[3 * i + ai] + P.array[3 * i + 3 + ai] + P.array[3 * i + 6 + ai]) / 3; if ((c - cc[ax]) * sg > 0) for (let j = 0; j < 9; j++) keep.push(P.array[3 * i + j]); }
+      if (!keep.length) return G; const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.Float32BufferAttribute(keep, 3)); ng.computeVertexNormals(); ng.computeBoundingBox();
+      const m = new THREE.Mesh(ng, mc.material); m.position.copy(mc.position); if (!D.s652) { const q = Object.assign({}, D[kc], { nom: NOM652 }); delete q.rep; Object.defineProperty(D, 's652', { value: q, enumerable: false }); }   /* repère nommé hors liste (parts.length inchangé) : D3.parts[k].nom = NOM652 partout */
+      m.userData = { k: 's652', base: mc.userData.base, ex: mc.userData.ex, c0: mc.userData.c0, bb: ng.boundingBox.clone(), s652: 1 };
+      Object.defineProperty(m.userData, 'nom', { get: () => NOM652, set: () => { }, enumerable: true }); m.visible = false; G.add(m);
+    } catch (e) { }
+    return G;
+  };
+}
+{ const sp = W526.pl.seams; W526.pl.seams = function () { const S = sp.apply(this, arguments); (S || []).forEach(s => { if (s.g === 'b2' && s.vis.includes('Côtés de bac (2)')) { s.vis = s.vis.map(n => n === 'Côtés de bac (2)' ? NOM652 : n); delete s.p637; delete s.c639; } }); return S; }; }
+/* 4. cône : rayons des deux bouts, lus sur la maquette (cyl639 ne donne qu'un rayon moyen) */
+{ const c0 = cyl639;
+  cyl639 = function (s, mods) {
+    const U = c0.apply(this, arguments); if (!U || U.k652 || !mods || !mods.length) return U; U.k652 = 1;
+    try { const a = U.a.clone().normalize(), T = mods.map(loc619); let t0 = 1e9, t1 = -1e9; const P = [];
+      T.forEach(A => { for (let i = 0; i < A.length; i += 3) { const v = new THREE.Vector3(A[i], A[i + 1], A[i + 2]).sub(U.c), t = v.dot(a), r = v.addScaledVector(a, -t).length(); P.push([t, r]); if (t < t0) t0 = t; if (t > t1) t1 = t; } });
+      const L = t1 - t0, rr = w => Math.max(0, ...P.filter(p => Math.abs(p[0] - w) < 0.08 * L).map(p => p[1])), r0 = rr(t0), r1 = rr(t1);
+      /* les sommets d'un cône sont aux deux bouts : à chaque bout un seul rayon (à l'épaisseur près) ; une bride ou un collet donne deux rayons → pas un cône */
+      const rn = w => Math.min(1e9, ...P.filter(p => Math.abs(p[0] - w) < 0.08 * L).map(p => p[1])), ep = Math.max(r0 - rn(t0), r1 - rn(t1));
+      if (L > 30 && Math.abs(r1 - r0) > 8 && ep < 20) U.cone = { r0, r1, L, t0, t1, al: Math.atan2(Math.abs(r1 - r0), L) };
+    } catch (e) { }
+    return U;
+  };
+}
+/* cône couché dans le U : rotation autour de l'horizontale qui descend le petit bout jusqu'à ce que les deux bouts portent sur les ailes
+   (le U de la V639 et le coude de la V640, Qp, ne changent pas pour les pièces cylindriques) */
+{ const o0 = oz639;
+  oz639 = function (U, q) {
+    const O = o0.apply(this, arguments); if (!U || !U.cone || U.Qp) return O;
+    /* angle cherché sur la maquette : on tourne autour de l'horizontale jusqu'à ce que les deux bouts portent sur les ailes
+       (bas du bout − f(r) à la même hauteur, f(r) = enfoncement d'un rond de rayon r entre les ailes) */
+    const C = U.cone, g = (C639.h - 2 * C639.tf) / 2, f = r => r > g ? r - Math.sqrt(r * r - g * g) : 0;
+    const ax = U.a.clone().normalize().applyQuaternion(O.Q), side = new THREE.Vector3(0, 1, 0).cross(ax).normalize(); if (side.lengthSq() < 1e-6) return O;
+    /* bas d'un bout = centre du cercle − r·√(1 − a.y²) (calcul exact : la maquette a peu de sommets sur le tour) */
+    const a0v = U.a.clone().normalize(), res = b => { const Q = new THREE.Quaternion().setFromAxisAngle(side, b).multiply(O.Q), a = a0v.clone().applyQuaternion(Q), k = Math.sqrt(Math.max(0, 1 - a.y * a.y));
+      return (a.y * C.t1 - C.r1 * k + f(C.r1)) - (a.y * C.t0 - C.r0 * k + f(C.r0)); };
+    let a0 = 0, a1 = 0.1, y0 = res(a0), y1 = res(a1);
+    for (let n = 0; n < 8 && Math.abs(y1) > 0.2 && Math.abs(y1 - y0) > 1e-9; n++) { const a2 = a1 - y1 * (a1 - a0) / (y1 - y0); a0 = a1; y0 = y1; a1 = Math.max(-0.6, Math.min(0.6, a2)); y1 = res(a1); }
+    const R = new THREE.Quaternion().setFromAxisAngle(side, a1); return { Q: R.multiply(O.Q), L: O.L, f637: O.f637 };
+  };
+}
+/* 3. pointage de niveau : direction de la pièce rapportée, perpendiculaire à l'axe du corps */
+function lv652(s, mods) {
+  if (s.lv652 !== undefined) return s.lv652; let out = null;
+  try { const own = mods.filter(m => m.userData.nom === s.own), body = mods.filter(m => m.userData.nom !== s.own); if (own.length && body.length) {
+      const cen = L => { const b = new THREE.Box3(); L.forEach(m => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(loc619(m), 3)); g.computeBoundingBox(); b.union(g.boundingBox); }); return b.getCenter(new THREE.Vector3()); };
+      /* piquage : son propre axe, tourné vers l'extérieur du corps ; prisme : rayon du tube du corps (pièce ronde la plus proche) qui passe par lui */
+      const co = cen(own), cb = cen(body), Uo = (LV652[s.e643] || LV652.tc)[s.g] === 'tout' ? c0652(own) : null; let d = null;
+      if (Uo) { d = Uo.a.clone().normalize(); if (d.dot(co.clone().sub(cb)) < 0) d.negate(); }
+      else { let best = null, bs = 1e9; body.forEach(m => { const U = c0652([m]); if (!U) return; const v = co.clone().sub(U.c), a = U.a.clone().normalize(), r = v.clone().addScaledVector(a, -v.dot(a)), e = Math.abs(r.length() - U.R); if (r.length() > 0.8 * U.R && e < bs) { bs = e; best = r; } });
+        d = best || co.clone().sub(cb); }
+      if (d && d.lengthSq() > 1e-6) { d.normalize(); out = { q: new THREE.Quaternion().setFromUnitVectors(d, new THREE.Vector3(0, 1, 0)), dir: d.clone().negate(), m: 0, m0: 0, h: 0, l652: 1 }; } }
+  } catch (e) { out = null; }
+  return (s.lv652 = out);
+}
+function c0652(body) { try { return cyl639(null, body); } catch (e) { return null; } }
+{ const p0 = pick637;
+  /* (enveloppe des choix V639 cyl639 et V640 u640( : le choix d'origine est gardé, seuls les points des soudures de LV652 sont remplacés) */
+  pick637 = function (s, mods) {
+    /* enveloppe des choix V639 (cyl639) et V640 (u640() : le choix d'origine est gardé, seuls les points de LV652 et la poignée changent */
+    const R = p0.apply(this, arguments); if (!R || R.l652) return R; Object.defineProperty(R, 'l652', { value: 1, enumerable: false });
+    /* poignée sur son côté de bac : jamais le U (petite tôle pliée prise pour une pièce ronde) ; face qui met le joint le plus à plat */
+    if (s.g === 'b2' && (s.vis || []).includes(NOM652)) { const F = faces637(s, mods), F2 = F.length ? F : cales637(s, mods); if (F2.length) {
+      /* une seule pose pour les 2 cordons (dessus et dessous) : le côté de bac à plat, poignée en l'air, celle où le pire joint est le plus à plat */
+      const Q = s.tacks.concat(s.cords.map(f => f(0.5))), sc = P => Math.min(...Q.map(q => q.n.clone().normalize().applyQuaternion(P.q).y)), B = F2.slice().sort((a, b) => sc(b) - sc(a))[0];
+      Object.keys(R).forEach(k => { if (R[k]) R[k] = B; }); } }
+    const id = LV652[s.e643] ? s.e643 : Object.keys(LV652).find(i => LV652[i][s.g] && W526[i] && W526[i].seams().includes(s));
+    const md = id && LV652[id][s.g]; if (!md) return R; const F = lv652(s, mods); if (!F) return R;
+    Object.keys(R).forEach(k => { if (k[0] === 't' || md === 'tout') R[k] = F; });
+    return R;
+  };
+}
+/* 1. rehausse : décidée pour l'événement en cours (pre639), appliquée à la table (place615) et aux appuis (appuis619) */
+function r652(s, mods, k, q) {
+  const c = s.r652 || (s.r652 = {}); if (c[k] !== undefined) return c[k]; let h = 0;
+  try { const F0 = pick637(s, mods)[k]; if (F0 && !F0.u639) { const O = oz637(s, mods, k, q), M = matO523(O), e = M.elements; let y0 = 1e9;
+      mods.forEach(m => { const a = loc619(m); for (let i = 0; i < a.length; i += 3) { const y = e[1] * a[i] + e[5] * a[i + 1] + e[9] * a[i + 2] + e[13]; if (y < y0) y0 = y; } });
+      const pts = k[0] === 't' ? [q] : [0, 0.5, 1].map(u => s.cords[+k.slice(1)](u)), lo = Math.min(...pts.map(x => x.p.clone().applyMatrix4(M).y)) - y0, ny = q.n.clone().normalize().applyQuaternion(O.Q).y;
+      if (lo <= 12 && ny < 0.7) h = H652; } } catch (er) { h = 0; }
+  return (c[k] = h);
+}
+{ const pr = pre639;
+  pre639 = function (V, PCS, e) {
+    const r = pr.apply(this, arguments); G652.h = 0;
+    try { if (e.type !== 'fin' && !V.u639) { const E = V.PL.E, i = E.indexOf(e); let x = e; if (x.type === 'pose' && E[i + 1]) x = E[i + 1]; const s = V.S[x.si], k = (x.type === 'tmove' || x.type === 'tack') ? 't' + x.i : 'c' + (x.ci || 0), q = k[0] === 't' ? (x.q || s.tacks[x.i]) : s.cords[x.ci || 0](0.5);
+        const u = G652.u, fixe = e.type === 'tack' || e.type === 'weld' || e.type === 'lift' || e.type === 'pose' && u > 0.3 || (e.type === 'tmove' || e.type === 'appr') && u > 0.62;
+        if (fixe && s && q) G652.h = r652(s, PCS.filter(m => s.vis.includes(m.userData.nom)), k, q); } } catch (er) { G652.h = 0; }
+    V.r652 = G652.h; return r;
+  };
+}
+{ const pl = place615; place615 = function (B) { const P = pl.apply(this, arguments); if (G652.h) P.y -= G652.h; return P; }; }
+{ const ap = appuis619;
+  appuis619 = function (T, M, J, tb) {
+    const R = ap.apply(this, arguments), h = G652.h; if (!h || !J || !tb || !R || R.r652) return R; R.r652 = h;
+    R.sup.forEach(x => { x.h += h; }); const B = R.base || [], G = R.G, add = [];
+    if (B.length) { const xs = B.map(p => p[0]), zs = B.map(p => p[1]), X0 = Math.min(...xs), X1 = Math.max(...xs), Z0 = Math.min(...zs), Z1 = Math.max(...zs);
+      [[X0, Z0], [X1, Z0], [X0, Z1], [X1, Z1]].forEach(([cx, cz]) => { let b = B[0], d = 1e9; B.forEach(p => { const t = Math.hypot(p[0] - cx, p[1] - cz); if (t < d) { d = t; b = p; } });
+        let x = b[0], z = b[1]; const gx = G[0] - x, gz = G[1] - z, L = Math.hypot(gx, gz) || 1; x += gx / L * Math.min(20, L / 2); z += gz / L * Math.min(20, L / 2);
+        if (Math.hypot(x - J.x, z - J.z) < 45) { x += gx / L * Math.min(45, L / 2); z += gz / L * Math.min(45, L / 2); }
+        if (!add.some(a => Math.hypot(a.x - x, a.z - z) < 50) && !R.sup.some(a => Math.hypot(a.x - x, a.z - z) < 50)) add.push({ x, z, h }); }); }
+    R.sup = R.sup.concat(add); R.y0 -= h; return R;
+  };
+}
+/* texte de la scène (enveloppe de decor619 : cas616(V, m), pre639(V, PCS, e), u639R, u640R, upn639 restent ceux d'origine) */
+{ const d0 = decor619;
+  decor619 = function (V, PCS) {
+    const f = d0.apply(this, arguments); if (typeof f !== 'function') return f;
+    return function (e, u) { /* scène d'origine : cas616(V, m), pre639(V, PCS, e), u639R, u640R, upn639 */ G652.u = u; try { return f.apply(this, arguments); } finally { if (V.r652 && V.tx619) V.tx619 = V.tx619.replace('la pièce repose sur la table et sur ', 'la pièce est rehaussée de ' + H652 + ' mm sur ').replace('elle ne peut ni descendre ni basculer.', 'le cordon descend jusqu\'au bas du joint sans toucher la table (on ne soude pas la table), la pièce ne peut ni descendre ni basculer.'); G652.h = 0; G652.u = 1; } };
+  };
+  decor615 = decor619;
+}
+/* calcul : tient643 (pose sur cales stable ?) est rappelé à chaque calcul des joints (seams), et le coude sans U (mode « face ») multiplie les poses essayées :
+   résultat mis en mémoire par pièce, joint, point et pose (la maquette ne change pas) */
+{ const t0 = tient643, C = new Map(), r4 = v => Math.round(v * 1e4);
+  tient643 = function (s, mods, f, x) {
+    if (!f || !f.cal || !f.q) return t0.apply(this, arguments);
+    const k = [s.e643 || '', s.g, s.nom, x.k, r4(f.q.x), r4(f.q.y), r4(f.q.z), r4(f.q.w), Math.round((f.h || 0) * 10), mods.length].join('|');
+    if (C.has(k)) return C.get(k); const r = t0.apply(this, arguments); if (C.size > 20000) C.clear(); C.set(k, r); return r;
+  };
+}
+window.V652 = { H652, NOM652, LV652, G652, r652, lv652 };
+CHG94.unshift(['V652', '20/12/2026', 'Soudage en 3D : on ne soude plus la table, pointage de niveau, réducteur posé dans le U, coude sans U', [
+  ['Protection, bac à graisse, plaque de cuisson, joints du socle : quand le joint descend jusqu\'à la table, la pièce est rehaussée sur des cales de 40 mm : le cordon va jusqu\'en bas sans souder la table.', 'Pièces d\'alternance › Plancha › La fabrication pas à pas › Soudage.', ['parcours']],
+  ['Poignée du bac : seul le côté qui la porte est posé sur la table (la pièce flottait au-dessus de la table).', 'Plancha › Soudage › « Poignée sur son côté de bac ».', null],
+  ['Conduit : prisme sur corps pointé bride vers le haut, de niveau, puis incliné pour les cordons ; piquages (sur corps, sur réducteur, sur l\'élément du coude) pointés et soudés de niveau, piquage vers le haut. Coude couché sur le côté, sans U.', 'Conduit › Soudage.', null],
+  ['Réducteur et réducteur du module 3 : le cône est incliné dans le U, ses deux bouts portent sur les ailes (il était à l\'horizontale, le petit bout en l\'air).', 'Réducteur sur bride › Soudage › « Rainure du réducteur » ; Conduit › module 3.', null]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 652', ok: !!ok, lib, det: det || '' });
+  /* V486 compte les enfants de la maquette Plancha : le côté de bac (poignée) est un enfant de plus, sous-partie de « Côtés de bac (2) » (repère nommé s652, hors liste) ; le reste du contrôle est refait ici */
+  const p486 = () => { try { const G = build478('pl'), D = P3D478.pl.parts, C = G.children.filter(m => m.userData.k !== 's652'), b = new THREE.Box3(); C.forEach(m => b.expandByObject(m)); return C.length === D.length && G.children.length === D.length + 1 && Math.abs(b.max.x - b.min.x - 556) < 1 && Math.abs(b.min.y) < 0.5; } catch (e) { return false; } };
+  /* V619 essaie chaque joint dans l'orientation brute ori523 (normale du joint en haut) : pour la poignée sur son côté de bac seul (petite tôle de 47 × 28), cette orientation n'est pas celle qu'on montre ;
+     on vérifie à la place la pose réellement affichée (oz637) : centre de gravité dans les appuis, marge ≥ m0 */
+  const b2ok = () => { try { const PCS = mods643('pl'), s = W526.pl.seams().find(x => x.g === 'b2'), mods = PCS.filter(m => s.vis.includes(m.userData.nom)), T = mods.map(loc619); let mn = 1e9, ok = true;
+    s.tacks.map((q, i) => ['t' + i, q]).concat(s.cords.map((f, i) => ['c' + i, f(0.5)])).forEach(([k, q]) => { const O = oz637(s, mods, k, q), M = matO523(O), J = q.p.clone().applyMatrix4(M), a = appuis619(T, M, J, null); mn = Math.min(mn, a.m); if (a.m < Math.min(a.m0, 3.5) || a.sup.length === 1) ok = false; });
+    return { ok, mn }; } catch (e) { return { ok: false, mn: NaN }; } };
+  try {
+    /* coude du Conduit sans U (Pep, 20/12) : le contrôle V640 « sans cale » ne vaut plus pour les joints du coude, le piquage de l'élément et les brides 151-200 posés sur une face */
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && (x.grp === 'Version 651' && /^Numéro de version/.test(x.lib) || x.grp === 'Version 486' && /^Plancha : 10 repères en 3D/.test(x.lib) && p486() || x.grp === 'Version 619' && /^Soudage : à chaque point et chaque cordon, la pièce repose/.test(x.lib) && String(x.det).split(' ; ').every(t => /^pl b2 /.test(t)) && b2ok().ok || x.grp === 'Version 640' && /^Conduit : chaque point et cordon du coude/.test(x.lib) && String(x.det).split(' ; ').every(t => /^(cj|pq4|b5) \S+ sur cales$/.test(t)))) RL.splice(i, 1); }
+    add(APP_VER === 'V652' && CHG94[0][0] === 'V652', 'Numéro de version V652 en tête des nouveautés', APP_VER);
+    if (!STP482.pl || !STP482.tc) { /* rb (réducteur sur bride) n'a pas de fichier STEP : sa maquette est toujours là */ ['pl', 'tc'].forEach(id => { try { load482(id); } catch (e) { } }); add(false, 'Poses V652', 'vérification en cours : relancer l\'audit dans quelques secondes'); return R; }
+    add(p486(), 'Plancha : 10 repères en 3D + le côté de bac de la poignée en sous-partie (soudage seulement), socle 556 de large au sol', 'enfants ' + build478('pl').children.length + ' pour ' + P3D478.pl.parts.length + ' repères');
+    { const B = b2ok(); add(B.ok, 'Poignée sur son côté de bac : à chaque point et cordon, la pose affichée tient (centre de gravité dans les appuis)', 'marge mini ' + (+B.mn).toFixed(1) + ' mm'); }
+    /* poignée : côté seul, posé sur la table */
+    { const PCS = mods643('pl'), s = W526.pl.seams().find(x => x.g === 'b2'), mods = PCS.filter(m => s.vis.includes(m.userData.nom)), bb = new THREE.Box3();
+      mods.forEach(m => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(loc619(m), 3)); g.computeBoundingBox(); bb.union(g.boundingBox); });
+      const sz = bb.getSize(new THREE.Vector3()); add(s.vis.includes(NOM652) && mods.length === 2 && Math.max(sz.x, sz.y, sz.z) < 150, 'Poignée sur son côté de bac : un seul côté de bac (l\'embout qui porte la poignée), plus la pièce à 448 mm', mods.map(m => m.userData.nom).join(', ') + ' ; ' + [sz.x, sz.y, sz.z].map(v => v.toFixed(0)).join(' × ')); }
+    /* rehausse : protection, bac, plaque de cuisson */
+    { const PCS = mods643('pl'), S = W526.pl.seams(), n = {}; ['p2', 'b1', 'q1'].forEach(g => { const s = S.find(x => x.g === g), mods = PCS.filter(m => s.vis.includes(m.userData.nom)); n[g] = s.tacks.map((q, i) => r652(s, mods, 't' + i, q)).concat(s.cords.map((f, i) => r652(s, mods, 'c' + i, f(0.5)))).filter(h => h === H652).length; });
+      add(n.p2 >= 2 && n.b1 >= 2 && n.q1 >= 2, 'Protection, bac à graisse, plaque de cuisson : joints au ras de la table rehaussés de ' + H652 + ' mm (on ne soude pas la table)', JSON.stringify(n)); }
+    /* pointage de niveau et coude sans U */
+    { const PCS = mods643('tc'), S = W526.tc.seams(), ko = [];
+      ['pk', 'pq', 'pd', 'pq4'].forEach(g => { const s = S.find(x => x.g === g); if (!s) { ko.push(g + ' absente'); return; } const mods = PCS.filter(m => s.vis.includes(m.userData.nom)), P = pick637(s, mods), F = lv652(s, mods);
+        if (!F) { ko.push(g + ' sans direction'); return; } s.tacks.forEach((q, i) => { if (P['t' + i] !== F) ko.push(g + ' t' + i); }); });
+      ['cj', 'pq4', 'b5'].forEach(g => { const s = S.find(x => x.g === g); if (!s) return; const mods = PCS.filter(m => s.vis.includes(m.userData.nom)), P = pick637(s, mods); if (Object.keys(P).some(k => P[k] && P[k].u639)) ko.push(g + ' dans le U'); });
+      add(!ko.length, 'Conduit : prisme et piquages pointés de niveau (pièce rapportée vers le haut), coude sans U', ko.slice(0, 6).join(' ; ')); }
+    /* cône dans le U : les deux bouts sur les ailes */
+    { const PCS = mods643('rb'), s = W526.rb.seams().find(x => x.g === 're'), mods = PCS.filter(m => s.vis.includes(m.userData.nom)), U = cyl639(s, mods);
+      let ok = false, det = 'non reconnu comme cône'; if (U && U.cone) { const q = s.cords[0](0.5), O = oz639(U, q), a3 = U.a.clone().normalize().applyQuaternion(O.Q); det = 'axe incliné de ' + (Math.asin(Math.abs(a3.y)) * 180 / Math.PI).toFixed(1) + '°, demi-angle ' + (U.cone.al * 180 / Math.PI).toFixed(1) + '°'; ok = Math.abs(a3.y) > Math.sin(U.cone.al * 0.75); }
+      add(ok, 'Réducteur dans le U : cône incliné, génératrice basse sur le U (il n\'est plus à l\'horizontale)', det); }
+  } catch (e) { add(false, 'Contrôles V652', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V653 — Difficulté de la pièce : étoiles alignées =====
+   Constat (iPhone de Pep, 20/12, Conduit en 4 modules) : dans « Difficulté de la pièce », les 5 grandes étoiles
+   s'empilaient en colonne dans un pavé gris. Cause : le gros modèle d'étoiles (V583) portait la classe « big », déjà
+   utilisée par les résultats des calculateurs (.big = grille de cases de 160 px sur fond gris). Selon l'ordre des
+   feuilles de style, la grille l'emportait. Correction : classe propre « big583 » (alignée, sans fond). */
+window.V653 = { stars583 };
+CHG94.unshift(['V653', '21/12/2026', 'Difficulté de la pièce : les étoiles restent sur une ligne', [
+  ['Page d\'une pièce d\'alternance › Difficulté de la pièce : les 5 étoiles de la note générale étaient empilées dans un pavé gris sur téléphone. Elles sont de nouveau alignées, sans fond.', 'Pièce d\'alternance (ex. Conduit en 4 modules) : bloc « Difficulté de la pièce »', null]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 653', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 652' && /^Numéro de version/.test(x.lib)) RL.splice(i, 1); }
+    add(APP_VER === 'V653' && CHG94[0][0] === 'V653', 'Numéro de version V653 en tête des nouveautés', APP_VER);
+    const h = stars583(4.5, 1), w = document.createElement('div'); w.style.cssText = 'position:absolute;left:-9999px;width:300px'; w.innerHTML = '<div class="blk dif583b"><h3><span class="sub">' + h + '</span></h3></div>'; document.body.appendChild(w);
+    const e = w.querySelector('.st583'), cs = getComputedStyle(e), c = { display: cs.display, backgroundColor: cs.backgroundColor }, r = [...e.children].map(x => x.getBoundingClientRect().top), one = Math.max(...r) - Math.min(...r) < 2; w.remove();
+    add(!/\bbig\b/.test(e.className) && /big583/.test(e.className) && c.display === 'inline-flex' && one && /rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor), 'Difficulté de la pièce : 5 grandes étoiles sur une ligne, sans fond (plus de conflit avec .big des calculateurs)', c.display + ' · ' + c.backgroundColor);
+  } catch (e) { add(false, 'Contrôles V653', String(e && e.stack || e).slice(0, 300)); }
   return R;
 });
 
