@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V655';
+const APP_VER = 'V659';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -58098,6 +58098,272 @@ AUDIT_ETAPES.push(au => function () {
     add(W.every(w => isFinite(w[0]) && w[1] > w[0]) && W[W.length - 1][1] === T && x <= C.dur.so + 0.05 && C.dur.so - x <= 3, 'Film de la Plancha : le soudage est joué jusqu\'à la pièce finie, dans la durée prévue', x.toFixed(1) + ' / ' + C.dur.so + ' s');
     add(!/à plat|\(PA\)/.test(C.res.so) && /TIG \(141\)/.test(C.res.so), 'Film de la Plancha : le résumé du soudage n\'annonce pas de position fausse (pas de « soudé à plat »)', C.res.so.slice(0, 60));
   } catch (e) { add(false, 'Contrôles V655', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V656 — Évacuation transformée : fabrication pas à pas (1re partie) =====
+   Demande de Pep (21/12/2026, fil « Générer les autres films de fabrication ») : relevé validé (Claude Doc AYGnJaRvA583sJycwJf8jQ)
+   et réponses : transformation en 2 demis (« sinon elle ne passe pas à la plieuse »), plan « ordre et angle de pliage » recréé par
+   Claude (make217 : carré 200 → Ø 150 extérieur, H 170, e 1,5, 18 plis par demi, plis de 168,1 à 173,6°, ordre 1 → 9, demi-tour à plat,
+   18 → 10 ; PDF S-TCI-ET_transfo_ordre_angle_pliage.pdf), « Enlève le bord droit de 14 mm » ; trous des pièces de 6 mm à la perceuse
+   à colonne ; coude à la Durma ; soudures circulaires 6 × 30 (aussi sur le cadre) ; PA de préférence, PF à éviter.
+   Cette version : 3D sans bord droit (tout l'ensemble descend de 14 : centre de la face de la bride à 319,54), transformation en
+   2 demis ; programme plasma calculé par l'appli (1,5 et 6 mm, contours seulement) ; croquage d'une demi-transformation sur la presse
+   (FIG521.ett, comme la demi-trémie du Conduit) ; roulage des éléments du coude sur la Durma.
+   Suite (versions suivantes) : perçage du cadre et de la bride sur la perceuse, soudage, puis le film. */
+const TR656 = { hs: 'rond', A: 150, bs: 'carre', a: 200, H: 170, ep: 1.5, ct: 'ext', npd: 18, rn: 0.2, sd: 'g' };
+const L656 = 200 * Math.tan(Math.PI / 8);                   /* longueur d'un élément du coude sur l'axe (82,84) */
+/* ---------- 3D : sans bord droit, transformation en 2 demis (joints au milieu des faces x = ± 100) ---------- */
+(() => { const L = L656, s = Math.SQRT1_2, y0 = 176, ym = y0 + L, hc = []; [-85, 0, 85].forEach(v => { hc.push([v, 112.5], [v, -112.5], [112.5, v], [-112.5, v]); });
+  P3D478.et = { note: 'Dessiné par Claude aux cotes des plans « S-TCI-ET-Ensemble » (4 feuilles A3, 07/09/2022) ; aucun fichier STEP. Sans bord droit (décision du formateur, 21/12/2026) : la transformation pose directement sur le cadre, centre de la face de la bride à 319,54. Transformation en 2 demis croqués en facettes (18 plis chacun), coude en 2 éléments coupés à 22,5° (R 200), rainures de roulage de 0,2 mm. Ordre : la transformation (2 demis), le coude, puis le cadre carré et la bride en dernier pour rattraper les cotes.',
+    parts: [
+      R484('3', 'Demi-transformation (1)', 2, '1,5 mm', 'Moitié de la transformation : du carré de 200 au rond Ø 150 sur 170 de haut, 18 plis croqués au vé de 12. En deux demis, sinon la pièce ne passe pas à la presse ; c\'est la pièce de base.', [{ g: { t: 'crf', ax: 100, az: 100, R: 75, h: 170, f0: 0, f1: 180 }, at: [0, 6, 0] }], [0, 0, 120]),
+      R484('3', 'Demi-transformation (2)', 2, '1,5 mm', 'Seconde moitié, identique : les deux joints, au milieu de deux faces opposées du carré, sont soudés bout à bout (141).', [{ g: { t: 'crf', ax: 100, az: 100, R: 75, h: 170, f0: 180, f1: 360 }, at: [0, 6, 0] }], [0, 0, -120]),
+      R484('2', 'Coude cylindrique (élément 1)', 1, '1,5 mm', 'Premier élément du coude Ø 150, droit en bas, coupé à 22,5° en haut (82,8 sur l\'axe) ; sa rainure est soudée en bout à bout.', [{ g: { t: 'tb', ro: 75, ri: 73.5, L, a0: 0, a1: 22.5, sa: 90 }, at: [0, y0, 0] }], [0, 90, 0]),
+      R484('2', 'Coude cylindrique (élément 2)', 1, '1,5 mm', 'Second élément, coupé à 22,5° côté élément 1 et droit côté bride : il oriente la sortie à 45°.', [{ g: { t: 'tb', ro: 75, ri: 73.5, L, a0: -22.5, a1: 0, sa: 90 }, rz: 45, at: [0, ym, 0] }], [-90, 170, 0]),
+      R484('4', 'Cadre carré', 1, '6 mm', 'Cadre de 250 × 250, ouvert à 197, percé de 12 trous Ø 8 : il fixe l\'évacuation ; posé en dernier sous la transformation, son dessous est la référence A.', [{ g: { t: 'plate', w: 250, d: 250, rc: 10, ep: 6, open: [197, 197], holes: hc, hr: 4 } }], [0, -120, 0]),
+      R484('1', 'Bride circulaire', 1, '6 mm', 'Bride Ø 185 / Ø 151 à 4 trous Ø 6 sur Ø 170, en bout du coude (le tube s\'arrête 3 mm avant la face) ; posée en dernier.', [{ g: { t: 'disc', R: 92.5, r: 75.5, ep: 6, hn: 4, hd: 170, hr: 3, ha: Math.PI / 4 }, rz: 45, at: [-(L - 3) * s, ym + (L - 3) * s, 0] }], [-170, 250, 0])
+    ] };
+  SEN493.et = Object.assign({}, SEN493.et, { '3': 'Transformation' });
+})();
+/* écorché « Fonctionnement » : même descente de 14 (le carré commence au dessus du cadre, à 6) */
+Object.assign(FN491.et, { ym: 176 + L656,
+  rad(x, y) { return y < 0 ? 98.5 * (1 - y / 180 * 0.6) : y < 6 ? 98.5 : y < 176 ? lp498(98.5, 73.5, (y - 6) / 170) : 73.5; },
+  area(x, y) { const F = this; return y < 0 ? F.Ab * (1 - y / 180 * 0.6) ** 2 : y < 6 ? F.Ab : y < 176 ? lp498(F.Ab, F.At, (y - 6) / 170) : F.At; },
+  init(S) { const F = this, P = [[0, -190], [0, 176], ...arc498(-200, 176, 200, 0, 45, 14).slice(1), [-200 + 200 * SQ498 - 400 * SQ498, 176 + 200 * SQ498 + 400 * SQ498]];
+    S.f = flow498(S, { n: 110, size: 48, color: 0x7d848a, op: 0.8, P, rad: (x, y) => F.rad(x, y), spd: (x, y, s, v) => v * F.At / F.area(x, y) }); } });
+/* fiche de la pièce : hauteur sans bord droit, deux demis */
+try { const P = pie418('et');
+  (FICHE419.et || []).forEach(f => { f[2] = f[2].map(t => t.replace('sur <b>184 mm</b> de haut, avec un bord droit de 14 mm', 'sur <b>170 mm</b> de haut, en <b>deux demi-transformations</b> (sans bord droit)').replace('sur 184 mm de haut, avec un bord droit de 14 mm', 'sur <b>170 mm</b> de haut, en <b>deux demi-transformations</b> (sans bord droit)')); });
+  P.parts.forEach(g => g.k.forEach(k => { if (k.id === 'trf') k.t = 'Mes deux demi-transformations croquées à la presse plieuse dans l\'ordre du plan (18 plis chacune), angles contrôlés'; }));
+} catch (e) { console.warn('V656 fiche', e); }
+/* ---------- plasma : contours seulement (trous du cadre et de la bride à la perceuse à colonne) ---------- */
+function rrect656(w, r) { const P = [], n = 8, c = [[w - r, r, -90], [w - r, w - r, 0], [r, w - r, 90], [r, r, 180]];
+  c.forEach(([cx, cy, a0]) => { for (let i = 0; i <= n; i++) { const a = (a0 + 90 * i / n) * pi514 / 180; P.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } }); return P; }
+PCS514.et = () => { const tr = demi514(TR656, 0), co = coude514(75, 1.5, L656, 0, 22.5), o = (250 - 197) / 2;
+  return [
+    { rep: '3', n: 'Demi-transformation (1), 18 plis', e: 1.5, o: tr.o, h: [] }, { rep: '3', n: 'Demi-transformation (2), 18 plis', e: 1.5, o: tr.o, h: [] },
+    Object.assign({ rep: '2', n: 'Coude : élément 1 (droit / 22,5°)', e: 1.5, h: [] }, coude514(75, 1.5, L656, 0, 22.5)),
+    Object.assign({ rep: '2', n: 'Coude : élément 2 (22,5° / droit)', e: 1.5, h: [] }, co),
+    { rep: '4', n: 'Cadre carré 250 × 250, ouverture 197 (12 trous Ø 8 à la perceuse)', e: 6, o: rrect656(250, 10), h: [[[o, o], [o, o + 197], [o + 197, o + 197], [o + 197, o]]] },
+    Object.assign({ rep: '1', n: 'Bride Ø 185 / Ø 151 (4 trous Ø 6 à la perceuse)', e: 6 }, bride514(185, 151, 0, 6, 170, 45))];
+};
+NOM514.et = 'ET';
+try { delete SH514.et; const S = shs514('et'); window.FIG517 = window.FIG517 || {};
+  window.FIG517.et15 = Object.assign(job513(S[0]), { lab: 'Évacuation 1,5 mm', src: 'programme calculé par l\'appli (demi-transformations à 18 plis, éléments du coude)' });
+  window.FIG517.et6 = Object.assign(job513(S[1]), { lab: 'Évacuation 6 mm', src: 'programme calculé par l\'appli (cadre et bride, contours seulement)' }); } catch (e) { console.warn('V656 plasma', e); }
+/* ---------- presse : demi-transformation croquée (18 plis : 1 à 9, demi-tour à plat, 18 à 10), même réglage que la demi-trémie du Conduit ---------- */
+function job656t() { const T = make217(TR656), d = T.h216.h1, n = d.bends.length, order = [], pairs = {};
+  for (let j = 1; j <= n / 2; j++) order.push(j); for (let j = n; j > n / 2; j--) order.push(j); for (let j = 1; j <= n; j++) pairs[j] = n + 1 - j;
+  const J = { TT: d.TT, BB: d.BB, dv: d.bends.map(b => b.dv), e: TR656.ep, order, pairs, pz: 'p1062', v: vStd62(TR656.ep), half: n / 2, nom: 'Demi-transformation', L: d.L,
+    bout: true, fan: 0, cg: 1, bx: 0.02, pmh: 20, fin: 'Les 18 déviations s\'additionnent : la demi-transformation passe du carré 200 au rond Ø 150 ; on la contrôle au gabarit.' };
+  return Object.assign(J, (s => ({ lt: s.lt, lts: s.lts }))(seg570(lmax570(J) + 20))); }
+try { window.FIG521 = window.FIG521 || {}; window.FIG521.ett = job656t(); } catch (e) { console.warn('V656 presse', e); }
+/* ---------- gamme ---------- */
+const fr656 = v => String(Math.round(v * 10) / 10).replace('.', ',');
+const H656 = (() => { try { const c = coude514(75, 1.5, L656, 0, 22.5); return Math.max(...c.o.map(q => q[1])); } catch (e) { return 113.6; } })();
+GAM517.et = () => { const S = shs514('et'), T = window.FIG521.ett, B = 'Buse : règle de l\'atelier, 65 A pour 3 mm, 85 A pour 6 mm ; sinon la plus petite buse dont l\'abaque couvre l\'épaisseur.'; return [
+  { k: 'pl15', ab: 'Plasma 1,5 mm', task: 'bes', mac: 'Table plasma ThunderCut + Powermax85', tit: `Découpe plasma : tôle ${S[0].W} × ${S[0].H} × ${fr656(S[0].e)}`, src: 'machines/plasma/machine.html#nestfig&fig517&k=et15',
+    txt: `Les ${S[0].parts.length} flancs de 1,5 mm, placés dans la tôle par l'appli (programme calculé par l'appli, pas le programme Galaad de l'atelier) : les deux demi-transformations (18 plis chacune, flanc capable 374,8 × 197,8) et les deux éléments du coude (466,5 de long sur la fibre moyenne, un bord droit et un bord coupé à 22,5°). L'opérateur prend l'origine sur la tôle (coins A et B), lit l'écran des paramètres, monte la buse, puis lance la découpe sous surveillance. ${B}` },
+  { k: 'pl6', ab: 'Plasma 6 mm', task: 'bes', mac: 'Table plasma ThunderCut + Powermax85', tit: `Découpe plasma du cadre et de la bride : tôle ${S[1].W} × ${S[1].H} × ${S[1].e}`, src: 'machines/plasma/machine.html#nestfig&fig517&k=et6',
+    txt: `Le cadre carré 250 × 250 (ouverture 197) et la bride Ø 185 (alésage Ø 151) en 6 mm : contours seulement. Les 12 trous Ø 8 du cadre et les 4 trous Ø 6 de la bride se font à la perceuse à colonne (un trou plus petit que l'épaisseur ne sort pas propre au plasma). Même prise d'origine ; buse de 85 A pour 6 mm. ${B}` },
+  { k: 'pe', ab: 'Perçage', task: 'bes', mac: 'Perceuse à colonne Optimum DH 32 GSV', tit: 'Cadre : 12 trous Ø 8 ; bride : 4 trous Ø 6 sur Ø 170', prep: 1,
+    txt: 'Trous tracés et pointés, percés à la perceuse à colonne (choix du formateur). Animation sur la perceuse 3D : en préparation (version suivante).' },
+  { k: 'pr', ab: 'Presse : demi-transformations', task: 'trf', mac: 'Presse plieuse Jean Perrot 60 t', tit: `Croquage des deux demi-transformations (${T.dv.length} plis chacune)`, src: 'machines/presse/machine.html#fig521&k=ett',
+    txt: `Demi-transformation (carré 200 → rond Ø 150, hauteur 170, tôle de 1,5 mm, sans bord droit), poinçon P-12.043 (P1062 dans l'appli), vé de ${T.v} mm, butée reculée : la tôle n'appuie pas sur les doigts. La transformation se fait en deux demis : entière, elle ne passerait pas à la presse. Plan « Transfo ordre et angle de pliage » : ${T.dv.length} plis par demi, de ${fr656(180 - Math.max(...T.dv))}° à ${fr656(180 - Math.min(...T.dv))}°. Avant chaque pli, on sort la tôle et on la tourne pour que la ligne tracée soit sous le poinçon, au milieu du vé. Ordre : plis 1 à ${T.half}, de l'extérieur vers l'intérieur ; demi-tour à plat de la tôle (même face dessus) ; plis ${T.dv.length} à ${T.half + 1}. Les lignes 1 et ${T.dv.length}, 2 et ${T.dv.length - 1}… ont le même angle (${T.dv.slice(0, T.half).map(d => fr656(180 - d) + '°').join(' ; ')}). Le coin fixe, d'où partent les lignes, est au bout de l'outil (20 mm au-delà) : la partie déjà formée dépasse dans le vide. Outil : P-12.043 et vé de ${T.v} sur ${T.lt} mm (segments ${T.lts.join(' + ')}), au milieu de la presse, gardé pour les deux demis. La deuxième demi-transformation se croque de la même façon ; angles contrôlés au rapporteur ou au gabarit (point d'arrêt PA 1).${PMH570}${CG570}` },
+  { k: 'ro', ab: 'Rouleuse : coude', task: 'vir', mac: 'Rouleuse manuelle Durma RB 1003', tit: 'Roulage des deux éléments du coude Ø 150 × 1,5', src: `machines/rouleuse/machine.html#fig518&d=150&e=1.5&w=${Math.round(H656)}`,
+    txt: `Flanc de 466,5 mm (π × 148,5, fibre moyenne), bord coupé à 22,5° déjà découpé au plasma : il est dessiné rectangulaire, à sa plus grande hauteur (${fr656(H656)}). Ø 150 : au-dessus du Ø 120 mini de la rouleuse. Croquage des deux bouts, passes entières, puis l'élément sort par le palier ouvert ; diamètre contrôlé avant la soudure de la rainure. Le deuxième élément, identique, se roule de la même façon.` },
+  { k: 'so', ab: 'Soudage', task: 'sou', mac: 'Postes TIG (141) et MAG (135)', tit: 'Soudage : joints des demis et rainures, coude sur transformation, cadre et bride', prep: 1,
+    txt: 'Soudures relevées sur le plan d\'ensemble (141 sur les tôles de 1,5 mm, 135 sur le cadre et la bride de 6 mm, cordons « 6 × 30 »), positions validées par le formateur (à plat de préférence, pas de PF montante). Animation sur le poste : en préparation (version suivante).' },
+  { k: 'mt', ab: 'Assemblage', task: 'ass', mac: 'Marbre et établi', tit: 'Évacuation assemblée : transformation, coude, cadre et bride', p3d: 1,
+    txt: 'Ordre du montage de la maquette, plus bas dans cette page (« Montage ») : les deux demis forment la transformation, le coude se pose dessus, puis le cadre et la bride en dernier pour rattraper les cotes (45° et 319,5 au centre de la bride).' }
+]; };
+/* taille de la pièce pour la difficulté (V583) : 385 de haut sans le bord droit (399 avant) */
+SZ583.et = 385;
+/* pas de bouton de film tant que des étapes sont en préparation (le film serait incomplet) */
+{ const b0 = blk517; blk517 = function (P) { const h = b0.apply(this, arguments); if (!h || !P || P.id !== 'et' || !GAM517.et().some(s => s.prep)) return h; return h.replace(/<p class="f524p">[\s\S]*?<\/p>/, ''); }; }
+window.V656 = { TR656, L656, job656t, rrect656 };
+CHG94.unshift(['V656', '21/12/2026', 'Évacuation transformée : fabrication pas à pas (début), 3D sans bord droit', [
+  ['Évacuation transformée : la 3D n\'a plus de bord droit de 14 mm (choix du formateur) et la transformation est en deux demis ; « La fabrication pas à pas » montre la découpe plasma (1,5 et 6 mm), le croquage d\'une demi-transformation (18 plis, 1 à 9, demi-tour, 18 à 10) et le roulage des éléments du coude sur la Durma. Perçage et soudage : versions suivantes.', 'Pièces d\'alternance › Première › Évacuation transformée › La fabrication pas à pas', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 656', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && ((x.grp === 'Version 655' && /^Numéro de version/.test(x.lib)) || (x.grp === 'Version 484' && /Évacuation transformée : cadre 250 au sol, centre de la face de la bride à 333,54/.test(x.lib)))) RL.splice(i, 1); }
+    add(APP_VER === 'V656' && CHG94[0][0] === 'V656', 'Numéro de version V656 en tête des nouveautés', APP_VER);
+    const e = new THREE.Box3().setFromObject(build478('et')), L = L656, f = v => v.toFixed(1);
+    add(Math.abs(e.min.y) < 0.5 && Math.abs(e.max.x - 125) < 0.5 && Math.abs(176 + L + (L + 3) * Math.SQRT1_2 - 319.54) < 0.02 && Math.abs(e.max.y - 319.54 - 92.5 * Math.SQRT1_2) < 0.6, 'Évacuation transformée sans bord droit : cadre 250 au sol, centre de la face de la bride à 319,54 (333,54 − 14) ; remplace le contrôle V484', `${f(e.min.y)}…${f(e.max.y)}`);
+    const D = P3D478.et.parts, tr = D.filter(p => p.rep === '3');
+    add(tr.length === 2 && D.length === 6 && !JSON.stringify(D).includes('"h":14'), 'Évacuation : transformation en deux demis (rep. 3), plus de bord droit de 14 dans la 3D', D.map(p => p.nom).join(', '));
+    const T = make217(TR656).h216.h1, a = T.bends.map(b => 180 - b.dv), bb = bb513(T.cont);
+    add(T.bends.length === 18 && Math.abs(Math.min(...a) - 168.1) < 0.05 && Math.abs(Math.max(...a) - 173.6) < 0.05 && Math.abs(bb[2] - 374.8) < 0.05 && Math.abs(bb[3] - 197.8) < 0.05, 'Demi-transformation : 18 plis de 168,1° à 173,6°, flanc capable 374,8 × 197,8 (plan « ordre et angle de pliage » recréé)', `${a.length} plis, ${fr656(bb[2])} × ${fr656(bb[3])}`);
+    const J = window.FIG521.ett; add(J && J.order.join() === '1,2,3,4,5,6,7,8,9,18,17,16,15,14,13,12,11,10' && J.half === 9 && J.v === 12 && J.pz === 'p1062' && J.lt >= lmax570(J) + 20 && J.lt === J.lts.reduce((x, y) => x + y, 0), 'Presse : demi-transformation croquée 1 à 9, demi-tour à plat, 18 à 10, vé de 12, outil plus long que la plus longue ligne', J ? J.order.join(' ') + ' ; ' + J.lt : '');
+    const S = shs514('et'), P = PCS514.et();
+    add(S.length === 2 && S[0].e === 1.5 && S[0].parts.length === 4 && S[1].e === 6 && S[1].parts.length === 2 && window.FIG517.et15.shapes.length === 4 && window.FIG517.et6.shapes.length === 2 && P.filter(p => p.e === 6).every(p => p.h.length === 1), 'Plasma de l\'évacuation : 4 flancs de 1,5 mm et 2 pièces de 6 mm, contours seulement (trous à la perceuse)', S.map(s => `${s.W} × ${s.H} : ${s.parts.length}`).join(' ; '));
+    const co = P.find(p => p.rep === '2'); add(Math.abs(co.L - Math.PI * 148.5) < 0.05 && Math.abs(L - 82.84) < 0.01, 'Élément du coude : 466,5 sur la fibre moyenne, 82,84 sur l\'axe (200 × tan 22,5°)', fr656(co.L));
+    const G = GAM517.et(), Tk = tasks418(pie418('et')).map(t => t.id), K = G.map(s => s.k).join();
+    add(K === 'pl15,pl6,pe,pr,ro,so,mt' && G.every(s => Tk.includes(s.task)) && G.filter(s => s.prep).map(s => s.k).join() === 'pe,so', 'Gamme de l\'évacuation : plasma, perçage (à venir), presse, rouleuse, soudage (à venir), assemblage ; chaque étape reliée à une tâche', G.map(s => s.k + (s.prep ? '*' : '')).join(' '));
+    add(G.find(s => s.k === 'pr').src === 'machines/presse/machine.html#fig521&k=ett' && /fig518&d=150&e=1\.5&w=11\d$/.test(G.find(s => s.k === 'ro').src) && /Durma/.test(G.find(s => s.k === 'ro').mac), 'Gamme de l\'évacuation : croquage joué sur la presse, coude roulé sur la Durma', '');
+    add(!FILM526.et && !/data-f524="et"/.test(blk517(pie418('et'))), 'Évacuation : pas de bouton de film tant que le perçage et le soudage ne sont pas joués', '');
+    const F = FICHE419.et.map(f => f[2].join(' ')).join(' '); add(/170 mm<\/b> de haut/.test(F) && !/bord droit de 14/.test(F), 'Fiche de l\'évacuation : 170 de haut, deux demi-transformations, sans bord droit', '');
+    add(Math.abs(FN491.et.ym - 176 - L) < 1e-9 && FN491.et.rad(0, 100) < 98.5 && FN491.et.rad(0, 180) === 73.5, 'Fonctionnement (écorché) de l\'évacuation : même descente de 14 que la 3D', fr656(FN491.et.ym));
+  } catch (e) { add(false, 'Contrôles V656', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V657 — Évacuation transformée : perçage du cadre et de la bride sur la perceuse à colonne =====
+   Choix du formateur (21/12/2026) : les trous des pièces de 6 mm sont faits à la perceuse à colonne, pas au plasma.
+   Page de la perceuse, mode #fig657 : cadre 250 × 250 × 6 (12 trous Ø 8, quart de tour entre les côtés), changement de foret,
+   bride Ø 185 × 6 (4 trous Ø 6 sur Ø 170, demi-tour) ; cale martyre, deux serre-joints sur le bord avant ; Vc 25 m/min. */
+const N657 = d => Math.round(1000 * 25 / (Math.PI * d) / 10) * 10;
+{ const g0 = GAM517.et; GAM517.et = function () { return g0.apply(this, arguments).map(s => s.k !== 'pe' ? s : Object.assign({}, s, { prep: 0, src: 'machines/perceuse/machine.html#fig657', mac: 'Perceuse à colonne Optimum DH 32 GSV',
+  txt: `Trous tracés et pointés au pointeau (cadre : carré de 225 ; bride : cercle de Ø 170 et axes à 45°). La pièce est posée sur une cale martyre et serrée sur la table par deux serre-joints sur son bord avant : jamais tenue à la main. On la tourne pour garder le trou à percer sur la rangée arrière : quart de tour entre les côtés du cadre, demi-tour pour la bride. Cadre : foret Ø 8, N = 1 000 × 25 ÷ (π × 8) ≈ ${N657(8)} tr/min. Changement de foret, broche arrêtée et clé retirée du mandrin. Bride : foret Ø 6, N ≈ ${N657(6)} tr/min. Broche arrêtée pour chaque déplacement ; trous ébavurés à la fraise conique (non montré).` })); }; }
+window.V657 = { N657 };
+CHG94.unshift(['V657', '21/12/2026', 'Évacuation transformée : perçage du cadre et de la bride en 3D', [
+  ['Page de l\'Évacuation transformée, « La fabrication pas à pas », onglet « Perçage » : la perceuse à colonne perce les 12 trous Ø 8 du cadre (quart de tour entre les côtés), puis, après le changement de foret, les 4 trous Ø 6 de la bride (demi-tour) ; cale martyre et deux serre-joints.', 'Pièces d\'alternance › Première › Évacuation transformée › La fabrication pas à pas › Perçage', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 657', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && ((x.grp === 'Version 656' && /^Numéro de version/.test(x.lib)) || (x.grp === 'Version 656' && /^Gamme de l'évacuation : plasma, perçage \(à venir\)/.test(x.lib)))) RL.splice(i, 1); }
+    add(APP_VER === 'V657' && CHG94[0][0] === 'V657', 'Numéro de version V657 en tête des nouveautés', APP_VER);
+    const G = GAM517.et(), s = G.find(x => x.k === 'pe');
+    add(s && !s.prep && s.src === 'machines/perceuse/machine.html#fig657' && /≈ 990 tr\/min/.test(s.txt) && /≈ 1330 tr\/min/.test(s.txt) && G.filter(x => x.prep).map(x => x.k).join() === 'so', 'Gamme de l\'évacuation : étape « Perçage » jouée sur la perceuse (Ø 8 à 990 tr/min, Ø 6 à 1 330 tr/min) ; reste le soudage', G.map(x => x.k + (x.prep ? '*' : '')).join(' '));
+    if (!G516.p657) { G516.p657 = 'wait'; fetch('machines/perceuse/machine.html', { cache: 'no-store' }).then(r => r.text()).then(t => { G516.p657 = t; }).catch(() => { G516.p657 = ''; }); }
+    const t = typeof G516.p657 === 'string' && G516.p657 !== 'wait' ? G516.p657 : null;
+    add(t !== null && /if\(\/fig657\/\.test\(location\.hash\)\)/.test(t) && /window\.__fig657 = \{/.test(t) && /DD:0\.008, r0:0\.1125/.test(t) && /DD:0\.006, r0:0\.085\*Math\.SQRT1_2/.test(t) && /if\(\/fig522\/\.test\(location\.hash\)\)/.test(t), 'Page de la perceuse : mode perçage du cadre et de la bride de l\'évacuation monté (celui de la bride du Réducteur gardé)', t === null ? 'vérification en cours : relancer l\'audit dans quelques secondes' : '');
+  } catch (e) { add(false, 'Contrôles V657', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V658 — Évacuation transformée : soudage en 3D =====
+   Relevé validé par le formateur (Claude Doc AYGnJaRvA583sJycwJf8jQ, 21/12/2026) et ses réponses : transformation en 2 demis (2 joints
+   bout à bout au milieu des faces x = ± 100), « soudures circulaires sur 6 × 30, voir pour répartir sur le cadre », « PF à éviter,
+   privilégier PA si possible ». Procédés du plan d'ensemble : 141 sur les tôles de 1,5 mm, 135 sur le cadre et la bride de 6 mm.
+   Soudures (repère de la maquette : y haut, soudeur côté + z) :
+   1. joints des 2 demi-transformations, 141, continus (171,8 mm), demi-transformation couchée, joint dessus (PA) ;
+   2. rainures des 2 éléments du coude, 141, continues, élément couché dans le U de 100 × 50, rainure dessus (PA) ;
+   3. élément 1 sur élément 2 (coupe à 22,5°), 141, 6 × 30 ; 4. coude sur transformation, 141, 6 × 30 ;
+   5. cadre sous la transformation, 135, 8 × 30 (2 par côté : les 6 × 30 répartis sur un carré tomberaient sur les angles) ;
+   6. bride en bout de coude, 135, 4 × 30 (dos de la bride, le tube s'arrête 3 mm avant la face).
+   Cordons des joints circulaires placés hors des joints de la transformation (x = ± 75) et hors de la rainure du coude (z +). */
+const N658 = { d1: 'Demi-transformation (1)', d2: 'Demi-transformation (2)', e1: 'Coude cylindrique (élément 1)', e2: 'Coude cylindrique (élément 2)', ca: 'Cadre carré', br: 'Bride circulaire' };
+function seams658et() {
+  const V = (x, y, z) => new THREE.Vector3(x, y, z), F = 1.2, deg = Math.PI / 180, Y = V(0, 1, 0), N = N658, L = L656, s2 = Math.SQRT1_2, y0 = 176, ym = y0 + L, k = Math.tan(22.5 * deg);
+  const line = (a, b, n) => { const d = b.clone().sub(a).normalize(), m = n.clone().normalize(); return u => ({ p: a.clone().lerp(b, u).addScaledVector(m, F), n: m.clone(), d: d.clone() }); };
+  const cut = (f, c, Lc) => { const [a, b] = span526(f, c, Lc); return u => f(a + (b - a) * u); };
+  const D = [N.d1, N.d2], C = [N.e1, N.e2], S = [], A6 = [15, 75, 135, 195, 255, 315];
+  /* 1. demi-transformations : joints du carré (± 100, 6) au rond (± 75, 176) */
+  [1, -1].forEach((sx, j) => { const f = line(V(100 * sx, 6, 0), V(75 * sx, 176, 0), V(170 * sx, 25, 0));
+    S.push({ m: 1, g: 'tj' + (j + 1), proc: 141, pos: 'PA (à plat)', nom: `Demi-transformations, joint ${j + 1} : bout à bout, continu`, vis: D, own: N.d1, cords: [f], L: [Math.hypot(25, 170)], tacks: [0.04, 0.96, 0.5, 0.27, 0.73].map(f),
+      oTxt: 'Joint soudé d\'un bout à l\'autre, demi-transformation couchée, joint dessus.' }); });
+  /* 2. rainures des éléments du coude (z = + 75 dans le repère de chaque élément) */
+  { const f = line(V(0, y0, 75), V(0, y0 + L, 75), V(0, 0, 1));
+    S.push({ m: 2, g: 'r1', proc: 141, pos: 'PA (à plat)', nom: 'Rainure de l\'élément 1 du coude', vis: [N.e1], own: N.e1, cords: [f], L: [L], tacks: [0.08, 0.92, 0.5].map(f) }); }
+  { const at = y => V(-y * s2, ym + y * s2, 75), f = line(at(0), at(L), V(0, 0, 1));
+    S.push({ m: 2, g: 'r2', proc: 141, pos: 'PA (à plat)', nom: 'Rainure de l\'élément 2 du coude', vis: [N.e2], own: N.e2, cords: [f], L: [L], tacks: [0.08, 0.92, 0.5].map(f) }); }
+  /* 3. élément 1 sur élément 2 : ellipse de la coupe à 22,5° (y = ym + tan 22,5° · x) */
+  { const at = t => V(75 * Math.cos(t), ym + k * 75 * Math.cos(t), 75 * Math.sin(t));
+    const g = t => { const c = Math.cos(t), n = V(c * (1 + s2) / 2, c * s2 / 2, Math.sin(t)).normalize(), d = at(t + 1e-3).sub(at(t - 1e-3)).normalize(); return { p: at(t).addScaledVector(n, F), n, d }; };
+    const cords = A6.map(a => cut(g, a * deg, 30));
+    S.push({ m: 3, g: 'ee', proc: 141, pos: 'PA (à plat)', nom: 'Élément 1 sur élément 2 du coude : 6 × 30', vis: C, own: N.e1, cords, L: cords.map(() => 30), tacks: [45, 135, 225, 315].map(a => g(a * deg)) }); }
+  /* 4. coude sur transformation : rond Ø 150 à 176 */
+  { const g = t => { const n = V(Math.cos(t), 0.1, Math.sin(t)).normalize(); return { p: V(75 * Math.cos(t), y0, 75 * Math.sin(t)).addScaledVector(n, F), n, d: V(-Math.sin(t), 0, Math.cos(t)) }; };
+    const cords = A6.map(a => cut(g, a * deg, 30));
+    S.push({ m: 4, g: 'ct', proc: 141, pos: 'PA (à plat)', nom: 'Coude sur transformation : 6 × 30', vis: D.concat(C), own: N.e1, cords, L: cords.map(() => 30), tacks: [45, 135, 225, 315].map(a => g(a * deg)) }); }
+  /* 5. cadre sous la transformation : cordon d'angle extérieur, 2 × 30 par côté (à ± 50 du milieu, hors des joints des demis) */
+  { const SIDES = [[V(0, 0, 1), V(1, 0, 0)], [V(0, 0, -1), V(-1, 0, 0)], [V(1, 0, 0), V(0, 0, -1)], [V(-1, 0, 0), V(0, 0, 1)]], cords = [], tacks = [];
+    SIDES.forEach(([o, sd]) => { const n = o.clone().add(Y).normalize(), g = t => ({ p: o.clone().multiplyScalar(100).addScaledVector(sd, t).add(V(0, 6, 0)).addScaledVector(n, F), n: n.clone(), d: sd.clone() });
+      [-50, 50].forEach(c => cords.push(cut(g, c, 30))); tacks.push(g(-50), g(50)); });
+    S.push({ m: 4, g: 'ca', proc: 135, type: 'angle', pos: 'PB (en angle)', nom: 'Cadre sous la transformation : 8 × 30', vis: D.concat(C, [N.ca]), own: N.ca, cords, L: cords.map(() => 30), tacks }); }
+  /* 6. bride : cordon d'angle au dos de la bride, autour du tube (axe a de l'élément 2) */
+  { const a = V(-s2, s2, 0), e1 = V(s2, s2, 0), e2 = V(0, 0, 1), O = V(-(L - 3) * s2, ym + (L - 3) * s2, 0);
+    const g = t => { const r = e1.clone().multiplyScalar(Math.cos(t)).addScaledVector(e2, Math.sin(t)), n = r.clone().sub(a).normalize(); return { p: O.clone().addScaledVector(r, 75).addScaledVector(n, F), n, d: e1.clone().multiplyScalar(-Math.sin(t)).addScaledVector(e2, Math.cos(t)) }; };
+    const cords = [45, 135, 225, 315].map(x => cut(g, x * deg, 30));
+    S.push({ m: 4, g: 'bb', proc: 135, type: 'angle', pos: 'PB (en angle)', nom: 'Bride en bout de coude : 4 × 30', vis: D.concat(C, [N.ca, N.br]), own: N.br, cords, L: cords.map(() => 30), tacks: [45, 135, 225, 315].map(x => g(x * deg)) }); }
+  S.forEach(s => ord575(s));   /* ordre de pointage et quinconce avant les poses (comme la Plancha) */
+  return S;
+}
+W526.et = { seams: seams658et, center: [-40, 190, 0], nom: 'Évacuation transformée', ep: 1.5,
+  ph: { 1: 'Transformation : les deux demis bout à bout', 2: 'Coude : rainures des deux éléments roulés', 3: 'Coude : élément 1 sur élément 2', 4: 'Assemblage : coude sur transformation, cadre, bride' },
+  pose5: 'Coude présenté sur la transformation et pointé (45° contrôlé au rapporteur) ; cadre et bride en dernier pour rattraper les cotes (319,5 au centre de la bride).',
+  fin: ['Évacuation soudée', 'Les 8 soudures sont faites. Nettoyage, contrôle visuel des cordons, contrôle de l\'angle de 45°, des hauteurs, de la planéité du cadre et de l\'inclinaison de la bride par rapport à A, puis fiche de conformité.'] };
+CTLW577.et = { 1: 'transformation : joints jointifs sans décalage, hauteur 170, carré de 200 et rond Ø 150 (deux diamètres croisés).',
+  2: 'éléments du coude : ronds (deux diamètres croisés), rainures sans dénivelé.',
+  3: 'coude : angle de 45° au rapporteur, éléments alignés sur la coupe à 22,5°.',
+  4: 'ensemble : coude d\'aplomb sur la transformation, cadre plan et à l\'équerre, bride à 45° et à 319,5 du dessous du cadre (référence A).' };
+W526.et.ctl = CTLW577.et;
+/* poses d'atelier (moteur V643) : demis couchés joint dessus ; éléments du coude et leur joint dans le U ; coude sur transformation en une seule pose
+   (PC, relevé validé) ; cadre et bride sur une face stable ; joints verticaux en descendante (PG), jamais en montante (PF) */
+M643.et = { tj1: 'une', tj2: 'une', r1: 'U', r2: 'U', ee: 'U', ct: 'une', ca: 'face', bb: 'face', sens: 'PG' };
+{ const f0 = W526.et.seams; W526.et.seams = function () { return prep643('et', f0.apply(this, arguments)); }; }
+/* gamme : l'étape de soudage est jouée sur le poste */
+{ const g0 = GAM517.et; GAM517.et = function () { return g0.apply(this, arguments).map(s => s.k !== 'so' ? s : Object.assign({}, s, { prep: 0, w523: 'et',
+  txt: 'Soudures relevées sur le plan d\'ensemble : joints des deux demi-transformations bout à bout en 141, continus ; rainures des deux éléments du coude en 141 (élément couché dans le U, rainure dessus) ; élément 1 sur élément 2 et coude sur transformation en 141, 6 × 30 ; cadre sous la transformation en 135, 8 × 30 (2 par côté) ; bride en 135, 4 × 30. Pointage d\'abord, cordons en quinconce ; à plat (PA) de préférence, jamais en montante (PF).' })); }; }
+window.FILM526.et = { nom: 'Évacuation transformée', dur: {}, res: {} };   /* film à la version suivante : sans durées, pas de bouton (même règle que la Plancha avant son film) */
+window.V658 = { seams658et, N658 };
+CHG94.unshift(['V658', '21/12/2026', 'Évacuation transformée : soudage en 3D', [
+  ['Page de l\'Évacuation transformée, « La fabrication pas à pas », onglet « Soudage » : joints des deux demis, rainures du coude, coude 6 × 30, coude sur transformation 6 × 30, cadre 8 × 30 et bride 4 × 30 ; pointage d\'abord, cordons en quinconce, à plat de préférence.', 'Pièces d\'alternance › Première › Évacuation transformée › La fabrication pas à pas › Soudage', ['parcours']],
+  ['À valider : 8 × 30 sur le cadre (2 par côté), 4 × 30 sur la bride, procédé 135 sur le cadre et la bride.', null, null]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 658', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && ((x.grp === 'Version 657' && (/^Numéro de version/.test(x.lib) || /^Gamme de l'évacuation : étape « Perçage »/.test(x.lib))) || (x.grp === 'Version 656' && /^Évacuation : pas de bouton de film/.test(x.lib)))) RL.splice(i, 1); }
+    add(APP_VER === 'V658' && CHG94[0][0] === 'V658', 'Numéro de version V658 en tête des nouveautés', APP_VER);
+    const G = GAM517.et(), so = G.find(x => x.k === 'so');
+    add(!G.some(x => x.prep) && so && so.w523 === 'et' && G.find(x => x.k === 'pe').src === 'machines/perceuse/machine.html#fig657', 'Gamme de l\'évacuation : toutes les étapes jouées (perçage sur la perceuse, soudage sur le poste)', G.map(x => x.k + (x.prep ? '*' : '')).join(' '));
+    add(window.FILM526.et && !Object.keys(FILM526.et.dur).length && !/data-f524="et"/.test(blk517(pie418('et'))), 'Évacuation : pas de bouton de film tant que le film n\'est pas fait (remplace le contrôle V656, les étapes étant toutes jouées)');
+    const S = seams658et(), nb = S.map(x => x.cords.length).join(), pr = S.map(x => x.proc).join();
+    add(S.length === 8 && nb === '1,1,1,1,6,6,8,4' && pr === '141,141,141,141,141,141,135,135', 'Soudage de l\'évacuation : 8 soudures, procédés (141 sur 1,5 mm, 135 sur 6 mm) et nombres de cordons du relevé', nb + ' ; ' + pr);
+    const len = f => { let l = 0, p = f(0).p; for (let i = 1; i <= 60; i++) { const q = f(i / 60).p; l += q.distanceTo(p); p = q; } return l; };
+    const bad = S.filter(x => /^(ee|ct|ca|bb)$/.test(x.g)).filter(x => x.cords.some(f => Math.abs(len(f) - 30) > 0.6)).map(x => x.g);
+    add(!bad.length, 'Évacuation : cordons discontinus de 30 mm (à 0,6 mm près)', bad.join(', '));
+    /* les cordons circulaires évitent les joints des demis (x = ± 75, z = 0) et la rainure du coude (z = + 75) */
+    const near = S.filter(x => /^(ee|ct)$/.test(x.g)).flatMap(x => x.cords.map(f => [0, 0.5, 1].map(u => f(u).p))).flat().filter(p => Math.abs(p.z) < 4 || (p.z > 0 && Math.abs(p.x) < 4));
+    add(!near.length, 'Évacuation : cordons circulaires hors des joints de la transformation et de la rainure du coude', near.length + ' point(s)');
+    const P = W526.et.seams(), M = P.filter(x => M643.et[x.g] && !x.p637).map(x => x.g);
+    add(!M.length && P.every(x => !x.err643), 'Évacuation : chaque soudure a sa pose d\'atelier (demis couchés, éléments dans le U, le reste sur une face)', M.join(', ') + P.filter(x => x.err643).map(x => x.g + ' ' + x.err643).join(' '));
+  } catch (e) { add(false, 'Contrôles V658', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V659 — Évacuation transformée : film de fabrication =====
+   Demande de Pep (« un film pour chaque pièce d'alternance », 19/12 ; « tu finiras les films », 21/12). Le pas à pas 3D de l'évacuation est
+   complet depuis la V658 : on lui donne ses durées, ses résumés, ses cartons et ses fenêtres de soudage, sur le modèle de la Plancha (V655).
+   Perçage : la page de la perceuse (#fig657) est tenue par __fig657.hold, comme celle du Réducteur (#fig522) : le premier trou du cadre en
+   entier, les 11 autres en accéléré, le changement de foret, le premier trou de la bride, puis la fin. Plasma accéléré après la prise
+   d'origine, comme le Réducteur. Rien d'autre ne change. */
+function pe659(tau) { return tau < 0 ? 0 : tau < 10 ? tau * 1.01 : tau < 15 ? 10.1 + (tau - 10) * 17.32 : tau < 19.5 ? 96.7 + (tau - 15) * 3.089 : Math.min(141.5, 110.6 + (tau - 19.5) * 12.36); }
+{ const d0 = drive524; drive524 = function (sg, tl, tau, w, on) { const st = F524.st;
+    if (st && st.id === 'et' && w) { const k = sg.s.k; try { if (k === 'pe' && w.__fig657) { w.__fig657.hold = pe659(tau); return; } if (k === 'pl15' || k === 'pl6') { w.__simSpeed = tl < 13 ? 6 : 30; return; } } catch (e) { } }
+    return d0.apply(this, arguments); }; }
+Object.assign(window.FILM526.et, {
+  dur: { pl15: 16, pl6: 12, pe: 22, pr: 16, ro: 13, so: 46 },
+  res: { pl15: 'Les 4 flancs de 1,5 mm (2 demi-transformations, 2 éléments du coude coupés à 22,5°) : prise d\'origine sur la tôle (coins A et B), buse conseillée par l\'abaque, puis découpe (accélérée).',
+    pl6: 'Le cadre carré et la bride de 6 mm, contours seulement : les trous sont percés à la perceuse (accéléré).',
+    pe: 'Perceuse à colonne : le premier trou Ø 8 du cadre en entier, les 11 autres en accéléré (quart de tour entre les côtés) ; changement de foret ; les 4 trous Ø 6 de la bride.',
+    pr: 'Croquage d\'une demi-transformation : 18 plis de 168,1° à 173,6°, de 1 à 9, demi-tour à plat de la tôle, puis de 18 à 10 (les premiers plis).',
+    ro: 'Élément du coude Ø 150 sur la Durma : croquage des deux bouts, cycle complet, sortie de la virole (accéléré) ; même méthode pour l\'autre élément.',
+    so: 'Montré : pointage et joint d\'une demi-transformation (141), rainure d\'un élément du coude dans le U, coude 6 × 30 (141), coude sur transformation (141, en corniche), cadre 8 × 30 et bride 4 × 30 (135).' },
+  fin: ['Évacuation terminée', 'Soudures 141 et 135, nettoyage, contrôle de l\'angle de 45°, des hauteurs, de la planéité du cadre et de la cote de 319,5 au centre de la bride, puis fiche de conformité.', 'Le montage pas à pas est dans la maquette 3D, plus bas dans la page.'],
+  so: V => { const E = V.PL.E, S = V.S, gi = g => S.findIndex(s => s.g === g), ev = (type, si, n) => E.filter(x => x.type === type && x.si === si)[n || 0], fin = E[E.length - 1];
+    return [['tj1', 'tmove', 0, 1.6], ['r1', 'appr', 0, 1.6], ['ee', 'appr', 1, 1.6], ['ct', 'appr', 1, 1.6], ['ca', 'appr', 1, 1.6], ['bb', 'appr', 1, 1.6]].map(([g, a, n, k]) => { const si = gi(g); return [ev(a, si).t0, ev('lift', si, n).t1, k]; })
+      .sort((a, b) => a[0] - b[0]).concat([[fin.t0, fin.t1, 1]]); } });
+window.V659 = { pe659, film_et: window.FILM526.et };
+CHG94.unshift(['V659', '21/12/2026', 'Évacuation transformée : film de fabrication', [
+  ['Page de l\'Évacuation transformée, « La fabrication pas à pas » : bouton « Film de la fabrication » ; les 6 étapes défilent seules sur les machines 3D (plasma 1,5 et 6 mm, perceuse, presse, rouleuse, soudage), avec un carton entre chaque, une barre de chapitres, pause et plein écran. Les gestes répétés sont résumés.', 'Pièces d\'alternance › Première › Évacuation transformée › La fabrication pas à pas › Film de la fabrication', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 659', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 658' && (/^Numéro de version/.test(x.lib) || /^Évacuation : pas de bouton de film/.test(x.lib))) RL.splice(i, 1); }
+    add(APP_VER === 'V659' && CHG94[0][0] === 'V659', 'Numéro de version V659 en tête des nouveautés', APP_VER);
+    add(/data-f524="et"/.test(blk517(pie418('et'))), 'Évacuation : bouton « Film de la fabrication » affiché (pas à pas complet)');
+    const A = shots524('et'), K = GAM517.et().filter(s => !s.prep && (s.src || s.w523)).map(s => s.k);
+    add(A.length === 6 && A.map(s => s.k).join() === K.join() && A.every(s => s.res), 'Film de l\'évacuation : les 6 étapes de la gamme, dans son ordre, chacune avec son résumé', A.map(s => s.k).join(' '));
+    const F = film524('et'); add(F.T >= 120 && F.T <= 240, 'Film de l\'évacuation : environ 2 à 4 minutes', Math.round(F.T) + ' s');
+    const C = FILM526.et, S = W526.et.seams(), W = C.so({ id: 'et', S, PL: plan523(S) }), x = W.reduce((a, [t0, t1, k]) => a + (t1 - t0) / k, 0), T = plan523(S).E.slice(-1)[0].t1;
+    add(W.every(w => isFinite(w[0]) && w[1] > w[0]) && W[W.length - 1][1] === T && x <= C.dur.so + 0.05 && C.dur.so - x <= 3, 'Film de l\'évacuation : le soudage est joué jusqu\'à la pièce finie, dans la durée prévue', x.toFixed(1) + ' / ' + C.dur.so + ' s');
+    const P = [0, 5, 10, 12.5, 15, 17, 19.5, 21, 22].map(pe659);
+    add(P.every((v, i) => !i || v >= P[i - 1]) && Math.abs(pe659(10) - 10.1) < 0.05 && Math.abs(pe659(15) - 96.7) < 0.05 && Math.abs(pe659(19.5) - 110.6) < 0.05 && pe659(22) <= 141.6, 'Film de l\'évacuation : perçage tenu dans le temps (1er trou du cadre, accéléré, changement de foret, 1er trou de la bride, fin)', P.map(v => v.toFixed(1)).join(' '));
+  } catch (e) { add(false, 'Contrôles V659', String(e && e.stack || e).slice(0, 300)); }
   return R;
 });
 
