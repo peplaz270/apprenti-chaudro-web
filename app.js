@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V663';
+const APP_VER = 'V664';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -58526,6 +58526,118 @@ AUDIT_ETAPES.push(au => function () {
     const pv = ee ? Object.entries(ee.p637) : [], nU = pv.filter(([, f]) => f && f.u639).length;
     add(ee && ee.m643 === 'U' && h.length <= 1 && pv.every(([k, f]) => f && (f.u639 || h.includes(k) && !f.u639)) && nU === pv.length - h.length, 'Évacuation : joint du coude dans le U sauf le cordon impossible à monter (posé sur une face)', nU + ' sur ' + pv.length + ' dans le U ; hors U : ' + (h.join(', ') || 'aucun'));
   } catch (e) { add(false, 'Contrôles V663', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V664 — guide de l'application remis à jour (demande de Pep, 21/12/2026) =====
+   Constat : le guide datait de la V73-V82. Depuis le gabarit à 6 rubriques (V467), 5 bulles du Cours sur 13 (essentiel, parties,
+   pour aller plus loin, exemple, à vous de jouer) ne trouvaient plus leur zone dans aucun cours ; la bulle « Figure » presque jamais.
+   La bulle « Sommaire » (V81) est retirée aussi : le sommaire du téléphone ne s'affiche plus depuis la V467 (à corriger à part).
+   Les pages « Pièce d'alternance » (V418) et « Projet d'affaire » (V562) n'avaient pas de guide.
+   (1) Cours : bulles calées sur les rubriques data-r467 et sur le bouton « Faire les exercices » (V488).
+   (2) Guides neufs : pie418, prj562. Les tâches et l'appropriation n'existent qu'une fois la pièce ou le projet choisi : bulles
+       sautées avant ce choix, la bulle « Votre mission » les annonce. (3) Ma classe : 3 boutons ; Mon compte : « Copier mon travail ».
+   (4) Mémoire : au premier chargement de la V664, les guides Cours, Ma classe et Mon compte se rouvrent une fois ; repère « maj: 664 »
+       dans la clé bac_guide existante (aucune nouvelle clé). Le guide général (12 étapes) et GUIDE_VERSION ne changent pas.
+   Aucune donnée d'affaire, aucun calcul. */
+const REV664 = ['cours', 'classe', 'compte'];
+TABS75.pie418 = 'Pièce d\'alternance'; TABS75.prj562 = 'Projet d\'affaire';
+
+/* ---- (1) Cours ---- */
+{ const del = new Set(['t-c-som', 't-c-ess', 't-c-part', 't-c-fig', 't-c-plus', 't-c-ex']); for (let i = GUIDE_ETAPES.length - 1; i >= 0; i--) if (del.has(GUIDE_ETAPES[i].id)) GUIDE_ETAPES.splice(i, 1); }
+const R664 = n => `.r467[data-r467="${n}"]`;
+{ const C = (...a) => Object.assign(T75('cours', ...a), { garder: true });
+  after77('t-c-obj',
+    C('c-piece', 'r1', '1 · La pièce du jour', 'Le cours part d\'une vraie pièce : ce qu\'il faut fabriquer et pourquoi. Le temps prévu pour la théorie et pour l\'atelier est indiqué.', 'Premier geste : regardez la pièce et cherchez ce qui pourrait poser problème.'),
+    C('c-savoir', 'r2', '2 · Ce qu\'il faut savoir', 'Les notions utiles, avec les figures et des « Essayez » : répondez, puis « Vérifier » vous dit si c\'est juste. Un mot souligné ouvre sa fiche du glossaire.', 'Premier geste : lisez la première notion, puis répondez à son « Essayez ».'),
+    C('c-meth', 'r3', '3 · Méthode pas à pas', 'La marche à suivre, étape par étape, dans l\'ordre où on la fait à l\'atelier.', 'Premier geste : suivez la méthode avec une feuille à côté.'),
+    C('c-atel', 'r4', '4 · À l\'atelier', 'Le travail pratique de la séance : les étapes, le temps de chacune et ce qu\'il faut contrôler.', 'Premier geste : lisez les étapes avant d\'aller à la machine.'));
+  after77('t-c-exo',
+    C('c-pieges', 'r5', '5 · Les pièges', 'Les erreurs les plus courantes, et comment les éviter.', 'Premier geste : repérez celle que vous avez déjà faite.'),
+    C('c-ret', 'retenir', 'À retenir', 'Les idées à connaître avant l\'évaluation.', 'Premier geste : relisez ce cadre juste avant l\'évaluation.', { p: 'lp' })); }
+/* bulle « À vous de jouer » : fenêtre d'exercices de la V488, en mode Formateur ou corrigé déjà ouvert (sinon texte V174 / V488) */
+const TXT664 = { t: 'Des exercices du même type, un à la fois dans une fenêtre, avec leur corrigé. Les numéros en haut servent à passer de l\'un à l\'autre.', g: 'Premier geste : touchez « Faire les exercices ».' };
+const gd664 = () => { try { return S.view === 'cours' && document.querySelector('#main .cb488') && !gd488() && !gd174() ? TXT664 : null; } catch (e) { return null; } };
+{ const e = GUIDE_ETAPES.find(x => x.id === 't-c-exo');
+  ['texte', 'geste'].forEach((k, i) => { const d = Object.getOwnPropertyDescriptor(e, k);
+    Object.defineProperty(e, k, { configurable: true, enumerable: true, get: () => { const x = gd664(); return x ? (i ? x.g : x.t) : d.get ? d.get() : d.value; }, set: v => { if (d.set) d.set(v); else d.value = v; } }); }); }
+/* sur téléphone (4e valeur) : le titre de la rubrique, pas toute la rubrique */
+{ const old = TAG75.cours, z = k => old.find(t => t[0] === k), H = n => ['r' + n, R664(n), null, R664(n) + ' > .h467'];
+  TAG75.cours = [z('matieres'), z('modules'), z('pdf'), z('objectifs'), H(1), H(2), H(3), H(4), ['exos', '.cb488, [data-a153="go"], [data-a164="go"]'], H(5), ['retenir', '.ret531'], z('evaluation'), z('valider')]; }
+
+/* ---- (2) Pièce d'alternance et projet d'affaire ---- */
+TAG75.pie418 = [['p6dos', '.d510'], ['p6mis', '[data-g664="mission"]'], ['p6fab', '.gm517'], ['p6film', '[data-f524]'], ['p63d', '.p3d478'], ['p6app', '[data-g664="app"]'], ['p6tac', '[data-g664="taches"]'], ['p6visa', '[data-a418="fait"]']];
+TAG75.prj562 = [['j6mis', '[data-g664="mission"]'], ['j63d', '.p3d478'], ['j6fic', '.fi562 > summary'], ['j6nom', '.nom562'], ['j6app', '[data-g664="app"]'], ['j6tac', '[data-g664="taches"]'], ['j6visa', '[data-a562="fait"]']];
+GUIDE_ETAPES.push(
+  T75('pie418', 'pi-dos', 'p6dos', 'Le dossier de la pièce', 'Les plans et les documents de l\'atelier. « Voir » ouvre un document ; « Télécharger le dossier » les donne tous dans un ZIP.', 'Premier geste : ouvrez les plans de la pièce.'),
+  T75('pie418', 'pi-mis', 'p6mis', 'Votre mission', 'Ce que le client demande. Une pièce à la fois : après « Choisir cette pièce », vous répondez aux questions sur le dossier, puis les tâches s\'ouvrent.', 'Premier geste : lisez la mission, puis choisissez la pièce.'),
+  T75('pie418', 'pi-fab', 'p6fab', 'La fabrication pas à pas', 'Toute la fabrication en 3D sur les machines de l\'atelier. Un onglet par étape : découpe, pliage, roulage, soudage…', 'Premier geste : ouvrez la première étape et regardez la machine travailler.'),
+  T75('pie418', 'pi-film', 'p6film', 'Le film de la fabrication', 'Toutes les étapes à la suite, en quelques minutes. Les gestes répétés sont résumés.', 'Premier geste : regardez le film avant de préparer votre gamme.'),
+  T75('pie418', 'pi-3d', 'p63d', 'La pièce en 3D', 'Tournez la pièce, écartez ses éléments et suivez le montage pas à pas.', 'Premier geste : affichez la pièce, puis avancez dans le montage.'),
+  T75('pie418', 'pi-app', 'p6app', 'Appropriation du dossier', '10 questions sur le dossier. Il faut 8 bonnes réponses pour ouvrir les tâches ; vous pouvez recommencer.', 'Premier geste : gardez le dossier ouvert pour répondre.'),
+  T75('pie418', 'pi-tac', 'p6tac', 'Les tâches', 'Chaque tâche indique sa durée, ses points et si elle se fait seul ou à deux. Un cadenas 🔒 dit ce qu\'il reste à faire pour l\'ouvrir, par exemple un cours à valider.', 'Premier geste : repérez les tâches déjà ouvertes (○).'),
+  T75('pie418', 'pi-visa', 'p6visa', 'Demander le visa', 'Tâche finie : prévenez votre formateur ici. Il contrôle et donne son visa, qui rapporte les points.', 'Premier geste : touchez ce bouton quand votre première tâche est finie.'),
+  T75('prj562', 'pj-mis', 'j6mis', 'Votre mission', 'La demande du client, comme pour un chargé d\'affaires. Un projet à la fois : après « Choisir ce projet », vous répondez aux questions sur le dossier, puis les missions s\'ouvrent.', 'Premier geste : lisez la mission, puis choisissez le projet.'),
+  T75('prj562', 'pj-3d', 'j63d', 'La maquette en 3D', 'Tournez l\'ouvrage, écartez ses éléments et retrouvez les repères de la nomenclature.', 'Premier geste : affichez la maquette et repérez les grands ensembles.'),
+  T75('prj562', 'pj-fic', 'j6fic', 'Fiche de lecture du dossier', 'L\'essentiel du dossier, partie par partie. Les questions d\'appropriation renvoient à ces parties.', 'Premier geste : lisez la partie 1.'),
+  T75('prj562', 'pj-nom', 'j6nom', 'Les données de l\'affaire', 'La nomenclature relevée dans la maquette : repères, quantités, matières et masses. Elle sert à la note de calcul et au chiffrage.', 'Premier geste : trouvez l\'élément le plus lourd.'),
+  T75('prj562', 'pj-app', 'j6app', 'Appropriation du dossier', '10 questions sur le dossier. Il faut 8 bonnes réponses pour ouvrir les missions ; vous pouvez recommencer.', 'Premier geste : gardez la fiche de lecture ouverte pour répondre.'),
+  T75('prj562', 'pj-tac', 'j6tac', 'Les missions', 'Du cahier des charges à la soutenance. Chaque tâche donne son livrable, sa durée, ses points, et les cours et outils à utiliser.', 'Premier geste : ouvrez un cours relié à la première tâche.'),
+  T75('prj562', 'pj-visa', 'j6visa', 'Demander le visa', 'Livrable prêt : prévenez votre formateur ici. Il contrôle et donne son visa, qui rapporte les points.', 'Premier geste : touchez ce bouton quand votre premier livrable est prêt.'));
+/* blocs sans classe propre : repérés par leur contenu */
+function mark664() {
+  const v = document.querySelector('#main .tview.pie418'); if (!v) return;
+  const B = [...v.querySelectorAll('.blk')], put = (k, el) => { v.querySelectorAll(`[data-g664="${k}"]`).forEach(x => { if (x !== el) delete x.dataset.g664; }); if (el) el.dataset.g664 = k; };
+  const h = b => ((b.querySelector('h3') || {}).textContent || '').trim();
+  put('mission', B.find(b => /^Votre mission/.test(h(b)))); put('app', B.find(b => /^Étape obligatoire/.test(h(b)))); put('taches', B.find(b => b.querySelector('tr.t418')));
+}
+{ const t663 = tag75; tag75 = function (k = tabKey75()) { if (k === 'pie418' || k === 'prj562') try { mark664(); } catch (e) { } return t663.call(this, k); }; }
+/* ces deux pages s'affichent sans passer par l'étape d'affichage de la V75 : guide d'onglet lancé ici, après la présentation animée (V586) */
+let T664 = 0;
+const occ664 = () => !!document.querySelector('#ci586, #film524, #exw488, #ac474');
+function auto664(n = 0) { clearTimeout(T664); T664 = setTimeout(() => { if (S.view !== 'pie418' && S.view !== 'prj562') return; if (occ664()) { if (n < 60) auto664(n + 1); return; } tag75(); tabAuto75(); }, 1000); }
+MAIN_ETAPES.push(rm663 => function () { const r = rm663.apply(this, arguments); if (S.view === 'pie418' || S.view === 'prj562') { tag75(); auto664(); } return r; });
+
+/* ---- (3) Ma classe, Mon compte ---- */
+TAG75.classe.push(['clatel', '#ac474b'], ['clcoll', '#ib85'], ['clcode', '#cb86']);
+after77('t-cl-csv',
+  T75('classe', 'cl-atel', 'clatel', 'Atelier de cours', 'Formateur : composez votre cours avec les notions, figures et exercices de l\'application, ajoutez vos textes et vos images, puis mettez-le en ligne.', 'Premier geste : cherchez « virole » et regardez un résultat.', { r: 'formateur' }),
+  T75('classe', 'cl-coll', 'clcoll', 'Coller un travail copié', 'Formateur : un apprenti sans compte Claude vous envoie son travail par message. Collez le texte reçu ici, il entre dans le tableau. Plusieurs travaux d\'un coup, c\'est possible.', 'Premier geste : copiez tout le message de l\'apprenti, puis collez-le.', { r: 'formateur' }),
+  T75('classe', 'cl-code', 'clcode', 'Codes d\'accès', 'Formateur : un code par apprenti sans compte Claude. Son travail copié est rangé sous le bon nom.', 'Premier geste : créez les codes de votre classe et imprimez la feuille.', { r: 'formateur' }));
+{ const i = TAG75.compte.findIndex(t => t[0] === 'mexp'); TAG75.compte.splice(i, 0, ['mcop', '#main [data-c123]', 'doc']); }
+after77('t-m-form', T75('compte', 'm-cop', 'mcop', 'Copier mon travail', 'Sans compte Claude, votre travail reste sur cet appareil. Ce bouton le copie pour l\'envoyer à votre formateur par message.', 'Premier geste : copiez votre travail à la fin de chaque séance.'));
+
+/* ---- (4) mémoire : rouvrir une fois les guides modifiés ---- */
+function maj664(st) { const o = Object.assign({}, st || {}); if (o.maj >= 664) return null; if (o.onglets) { o.onglets = Object.assign({}, o.onglets); REV664.forEach(k => { delete o.onglets[k]; }); } o.maj = 664; return o; }
+{ const w663 = gdWrite73; gdWrite73 = function (o) { return w663.call(this, Object.assign({}, o, { maj: 664 })); }; if (window.V73) window.V73.gdWrite73 = gdWrite73; }
+try { const o = maj664(gdRead73()); if (o) gdWrite73(o); } catch (e) { }
+window.V664 = { maj664, mark664, REV664 };
+
+CHG94.unshift(['V664', '21/12/2026', 'Guide de l\'application remis à jour', [
+  ['Guide du Cours refait sur les 6 rubriques : la pièce du jour, ce qu\'il faut savoir, la méthode, l\'atelier, les exercices en fenêtre, les pièges, à retenir.', 'Un cours › « ? Guide » › « Cet écran en détail »', ['cours', 'plans']],
+  ['Guides neufs pour les pièces d\'alternance et les projets d\'affaire : dossier, mission, fabrication pas à pas, film, 3D, appropriation, tâches et visa.', 'Ma formation › une pièce ou un projet › « ? Guide » › « Cet écran en détail »', ['parcours']],
+  ['Ma classe : Atelier de cours, Coller un travail copié, Codes d\'accès. Mon compte : Copier mon travail. Les guides modifiés se rouvrent une fois.', 'Ma classe › « ? Guide » › « Cet écran en détail »', ['classe']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 664', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 663' && /^Numéro de version/.test(x.lib)) RL.splice(i, 1);
+      /* contrôles V81 qui figeaient l'ancienne liste de bulles : repris ci-dessous sur la nouvelle liste (demande de Pep) */
+      else if (x.grp === 'Version 81' && /^(Téléphone : zones plus petites pour le Cours|Guides d'onglet : chaque bulle|Guide du Cours : 12 bulles)/.test(x.lib)) RL.splice(i, 1); }
+    add(APP_VER === 'V664' && CHG94[0][0] === 'V664', 'Numéro de version V664 en tête des nouveautés', APP_VER);
+    const T = GUIDE_ETAPES.filter(e => e.onglet), ids = GUIDE_ETAPES.map(e => e.id), bad = T.filter(e => !TABS75[e.onglet] || !e.id.startsWith('t-') || !(TAG75[e.onglet] || []).some(x => x[0] === e.cible)), orph = Object.keys(TAG75).flatMap(k => TAG75[k].filter(t => !t || !T.some(e => e.onglet === k && e.cible === t[0])).map(t => k + ':' + (t && t[0])));
+    add(!bad.length && !orph.length && new Set(ids).size === ids.length, 'Guides d\'onglet : chaque bulle a son onglet, un id « t- » unique et une zone dans TAG75 ; aucune zone sans bulle', T.length + ' bulles ; ' + [...bad.map(e => e.id), ...orph].join(', '));
+    const trop = Object.keys(TABS75).filter(k => ['lp', 'bac'].some(p => gdTab75(k, p, 'formateur').length > (k === 'cours' ? 13 : 10)));
+    add(!trop.length && ['lp', 'bac'].every(p => gdList73('tout', null, p, 'apprenti').length <= 12) && gdList73('tout', null, 'lp', 'apprenti').length === 12 && gdTab75('aff', 'lp', 'apprenti').filter(e => /^t-ae-/.test(e.id)).length === 7 && gdTab75('glossaire').length === 2 && gdTab75('classe', 'lp', 'formateur').length === 7 && !gdTab75('classe', 'lp', 'apprenti').length, 'Guides d\'onglet : 10 bulles au plus (13 pour le Cours) ; guide général à 12 étapes ; Chiffrage en 7 étapes ; Ma classe réservée au formateur', trop.join(', '));
+    const want = ['matieres', 'modules', 'pdf', 'objectifs', 'r1', 'r2', 'r3', 'r4', 'exos', 'r5', 'retenir', 'evaluation'], L = p => gdTab75('cours', p, 'apprenti').map(e => e.cible);
+    add(L('lp').join() === want.join() && L('bac').join() === want.filter(x => x !== 'retenir').join(), 'Guide du Cours : bulles dans l\'ordre de la page, sur les rubriques du gabarit V467', L('lp').join(' › '));
+    const a = GUIDE_ETAPES.find(e => e.id === 't-a-cart'), m = GUIDE_ETAPES.find(e => e.id === 't-c-mod');
+    add(a && typeof a.avant === 'function' && m && m.avant === open81 && GUIDE_ETAPES.filter(e => e.garder && e.onglet === 'aff').length === 7 && gdTab75('cours', 'lp', 'formateur').filter(e => !e.garder).length === 2 && TAG75.cours.filter(t => t[3]).length === 9, 'Téléphone : titres de rubrique comme zones du Cours ; Chiffrage : l\'affaire d\'exemple s\'ouvre ; Cours : un cours s\'ouvre si aucun n\'est ouvert');
+    /* rubriques présentes dans TOUS les cours affichés à l'apprenti */
+    const mq = COURS.filter(c => c && typeof c.html === 'function').map(c => { const d = document.createElement('template'); d.innerHTML = c.html(); return [c.id, [1, 2, 3, 4, 5].filter(n => !d.content.querySelector(R664(n)))]; }).filter(x => x[1].length);
+    add(!mq.length, 'Guide du Cours : les 5 rubriques visées existent dans chaque cours', mq.length ? mq.slice(0, 5).map(x => x.join(' ')).join(' ; ') : COURS.length + ' cours');
+    const x = maj664({ fait: true, version: 1, onglets: { cours: 1, classe: 1, compte: 1, outils: 1 } });
+    add(x && x.fait && x.version === 1 && Object.keys(x.onglets).join() === 'outils' && maj664(x) === null && maj664(null).maj === 664, 'Mémoire du guide : seuls Cours, Ma classe et Mon compte se rouvrent, une seule fois');
+  } catch (e) { add(false, 'Contrôles V664', String(e && e.stack || e).slice(0, 300)); }
   return R;
 });
 
