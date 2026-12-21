@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V661';
+const APP_VER = 'V662';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -58437,6 +58437,40 @@ AUDIT_ETAPES.push(au => function () {
     const T = Array.isArray(G516.p661) ? G516.p661[0] : null;
     add(T && /vise:true, pt:PTV/.test(T) && /VG\.name = 'Etau_cadre'/.test(T) && /let carter = 0, coolant = false, txt = \['', '', ''\]; rpmT = 0; quill = 0;   \/\* V661/.test(T) && /function colAll\(/.test(T) && /col, colAll, v:661\}/.test(T), 'Perceuse (#fig657) : cadre dans l\'étau, carter fermé hors changement de foret, contrôle de collision carter / pièce / étau / serre-joints', T ? '' : 'vérification en cours : relancer l\'audit dans quelques secondes');
   } catch (e) { add(false, 'Contrôles V661', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V662 — Évacuation transformée : le côté percé est serré dans l'étau (Pep, 21/12/2026, 19 h 54) =====
+   « Bride 185 ok pour cale et serre-joint. Tu dois percer la partie qui est dans l'étau, donc fais une rotation de l'étau de 90 degrés. »
+   Perceuse #fig657 (scripts/fig662_perceuse.js, recopié dans machines/perceuse/machine.html) : l'étau, tourné de 90° par rapport à la
+   V661, serre le côté à percer sur sa largeur de 26,5 (mors fixe à l'extérieur, mors mobile dans l'ouverture), sur deux cales parallèles
+   de 4 mm : le foret Ø 8 débouche entre elles. Étau centré au plus près du trou (décalé de 22,5 au plus), mors rapportés sur toute la
+   largeur (150) ; d'un trou à l'autre : mors et boulons en T desserrés, cadre et étau glissés, resserrés ; quart de tour entre les côtés.
+   Plus de demi-tour de l'étau. Corps de l'étau arrêté à 195 de l'axe (gouttière de la table). Bride Ø 185 : cale et 2 serre-joints (validé).
+   Carter fermé hors changement de foret, contrôle __fig657.colAll() : 0 contact. Film : chronologie 145,2 s, correspondance pe662. */
+function pe662(tau) { return tau < 0 ? 0 : tau < 10 ? tau * 1.01 : tau < 15 ? 10.1 + (tau - 10) * 18.04 : tau < 19.5 ? 100.3 + (tau - 15) * 2.1556 : Math.min(145.1, 110.0 + (tau - 19.5) * 14.04); }
+{ const d0 = drive524; drive524 = function (sg, tl, tau, w, on) { const st = F524.st;
+    if (st && st.id === 'et' && w && sg.s.k === 'pe') { try { if (w.__fig657) { w.__fig657.hold = pe662(tau); return; } } catch (e) { } }
+    return d0.apply(this, arguments); }; }
+{ const g0 = GAM517.et; GAM517.et = function () { return g0.apply(this, arguments).map(s => s.k !== 'pe' ? s : Object.assign({}, s, {
+  txt: `Trous tracés et pointés au pointeau (cadre : carré de 225 ; bride : cercle de Ø 170 et axes à 45°). Cadre dans l'étau de perçage : le côté à percer est serré sur sa largeur (mors fixe à l'extérieur, mors mobile dans l'ouverture), posé sur deux cales parallèles de 4 mm ; le trou se fait entre les mors et le foret Ø 8 débouche entre les cales. Étau bridé sur la table par deux boulons en T, centré sur le trou ; d'un trou à l'autre, mors et boulons desserrés, cadre et étau glissés ; quart de tour entre les côtés. Cadre : foret Ø 8, N = 1 000 × 25 ÷ (π × 8) ≈ ${N657(8)} tr/min. Changement de foret (carter ouvert, clé retirée du mandrin, carter refermé), table remontée de 51 mm. Bride : posée sur une cale martyre, serrée par deux serre-joints sur son bord avant, demi-tour ; foret Ø 6, N ≈ ${N657(6)} tr/min. Le carter reste fermé pendant le perçage et ne touche ni la pièce, ni l'étau, ni les serre-joints ; broche arrêtée pour chaque déplacement ; trous ébavurés à la fraise conique (non montré).` })); }; }
+FILM526.et.res.pe = 'Perceuse à colonne : le cadre serré dans l\'étau par le côté à percer (premier trou Ø 8 en entier, les 11 autres en accéléré, quart de tour entre les côtés), changement de foret, puis la bride sur cale et serre-joints (4 trous Ø 6). Carter fermé pendant le perçage.';
+window.V662 = { pe662 };
+CHG94.unshift(['V662', '21/12/2026', 'Évacuation transformée : le côté percé est serré dans l\'étau', [
+  ['Perçage du cadre de l\'évacuation : l\'étau serre le côté à percer, le trou se fait entre les mors, sur deux cales parallèles ; l\'étau suit le trou d\'un pointage à l\'autre. Bride Ø 185 sur cale et serre-joints.', 'Pièces d\'alternance › Première › Évacuation transformée › La fabrication pas à pas › Perçage', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 662', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 661' && (/^Numéro de version/.test(x.lib) || /^Perceuse \(#fig657\)/.test(x.lib))) RL.splice(i, 1); }
+    add(APP_VER === 'V662' && CHG94[0][0] === 'V662', 'Numéro de version V662 en tête des nouveautés', APP_VER);
+    const s = GAM517.et().find(x => x.k === 'pe');
+    add(s && /le trou se fait entre les mors/.test(s.txt) && /≈ 990 tr\/min/.test(s.txt) && /≈ 1330 tr\/min/.test(s.txt), 'Gamme de l\'évacuation : trou du cadre percé entre les mors de l\'étau');
+    const P = [0, 5, 10, 12.5, 15, 17, 19.5, 21, 22].map(pe662);
+    add(P.every((v, i) => !i || v >= P[i - 1]) && Math.abs(pe662(15) - 100.3) < 0.05 && Math.abs(pe662(19.5) - 110.0) < 0.05 && pe662(22) <= 145.2, 'Film de l\'évacuation : perçage recalé (fin du cadre 100,3 s, début de la bride 110 s)', P.map(v => v.toFixed(1)).join(' '));
+    if (!G516.p662) { G516.p662 = 'wait'; fetch('machines/perceuse/machine.html', { cache: 'no-store' }).then(r => r.text()).then(t => { G516.p662 = [t]; }).catch(() => { G516.p662 = ['']; }); }
+    const T = Array.isArray(G516.p662) ? G516.p662[0] : null;
+    add(T && /vise:true, pt:PTV/.test(T) && /function setVise\(cx, jaw, nut\)\{ placeVG\(cx \+ Math\.max\(-VOF, Math\.min\(VOF, -cx\)\), 0\)/.test(T) && /const PAS = \[\['', 0, \(\) => true\]\];/.test(T) && /let carter = 0, coolant = false/.test(T) && /col, colAll, v:662\}/.test(T), 'Perceuse (#fig657) : côté percé serré dans l\'étau (trou entre les mors), carter fermé hors changement de foret, contrôle de collision', T ? '' : 'vérification en cours : relancer l\'audit dans quelques secondes');
+  } catch (e) { add(false, 'Contrôles V662', String(e && e.stack || e).slice(0, 300)); }
   return R;
 });
 
