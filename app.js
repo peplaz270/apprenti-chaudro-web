@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V662';
+const APP_VER = 'V663';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -58471,6 +58471,61 @@ AUDIT_ETAPES.push(au => function () {
     const T = Array.isArray(G516.p662) ? G516.p662[0] : null;
     add(T && /vise:true, pt:PTV/.test(T) && /function setVise\(cx, jaw, nut\)\{ placeVG\(cx \+ Math\.max\(-VOF, Math\.min\(VOF, -cx\)\), 0\)/.test(T) && /const PAS = \[\['', 0, \(\) => true\]\];/.test(T) && /let carter = 0, coolant = false/.test(T) && /col, colAll, v:662\}/.test(T), 'Perceuse (#fig657) : côté percé serré dans l\'étau (trou entre les mors), carter fermé hors changement de foret, contrôle de collision', T ? '' : 'vérification en cours : relancer l\'audit dans quelques secondes');
   } catch (e) { add(false, 'Contrôles V662', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V663 — Évacuation transformée : cordons des joints circulaires sur chaque arrivée en T (choix de Pep, 21/12/2026, 21 h 23) =====
+   Pep : « Les cordons sont mal répartis. » Les 6 × 30 étaient placés à 15°, 75°, 135°… pour éviter les arrivées des joints des demis
+   et des rainures : aucun T n'était soudé. Choix sur la carte : « 8 × 30 à 45°, rainures en place ».
+   Coude sur transformation (ct) et élément 1 sur élément 2 (ee) : 8 cordons de 30 centrés sur 0°, 45°, …, 315° ; ct couvre les joints
+   des demis (0° et 180°, x = ± 75) et la rainure de l'élément 1 (90°, z +) ; ee couvre la rainure de l'élément 1 (90°) et celle de
+   l'élément 2 (270°, z −). Points de pointage inchangés (45°, 135°, 225°, 315°), désormais sous un cordon. Rainures et poses inchangées. */
+const A663 = [0, 45, 90, 135, 180, 225, 270, 315];
+function seams663et() {
+  const S = seams660et(), V = (x, y, z) => new THREE.Vector3(x, y, z), F = 1.2, deg = Math.PI / 180, s2 = Math.SQRT1_2, y0 = 176, ym = y0 + L656, k = Math.tan(22.5 * deg);
+  const cut = (f, c, Lc) => { const [a, b] = span526(f, c, Lc); return u => f(a + (b - a) * u); };
+  const ee = S.find(x => x.g === 'ee'), ct = S.find(x => x.g === 'ct');
+  { const at = t => V(75 * Math.cos(t), ym + k * 75 * Math.cos(t), 75 * Math.sin(t));
+    const g = t => { const c = Math.cos(t), n = V(c * (1 + s2) / 2, c * s2 / 2, Math.sin(t)).normalize(), d = at(t + 1e-3).sub(at(t - 1e-3)).normalize(); return { p: at(t).addScaledVector(n, F), n, d }; };
+    ee.cords = A663.map(a => cut(g, a * deg, 30)); ee.L = ee.cords.map(() => 30); ee.nom = 'Élément 1 sur élément 2 du coude : 8 × 30'; ee.t663 = [90, 270].map(a => at(a * deg)); }
+  { const g = t => { const n = V(Math.cos(t), 0.1, Math.sin(t)).normalize(); return { p: V(75 * Math.cos(t), y0, 75 * Math.sin(t)).addScaledVector(n, F), n, d: V(-Math.sin(t), 0, Math.cos(t)) }; };
+    ct.cords = A663.map(a => cut(g, a * deg, 30)); ct.L = ct.cords.map(() => 30); ct.nom = 'Coude sur transformation : 8 × 30'; ct.t663 = [0, 90, 180].map(a => V(75 * Math.cos(a * deg), y0, 75 * Math.sin(a * deg))); }
+  [ee, ct].forEach(s => { delete s.o575; ord575(s); });
+  return S; }
+/* joint du coude (ee) dans le U : le cordon à 45° ne peut pas monter dans le U (l'autre branche du coude passerait sous le U) ;
+   chaque point et cordon garde sa pose dans le U (u640) quand elle existe, sinon la meilleure pose posée sur une face (cales ≤ 50 mm, torche libre) */
+const m0663 = mode643;
+mode643 = function (s, mods, md) {
+  if (!(md === 'U' && s.e643 === 'et' && s.g === 'ee')) return m0663.apply(this, arguments);
+  const it = it643(s), F = faces637(s, mods), T = F.g ? F.g.T : [], L = cand643(s, mods), R = {}, hors = [];
+  for (const x of it) { const W = u640(s, mods, x); if (W) { R[x.k] = W; continue; }
+    let bf = null, bs = -0.5; L.forEach(f => { const v = sc643(f, x, T); if (v > bs && tient643(s, mods, f, x)) { bs = v; bf = f; } });
+    if (!bf) return null; R[x.k] = bf; hors.push(x.k); }
+  s.h663 = hors; return R; };
+W526.et.seams = function () { return prep643('et', seams663et()); };
+{ const g0 = GAM517.et; GAM517.et = function () { return g0.apply(this, arguments).map(s => s.k !== 'so' ? s : Object.assign({}, s, {
+  txt: s.txt.replace('élément 1 sur élément 2 et coude sur transformation en 141, 6 × 30', 'élément 1 sur élément 2 et coude sur transformation en 141, 8 × 30 (un cordon tous les 45°, centré sur chaque arrivée de joint ou de rainure)') })); }; }
+FILM526.et.res.so = FILM526.et.res.so.replace('coude 6 × 30 (141)', 'coude 8 × 30 (141)');
+window.V663 = { seams663et, A663 };
+CHG94.unshift(['V663', '21/12/2026', 'Évacuation transformée : un cordon sur chaque arrivée en T', [
+  ['Soudage de l\'évacuation : coude sur transformation et joint du coude en 8 cordons de 30, un tous les 45° ; chaque arrivée d\'un joint des demis ou d\'une rainure sur un joint circulaire est sous un cordon. Joint du coude couché dans le U, sauf le cordon à 45° (l\'autre branche passerait sous le U) : pièce posée sur une face pour lui.', 'Pièces d\'alternance › Première › Évacuation transformée › La fabrication pas à pas › Soudage', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 663', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 662' && /^Numéro de version/.test(x.lib)) RL.splice(i, 1); }
+    add(APP_VER === 'V663' && CHG94[0][0] === 'V663', 'Numéro de version V663 en tête des nouveautés', APP_VER);
+    const S = seams663et(), len = f => { let l = 0, p = f(0).p; for (let i = 1; i <= 60; i++) { const q = f(i / 60).p; l += q.distanceTo(p); p = q; } return l; };
+    const two = ['ee', 'ct'].map(g => S.find(x => x.g === g));
+    add(two.every(s => s.cords.length === 8 && s.cords.every(f => Math.abs(len(f) - 30) < 0.6)), 'Évacuation : coude sur transformation et joint du coude en 8 cordons de 30', two.map(s => s.g + ' ' + s.cords.length).join(' ; '));
+    const miss = two.flatMap(s => s.t663.filter(P => !s.cords.some(f => { for (let i = 0; i <= 30; i++) if (f(i / 30).p.distanceTo(P) < 4) return true; return false; })).map(() => s.g));
+    add(!miss.length && two[0].t663.length === 2 && two[1].t663.length === 3, 'Évacuation : chaque arrivée en T (joints des demis, rainures des éléments) est sous un cordon', miss.join(', ') || '5 arrivées couvertes');
+    const P = W526.et.seams(); add(P.every(x => !x.err643) && P.filter(x => x.g === 'ee' || x.g === 'ct').every(x => x.p637), 'Évacuation : poses d\'atelier gardées pour les 2 joints circulaires', P.filter(x => x.err643).map(x => x.g).join(' '));
+    /* contrôle V643 : seul le cordon du coude sans pose possible dans le U (s.h663) est admis hors du U, posé sur une face (contrôle ci-dessous) */
+    const ee = P.find(x => x.g === 'ee'), h = (ee && ee.h663) || [];
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 643' && x.det === 'et ee pas dans le U' && h.length) { RL.splice(i, 1); add(true, 'Poses validées par Pep (V643) : relancé en V663, seul le joint du coude a ' + h.join(', ') + ' hors du U'); } }
+    const pv = ee ? Object.entries(ee.p637) : [], nU = pv.filter(([, f]) => f && f.u639).length;
+    add(ee && ee.m643 === 'U' && h.length <= 1 && pv.every(([k, f]) => f && (f.u639 || h.includes(k) && !f.u639)) && nU === pv.length - h.length, 'Évacuation : joint du coude dans le U sauf le cordon impossible à monter (posé sur une face)', nU + ' sur ' + pv.length + ' dans le U ; hors U : ' + (h.join(', ') || 'aucun'));
+  } catch (e) { add(false, 'Contrôles V663', String(e && e.stack || e).slice(0, 300)); }
   return R;
 });
 
