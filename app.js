@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V667';
+const APP_VER = 'V668';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -58809,6 +58809,40 @@ AUDIT_ETAPES.push(au => function () {
   return R;
 });
 window.V667 = {};
+
+/* ===== V668 — 22/12/2026 — Textes repliés sur téléphone (Pep : « Replie tous les textes qui cachent la scène sur téléphone ») =====
+   Téléphone seulement (petit côté de l'écran de 520 px au plus, écran tactile). Sur la vue 3D il ne reste que le titre, sur une ligne ; un toucher
+   ouvre le texte, un autre le replie. Ici : légende .w523c des scènes de l'application (soudage, perçage, scie) dans le film et en paysage ; en
+   portrait, dans la page, elle est déjà sous l'image (V611) et ne change pas. Le nom de l'étape du film (.f524c) tient sur une ligne.
+   Pages machines et atelier : scripts/v668_confort.js, ajouté à la fin de confort.js. */
+const TEL668 = (() => { try { return Math.min(screen.width, screen.height) <= 520 && matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } })();
+if (TEL668) document.documentElement.classList.add('tx668');
+{ const s = document.createElement('style'); s.id = 'st668'; const R = z => `html.tx668 ${z}{pointer-events:auto;cursor:pointer;padding:8px 10px;z-index:2}html.tx668 ${z}:not(.ov668) b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}html.tx668 ${z}:not(.ov668) :is(span,i){display:none}html.tx668 ${z} b::before{content:"\\25BE  "}html.tx668 ${z}:not(.ov668) b::before{content:"\\25B8  "}html.tx668 ${z}.ov668{max-height:calc(100% - 16px);overflow:auto;box-sizing:border-box}`;
+  s.textContent = `@media (min-width:521px){${R('.w523 .w523c')}}${R('#film524 .w523c')}html.tx668 #film524 .f524c{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}`; document.head.appendChild(s); }
+function tog668(c) { const on = c.classList.toggle('ov668'); c.setAttribute('aria-expanded', String(on)); }
+function vis668(c) { return TEL668 && c && getComputedStyle(c).position === 'absolute'; }   /* légende posée sur l'image, pas dessous */
+document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('.w523c'); if (vis668(c)) tog668(c); });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const c = e.target; if (c.classList && c.classList.contains('w523c') && vis668(c)) { e.preventDefault(); e.stopImmediatePropagation(); tog668(c); } }, true);
+{ const m0 = mount523; mount523 = function (box) { const r = m0.apply(this, arguments), c = TEL668 && box && box.querySelector('.w523c'); if (vis668(c)) { c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-expanded', 'false'); } return r; }; }
+window.V668 = { TEL668, tog668 };
+CHG94.unshift(['V668', '22/12/2026', 'Sur téléphone, les textes ne cachent plus les scènes 3D', [
+  ['Sur téléphone, les légendes posées sur les vues 3D sont repliées : il reste le titre, sur une ligne. Touchez-le pour lire le texte, touchez-le encore pour le replier. Films de fabrication, soudage, presse, perceuse, cisaille, rouleuses, plasma, scie et visite des couloirs. Rien ne change sur ordinateur.', 'Pièces d\'alternance › La fabrication pas à pas ; pages des machines ; atelier 3D', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 668', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 667' && /^Numéro de version/.test(x.lib)) RL.splice(i, 1); }
+    add(APP_VER === 'V668' && CHG94[0][0] === 'V668', 'Numéro de version V668 en tête des nouveautés', APP_VER);
+    /* essai réel : une légende longue dans un cadre de film, classe du téléphone posée le temps de la mesure */
+    const H = document.documentElement, had = H.classList.contains('tx668'), f = document.createElement('div'); f.id = 'film524'; f.style.cssText = 'left:-3000px;right:auto;width:428px;height:240px;visibility:hidden';
+    f.innerHTML = `<div class="w523" style="width:428px;height:240px"><div class="w523c"><b>Titre de la soudure, assez long pour dépasser la largeur d'un téléphone tenu debout</b><span>${'Texte du geste. '.repeat(40)}</span><i>repère</i></div></div>`;
+    document.body.appendChild(f); const c = f.querySelector('.w523c'), h = () => c.getBoundingClientRect().height; let hp, hr, ho;
+    try { H.classList.remove('tx668'); hp = h(); H.classList.add('tx668'); hr = h(); c.classList.add('ov668'); ho = h(); } finally { H.classList.toggle('tx668', had); f.remove(); }
+    add(hr > 20 && hr <= 48 && hp > 100 && ho > 100 && ho <= 240, 'Légende sur la scène : une ligne sur téléphone, texte entier au toucher sans déborder de l\'image, inchangée sur ordinateur', `repliée ${Math.round(hr)} px, ouverte ${Math.round(ho)} px, ordinateur ${Math.round(hp)} px`);
+    const x = new XMLHttpRequest(); x.open('GET', 'confort.js', false); x.send(); const t = x.status === 200 ? x.responseText : '', miss = ['tx668', '#ro521', '#ro522', '#ro596', '#ro657', '#step', '.anim', '#cut', '#drill', '#vis617', '#hud:not(.hx469)'].filter(k => !t.includes(k));
+    add(!t || !miss.length, 'Pages machines et atelier (confort.js) : légendes repliées sur téléphone', miss.join(' ; '));
+  } catch (er) { add(false, 'Contrôles V668', String(er && er.stack || er).slice(0, 300)); }
+  return R;
+});
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
