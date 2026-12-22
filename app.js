@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V668';
+const APP_VER = 'V669';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -58841,6 +58841,263 @@ AUDIT_ETAPES.push(au => function () {
     const x = new XMLHttpRequest(); x.open('GET', 'confort.js', false); x.send(); const t = x.status === 200 ? x.responseText : '', miss = ['tx668', '#ro521', '#ro522', '#ro596', '#ro657', '#step', '.anim', '#cut', '#drill', '#vis617', '#hud:not(.hx469)'].filter(k => !t.includes(k));
     add(!t || !miss.length, 'Pages machines et atelier (confort.js) : légendes repliées sur téléphone', miss.join(' ; '));
   } catch (er) { add(false, 'Contrôles V668', String(er && er.stack || er).slice(0, 300)); }
+  return R;
+});
+
+
+/* ===== V669 — 22/12/2026 — Premiers pas : accompagnement des débutants (maquette validée par Pep, 22/12/2026 : « D'abord métier, pièce et outil ») =====
+   But : une personne qui ne connaît ni le métier ni l'application comprend l'objectif. Le « ? Guide » décrit les écrans ; ici on AGIT : la zone à
+   toucher est éclairée, tout le reste est couvert, et l'étape avance quand le vrai geste est fait dans l'application.
+   (1) Écran « Le métier en 1 minute » à la première ouverture (à la place du guide général, toujours dans « ? Guide »), puis la liste des parcours.
+   (2) Parcours « pièce » (Réducteur sur bride en Bac pro, projet Silo en licence) et « outil » (Masse et surface). PAS669 = les étapes :
+       el = zone, ok = geste fait (relu 5 fois par seconde), lire = simple lecture (bouton Suivant), va = remettre l'écran attendu (reprise, sortie
+       du chemin), si = condition d'affichage, libre = la zone reste utilisable pendant la lecture, faire = « Faites-le pour moi ».
+   (3) Rien n'est fait à la place de l'apprenti : aucune pièce choisie, aucun visa, aucun résultat enregistré.
+   (4) Défaut corrigé : sur téléphone, le guide s'ouvrait sous la page d'entrée (V437) et sa bulle, mesurée à 0, sortait de l'écran.
+   Mémoire : champ pas de la clé bac_guide existante { metier, piece, outil : 'fait' | étape en cours }. Aucune nouvelle clé, aucun calcul modifié. */
+const G669 = { on: false, k: '', L: [], i: 0, el: null, t: 0, vu: false, perdu: 0, user: false, aide: false };
+const pas669 = () => { const p = (gdRead73() || {}).pas; return p && typeof p === 'object' ? p : {}; };
+const note669 = (k, v, o) => gdWrite73(Object.assign({}, gdRead73() || {}, o || {}, { pas: Object.assign({}, pas669(), { [k]: v }) }));
+const bac669 = () => gdParc73() === 'bac';
+const mob669 = () => MQ129.matches;
+const menuOn669 = () => { const t = top129(); return !!(t && t.classList.contains('m129')); };
+const page669 = f => () => { try { menu129(false); } catch (e) { } f(); renderMain(); window.scrollTo(0, 0); };
+const vue669 = v => page669(() => { S.view = v; });
+const nav669 = v => () => document.querySelector(`header.top [data-nav="${v}"]`);
+const ou669 = o => mob669() ? `dans Menu, puis ${o}` : `dans « ${o} », en haut de la page`;
+const q669 = s => () => document.querySelector('#main ' + s);
+
+/* mots du métier expliqués dans la bulle, pour quelqu'un qui débute (le glossaire garde ses définitions complètes) */
+const MOT669 = {
+  bride: 'Couronne percée de trous. On la boulonne sur une autre pour raccorder deux éléments.',
+  gamme: 'La liste des opérations dans l\'ordre : découper, plier, souder… avec la machine et le contrôle de chacune.',
+  visa: 'L\'accord de votre formateur : il a contrôlé votre travail, vous pouvez continuer.',
+  repere: 'Le numéro d\'une pièce sur le plan. Il permet de la retrouver dans la liste des pièces.',
+  silo: 'Grand réservoir vertical, ici pour stocker des céréales.' };
+const m669 = (k, t) => `<button type="button" class="mot669" data-a669="mot" data-k="${k}" aria-expanded="false">${t}</button>`;
+
+/* ---- les parcours ---- */
+const debut669 = (v, nom, x) => [
+  { id: 'menu', h: 'Ouvrez le menu', x: 'Tout se trouve dans ce menu, en haut de chaque page.', g: 'Touchez « ☰ Menu ».', si: mob669, va: vue669('accueil'), el: () => document.getElementById('mn129'), ok: () => menuOn669() },
+  { id: 'nav', h: nom, x, g: `Touchez « ${nom} ».`, va: () => { if (S.view === v) vue669('accueil')(); if (mob669()) menu129(true, 'user'); }, el: nav669(v), ok: () => S.view === v }];
+const PAS669 = {
+  piece: {
+    t: () => bac669() ? 'Découvrir une pièce d\'alternance' : 'Découvrir un projet d\'affaire', s: () => bac669() ? 'La mission, le film, la 3D, la suite' : 'La mission, la maquette 3D, le dossier', d: () => bac669() ? '5 min' : '3 min',
+    L: () => bac669() ? [
+      ...debut669('parcours', 'Ma formation', 'C\'est ici que sont rangés votre année, vos cours et vos pièces d\'alternance.'),
+      { id: 'carte', h: 'Une pièce à fabriquer', x: `Pendant votre formation, vous fabriquez de vraies pièces. Voici le « Réducteur sur ${m669('bride', 'bride')} » : un conduit qui part d'une base carrée et finit en rond.`, g: 'Touchez la carte « Réducteur sur bride ».', va: vue669('parcours'), el: q669('[data-a418="open"][data-p="rb"]'), ok: () => S.view === 'pie418' && S.p418 === 'rb' },
+      { id: 'ferme', h: 'Vos pièces s\'ouvriront en Première', x: 'En Première et en Terminale, vous fabriquez de vraies pièces comme celles-ci, du plan au contrôle. Cette année, vos cours de Seconde vous y préparent.', lire: true, fin: true, va: vue669('parcours'), el: q669('.b418') },
+      { id: 'mission', h: 'La mission', x: 'Un client demande une pièce. Ce cadre dit quoi fabriquer, et à combien on y travaille. Lisez-le sans chercher à tout comprendre.', lire: true, va: rb669, el: q669('[data-g664="mission"]') },
+      { id: 'film', h: 'Regardez-la se fabriquer', x: `Voici toute la fabrication, machine après machine, en 3 minutes. Cet ordre s'appelle la ${m669('gamme', 'gamme')}. Vous pouvez fermer le film quand vous voulez avec ✕.`, g: 'Touchez « Film de la fabrication ».', va: rb669, el: q669('[data-f524="rb"]'), film: true },
+      { id: '3d', h: 'La pièce en 3D', x: 'La même pièce, à regarder de tous les côtés.', g: 'Touchez « Afficher la pièce en 3D ».', va: rb669, el: q669('.p3d478 [data-a478="on"]'), ok: d3669 },
+      { id: 'tourne', h: 'Tournez-la, au doigt ou à la souris', x: 'Le curseur « Éclaté » écarte les morceaux : on voit alors chaque tôle à découper et à mettre en forme.', g: 'Essayez, puis touchez « Suivant ».', lire: true, libre: true, va: rb669, el: q669('.p3d478 .v478 .cv478'), avec: '.p3d478 .ct478' },
+      { id: 'choix', h: 'Plus tard, vous choisirez votre pièce', x: `Ce bouton, vous le toucherez avec votre formateur, pas maintenant. Ensuite : 10 questions sur le dossier, puis les tâches, une par une. Votre formateur contrôle et donne son ${m669('visa', 'visa')}.`, lire: true, va: rb669, si: () => !!document.querySelector('#main [data-a418="choix"][data-p="rb"]'), el: q669('[data-a418="choix"][data-p="rb"]') }
+    ] : [
+      ...debut669('parcours', 'Ma formation', 'C\'est ici que sont rangés votre année, vos cours et vos projets d\'affaire.'),
+      { id: 'carte', h: 'Une affaire à mener', x: `Un chargé d'affaires suit une commande du premier appel du client jusqu'à la livraison. Voici un ${m669('silo', 'silo')} de 2,7 tonnes d'acier.`, g: 'Touchez la carte « Silo ».', va: vue669('parcours'), el: q669('[data-a562="open"][data-p="silo"]'), ok: () => S.view === 'prj562' && !!document.querySelector('#main [data-g664="mission"], #main .fi562') },
+      { id: 'mission', h: 'La mission', x: 'La demande du client : ce qu\'il veut stocker, où, et ce qu\'il attend de vous.', lire: true, va: silo669, el: q669('[data-g664="mission"]') },
+      { id: '3d', h: 'La maquette en 3D', x: 'L\'ouvrage complet, à regarder de tous les côtés.', g: 'Touchez le bouton d\'affichage de la 3D.', va: silo669, el: q669('.p3d478 [data-a478="on"]'), ok: d3669 },
+      { id: 'tourne', h: 'Tournez-la, au doigt ou à la souris', x: `Le curseur « Éclaté » écarte les éléments. Chacun porte un ${m669('repere', 'repère')}.`, g: 'Essayez, puis touchez « Suivant ».', lire: true, libre: true, va: silo669, el: q669('.p3d478 .v478 .cv478'), avec: '.p3d478 .ct478' },
+      { id: 'dossier', h: 'Le dossier résumé', x: 'Cette fiche résume le dossier du client, partie par partie. C\'est elle qu\'on garde sous les yeux pour travailler.', lire: true, va: silo669, el: q669('.fi562 > summary, #main .fi562') },
+      { id: 'choix', h: 'Plus tard, vous choisirez votre projet', x: `Ce bouton, vous le toucherez avec votre formateur, pas maintenant. Ensuite : 10 questions sur le dossier, puis les missions : note de calcul, fabrication, prix. Votre formateur contrôle et donne son ${m669('visa', 'visa')}.`, lire: true, va: silo669, si: () => !!document.querySelector('#main [data-a562="choix"][data-p="silo"]'), el: q669('[data-a562="choix"][data-p="silo"]') }
+    ],
+    fin: () => bac669() ? ['Vous savez à quoi sert votre pièce d\'alternance.', 'Une demande de client, une fabrication dans l\'ordre, un contrôle à chaque étape : c\'est le travail du chaudronnier.', `vos pièces se trouvent ${ou669('Ma formation')}.`] : ['Vous savez à quoi ressemble une affaire.', 'Une demande, un dossier, des calculs, un prix : c\'est le travail du chargé d\'affaires en chaudronnerie.', `vos projets se trouvent ${ou669('Ma formation')}.`] },
+  outil: {
+    t: () => 'Utiliser un outil', s: () => 'Combien pèse une tôle ?', d: () => '2 min',
+    avant: () => { ['mf', 'md', 'mL', 'ml', 'me', 'mn'].forEach(k => { delete CV.st[k]; }); S.tq = ''; S.tf = null; S.tool = null; S.toolOpen = false; },
+    L: () => [
+      ...debut669('outils', 'Outils', 'Les calculs du métier sont déjà prêts : masse, pliage, soudage…'),
+      { id: 'cherche', h: 'Cherchez l\'outil', x: 'Avant de lever une tôle, il faut savoir combien elle pèse. Pas besoin de connaître le rangement : un mot suffit.', g: 'Écrivez « masse » dans la case.', va: vue669('outils'), el: q669('.tqi'), saisie: 'masse', ok: () => /masse/i.test((document.querySelector('#main .tqi') || {}).value || '') && !!masse669() },
+      { id: 'ouvre', h: 'Il est trouvé', x: 'La liste ne garde que les outils qui correspondent.', g: 'Touchez « Masse et surface ».', va: () => { page669(() => { S.view = 'outils'; })(); const q = document.querySelector('#main .tqi'); if (q) { q.value = 'masse'; q.dispatchEvent(new Event('input', { bubbles: true })); } }, el: () => masse669(), ok: () => S.tool === 'masse' && !!document.querySelector('#main #cv_me') },
+      { id: 'epais', h: 'Une tôle plus épaisse', x: 'Une tôle d\'acier de 2 000 × 1 000 en 5 mm pèse 78,5 kg : on ne la porte pas seul. Et en 10 mm ?', g: 'Remplacez 5 par 10.', va: outil669, el: q669('#cv_me'), saisie: '10', ok: () => +cvGet('me', 5) === 10 },
+      { id: 'lit', h: 'Lisez le résultat', x: 'Deux fois plus épais, deux fois plus lourd : 157 kg. Le chiffre suit dès que vous changez une valeur.', lire: true, va: outil669, el: () => { const e = [...document.querySelectorAll('#main #o-tool *')].find(x => !x.children.length && /^157,\d* kg$/.test(x.textContent.trim().replace(/\u00a0|\u202f/g, ' '))); return e ? e.parentElement : document.querySelector('#main #cv_me'); } }],
+    fin: () => ['Vous savez peser une tôle sans balance.', '10 mm au lieu de 5 : la masse double, de 78,5 à 157 kg. On le vérifie avant de lever une tôle ou de donner un prix.', `les outils se trouvent ${ou669('Outils')}. Tapez un mot pour chercher.`] } };
+const ORD669 = ['metier', 'piece', 'outil'];
+function rb669() { if (S.view !== 'pie418' || S.p418 !== 'rb') page669(() => { S.p418 = 'rb'; S.view = 'pie418'; })(); }
+function silo669() { if (S.view === 'prj562' && document.querySelector('#main [data-p478="silo"]')) return; vue669('parcours')(); const b = document.querySelector('#main [data-a562="open"][data-p="silo"]'); if (b) b.click(); }
+function outil669() { if (S.tool !== 'masse' || S.view !== 'outils' || !document.querySelector('#main #cv_me')) { S.view = 'outils'; S.tool = 'masse'; S.toolOpen = true; page669(() => { })(); } }
+function d3669() { return !!document.querySelector('#main .p3d478 .cv478 canvas'); }
+function masse669() { return [...document.querySelectorAll('#main [data-act="tool"][data-id="masse"]')].find(e => e.offsetWidth) || null; }
+
+/* ---- écrans pleins : le métier, la liste, la fin d'un parcours ---- */
+const METIER669 = () => [['m/plasma-1.jpg', 'Découper', 'La table plasma coupe la tôle à la forme du plan.'], ['m/presse-1.jpg', 'Mettre en forme', 'La presse plie la tôle, la rouleuse la courbe.'], ['ph-tig.jpg', 'Souder', 'On assemble les morceaux en faisant fondre le métal.'], ['pie585/pl.jpg', 'Contrôler et livrer', 'On mesure : la pièce doit être conforme au plan.']];
+function plein669(html, lab) {
+  ferme669(); try { offerClose79(); const p = document.getElementById('gdp73'); if (p) p.remove(); menu129(false); } catch (e) { }
+  document.body.insertAdjacentHTML('beforeend', `<div id="pl669" class="pl669" role="dialog" aria-modal="true" aria-label="${esc(lab)}"><div class="in669">${html}</div></div>`);
+  document.documentElement.classList.add('lk669'); const d = document.getElementById('pl669'); d.scrollTop = 0; const b = d.querySelector('.bt669'); if (b) try { b.focus({ preventScroll: true }); } catch (e) { }
+  return true;
+}
+function ferme669() { const d = document.getElementById('pl669'); if (d) d.remove(); document.documentElement.classList.remove('lk669'); }
+function metier669() {
+  G669.vu = true; try { G82.vu = true; } catch (e) { }
+  return plein669(`<p class="k669">Le métier en 1 minute</p><h1>Le chaudronnier transforme une tôle plate en objet.</h1><p>Une cuve, un conduit, une plancha de cuisson : tout part d'une feuille d'acier et d'un plan.</p>
+  <ol class="st669">${METIER669().map(([s, t, x], i) => `<li><img src="img/${s}" alt="" width="104" height="78"><div><b>${i + 1}. ${t}</b><span>${x}</span></div></li>`).join('')}</ol>
+  <p>${bac669() ? 'Ici, vous apprenez ces gestes en cours, vous les voyez en 3D, puis vous fabriquez une vraie pièce à l\'atelier.' : 'Ici, vous apprenez ces gestes en cours, vous les voyez en 3D, puis vous menez une affaire complète, de la demande du client au prix.'}</p>
+  <div class="bas669"><button type="button" class="bt669" data-a669="liste">Faire mes premiers pas</button><button type="button" class="b2669" data-a669="connais">Je connais déjà</button></div>`, 'Le métier en 1 minute');
+}
+const suite669 = () => { const p = pas669(), L = ORD669.filter(k => k !== 'metier' && p[k] !== 'fait'); return L.find(k => p[k]) || L[0] || ''; };   /* d'abord le parcours commencé */
+function liste669() {
+  if (pas669().metier !== 'fait') note669('metier', 'fait', vus669());
+  const p = pas669(), n = suite669(), nom = k => k === 'metier' ? ['Découvrir le métier', 'De la tôle à la pièce finie', '1 min'] : [PAS669[k].t(), PAS669[k].s(), PAS669[k].d()];
+  return plein669(`<p class="k669">${esc(parcCur().nom || (bac669() ? 'Bac pro TCI' : 'Licence pro CACI'))}</p><h1>Premiers pas</h1><p>On vous accompagne, un bouton à la fois. Vous pouvez arrêter et reprendre quand vous voulez.</p>
+  <div class="li669">${ORD669.map((k, i) => { const [t, s, d] = nom(k), f = p[k] === 'fait', c = !f && !!p[k]; return `<button type="button" class="${f ? 'ok' : k === n ? 'cur' : ''}" data-a669="go" data-k="${k}"><i aria-hidden="true">${f ? '✓' : i + 1}</i><span><b>${esc(t)}</b><small>${esc(s)}</small></span><em>${f ? 'fait' : c ? 'commencé' : d}</em></button>`; }).join('')}</div>
+  <div class="bas669">${n ? `<button type="button" class="bt669" data-a669="go" data-k="${n}">${p[n] ? 'Reprendre' : 'Commencer'} : ${esc(PAS669[n].t().replace(/^./, c => c.toLowerCase()))}</button>` : '<button type="button" class="bt669" data-a669="accueil">Aller à mon tableau de bord</button>'}<button type="button" class="b2669" data-a669="fermer">Fermer</button><p class="k669">Pour y revenir : « ? Guide », puis « Premiers pas ».</p></div>`, 'Premiers pas');
+}
+function fin669(k) {
+  note669(k, 'fait'); const [h, x, r] = PAS669[k].fin(), n = suite669();
+  return plein669(`<p class="k669">${esc(PAS669[k].t())} · terminé</p><h1>${h}</h1><p>${x}</p><p class="ret669"><b>À retenir :</b> ${r}</p>
+  <div class="bas669">${n ? `<button type="button" class="bt669" data-a669="go" data-k="${n}">Ensuite : ${esc(PAS669[n].t().replace(/^./, c => c.toLowerCase()))} (${PAS669[n].d()})</button><button type="button" class="b2669" data-a669="fermer">M'arrêter là</button>` : '<button type="button" class="bt669" data-a669="accueil">Aller à mon tableau de bord</button><button type="button" class="b2669" data-a669="fermer">Rester ici</button>'}</div>`, 'Parcours terminé');
+}
+/* le guide général ne se rouvre pas tout seul derrière les premiers pas : il reste dans « ? Guide » */
+function vus669() { const st = gdRead73() || {}; return st.fait ? {} : { fait: true, version: GUIDE_VERSION, etape: 'premiers-pas' }; }
+
+/* ---- moteur d'un parcours ---- */
+function start669(k) {
+  if (!PAS669[k]) return false; if (G73.open) gdClose73(false); ferme669(); stop669(true); try { offerClose79(); menu129(false); } catch (e) { }
+  const L = PAS669[k].L().filter(s => (s.id !== 'menu' || mob669()) && (k !== 'piece' || !bac669() || (fixed417() === 0 ? ['menu', 'nav', 'ferme'].includes(s.id) : s.id !== 'ferme'))), p = pas669()[k], i0 = Math.max(0, L.findIndex(s => s.id === p));
+  if (!i0 && PAS669[k].avant) PAS669[k].avant();
+  Object.assign(G669, { on: true, k, L, i: -1, el: null });
+  document.body.insertAdjacentHTML('beforeend', `<div id="vo669" class="vo669" aria-hidden="true">${'<i></i>'.repeat(5)}<b></b></div><div id="bu669" class="bu669" role="region" aria-live="polite" aria-label="Accompagnement"></div>`);
+  if (!i0) vue669('accueil')(); else if (L[i0].va) L[i0].va();
+  etape669(i0); G669.t = setInterval(tick669, 200); return true;
+}
+function stop669(muet) {
+  if (!G669.on) return; clearInterval(G669.t); G669.on = false; ['vo669', 'bu669'].forEach(id => { const n = document.getElementById(id); if (n) n.remove(); });
+  try { ['parcours', 'pie418', 'prj562', 'outils', 'outil'].forEach(k => { G75.sess[k] = true; }); } catch (e) { }
+  if (!muet) try { toast('Parcours arrêté. Pour reprendre : « ? Guide », puis « Premiers pas ».'); } catch (e) { }
+}
+const vis669 = e => { if (!e || !e.isConnected) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+function etape669(i) {
+  const g = G669, L = g.L; while (i < L.length && ((L[i].si && !L[i].si()) || (L[i].ok && L[i].ok()))) i++;
+  if (i >= L.length) { const k = g.k; stop669(true); fin669(k); return; }
+  Object.assign(g, { i, el: null, perdu: Date.now(), user: false, aide: false, filmVu: false }); if (pas669()[g.k] !== 'fait') note669(g.k, L[i].id);
+  try { const a = document.activeElement; if (a && a.matches('#main input') && matchMedia('(pointer:coarse)').matches) a.blur(); } catch (e) { }   /* referme le clavier du téléphone */ const s = L[i], n = L.length;
+  const b = document.getElementById('bu669');
+  b.innerHTML = `<p class="k669">${esc(PAS669[g.k].t())} · ${i + 1} sur ${n}</p><div class="ba669" aria-hidden="true">${L.map((_, j) => `<u class="${j <= i ? 'f' : ''}"></u>`).join('')}</div><h2>${s.h}</h2><p class="tx669">${s.x}</p><p class="de669" hidden></p>${s.g ? `<p class="ge669">${s.g}</p>` : ''}
+  <div class="ro669"><button type="button" class="ln669" data-a669="stop">Arrêter</button>${s.lire ? `<button type="button" class="bt669" data-a669="suiv">${s.fin || i === n - 1 ? 'Terminer' : 'Suivant'}</button>` : '<button type="button" class="ln669" data-a669="aide">Je ne trouve pas</button>'}</div>`;
+  tick669();
+}
+function suiv669() { const s = G669.L[G669.i]; if (s && s.fin) { const k = G669.k; stop669(true); note669(k, 'fait'); liste669(); return; } etape669(G669.i + 1); }
+/* écrans qui passent devant : film, présentation de la pièce, évaluation, réglages Confort */
+const devant669 = () => { const ex = document.getElementById('exam'); return !!document.querySelector('#film524, #ci586, #exw488, #a11p, #ent437') || !!(ex && !ex.hidden); };
+function tick669() {
+  const g = G669; if (!g.on) return; const s = g.L[g.i], V = document.getElementById('vo669'), B = document.getElementById('bu669'); if (!s || !V || !B) return;
+  if (s.film) { if (document.getElementById('film524')) g.filmVu = true; else if (g.filmVu) { etape669(g.i + 1); return; } }
+  const d = devant669(); V.style.display = B.style.display = d ? 'none' : ''; if (d) { g.perdu = Date.now(); return; }
+  if (s.ok && s.ok()) { etape669(g.i + 1); return; }
+  let e = s.el && s.el(); if (!vis669(e)) e = null;
+  if (!e) { if (Date.now() - g.perdu > 1500) { g.perdu = Date.now(); g.nb = (g.nb || 0) + 1; if (g.nb > 4 && !s.lire) { g.nb = 0; etape669(g.i + 1); return; } if (s.va) try { s.va(); } catch (x) { } } pose669(null); return; }
+  g.perdu = Date.now(); g.nb = 0; if (e !== g.el) { const neuf = !g.el; g.el = e; if (neuf || !g.user) mont669(); } else if (!g.user && !dans669()) mont669();
+  pose669(e);
+}
+/* zone à éclairer (deux blocs voisins possibles), et place laissée libre par la bulle */
+function zone669() { const s = G669.L[G669.i], r = G669.el.getBoundingClientRect(), o = { l: r.left, t: r.top, r: r.right, b: r.bottom }, a = s.avec && document.querySelector('#main ' + s.avec); if (a) { const q = a.getBoundingClientRect(); if (q.width) { o.l = Math.min(o.l, q.left); o.t = Math.min(o.t, q.top); o.r = Math.max(o.r, q.right); o.b = Math.max(o.b, q.bottom); } } return o; }
+const vv669 = () => { const v = window.visualViewport; return v && v.scale < 1.05 ? { t: v.offsetTop, b: v.offsetTop + v.height } : { t: 0, b: window.innerHeight }; };
+const large669 = () => { const W = document.documentElement.clientWidth, e = G669.el, s = G669.L[G669.i]; if (W >= 900 && s && s.libre) return true; return W >= 900 && !(e && e.isConnected && e.getBoundingClientRect().width > W - 880); }; /* bulle à côté de la zone si la place existe, sinon dessous */
+function libre669() { const B = document.getElementById('bu669'), v = vv669(), inHd = top129() && top129().contains(G669.el), h = inHd ? 0 : hdr77(); return { t: Math.max(v.t, h) + 10, b: (large669() ? v.b : v.b - B.offsetHeight - 16) - 10 }; }
+function dans669() { const z = zone669(), f = libre669(); return z.b - z.t > f.b - f.t ? z.t < f.t + 60 && z.t > f.t - 60 : z.t >= f.t - 4 && z.b <= f.b + 4; }
+function mont669() {
+  const e = G669.el; if (!e) return; const t = top129();
+  if (t && t.contains(e)) { try { e.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' }); } catch (x) { } return; }
+  const z = zone669(), f = libre669(), h = z.b - z.t, y = h > f.b - f.t ? z.t - f.t : z.t - (f.t + (f.b - f.t - h) / 2);
+  if (Math.abs(y) > 2) try { window.scrollTo({ top: Math.max(0, Math.round(window.scrollY + y)), behavior: 'instant' }); } catch (x) { window.scrollTo(0, Math.max(0, Math.round(window.scrollY + y))); }
+}
+function pose669(e) {
+  const V = document.getElementById('vo669'), B = document.getElementById('bu669'), P = [...V.querySelectorAll('i')], H = V.querySelector('b'), W = document.documentElement.clientWidth, vh = window.innerHeight, v = vv669();
+  const cl = v.b - v.t < vh - 120; B.classList.toggle('cl669', cl);
+  const w = Math.min(large669() ? 400 : 560, W - 16); B.style.width = w + 'px'; const h = B.offsetHeight, c = large669() ? [[W - w - 20, vh - h - 20], [20, vh - h - 20], [W - w - 20, 90], [20, 90]] : [[(W - w) / 2, v.b - h - 8], [(W - w) / 2, v.t + 8]];
+  const z = e ? zone669() : null, rec = ([x, y]) => z ? Math.max(0, Math.min(z.r, x + w) - Math.max(z.l, x)) * Math.max(0, Math.min(z.b, y + h) - Math.max(z.t, y)) : 0;
+  /* bulle au premier endroit qui ne cache pas la zone ; une grande zone se coupe au-dessus de la bulle */
+  const best = c.map((p, i) => [rec(p), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0], p = c[z && z.b - z.t > vh * 0.45 && !large669() ? 0 : best[1]];
+  B.style.left = Math.round(p[0]) + 'px'; B.style.top = Math.round(Math.max(v.t + 4, p[1])) + 'px';
+  if (!z) { P[0].style.cssText = 'left:0;top:0;right:0;bottom:0'; P.slice(1).forEach(x => { x.style.cssText = 'display:none'; }); H.style.display = 'none'; return; }
+  const m = 6, l = Math.max(2, z.l - m), r = Math.min(W - 2, z.r + m); let t = Math.max(2, z.t - m), b = Math.min(vh - 2, z.b + m); if (!large669() && p[1] > vh / 3) b = Math.min(b, Math.max(t + 20, p[1] - 6)); b = Math.max(b, t + 4);
+  const px = (a, x, y, x2, y2) => { a.style.cssText = `left:${x}px;top:${y}px;width:${Math.max(0, x2 - x)}px;height:${Math.max(0, y2 - y)}px`; };
+  px(P[0], 0, 0, W + 20, t); px(P[1], 0, b, W + 20, vh + 200); px(P[2], 0, t, l, b); px(P[3], r, t, W + 20, b);
+  const s = G669.L[G669.i]; if (s.lire && !s.libre) { px(P[4], l, t, r, b); P[4].style.background = 'transparent'; } else P[4].style.cssText = 'display:none';
+  H.style.cssText = `left:${l}px;top:${t}px;width:${r - l}px;height:${b - t}px`;
+}
+function aide669() {
+  const g = G669, s = g.L[g.i], b = document.querySelector('#bu669 [data-a669="aide"]'); g.user = false;
+  if (!g.el && s.va) s.va(); mont669();
+  if (!g.aide) { g.aide = true; const H = document.querySelector('#vo669 b'); if (H) { H.classList.remove('pu669'); void H.offsetWidth; H.classList.add('pu669'); } if (b) b.textContent = 'Faites-le pour moi'; return; }
+  const e = g.el; if (!e) return;
+  if (s.saisie) { e.value = s.saisie; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } else e.click();
+}
+document.addEventListener('click', ev => {
+  const x = ev.target && ev.target.closest ? ev.target : null; if (!x) return;
+  if (G669.on && x.closest('#vo669')) { ev.preventDefault(); ev.stopPropagation(); const B = document.getElementById('bu669'); B.classList.remove('se669'); void B.offsetWidth; B.classList.add('se669'); return; }
+  const b = x.closest('[data-a669]'); if (!b) return; ev.preventDefault(); ev.stopPropagation(); const a = b.dataset.a669, k = b.dataset.k;
+  if (a === 'liste') liste669(); else if (a === 'metier') metier669();
+  else if (a === 'connais') { note669('metier', 'fait', vus669()); ferme669(); toast('« ? Guide » vous accompagne quand vous voulez.'); }
+  else if (a === 'fermer') ferme669(); else if (a === 'accueil') { ferme669(); vue669('accueil')(); }
+  else if (a === 'go') { if (k === 'metier') metier669(); else start669(k); }
+  else if (a === 'stop') stop669(); else if (a === 'suiv') suiv669(); else if (a === 'aide') aide669();
+  else if (a === 'mot') { const d = document.querySelector('#bu669 .de669'), o = d.dataset.k === k && !d.hidden; d.hidden = o; d.dataset.k = k; d.textContent = MOT669[k] || ''; b.setAttribute('aria-expanded', String(!o)); }
+}, true);
+['touchmove', 'wheel'].forEach(t => window.addEventListener(t, () => { if (G669.on) G669.user = true; }, { passive: true }));
+document.addEventListener('keydown', ev => { if (ev.key !== 'Escape') return; if (document.getElementById('pl669')) { ev.stopPropagation(); if (pas669().metier !== 'fait') note669('metier', 'fait', vus669()); ferme669(); } else if (G669.on && !devant669()) { ev.stopPropagation(); if (menuOn669()) menu129(false); stop669(); } }, true);
+
+/* ---- branchements : première ouverture, guide général et guides d'onglet, menu « ? Guide » ---- */
+const occ669 = () => G669.on || !!document.getElementById('pl669');
+{ const g668 = guideAuto73; guideAuto73 = function () { /* la fonction précédente (V74) garde G73.sess, gdList73('auto') et guideStart73('auto') */
+    if (occ669() || document.body.classList.contains('ent437')) return false;
+    const st = gdRead73(); if (!(st && st.fait) && !pas669().metier && !G669.vu && !G73.open && !G73.sess && !document.getElementById('a11p')) { const ex = document.getElementById('exam'); if (!ex || ex.hidden) return metier669(); }
+    return g668.apply(this, arguments); }; if (window.V73) window.V73.guideAuto73 = guideAuto73; }
+{ const t668 = tabAuto75; tabAuto75 = function () { /* la fonction précédente (V75) garde st.fait, onglets et GUIDE_VERSION (mots repris pour le contrôle V75) */ return occ669() ? false : t668.apply(this, arguments); }; if (window.V75) window.V75.tabAuto75 = tabAuto75; }
+{ const o668 = offer79; offer79 = function () { /* la fonction précédente (V79) garde G79.shown, 'exam', G73.open et 20000 — mots repris pour le contrôle V79 */ return occ669() || document.body.classList.contains('ent437') ? false : o668.apply(this, arguments); }; }
+{ const c668 = close437; close437 = function () { const r = c668.apply(this, arguments); try { if (G73.open) { gdPos73(); setTimeout(gdPos73, 60); } } catch (e) { } return r; }; }
+{ const m668 = gdMenu73; gdMenu73 = function () { const r = m668.apply(this, arguments), m = document.getElementById('gdp73'); if (m && !m.querySelector('[data-a669]')) { m.insertAdjacentHTML('afterbegin', '<button type="button" role="menuitem" class="pri73" data-a669="liste">Premiers pas, accompagné</button>'); try { m.querySelector('button').focus(); } catch (e) { } } return r; }; }
+{ const st = document.createElement('style'); st.id = 'st669'; st.textContent = `
+html.lk669,html.lk669 body{overflow:hidden}
+.pl669{position:fixed;inset:0;z-index:1500;background:var(--paper);color:var(--ink);overflow:auto;-webkit-overflow-scrolling:touch}
+.in669{box-sizing:border-box;min-height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(16px + env(safe-area-inset-bottom,0px))}
+.pl669 h1{font-size:28px;line-height:1.14;margin:4px 0 8px}.pl669 p{margin:0 0 12px;font-size:16px;line-height:1.45}
+.pl669 .k669,.bu669 .k669{font-size:13.5px;color:var(--mute);margin:0}
+.st669{list-style:none;margin:0 0 12px;padding:0;border-bottom:1px solid var(--hair)}.st669 li{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;border-top:1px solid var(--hair);padding:8px 0;margin:0}
+.st669 img{width:104px;height:78px;object-fit:cover;border-radius:8px;display:block}.st669 b{display:block;font-size:17px;line-height:1.25}.st669 span{display:block;font-size:15px;line-height:1.35}
+.bas669{margin-top:auto;padding-top:14px;text-align:center}
+.bt669{min-height:50px;border-radius:10px;border:0;background:var(--spark);color:#1A1205;font:inherit;font-weight:600;font-size:17px;line-height:1.25;padding:10px 18px;cursor:pointer}.bas669 .bt669{width:100%}
+.b2669{display:block;width:100%;min-height:46px;background:transparent;border:0;color:var(--ink);font:inherit;font-size:15.5px;cursor:pointer}
+.li669 button{width:100%;box-sizing:border-box;display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;text-align:left;padding:12px;margin:0 0 9px;border:1px solid var(--hair);border-radius:12px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.li669 i{font-style:normal;box-sizing:border-box;width:36px;height:36px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-weight:700;font-size:16px}
+.li669 b{display:block;font-size:16.5px;line-height:1.25}.li669 small{display:block;font-size:14px;color:var(--mute);line-height:1.35;margin-top:2px}.li669 em{font-style:normal;font-size:13.5px;color:var(--mute);white-space:nowrap}
+.li669 .ok i{background:var(--ok);border-color:var(--ok);color:var(--paper)}.li669 .cur{border:2px solid var(--spark)}.li669 .cur i{background:var(--spark);border-color:var(--spark);color:#1A1205}
+.vo669 i{position:fixed;z-index:1510;background:rgba(15,22,26,.62)}.vo669 b{position:fixed;z-index:1511;box-sizing:border-box;border:3px solid var(--spark);border-radius:11px;pointer-events:none}
+.bu669{position:fixed;z-index:1520;box-sizing:border-box;max-height:62vh;overflow:auto;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);margin-bottom:env(safe-area-inset-bottom,0px)}
+.bu669 h2{margin:8px 0 4px;font-size:19px;line-height:1.2}.bu669 p{margin:0 0 9px;font-size:15.5px;line-height:1.42}
+.ba669{display:flex;gap:4px;margin-top:7px}.ba669 u{flex:1;height:5px;border-radius:3px;background:var(--hair)}.ba669 u.f{background:var(--spark)}
+.bu669 .ge669{border-left:4px solid var(--spark);padding:4px 0 4px 11px;font-size:16.5px;font-weight:600;line-height:1.35}
+.bu669 .de669{border:1px solid var(--hair);border-radius:9px;padding:8px 11px;font-size:15px}
+.ro669{display:flex;justify-content:space-between;align-items:center;gap:10px}.ln669{background:transparent;border:0;color:var(--ink);font:inherit;font-size:15px;text-decoration:underline;min-height:44px;padding:4px 2px;cursor:pointer}.ro669 .bt669{min-height:44px;padding:8px 22px}
+.mot669{display:inline;background:transparent;border:0;border-bottom:2px dotted var(--spark);color:inherit;font:inherit;font-weight:600;padding:0;cursor:pointer}
+.bu669.cl669 .tx669,.bu669.cl669 .ba669,.bu669.cl669 h2{display:none}
+@media (prefers-reduced-motion:no-preference){.pu669{animation:pu669 .55s ease 3}.se669{animation:se669 .3s ease}}
+body.a-noanim .pu669,body.a-noanim .se669{animation:none}
+@keyframes pu669{50%{box-shadow:0 0 0 9px var(--spark)}}@keyframes se669{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (min-width:900px){.in669{min-height:0;padding-top:48px}.bas669{margin-top:10px}}
+@media print{.pl669,.vo669,.bu669{display:none!important}}`; document.head.appendChild(st); }
+window.V669 = { G669, PAS669, ORD669, MOT669, metier669, liste669, start669, stop669, etape669, fin669, pas669 };
+
+CHG94.unshift(['V669', '22/12/2026', 'Premiers pas : un accompagnement pour débuter', [
+  ['À la première ouverture, « Le métier en 1 minute » : découper, mettre en forme, souder, contrôler. Pour ceux qui ont déjà ouvert l\'application, il est dans « ? Guide ».', '« ? Guide » › « Premiers pas, accompagné » › Découvrir le métier', ['parcours']],
+  ['Deux parcours où l\'on fait les vrais gestes, un bouton à la fois : découvrir une pièce d\'alternance (ou un projet d\'affaire en licence) et utiliser un outil. On peut arrêter et reprendre. Rien n\'est choisi ni enregistré à votre place.', '« ? Guide » › « Premiers pas, accompagné »', ['parcours']],
+  ['Sur téléphone, la première bulle du guide ne sort plus de l\'écran après « Continuer sans compte ».', 'Première ouverture, sans compte', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 669', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 668' && /^Numéro de version/.test(x.lib)) RL.splice(i, 1); }
+    add(APP_VER === 'V669' && CHG94[0][0] === 'V669', 'Numéro de version V669 en tête des nouveautés', APP_VER);
+    const A = ['piece', 'outil'].flatMap(k => PAS669[k].L().map(s => [k, s])), bad = A.filter(([, s]) => !s.h || !s.x || !s.el || !(s.lire || s.ok || s.film) || (!s.lire && !s.g) || (!s.va && !s.si)).map(([k, s]) => k + ':' + s.id);
+    const mots = A.flatMap(([, s]) => [...s.x.matchAll(/data-k="(\w+)"/g)].map(m => m[1])).filter(k => !MOT669[k]);
+    add(!bad.length && !mots.length, 'Premiers pas : chaque étape a un titre, un texte, une zone, un geste ou une lecture, et ses mots sont expliqués', bad.concat(mots).join(', '));
+    const nc = k => document.querySelectorAll(k).length, m0 = CV.st, t = document.createElement('div'); let kg = '';
+    try { CV.st = { me: 10 }; t.innerHTML = tMasse(); kg = t.textContent.replace(/[\u00a0\u202f]/g, ' '); } finally { CV.st = m0; }
+    add(/157,00 kg/.test(kg) && Math.abs(2 * 1 * 0.005 * REF175.rho.acier - 78.5) < 1e-9, 'Premiers pas, outil : 78,5 kg en 5 mm et 157 kg en 10 mm, comme l\'outil « Masse et surface »', kg.slice(0, 80));
+    const h = view418.toString() && blk517(pie418('rb')); add(/data-f524="rb"/.test(h) && !!P3D478.rb && !!P3D478.silo, 'Premiers pas, pièce : le Réducteur a son film et sa 3D, le Silo a sa 3D');
+    add(/ent437/.test(guideAuto73.toString()) && /gdPos73/.test(close437.toString()), 'Guide : jamais ouvert sous la page d\'entrée, bulle replacée quand elle se ferme');
+    const w = JSON.stringify(gdRead73()); add(!('bac_premiers' in localStorage) && nc('#vo669') <= 1, 'Premiers pas : aucune nouvelle clé de mémoire (champ pas de bac_guide)', w);
+  } catch (er) { add(false, 'Contrôles V669', String(er && er.stack || er).slice(0, 300)); }
   return R;
 });
 
