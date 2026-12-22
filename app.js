@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V665';
+const APP_VER = 'V666';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -58700,6 +58700,79 @@ AUDIT_ETAPES.push(au => function () {
     const e = GUIDE_ETAPES.find(x => x.id === 't-c-som');
     add(e && gdTab75('cours', 'lp', 'apprenti').includes(e) === mob77() && TAG75.cours.some(t => t[0] === 'sommaire'), 'Guide du Cours : bulle « Sommaire » sur téléphone seulement');
   } catch (e) { add(false, 'Contrôles V665', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V666 — 22/12/2026 — soudage en 3D, socle de la Plancha : les 2 premiers cordons à plat (PA) =====
+   Pep, 22/12/2026 : « Change la position du socle pour faire une soudure en PA au lieu de PG pour les deux premiers cordons », puis, sur la planche
+   avant / proposé : « Variante B ». Soudure s1 (2 joints bout à bout des demi-socles) ; les autres soudures du socle ne changent pas.
+   - Joint arrière (points 1 à 3, cordon 1) : socle couché sur l'avant, pieds avant sur la table, avant du haut sur 2 U de 100 × 50 posés sur chant
+     (100 de haut) : joint à plat, pente ≈ 4°.
+   - Joint avant (points 4 et 5, cordon 2) : socle couché sur l'arrière, haut relevé sur les 2 mêmes U posés à plat (ailes de 50 vers le haut), sans
+     serre-joint : joint incliné de ≈ 20°. Relevé de plus de ≈ 28°, le centre de gravité passe derrière le bord d'appui et le socle rebascule
+     sur ses pieds : un joint tout à fait à plat demanderait des serre-joints (variante A, non retenue).
+   - Un U par demi-socle, de part et d'autre du joint (x = ± 150) : chaque moitié est portée pendant le pointage, rien ne touche les cordons.
+   La pose est une pose « dans le U » du moteur (u639 + Qp, comme le coude en V640), repérée par v666. Longueur des U (100) : dessin, pas une cote relevée. */
+const P666 = { ar: { bas: 1, y: 160, H: C639.h, chant: 1 }, av: { bas: -1, y: 146, H: C639.b, chant: 0 } }, U666 = { x: 150, L: 100 };
+/* pose : bord bas de la pièce sur la table, face du dessous sur les 2 U ; point d'appui relevé sur la tôle, angle cherché par dichotomie */
+function pose666(k, mods) {
+  const P = P666[k], T = mods.map(loc619), X = new THREE.Vector3(1, 0, 0), dir = new THREE.Vector3(0, 0, P.bas);
+  const h = new THREE.Raycaster(new THREE.Vector3(U666.x, P.y, 600 * P.bas), dir.clone().negate()).intersectObjects(mods, false)[0]; if (!h) return null;
+  const c = h.point.clone(), q0 = new THREE.Quaternion().setFromUnitVectors(dir, new THREE.Vector3(0, -1, 0));
+  const pose = t => { const q = new THREE.Quaternion().setFromAxisAngle(X, t).multiply(q0), e = new THREE.Matrix4().makeRotationFromQuaternion(q).elements; let y0 = 1e9;
+    T.forEach(a => { for (let i = 0; i < a.length; i += 3) { const y = e[1] * a[i] + e[5] * a[i + 1] + e[9] * a[i + 2]; if (y < y0) y0 = y; } }); return { q, v: c.clone().applyQuaternion(q).y - y0 - P.H }; };
+  let a = 0, b = pose(0.05).v > pose(0).v ? 1.2 : -1.2; if (pose(a).v > 0 || pose(b).v < 0) return null;
+  for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (pose(m).v < 0) a = m; else b = m; }
+  const q = pose(b).q; return { u639: 1, v666: k, Qp: q, q, dir: new THREE.Vector3(0, -1, 0).applyQuaternion(q.clone().invert()), a: X, c, m: 99, m0: 0, h: 0, cts: [c, new THREE.Vector3(-c.x, c.y, c.z)] };
+}
+{ const m0 = mode643; mode643 = function (s, mods, md) { if (md !== 'pa666') return m0.apply(this, arguments);
+    const A = pose666('ar', mods), B = pose666('av', mods); if (!A || !B) return null; const R = {}, F = q => Math.abs(q.n.y) < 0.1 ? A : B;
+    s.tacks.forEach((q, i) => { R['t' + i] = F(q); }); s.cords.forEach((f, i) => { R['c' + i] = F(f(0.5)); }); return R; }; }
+M643.pl.s1 = 'pa666';
+/* sens d'avance horizontal, vers la gauche du soudeur (mêmes règles que oz637) ; les autres pièces : pose dans le U d'origine (U.Qp) */
+{ const o0 = oz639; oz639 = function (U, q) { if (!U.v666) return o0.apply(this, arguments); const d = q.d.clone().applyQuaternion(U.Qp);
+    return { Q: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(d.z, d.x)).multiply(U.Qp), L: q.p.clone(), f637: U }; }; }
+/* appuis : points au contact de la table et des 2 U ; marge = centre de gravité dans ce polygone */
+{ const r0 = u640R; u640R = function (U, T, M) { if (!U.v666) return r0.apply(this, arguments);
+    const K = [], a = new THREE.Vector3(), W = T.map(t => { const w = new Float32Array(t.length); for (let i = 0; i < t.length; i += 3) { a.set(t[i], t[i + 1], t[i + 2]).applyMatrix4(M); w[i] = a.x; w[i + 1] = a.y; w[i + 2] = a.z; } return w; });
+    let y0 = 1e9, A = 0, gx = 0, gz = 0; W.forEach(w => { for (let i = 1; i < w.length; i += 3) if (w[i] < y0) y0 = w[i]; });
+    W.forEach(w => { for (let i = 0; i < w.length; i += 9) { const v = [0, 3, 6].map(j => new THREE.Vector3(w[i + j], w[i + j + 1], w[i + j + 2])), ar = v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0])).length() / 2;
+      A += ar; gx += ar * (v[0].x + v[1].x + v[2].x) / 3; gz += ar * (v[0].z + v[1].z + v[2].z) / 3; v.forEach(p => { if (p.y < y0 + C619.tol) K.push([p.x, p.z]); }); } });
+    gx /= A; gz /= A; const o = new THREE.Vector3(0, 1, 0).transformDirection(M); o.y = 0; o.normalize(); const C = U.cts.map(p => p.clone().applyMatrix4(M)); C.forEach(p => K.push([p.x, p.z]));
+    return { y0, G: [gx, gz], base: K, sup: [], v666: U.v666, m: marge619(hull619(K), gx, gz), m0: 0, U: { v666: U.v666, o, C, hU: 0 } }; }; }
+/* les 2 U, leur arête intérieure sous la tôle ; sur chant : âme debout côté extérieur ; à plat : âme sur la table, ailes vers le haut */
+{ const u0 = upn639; upn639 = function (m, U, cx, cz) { if (!U.v666) return u0.apply(this, arguments);
+    const g = new THREE.Group(), { h, b, tw, tf } = C639, L = U666.L, add = (o, w, H, x, y) => { const p = box619(w, H, L, m.cal); p.position.set(x, y, 0); o.add(p); };
+    U.C.forEach(c => { const o = new THREE.Group(); if (P666[U.v666].chant) { add(o, tw, h, b - tw / 2, h / 2); add(o, b, tf, b / 2, tf / 2); add(o, b, tf, b / 2, h - tf / 2); } else { add(o, h, tw, h / 2, tw / 2); add(o, tf, b, tf / 2, b / 2); add(o, tf, b, h - tf / 2, b / 2); }
+      o.position.set(c.x - cx, 0, c.z - cz); o.rotation.y = Math.atan2(-U.o.z, U.o.x); g.add(o); });
+    g.userData.u639 = 1; g.userData.v666 = 1; return g; }; }
+const TX666 = { ar: ' Mise en position : socle couché sur l\'avant, pieds avant sur la table, l\'avant du haut sur deux U de 100 × 50 posés sur chant (un par demi-socle, de part et d\'autre du joint) : joint arrière à plat, la pièce tient seule.',
+  av: ' Mise en position : socle couché sur l\'arrière, le haut relevé sur les deux U de 100 × 50 posés à plat, ailes vers le haut (un par demi-socle, de part et d\'autre du joint) : la pièce tient seule. Ne pas la relever davantage sans la brider : elle rebasculerait sur ses pieds.' };
+{ const d0 = decor619; decor619 = function (V, PCS) { const f = d0.apply(this, arguments); if (typeof f !== 'function') return f;
+    return function (e, u) { /* scène d'origine : cas616(V, m), pre639(V, PCS, e), u639R, u640R, upn639 */ const r = f.apply(this, arguments), U = V.u639; if (U && U.v666 && V.tx619) V.tx619 = V.tx619.replace(/ Mise en position : [\s\S]*$/, TX666[U.v666]); return r; }; }; decor615 = decor619; }
+/* position affichée : le joint avant garde une pente, on la dit */
+{ const p0 = pos637; pos637 = function (s, PCS, k, q) { const R = p0.apply(this, arguments); if (R || s.m643 !== 'pa666') return R; const O = oz637(s, PCS.filter(m => s.vis.includes(m.userData.nom)), k, q), d = q.d.clone().normalize().applyQuaternion(O.Q), a = Math.asin(Math.min(1, Math.abs(d.y))) * 180 / Math.PI;
+    return a > 10 ? `PA (à plat), joint incliné d'environ ${Math.round(a / 5) * 5}°` : R; }; window.V637.pos637 = pos637; }
+window.V666 = { P666, U666, pose666 };
+CHG94.unshift(['V666', '22/12/2026', 'Soudage en 3D : les deux joints du socle de la Plancha soudés à plat', [
+  ['Socle de la Plancha, cordons 1 et 2 : soudés en PA au lieu de la descendante (PG). Joint arrière : socle couché sur l\'avant, sur deux U de 100 × 50 posés sur chant. Joint avant : socle couché sur l\'arrière, sur les deux mêmes U posés à plat ; le joint garde une pente d\'environ 20°, la pièce tient sans serre-joint.', 'Pièces d\'alternance › Plancha › La fabrication pas à pas › onglet « Soudage », première soudure.', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 666', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 665' && /^Numéro de version/.test(x.lib)) RL.splice(i, 1); }
+    add(APP_VER === 'V666' && CHG94[0][0] === 'V666', 'Numéro de version V666 en tête des nouveautés', APP_VER);
+    if (!STP482.pl) { try { load482('pl'); } catch (e) { } add(false, 'Socle de la Plancha à plat', 'vérification en cours : relancer l\'audit dans quelques secondes'); return R; }
+    const s = W526.pl.seams().find(x => x.g === 's1'), mods = mods643('pl').filter(m => s.vis.includes(m.userData.nom)), T = mods.map(loc619), ko = [], inf = [];
+    s.tacks.map((q, i) => ['t' + i, q]).concat(s.cords.map((f, i) => ['c' + i, f(0.5)])).forEach(([k, q]) => { const O = oz637(s, mods, k, q), U = O.f637; if (!U || !U.v666) { ko.push(k + ' sans la pose'); return; }
+      const M = matO523(O), A = u640R(U, T, M), n = nw649(s, O, q), a = Math.asin(Math.abs(dw649(s, O, q).y)) * 180 / Math.PI, hv = P666[U.v666].H;
+      if (n.y < 0.9 || a > (U.v666 === 'ar' ? 6 : 22)) ko.push(`${k} pente ${a.toFixed(0)}°`); if (A.m < 20) ko.push(`${k} marge ${A.m.toFixed(0)}`); if (A.U.C.some(c => Math.abs(c.y - A.y0 - hv) > 0.5)) ko.push(k + ' pas au contact des U');
+      /* aucun sommet ni la tôle au-dessus des U ne descend dans leur volume : rayons verticaux sur leur emprise */
+      const Mi = M.clone().invert(), rc = new THREE.Raycaster(), lu = P666[U.v666].chant ? C639.b : C639.h; A.U.C.forEach(c => { for (let i = 0; i <= 8; i++) for (const z of [-45, 0, 45]) { const w = new THREE.Vector3(-A.U.o.z, 0, A.U.o.x), p = c.clone().addScaledVector(A.U.o, 0.5 + (lu - 1) * i / 8).addScaledVector(w, z); p.y = A.y0 - 5;
+        rc.set(p.applyMatrix4(Mi), new THREE.Vector3(0, 1, 0).transformDirection(Mi)); const h = rc.intersectObjects(mods, false)[0]; if (h && h.distance - 5 < hv - 0.6) ko.push(k + ' tôle dans le U'); } });
+      if (k[0] === 'c') inf.push(`cordon ${+k.slice(1) + 1} : pente ${a.toFixed(0)}°, marge ${A.m.toFixed(0)} mm`); });
+    const h = handle610('pl', 's1'); if (h && h.length) ko.push('torche ' + h.join(', '));
+    add(!ko.length, 'Plancha, joints du socle : à plat (PA), posés sur la table et les deux U, stables sans serre-joint, torche TIG sans contact', [...new Set(ko)].slice(0, 6).join(' ; ') || inf.join(' ; '));
+  } catch (er) { add(false, 'Contrôles V666', String(er && er.stack || er).slice(0, 300)); }
   return R;
 });
 
