@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V664';
+const APP_VER = 'V665';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -58638,6 +58638,68 @@ AUDIT_ETAPES.push(au => function () {
     const x = maj664({ fait: true, version: 1, onglets: { cours: 1, classe: 1, compte: 1, outils: 1 } });
     add(x && x.fait && x.version === 1 && Object.keys(x.onglets).join() === 'outils' && maj664(x) === null && maj664(null).maj === 664, 'Mémoire du guide : seuls Cours, Ma classe et Mon compte se rouvrent, une seule fois');
   } catch (e) { add(false, 'Contrôles V664', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V665 — sommaire du cours sur téléphone (visuel validé par Pep, 22/12/2026) =====
+   Constat : le sommaire de la V81 lisait les titres H3 posés directement dans le cours. Depuis le gabarit à 6 rubriques (V467), ils sont
+   dans des sections : le sommaire et le bouton flottant « ☰ Sommaire » ne s'affichaient plus.
+   (1) somItems81 lit les rubriques du gabarit (.r467), « À retenir » et l'évaluation ; un cours hors gabarit garde la lecture de la V81.
+   (2) Les numéros de la liste sont ceux des titres du cours ; « À retenir » n'en a pas (point).
+   (3) La bulle « Sommaire » revient dans le guide du Cours, sur téléphone seulement ; le guide ne se rouvre pas.
+   Rien ne change sur PC ni à l'impression. Aucune donnée, aucun calcul. */
+const num665 = el => el.dataset.r467 || ((el.querySelector('.h467 > span') || {}).textContent || '').trim();
+{ const it664 = somItems81; somItems81 = function (art) {
+    if (!art || !art.querySelector(':scope > .r467')) return it664.apply(this, arguments);
+    const L = [];
+    [...art.children].forEach(k => {
+      if (k.matches('.r467')) { const h = k.querySelector('.h467'); if (!h) return; const c = h.cloneNode(true), s = c.querySelector('span'); if (s) s.remove(); L.push([k, c.textContent.replace(/\s+/g, ' ').trim()]); }
+      else if (k.matches('.ret531')) L.push([k, 'À retenir']);
+      else if (k.classList.contains('quiz')) L.push([k, 'Évaluation du module']);
+    });
+    return L;
+  }; window.V81.somItems81 = somItems81; }
+{ const so664 = som81; som81 = function () {
+    try { n467(); } catch (e) { } /* « 6 » du titre de l'évaluation, posé sinon après le sommaire */
+    const n = so664.apply(this, arguments), s = document.getElementById('som81');
+    if (n && s && !s.dataset.n665) { s.dataset.n665 = 1;
+      const sm = s.querySelector('small'); if (sm) sm.textContent = n + ' parties · touchez une partie pour y aller';
+      const art = s.parentElement;
+      if (art.querySelector(':scope > .r467')) { s.classList.add('s665'); s.querySelectorAll('[data-somgo81]').forEach(b => { const el = art.querySelector(`[data-som81="${b.dataset.somgo81}"]`), nb = el ? num665(el) : ''; b.insertAdjacentHTML('afterbegin', `<b class="n665"${nb ? '' : ' aria-hidden="true"'}>${nb ? esc(nb) : '•'}</b> `); }); } }
+    return n;
+  }; window.V81.som81 = som81; }
+{ const st = document.createElement('style'); st.id = 'st665'; st.textContent = `.s665 ol{list-style:none;padding:0 12px 10px 14px}.s665 li:last-child button{border-bottom:0}.n665{display:inline-block;width:24px}`; document.head.appendChild(st); }
+
+/* bulle du guide, sur téléphone seulement (sur PC il n'y a pas de sommaire) */
+let AUD665 = false;
+after77('t-c-pdf', Object.assign(T75('cours', 'c-som', 'sommaire', 'Sommaire du cours', 'Un cours est long sur téléphone. Le sommaire liste ses parties : touchez une partie pour y aller directement. Plus bas, le bouton « ☰ Sommaire » vous ramène ici.', 'Premier geste : ouvrez le sommaire et touchez « À l\'atelier ».'), { garder: true, tel665: true }));
+TAG75.cours.splice(TAG75.cours.findIndex(t => t[0] === 'pdf') + 1, 0, ['sommaire', '#som81']);
+{ const g664 = gdTab75; gdTab75 = function () { return g664.apply(this, arguments).filter(e => !e.tel665 || (mob77() && !AUD665)); }; }
+window.V665 = { num665 };
+
+CHG94.unshift(['V665', '22/12/2026', 'Sommaire du cours de retour sur téléphone', [
+  ['En haut de chaque cours, « ☰ Sommaire du cours » liste ses parties : touchez une ligne pour y aller. Plus bas, le bouton « ☰ Sommaire » vous ramène à la liste. Rien ne change sur PC.', 'Sur téléphone : un cours › « ☰ Sommaire du cours »', ['cours', 'plans']]]]);
+AUDIT_ETAPES.push(au => function () {
+  /* les contrôles V664 du guide du Cours portent sur les bulles communes PC et téléphone */
+  let R; AUD665 = true; try { R = au(); } finally { AUD665 = false; }
+  const RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 665', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 664' && /^Numéro de version/.test(x.lib)) RL.splice(i, 1);
+      /* contrôle V81 sur les titres d'avant la V467 : repris ci-dessous sur tous les cours */
+      else if (x.grp === 'Version 81' && /^Sommaire du cours/.test(x.lib)) RL.splice(i, 1); }
+    add(APP_VER === 'V665' && CHG94[0][0] === 'V665', 'Numéro de version V665 en tête des nouveautés', APP_VER);
+    const inerte = document.implementation.createHTMLDocument(''); /* document inerte : aucune image chargée */
+    const ko = []; let nb = 0;
+    COURS.filter(c => c && typeof c.html === 'function').forEach(c => { const d = inerte.createElement('div'); d.innerHTML = c.html(); const L = somItems81(d); nb++;
+      const t = L.filter(([el]) => el.matches('.r467')); if (t.length < 5 || t.some(([el, x], i) => num665(el) !== String(i + 1) || !x || /^\d/.test(x))) ko.push(c.id); });
+    add(nb && !ko.length, 'Sommaire du cours : les 5 rubriques lues dans chaque cours, avec le numéro de leur titre', ko.length ? ko.slice(0, 8).join(', ') : nb + ' cours');
+    const d = document.createElement('div'); d.innerHTML = '<section class="r467" data-r467="1"><h3 class="h467"><span>1</span>La pièce du jour</h3></section><section class="ret531"><h3>À retenir pour l\'évaluation</h3></section><section class="quiz"><h3 class="h467"><span>6</span>Évaluation du module</h3></section>';
+    add(somItems81(d).map(x => num665(x[0]) + x[1]).join('|') === '1La pièce du jour|À retenir|6Évaluation du module', 'Sommaire du cours : « À retenir » sans numéro, évaluation au numéro de son titre');
+    const art = document.querySelector('#main #o-cours'), s = document.getElementById('som81');
+    add(!art || (mob77() ? !!s && s.querySelectorAll('[data-somgo81]').length === somItems81(art).length : !s), 'Sommaire du cours : affiché sur téléphone, absent sur PC', art ? (mob77() ? 'téléphone' : 'PC') : 'aucun cours ouvert');
+    const e = GUIDE_ETAPES.find(x => x.id === 't-c-som');
+    add(e && gdTab75('cours', 'lp', 'apprenti').includes(e) === mob77() && TAG75.cours.some(t => t[0] === 'sommaire'), 'Guide du Cours : bulle « Sommaire » sur téléphone seulement');
+  } catch (e) { add(false, 'Contrôles V665', String(e && e.stack || e).slice(0, 300)); }
   return R;
 });
 
