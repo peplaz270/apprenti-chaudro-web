@@ -7999,7 +7999,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V687';
+const APP_VER = 'V688';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -43445,7 +43445,7 @@ function mount478(box) {
   R.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
   R.domElement.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; const r = R.domElement.getBoundingClientRect(), m = new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), rc = new THREE.Raycaster(); rc.setFromCamera(m, C);
     const h = rc.intersectObjects(G.children.filter(x => x.visible), false)[0]; if (h) pick478(V, h.object.userData.k); });
-  const loop = ts => { if (V.stop || !document.body.contains(R.domElement)) { try { R.dispose(); } catch (e) { } if (W478.v === V) W478.v = null; return; } if (V.anim < 1) { V.anim = Math.min(1, V.anim + (ts - (t0 || ts)) / 700); } t0 = ts; pos478(V); if (ts < V.fitT) fit478(V); O.update(); R.render(S3, C); requestAnimationFrame(loop); };
+  const loop = ts => { if (V.stop || !document.body.contains(R.domElement)) { try { R.dispose(); } catch (e) { } if (W478.v === V) W478.v = null; return; } if (V.anim < 1) { V.anim = Math.min(1, V.anim + (ts - (t0 || ts)) / (V.dur688 || 700)); } t0 = ts; pos478(V); if (ts < V.fitT) fit478(V); O.update(); R.render(S3, C); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }
 function fit478(V) { /* recadre doucement sur les repères visibles (assemblés ou écartés) */
@@ -45188,13 +45188,13 @@ function plan495(id) {
     if (s.t === 'p') {
       const sta = s.se >= 0 ? [...built[s.se]] : [...placed], ex = G.children[s.k].userData.ex.clone().multiplyScalar(0.6), nom = D.parts[s.k].nom;
       const given = s.se < 0 && X.part && X.part[nom] ? X.part[nom] : null, S = given ? given[0] : [ex.x, ex.y, ex.z];
-      const r = given ? { W: [...given, [0, 0, 0]], c: cross495([geo[s.k]], sta.map(k => geo[k]), [...given, [0, 0, 0]]), how: 'imposé' } : route495([geo[s.k]], sta.map(k => geo[k]), S, G.children[s.k].userData.ex, true);
+      const r = given ? { W: [...given, [0, 0, 0]], c: X.pen && X.pen[nom] ? +(passe688(nom) > 0.05) : cross495([geo[s.k]], sta.map(k => geo[k]), [...given, [0, 0, 0]]), how: 'imposé' } : route495([geo[s.k]], sta.map(k => geo[k]), S, G.children[s.k].userData.ex, true);
       if (!/^direct/.test(r.how) && r.how !== 'imposé') out.part[nom] = r.W.slice(0, -1);
       rep.push({ i: i + 1, quoi: nom, how: r.how, c: r.c });
       if (s.se >= 0) built[s.se].add(s.k); else placed.add(s.k);
     } else {
       const E = P.SE[s.se], o = off[s.se], S = [o.x, o.y, o.z], g = X.se && X.se[E.name];
-      const r = g ? { W: [S, ...g.path, [0, 0, 0]], c: cross495(E.parts.map(k => geo[k]), [...placed].map(k => geo[k]), [S, ...g.path, [0, 0, 0]]), how: 'imposé' } : route495(E.parts.map(k => geo[k]), [...placed].map(k => geo[k]), S, new THREE.Vector3(o.x, 0, o.z));
+      const r = g ? { W: [S, ...g.path, [0, 0, 0]], c: g.pen ? +(passe688(E.name) > 0.05) : cross495(E.parts.map(k => geo[k]), [...placed].map(k => geo[k]), [S, ...g.path, [0, 0, 0]]), how: 'imposé' } : route495(E.parts.map(k => geo[k]), [...placed].map(k => geo[k]), S, new THREE.Vector3(o.x, 0, o.z));
       if (!/^direct/.test(r.how) && r.how !== 'imposé') out.se[E.name] = { path: r.W.slice(1, -1) };
       rep.push({ i: i + 1, quoi: 'SE ' + E.name, how: r.how, c: r.c }); E.parts.forEach(k => placed.add(k));
     }
@@ -60073,6 +60073,99 @@ AUDIT_ETAPES.push(au => function () {
     add(G683.lus === lus && G683.manque.size === n && !G683.noms, 'Barre des soudures : affichée sans calcul de pose');
     const st = STP482.tc; if (st) { delete STP482.tc; const n = mods643('tc').length; STP482.tc = st; const k = cle683(mods643('tc').slice(0, 1)); add(n && k !== null, 'Conduit : la vraie maquette remplace la maquette provisoire', k + ''); }
   } catch (er) { add(false, 'Contrôles V687', String(er && er.stack || er).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V688 — 23/12/2026 — Socle : 3D remise au plan (PB-PLANS-SP-ST (3)) =====
+   Plan « Socle et potence » A3 validé par Pep le 23/12/2026, feuilles 1 à 4. Pep, 23/12/2026 : « Fait le ».
+   - Lumières du dessus : 3 intérieures axe R 50 et 3 extérieures axe R 80 (R 70 à R 90), largeur 20, bouts R 10, 60° entre les centres des bouts ;
+     extérieures centrées à 90°, 210°, 330°, intérieures à 30°, 150°, 270° (l'arrière du socle est à 90°). Avant : R 80 à R 90 et 10° de décalage.
+   - Corps : retours de 30 du dessus (avant et arrière), en onglet avec ceux des flancs ; retours de 30 en bas des flancs (mise à plat 1594). Absents avant.
+   - Pose des étagères : les retours du bas ferment le dessous (390 entre retours pour une étagère de 445). Elles entrent par l'avant, penchées à 35°,
+     se redressent entre les flancs, puis coulissent à leur hauteur (encoches 28,5 × 6 face aux retours). Dessin à angle vif, sans les rayons de pliage. */
+const LUM688 = [[80, 90], [80, 210], [80, 330], [50, 30], [50, 150], [50, 270]];   // [rayon d'axe, angle du milieu]
+Object.assign(geo478, {
+  top492(g) {
+    const s = new THREE.Shape(), w = g.w / 2, d = g.d / 2, r = 10, t = Math.PI / 6; s.moveTo(-w, -d); s.lineTo(w, -d); s.lineTo(w, d); s.lineTo(-w, d); s.lineTo(-w, -d);
+    LUM688.forEach(([R, deg]) => { const a = deg * Math.PI / 180, h = new THREE.Path(), b = a + t, c = a - t;
+      h.absarc(0, 0, R + r, c, b, false); h.absarc(R * Math.cos(b), R * Math.sin(b), r, b, b + Math.PI, false); h.absarc(0, 0, R - r, b, c, true); h.absarc(R * Math.cos(c), R * Math.sin(c), r, c + Math.PI, c + 2 * Math.PI, false); s.holes.push(h); });
+    const c = new THREE.Path(); c.absarc(0, 0, 6, 0, Math.PI * 2, true); s.holes.push(c);
+    const e = new THREE.ExtrudeGeometry(s, { depth: g.ep, bevelEnabled: false, curveSegments: 40 }); e.rotateX(-Math.PI / 2); return e;
+  },
+  /* tôle dans un plan vertical : contour (x, y), épaisseur vers +z */
+  vert688(g) { const s = new THREE.Shape(g.pts.map(p => new THREE.Vector2(p[0], p[1]))); return new THREE.ExtrudeGeometry(s, { depth: g.ep, bevelEnabled: false }); }
+});
+(() => {
+  const S = SP492, w = S.W / 2, d = S.D / 2, e = S.e, H = S.H, r = 30, D = P3D478.sp, by = n => D.parts.find(p => p.nom === n), it = [];
+  it.push({ g: { t: 'top492', w: S.W, d: S.D, ep: e }, at: [0, H - e, 0] });
+  [-1, 1].forEach(s => {
+    it.push({ g: { t: 'box', w: e, h: H - e, d: S.D }, at: [s * (w - e / 2), (H - e) / 2, 0] });                       // flanc
+    it.push({ g: { t: 'box', w: r - e, h: e, d: S.D - 2 * e }, at: [s * (w - (r + e) / 2), e / 2, 0] });               // retour du bas
+    [-d, d - e].forEach(z => it.push({ g: { t: 'vert688', ep: e, pts: [[s * (w - e), e], [s * (w - r), e], [s * (w - r), H - r], [s * (w - e), H - e]] }, at: [0, 0, z] }));   // retours avant et arrière du flanc
+  });
+  [-d, d - e].forEach(z => it.push({ g: { t: 'vert688', ep: e, pts: [[-w + r, H - r], [w - r, H - r], [w - e, H - e], [-w + e, H - e]] }, at: [0, 0, z] }));   // retours du dessus
+  const C = by('Corps - Socle'); C.g = { t: 'multi', items: it };
+  C.role = 'Tôle pliée en U : le dessus porte le corps de chauffe et laisse passer les cendres et l\'air par sa découpe ; les deux flancs font les pieds. Retours de 30 tout autour : avant et arrière (en onglet dans les angles du dessus) et en bas des flancs.';
+  by('Étagère inférieure').role = 'Tablette basse à rebords de 30 : elle entre par l\'avant, penchée, après l\'étagère porte-cendrier ; on la redresse entre les flancs, elle descend à 80, puis elle est soudée sous ses rebords.';
+  by('Étagère porte-cendrier').role = 'Tablette haute (dessus à 355), avec sa virole support déjà soudée : elle entre par l\'avant, penchée ; on la redresse entre les flancs, puis ses encoches de 28,5 × 6 passent les retours pour la monter à sa place.';
+  D.note = 'Dessiné d\'après les plans A3 « Socle et potence » validés le 23/12/2026 (feuilles 1 à 10) : corps avec tous ses retours de 30, lumières du dessus R 50 et R 80, étagères (encoches 28,5 × 6 pour passer les retours), cendrier et potence ; plis dessinés à angle vif, poulie estimée (pièce du commerce). Montage : les sous-ensembles Étagère porte-cendrier (étagère + virole support) et Cendrier (virole + fond) se font d\'abord ; le socle reçoit l\'étagère porte-cendrier, puis l\'étagère basse, toutes deux par l\'avant, puis le cendrier. La potence est un sous-ensemble à part, qui se pose sur le corps de chauffe.';
+  /* 4e valeur : inclinaison en degrés autour de l'axe avant-arrière, au centre de l'étagère */
+  const X = PATH494.sp; X.se['Étagère porte-cendrier'] = { bench: [-650, 0, 0], path: [[-650, -80, 650, 0], [0, -80, 650, 35], [0, -80, 0, 35], [0, -80, 0, 0]], pen: S.sh[1] - 15 };
+  X.part['Étagère inférieure'] = [[0, 110, 650, 35], [0, 110, 0, 35], [0, 110, 0, 0]]; X.pen = { 'Étagère inférieure': S.sh[0] - 15 };
+  X.se['Cendrier'] = { bench: [560, 40, 350], path: [[0, 40, 700], [0, 40, 0]] };                                        // établi décalé : l'avant reste libre pour les étagères
+})();
+/* chemin avec inclinaison : 1° compte pour 8 mm ; renvoie [x, y, z, angle] */
+function walk688(W, t) {
+  const L = [0], a = p => p[3] || 0; for (let i = 1; i < W.length; i++) L.push(L[i - 1] + Math.hypot(W[i][0] - W[i - 1][0], W[i][1] - W[i - 1][1], W[i][2] - W[i - 1][2], 8 * (a(W[i]) - a(W[i - 1]))));
+  const T = L[L.length - 1] * Math.min(1, Math.max(0, t)); let i = 1; while (i < W.length - 1 && L[i] < T) i++; const u = (T - L[i - 1]) / ((L[i] - L[i - 1]) || 1), p = W[i - 1], q = W[i]; return [0, 1, 2, 3].map(k => (p[k] || 0) + ((q[k] || 0) - (p[k] || 0)) * u);
+}
+/* chemins penchés d'une pièce : repères qui bougent ensemble, trajet complet, hauteur de l'axe */
+function pen688(id) {
+  const X = PATH494[id], P = X && plan493(id), D = P3D478[id], out = []; if (!P) return out;
+  P.SE.forEach(E => { const c = X.se[E.name]; if (c && c.pen) out.push({ nom: E.name, ks: E.parts, W: [c.bench, ...c.path, [0, 0, 0]], y: c.pen }); });
+  Object.keys(X.pen || {}).forEach(n => out.push({ nom: n, ks: [D.parts.findIndex(p => p.nom === n)], W: [...X.part[n], [0, 0, 0]], y: X.pen[n] })); return out;
+}
+function mat688(c, t) { const w = walk688(c.W, t), a = w[3] * Math.PI / 180; return new THREE.Matrix4().makeTranslation(w[0], w[1] + c.y, w[2]).multiply(new THREE.Matrix4().makeRotationZ(a)).multiply(new THREE.Matrix4().makeTranslation(0, -c.y, 0)); }
+{ const p0 = pos478; pos478 = function (V) {
+  p0(V); const X = PATH494[V.id]; if (!X || (!X.pen && !Object.values(X.se).some(c => c.pen))) return; V.G.children.forEach(m => m.rotation.set(0, 0, 0)); if (V.fn || V.f491 || V.step === null) return;
+  const P = plan493(V.id), S = state493(V, P), cur = P.steps[V.step - 1]; V.dur688 = cur && pen688(V.id).some(c => c.ks.includes(cur.t === 's' ? P.SE[cur.se].parts[0] : cur.k) && !(cur.t === 'p' && cur.se >= 0)) ? 3000 : 700;
+  if (V.dur688 > 700 && V.anim < 1 && V.fitT) V.fitT = performance.now() + 900; pen688(V.id).forEach(c => c.ks.forEach(k => { const o = S[k], m = V.G.children[k], t = P.seOf[k] >= 0 ? (o.bench || o.mv === undefined ? 1 : o.mv) : 1 - (o.f || 0); if (t >= 1) return;
+    const M = mat688(c, t); m.rotation.z = walk688(c.W, t)[3] * Math.PI / 180; m.position.copy(m.userData.base).applyMatrix4(M); })); }; }
+/* contrôle d'un trajet penché : tôles en pavés, séparation sur 15 axes ; renvoie le plus grand recouvrement en mm (0 = la pièce passe) */
+function choc688(A, B, M) {
+  const e = new THREE.Vector3(), R = [0, 1, 2].map(i => new THREE.Vector3().setFromMatrixColumn(M, i)), U = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(v => new THREE.Vector3(...v)), c = b => new THREE.Vector3((b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2), h = b => [(b[1] - b[0]) / 2, (b[3] - b[2]) / 2, (b[5] - b[4]) / 2];
+  const ax = [...U, ...R]; U.forEach(u => R.forEach(r => { e.crossVectors(u, r); if (e.length() > 1e-6) ax.push(e.clone().normalize()); })); const T = c(A).applyMatrix4(M).sub(c(B)), ha = h(A), hb = h(B); let m = 1e9;
+  for (const x of ax) { let r = 0; for (let i = 0; i < 3; i++) r += ha[i] * Math.abs(x.dot(R[i])) + hb[i] * Math.abs(x.dot(U[i])); m = Math.min(m, r - Math.abs(x.dot(T))); if (m <= 0) return 0; } return m;
+}
+/* pavés [x0, x1, y0, y1, z0, z1] du corps (onglets comptés pleins) et d'une étagère dont le dessus est à y */
+const CORPS688 = () => { const o = [[-225, 225, 548, 550, -200, 200]]; [-1, 1].forEach(s => { const X = (a, b) => s > 0 ? [a, b] : [-b, -a]; o.push([...X(223, 225), 0, 548, -200, 200], [...X(195, 223), 0, 2, -198, 198]); [[-200, -198], [198, 200]].forEach(z => o.push([...X(195, 223), 2, 548, ...z])); }); [[-200, -198], [198, 200]].forEach(z => o.push([-195, 195, 520, 548, ...z])); return o; };
+const ETAG688 = y => [[-222.5, 222.5, y - 2, y, -194, 194], [-194, 194, y - 2, y, -200, 200], [-222.5, -220.5, y - 30, y, -194, 194], [220.5, 222.5, y - 30, y, -194, 194], [-194, 194, y - 30, y, -200, -198], [-194, 194, y - 30, y, 198, 200]];
+function passe688(nom) {
+  const c = pen688('sp').find(x => x.nom === nom); if (!c) return 1e9; const haut = nom !== 'Étagère inférieure', mov = ETAG688(SP492.sh[haut ? 1 : 0]).concat(haut ? [[-98, 98, 355, 385, -98, 98]] : []), sta = CORPS688().concat(haut ? [] : ETAG688(SP492.sh[1])); let m = 0;
+  for (let i = 0; i <= 600; i++) { const M = mat688(c, i / 600); for (const a of mov) for (const b of sta) m = Math.max(m, choc688(a, b, M)); } return m;
+}
+window.V688 = { LUM688, PATH: PATH494.sp, passe688, choc688, CORPS688 };
+CHG94.unshift(['V688', '23/12/2026', 'Socle et potence : la 3D du Socle suit le plan', [
+  ['Dessus du Socle : les 3 lumières extérieures vont de R 70 à R 90 (axe R 80, largeur 20), les 6 lumières sont à leur angle du plan. Le corps a tous ses retours de 30 : avant et arrière du dessus, en onglet, et bas des flancs.', 'Pièces d\'alternance › Terminale › Socle et potence › La pièce en 3D (lien direct : #piece-sp-3d)', ['parcours']],
+  ['Montage pas à pas : les étagères entrent par l\'avant, penchées, puis se redressent entre les flancs. Par le dessous, les retours du bas les bloquent.', 'Même endroit, « Montage pas à pas ».', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 688', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if ((!x.ok && x.grp === 'Version 687' && /^Numéro de version/.test(x.lib)) || (x.grp === 'Version 494' && /^Trajets de pose/.test(x.lib))) RL.splice(i, 1); }
+    add(APP_VER === 'V688' && CHG94[0][0] === 'V688', 'Numéro de version V688 en tête des nouveautés', APP_VER);
+    const G = build478('sp'), m = G.children[0], rc = new THREE.Raycaster(), hit = (o, d, far) => { rc.set(new THREE.Vector3(...o), new THREE.Vector3(...d)); rc.near = 0; rc.far = far; return rc.intersectObject(m, false).length > 0; }; G.updateMatrixWorld(true);
+    /* z = -y du plan : l'arrière est à 90° */
+    const plein = (r, a) => hit([r * Math.cos(a * Math.PI / 180), 560, -r * Math.sin(a * Math.PI / 180)], [0, -1, 0], 20), bad = [];
+    [[80, 90, 50], [80, 210, 50], [80, 330, 50], [50, 30, 30], [50, 150, 30], [50, 270, 30]].forEach(([Rr, a]) => { [Rr - 9.5, Rr, Rr + 9.5].forEach(r => [-29, 0, 29].forEach(k => { if (plein(r, a + k)) bad.push('bouché ' + r + '/' + (a + k)); })); [Rr - 10.5, Rr + 10.5].forEach(r => [-29, 0, 29].forEach(k => { if (!plein(r, a + k)) bad.push('ouvert ' + r + '/' + (a + k)); })); const f = Math.asin(10.6 / 2 / Rr) * 2 * 180 / Math.PI; [-1, 1].forEach(s => { if (!plein(Rr, a + s * (30 + f))) bad.push('trop long ' + Rr + '/' + a); }); });
+    add(!bad.length, 'Dessus du Socle : 3 lumières R 70 à R 90 et 3 lumières R 40 à R 60, 60° entre bouts, aux angles du plan', bad.slice(0, 6).join(' ; '));
+    const ret = []; [-1, 1].forEach(s => { [-190, 0, 190].forEach(z => { if (!hit([s * 197, -10, z], [0, 1, 0], 15)) ret.push('bas ' + s + '/' + z); if (hit([s * 193, -10, z], [0, 1, 0], 15)) ret.push('bas trop large'); }); [-190, 0, 190].forEach(x => { if (!hit([x, 522, s * 210], [0, 0, -s], 15) || hit([x * 0.98, 518, s * 210], [0, 0, -s], 15)) ret.push('dessus ' + s + '/' + x); }); [10, 300, 500].forEach(y => { if (!hit([197, y, s * 210], [0, 0, -s], 15) || !hit([-197, y, s * 210], [0, 0, -s], 15)) ret.push('flanc ' + y); }); });
+    add(!ret.length, 'Corps : retours de 30 en bas des flancs, à l\'avant et à l\'arrière du dessus et des flancs', ret.join(' ; '));
+    const a = passe688('Étagère porte-cendrier'), b = passe688('Étagère inférieure'), droit = choc688(ETAG688(-20)[0], CORPS688()[2], new THREE.Matrix4().makeTranslation(0, 21, 0));
+    add(a < 0.05 && b < 0.05, 'Pose des étagères par l\'avant, penchées à 35° puis redressées : recouvrement avec le corps inférieur à 0,05 mm', F2(a, 3) + ' / ' + F2(b, 3) + ' mm');
+    add(droit > 0.5, 'Contrôle de passage : une étagère montée à plat par le dessous est bien arrêtée par les retours du bas', F2(droit, 2) + ' mm');
+    const V = { G, id: 'sp', step: 0, anim: 1, ex: 0, sel: -1, b493: null }, P = plan493('sp'), D = P3D478.sp, ik = D.parts.findIndex(p => p.nom === 'Étagère inférieure'), n = P.steps.findIndex(s => s.t === 'p' && s.k === ik) + 1; V.step = n; V.anim = 0.4; pos478(V); const r1 = G.children[ik].rotation.z; V.anim = 1; pos478(V); const o = G.children[ik];
+    add(Math.abs(r1) > 0.5 && o.rotation.z === 0 && o.position.length() < 0.01, 'Montage pas à pas : l\'étagère entre penchée et finit droite, à sa place', F2(r1 * 180 / Math.PI, 0) + '°');
+  } catch (er) { add(false, 'Contrôles V688', String(er && er.stack || er).slice(0, 300)); }
   return R;
 });
 
