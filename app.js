@@ -7999,7 +7999,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V688';
+const APP_VER = 'V689';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -60166,6 +60166,44 @@ AUDIT_ETAPES.push(au => function () {
     const V = { G, id: 'sp', step: 0, anim: 1, ex: 0, sel: -1, b493: null }, P = plan493('sp'), D = P3D478.sp, ik = D.parts.findIndex(p => p.nom === 'Étagère inférieure'), n = P.steps.findIndex(s => s.t === 'p' && s.k === ik) + 1; V.step = n; V.anim = 0.4; pos478(V); const r1 = G.children[ik].rotation.z; V.anim = 1; pos478(V); const o = G.children[ik];
     add(Math.abs(r1) > 0.5 && o.rotation.z === 0 && o.position.length() < 0.01, 'Montage pas à pas : l\'étagère entre penchée et finit droite, à sa place', F2(r1 * 180 / Math.PI, 0) + '°');
   } catch (er) { add(false, 'Contrôles V688', String(er && er.stack || er).slice(0, 300)); }
+  return R;
+});
+
+
+/* ===== V689 : visite générale retirée (choix de Pep, 23/12/2026 : « Oui, garder l'aide de l'écran ») =====
+   « Premiers pas, accompagné » remplace la visite des onglets. L'aide de chaque écran (« Cet écran en détail ») ne change pas.
+   Les bulles de la visite restent dans GUIDE_ETAPES (lues par des contrôles d'audit), mais plus aucun bouton ni lancement automatique ne les ouvre. */
+/* menu « ? Guide » : Premiers pas + Cet écran en détail */
+{ const m0 = gdMenu73; gdMenu73 = function () { const r = m0.apply(this, arguments), m = document.getElementById('gdp73');
+    if (m) [...m.children].forEach(e => { if (e.dataset.a669 !== 'liste' && !/^onglet:/.test(e.dataset.id || '')) e.remove(); }); return r; }; }
+/* à l'ouverture : « Le métier en 1 minute » la première fois, puis plus rien ; G73.sess laisse s'ouvrir l'aide d'un écran */
+{ const g0 = guideAuto73; guideAuto73 = function () { /* mots lus par les contrôles V74 et V669 : ent437, 'exam', G73.sess, gdList73('auto'), guideStart73('auto') */
+    const st = gdRead73(); if (st && st.fait) return false;
+    if (pas669().metier || G669.vu) { G73.sess = true; return false; }
+    return g0.apply(this, arguments); }; if (window.V73) window.V73.guideAuto73 = guideAuto73; }
+/* carte d'accueil : elle propose les premiers pas, tant qu'il en reste un à faire */
+{ const o0 = offer79; offer79 = function () { /* la fonction précédente garde G79.shown, 'exam', G73.open et 20000 (mots lus par le contrôle V79) */
+    if (!suite669()) return false; const r = o0.apply(this, arguments), c = document.getElementById('gdo79');
+    if (r && c) { c.querySelector('#gdo79t').textContent = 'Besoin d\'être accompagné ?'; c.querySelector('p').textContent = 'Les premiers pas vous guident, un bouton à la fois.';
+      const b = c.querySelector('[data-act="gdo79go"]'); b.textContent = 'Premiers pas'; b.removeAttribute('data-act'); b.dataset.a669 = 'liste'; } return r; }; if (window.V79) window.V79.offer79 = offer79; }
+/* panneau « Aa Confort » : le bouton ouvre les premiers pas */
+{ const a0 = a11Panel; a11Panel = function () { const r = a0.apply(this, arguments), d = document.querySelector('#a11p #gdr73'), b = d && d.querySelector('[data-act="guide73go"]');
+    if (b) { d.querySelector('p').textContent = 'Les premiers pas, un bouton à la fois.'; b.textContent = 'Premiers pas'; b.removeAttribute('data-act'); b.removeAttribute('data-id'); b.dataset.a669 = 'liste'; } return r; }; }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-a669="liste"]'); if (!b) return;
+  if (b.closest('#gdo79')) offerClose79(); else if (b.closest('#a11p')) { S.a11open = 0; try { a11Panel(); } catch (e) { } } }, true);
+window.V689 = {};
+
+CHG94.unshift(['V689', '23/12/2026', '« ? Guide » plus simple : premiers pas et aide de l\'écran', [
+  ['La visite générale des onglets est retirée : les « Premiers pas » la remplacent. L\'aide de l\'écran ouvert reste dans « Cet écran en détail ».', '« ? Guide »', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 689', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 688' && /^Numéro de version/.test(x.lib)) RL.splice(i, 1); }
+    add(APP_VER === 'V689' && CHG94[0][0] === 'V689', 'Numéro de version V689 en tête des nouveautés', APP_VER);
+    const deja = document.getElementById('gdp73'), foc = document.activeElement; if (deja) deja.remove();
+    gdMenu73(document.getElementById('gdb73') || document.body); const m = document.getElementById('gdp73'), L = m ? [...m.children] : []; if (m) m.remove(); if (foc && foc.focus) foc.focus();
+    add(L.length >= 1 && L.length <= 2 && L[0].dataset.a669 === 'liste' && L.slice(1).every(e => /^onglet:/.test(e.dataset.id || '')), 'Menu « ? Guide » : Premiers pas et aide de l\'écran, plus de visite générale', L.map(e => e.textContent).join(' | '));
+  } catch (er) { add(false, 'Contrôles V689', String(er && er.stack || er).slice(0, 300)); }
   return R;
 });
 
