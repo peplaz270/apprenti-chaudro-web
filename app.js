@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V670';
+const APP_VER = 'V671';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -53431,7 +53431,7 @@ function play590(id, kt) {
         if (!V.t0) V.t0 = ts; const t = (ts - V.t0) / 1000;
         if (red || V.skip || t >= T586) { V.toFace(); if (red) tr.t0 -= TF590 * 1000; end(); }
         else {
-          const k = tl586(t), ang = a0 + k.ang, dist = fit * k.dolly;
+          const k = tl586(t), ang = ang671(id, t), dist = fit * k.dolly;
           G.children.forEach(m => m.position.copy(m.userData.base).addScaledVector(m.userData.ex, k.ex));
           C.position.set(ce.x + Math.sin(ang) * dist * 0.88, ce.y + dist * 0.42, ce.z + Math.cos(ang) * dist * 0.88); C.lookAt(ce);
           if (k.ph !== last) { last = k.ph; cap.textContent = CAP[k.ph]; }
@@ -59121,6 +59121,27 @@ AUDIT_ETAPES.push(au => function () {
     const A = t ? [mes(428, 746), mes(375, 560), mes(832, 380), mes(667, 330)] : [];
     add(A.every(a => a.ok), 'Page du robot sur téléphone : panneau entier à l\'écran, à côté de la 3D et au-dessus des boutons, debout et couché', A.map(a => a.d).join(' ; '));
   } catch (er) { add(false, 'Contrôles V670', String(er && er.stack || er).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V671 — 23/12/2026 — Présentation de la Plancha vue côté utilisateur (Pep : « Tu utilises la mauvaise vue », puis « Oui » pour l'appli) =====
+   Le tour de 2,4 rad de la V586 finissait derrière la Plancha : l'éclaté et le remontage se voyaient de dos. VUE671 donne, par pièce, l'angle de
+   départ (a) et le tour (tour) en radians ; l'avant de la Plancha est à 0,3 rad environ. La vue de face finale
+   (V590) ne change pas. Les autres pièces gardent leur tour à l'identique. */
+const VUE671 = { pl: { a: -0.35, tour: 1.3 } };
+function ang671(id, t) { const v = VUE671[id], k = tl586(t).ang; return v ? v.a + v.tour * k / 2.4 : 0.75 + k; }
+window.V671 = { VUE671, ang671 };
+CHG94.unshift(['V671', '23/12/2026', 'Plancha : présentation 3D vue de l\'avant', [
+  ['À l\'ouverture de la Plancha, la présentation en 3D reste du côté de l\'utilisateur : l\'éclaté et le remontage ne se voient plus de dos.', 'Pièces d\'alternance › Plancha › « Revoir la présentation »', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 671', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 670' && /^Numéro de version/.test(x.lib)) RL.splice(i, 1); }
+    add(APP_VER === 'V671' && CHG94[0][0] === 'V671', 'Numéro de version V671 en tête des nouveautés', APP_VER);
+    let mi = 9, ma = -9; for (let t = 0; t <= T586; t += 0.1) { const a = ang671('pl', t); mi = Math.min(mi, a); ma = Math.max(ma, a); }
+    add(mi > -0.8 && ma < 1.4 && /ang671\(id, t\)/.test(play586.toString()), 'Plancha : la présentation reste côté utilisateur du début à la fin', `de ${mi.toFixed(2)} à ${ma.toFixed(2)} rad`);
+    add(['rb', 'tc', 'et'].every(id => [0, 4, 9.5].every(t => Math.abs(ang671(id, t) - 0.75 - tl586(t).ang) < 1e-9)), 'Autres pièces : tour de présentation inchangé');
+  } catch (er) { add(false, 'Contrôles V671', String(er && er.stack || er).slice(0, 300)); }
   return R;
 });
 
