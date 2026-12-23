@@ -7993,7 +7993,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V680';
+const APP_VER = 'V681';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -59778,6 +59778,81 @@ AUDIT_ETAPES.push(au => function () {
     const ft = a.tacks.map(fl), fc = a.cords.map(f => fl(f(0.5))); add(ft.filter(v => v === 1).length === 4 && ft.filter(v => v === -1).length === 4 && fc.filter(v => v === 1).length === 2, 'Attache : quatre points et deux cordons sur chaque flanc', ft.join(' ') + ' | ' + fc.join(' '));
     add([ft, fc].every(L => L.filter((v, i) => i && v !== L[i - 1]).length === 1) && ft[7] === fc[0], 'Attache : un seul retournement par passage (pointage, puis soudage)', '');
   } catch (e) { add(false, 'Contrôles V680', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
+
+
+/* ===== V681 — 23/12/2026 — Premiers pas : les trois autres parcours (Pep, 23/12/2026 : « Les trois, avec images d'abord ») =====
+   « Voir un cours », « Réviser », « Garder et rendre mon travail », sur le moteur V669 (PAS669, ORD669), même façon de guider que l'outil (V675) :
+   l'onglet, ce qu'il contient, puis le geste. Rien n'est enregistré : pas d'évaluation commencée, pas de carte notée, pas de compte créé.
+   Lien direct (V678) vers une pièce, un projet, un cours, un outil ou une machine : la page d'entrée ne passe plus devant, le lien dit déjà quoi ouvrir. */
+const coId681 = () => { const L = coursOrd().filter(c => !lock417(c.id)), v = bac669() ? 'b2_metier' : 'plans'; return (L.find(c => c.id === v) || L[0] || {}).id; };
+function cours681() { const id = coId681(); if (S.view !== 'cours' || CV.mod !== id) { page669(() => { })(); go94(['cours', id]); } }
+const som681 = o => { const h = document.querySelector('#main .somh81'); return !!h && (h.getAttribute('aria-expanded') === 'true') === o; };
+function sommaire681() { cours681(); if (som681(false)) somOpen81(true); }
+function cartes681() { if (S.view !== 'jeux') vue669('jeux')(); const b = document.querySelector('#main [data-act="jeu"][data-t="flash"]'); if (b && !b.classList.contains('on')) b.click(); }
+const G681 = { go: false };
+{ const g0 = somGo81; somGo81 = function () { G681.go = true; return g0.apply(this, arguments); }; }
+const ici681 = s => () => { cours681(); return document.querySelector('#main ' + s); };   /* reste sur le cours d'exemple */
+const bloc681 = s => () => { const e = document.querySelector('#main ' + s); return e && e.closest('.blk'); };
+const lu681 = (id, h, x, va, el, o) => Object.assign({ id, h, x, lire: true, va, el: typeof el === 'string' ? q669(el) : el }, o);
+MOT669.module = 'Un cours sur un seul sujet, avec ses exercices et son évaluation.';
+Object.assign(PAS669, {
+  cours: {
+    t: () => 'Voir un cours', s: () => 'Trouver un cours et s\'y repérer', d: () => '3 min', avant: () => { G681.go = false; },
+    L: () => [
+      ...debut669('cours', 'Cours', 'Tous vos cours sont ici. On les lit sur téléphone ou sur ordinateur, à son rythme.'),
+      lu681('matieres', 'Rangés par matière', 'Chaque bouton est une matière. Le compteur indique les cours que vous avez validés.', cours681, ici681('nav.mtabs')),
+      lu681('modules', 'Les cours de la matière', `Chaque bouton ouvre un ${m669('module', 'module')}. Regardons ensemble celui-ci : « ${esc(modLib(coId681()))} ».`, cours681, ici681('nav.ctabs')),
+      lu681('objectifs', 'Ce que vous saurez faire', 'Commencez toujours par ce cadre : il dit à quoi sert le cours.', cours681, ici681('#o-cours .pedago > div')),
+      { id: 'sommaire', h: 'Le sommaire du cours', x: 'Un cours est long. Le sommaire évite de tout faire défiler.', g: 'Touchez « Sommaire du cours ».', tel: true, va: cours681, el: q669('.somh81'), ok: () => som681(true) },
+      { id: 'partie', h: 'Allez droit à une partie', x: 'Les cours suivent le même ordre : la pièce du jour, ce qu\'il faut savoir, la méthode, l\'atelier, les pièges, l\'évaluation.', g: 'Touchez « Ce qu\'il faut savoir ».', tel: true, va: sommaire681, el: () => [...document.querySelectorAll('#main [data-somgo81]')].find(b => /savoir/i.test(b.textContent)), ok: () => G681.go },
+      lu681('arrivee', 'Vous y êtes', 'Le cours s\'est placé sur cette partie. En lisant, le bouton « ☰ Sommaire » reste à l\'écran pour en changer.', () => { cours681(); const b = [...document.querySelectorAll('#main [data-somgo81]')].find(x => /savoir/i.test(x.textContent)); if (b) b.click(); }, () => [...document.querySelectorAll('#main #o-cours h3.h467')].find(h => /savoir/i.test(h.textContent)), { tel: true }),
+      lu681('mots', 'Un mot inconnu ?', 'Les mots du métier sont soulignés dans le texte. Touchez-en un quand vous lisez : sa définition s\'affiche.', cours681, () => { const b = document.querySelector('#main #o-cours .r467 p .gl'); return b && b.closest('p'); }),
+      lu681('exercices', 'Entraînez-vous', 'Les exercices s\'ouvrent un par un et gardent vos réponses. Le corrigé s\'affiche quand votre formateur l\'ouvre.', cours681, '#o-cours .cb488'),
+      lu681('evaluation', 'Vérifiez ce que vous savez', 'À la fin du cours, une évaluation. Ne la commencez pas maintenant : lisez d\'abord le cours et faites les exercices.', cours681, '#o-cours section.quiz') ].filter(s => !s.tel || mob669()),
+    fin: () => ['Vous savez trouver un cours et vous y repérer.', 'Les objectifs, le sommaire, les exercices, puis l\'évaluation : c\'est le même chemin pour chaque cours.', `les cours se trouvent ${ou669('Cours')}.`] },
+  reviser: {
+    t: () => 'Réviser', s: () => 'Des jeux courts pour retenir', d: () => '2 min',
+    L: () => [
+      ...debut669('jeux', 'Réviser', 'Quelques minutes par jour suffisent pour retenir les mots et les règles du métier.'),
+      lu681('jeux', 'Des jeux courts', 'Questions du jour, quiz contre la montre, cartes mémoire… Chaque bouton ouvre un jeu.', vue669('jeux'), 'nav.ttabs'),
+      lu681('points', 'Vos points et vos jours', 'Les bonnes réponses donnent des points. Le dernier chiffre compte les jours de suite où vous avez répondu.', vue669('jeux'), '.vhead .lvl'),
+      { id: 'cartes', h: 'Essayez les cartes mémoire', x: 'Un mot d\'un côté, sa définition de l\'autre. C\'est le plus simple pour débuter.', g: 'Touchez « Cartes mémoire ».', va: vue669('jeux'), el: q669('[data-act="jeu"][data-t="flash"]'), ok: () => !!document.querySelector('#main .fcard') },
+      { id: 'retourne', h: 'Cherchez d\'abord la réponse', x: 'Lisez le mot et dites sa définition à voix haute. Une erreur ? C\'est fait pour apprendre.', g: 'Touchez « Retourner la carte ».', va: cartes681, el: q669('.game .row [data-act="flf"]'), avec: '.fcard', ok: () => !!document.querySelector('#main .game [data-act="flok"]') },
+      lu681('reponse', 'La réponse est là', 'Quand vous réviserez, touchez « Je savais » ou « À revoir ». Soyez honnête : l\'application compte les cartes à revoir.', () => { cartes681(); const b = document.querySelector('#main .game .row [data-act="flf"]'); if (b) b.click(); }, '.game .row:last-child', { avec: '.fcard' }) ],
+    fin: () => ['Vous savez réviser en quelques minutes.', 'Chercher la réponse avant de la lire aide à la retenir. Quelques cartes par jour valent mieux qu\'une longue séance.', `les jeux se trouvent ${ou669('Réviser')}.`] },
+  garder: {
+    t: () => 'Garder et rendre mon travail', s: () => 'Le compte, la copie pour le formateur', d: () => '2 min',
+    L: () => [
+      ...debut669('compte', 'Mon compte', 'C\'est ici que l\'on garde sa progression et que l\'on rend son travail.'),
+      lu681('ou', 'Où est gardé votre travail ?', 'Lisez toujours cette ligne. Elle dit si votre travail reste sur cet appareil, ou s\'il vous suit partout et si le formateur le voit.', vue669('compte'), '.tview > p.fb'),
+      lu681('compte', S.compte ? 'Votre compte' : 'Créer votre compte', S.compte ? 'Votre nom, votre classe et votre progression. Vérifiez votre nom : c\'est lui que le formateur voit.' : 'Remplissez ces cases, et c\'est fait : pas de mot de passe. Vous le ferez après ce parcours.', vue669('compte'), () => { const i = document.querySelector('#main #cpt_prenom'); return i ? i.closest('.cptf') : bloc681('[data-act="cptedit"]')(); }),
+      lu681('donnees', 'Ce que l\'on garde sur vous', 'Votre nom, votre classe, vos résultats, et vos sorties de la fenêtre pendant une évaluation. Les autres apprenants ne les voient pas.', vue669('compte'), '#ci72', { si: () => !S.compte }),
+      lu681('rendre', 'Rendre votre travail', '« Copier mon travail » prépare un texte. Vous le collez dans un message à votre formateur, et il retrouve vos résultats.', vue669('compte'), () => { const b = document.querySelector('#main [data-a85="copy"]'); return b && b.closest('.blk'); }, { si: () => !!G85.inv }),
+      lu681('fichier', 'Emporter votre travail', '« Télécharger mes données » enregistre un fichier. Il sert à changer d\'appareil, ou à rendre votre travail au formateur.', vue669('compte'), bloc681('[data-act="cptexport"]'), { si: () => !G85.inv }) ].filter(s => !s.si || s.id === 'menu' || s.si()),
+    fin: () => ['Vous savez garder et rendre votre travail.', G85.inv ? 'Sans connexion, votre travail reste sur cet appareil. Copiez-le à la fin de chaque séance.' : 'Regardez où votre travail est gardé avant de changer d\'appareil.', `tout se trouve ${ou669('Mon compte')}.`] } });
+ORD669.push('cours', 'reviser', 'garder');
+{ const s0 = stop669; stop669 = function () { const on = G669.on, r = s0.apply(this, arguments); if (on) try { ['cours', 'jeux', 'compte'].forEach(k => { G75.sess[k] = true; }); } catch (e) { } return r; }; }
+
+/* lien direct : pas de page d'entrée devant l'écran demandé ; le logo y ramène toujours */
+const parcLu681 = (() => { try { return !!localStorage.getItem('bac_parc'); } catch (e) { return false; } })();
+const saute681 = h => { const r = lire678(h); return !!r && (['piece', 'projet', 'cours', 'outil', 'machine'].includes(r.k) || parcLu681); };
+{ const o0 = open437; open437 = function () { if (!G678.fait && saute681(location.hash)) { try { sessionStorage.setItem('ent437', '1'); } catch (e) { } return; } return o0.apply(this, arguments); }; }
+window.V681 = { coId: coId681, saute: saute681 };
+
+CHG94.unshift(['V681', '23/12/2026', 'Premiers pas : trois nouveaux parcours', [
+  ['« Premiers pas » accompagne maintenant aussi pour voir un cours, réviser, garder et rendre son travail.', '« ? Guide » › « Premiers pas, accompagné »', ['parcours']],
+  ['Un lien direct vers une pièce, un projet, un cours, un outil ou une machine s\'ouvre sans passer par la page d\'entrée.', 'Ouvrir un lien qui finit par #outil-masse', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 681', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 680' && /^Numéro de version/.test(x.lib)) RL.splice(i, 1); }
+    add(APP_VER === 'V681' && CHG94[0][0] === 'V681', 'Numéro de version V681 en tête des nouveautés', APP_VER);
+    const A = ['cours', 'reviser', 'garder'].flatMap(k => PAS669[k].L().map(s => [k, s])), bad = A.filter(([, s]) => !s.h || !s.x || !s.el || !(s.lire || s.ok) || (!s.lire && !s.g) || !s.va).map(([k, s]) => k + ':' + s.id);
+    add(ORD669.join(' ') === 'metier piece outil cours reviser garder' && A.length > 20 && !bad.length, 'Premiers pas : cours, réviser et garder son travail, chaque étape avec son texte, sa zone et son geste', bad.join(' ') || A.length + ' étapes');
+    add(saute681('#piece-rb') && saute681('#outil-masse') && !saute681('#nimporte'), 'Lien direct : la page d\'entrée ne passe plus devant un écran demandé');
+  } catch (er) { add(false, 'Contrôles V681', String(er && er.stack || er).slice(0, 300)); }
   return R;
 });
 
