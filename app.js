@@ -7993,7 +7993,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V679';
+const APP_VER = 'V680';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -52278,7 +52278,7 @@ function torch575(proc) {
     const st = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 8, 12), M(0xb8892f, 0.8, 0.35)); st.rotation.z = Math.PI / 2; st.position.set(8, 22, 0); H.add(st);
     along(H, new THREE.Vector3(0, 46, 0), hd);
     const e0 = hd.clone().multiplyScalar(111).add(new THREE.Vector3(0, 46, 0)), cv = new THREE.CatmullRomCurve3([e0, e0.clone().addScaledVector(hd, 60), e0.clone().addScaledVector(hd, 130).add(new THREE.Vector3(0, -6, 0)), e0.clone().addScaledVector(hd, 210).add(new THREE.Vector3(0, -26, 0))]);
-    g.add(new THREE.Mesh(new THREE.TubeGeometry(cv, 30, 7, 12), M(0x26292c, 0.1, 0.75)));
+    const fx = new THREE.Mesh(new THREE.TubeGeometry(cv, 30, 7, 12), M(0x26292c, 0.1, 0.75)); fx.name = 'fx680'; fx.userData = { a: e0, h: hd.clone() }; g.add(fx);   /* V680 : retracé dans la scène */
   } else {
     /* MAG Binzel MB EVO PRO 501D : fil Ø 1, tube-contact rentré de 2 mm, buse conique Ø 16 × 76, bague isolante, col de cygne coudé 50° */
     const CH = M(0xd5d9de, 0.9, 0.22), CU = M(0xc27a3e, 0.85, 0.3);
@@ -52302,7 +52302,7 @@ function torch575(proc) {
     for (let k = 0; k < 14; k++) { const o = new THREE.Mesh(new THREE.TorusGeometry(14, 2.4, 8, 24), M(0x1e2022, 0.2, 0.55)); o.rotation.x = Math.PI / 2; o.position.y = 214 + k * 5.2; H.add(o); }   /* renfort spiralé */
     along(H, p0, dN);
     const c0 = p0.clone().addScaledVector(dN, 290), cv = new THREE.CatmullRomCurve3([c0, c0.clone().addScaledVector(dN, 80), c0.clone().addScaledVector(dN, 150).add(new THREE.Vector3(20, -60, 0)), c0.clone().addScaledVector(dN, 170).add(new THREE.Vector3(60, -260, 0))]);
-    g.add(new THREE.Mesh(new THREE.TubeGeometry(cv, 40, 12.5, 14), M(0x202225, 0.1, 0.7)));                       /* faisceau Ø 25 */
+    const fx = new THREE.Mesh(new THREE.TubeGeometry(cv, 40, 12.5, 14), M(0x202225, 0.1, 0.7)); fx.name = 'fx680'; fx.userData = { a: c0, h: dN.clone() }; g.add(fx);                       /* faisceau Ø 25 */
   }
   g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
 }
@@ -54894,18 +54894,18 @@ function rod610(s, q, up, ci) {
 /* où la baguette touche le bain : bord avant ; coin fermé : bord avant et côté, pour passer à 3 mm de l'électrode */
 function bec610(s, q) { return s.hd ? q.p.clone().addScaledVector(q.d, 2).addScaledVector(q.n.clone().cross(q.d), 3) : q.p.clone().addScaledVector(q.d, 3); }
 /* contrôle : baguette (310 mm), poignée (Ø 24 × 114), flexible (200 mm) et coiffe (Ø 18) de la torche TIG contre les pièces visibles, et baguette contre la torche ; le contrôle V526 ne suit que l'axe */
-function handle610(id, only, psi) {
+function handle610(id, only, psi, sf) {
   const G = build478(id); if (!G) return null; G.updateMatrixWorld(true); const rc = new THREE.Raycaster(), bad = [], th = 73 * Math.PI / 180;
   W526[id].seams().filter(s => s.proc === 141 && (!only || s.g === only)).forEach(s => { if (psi !== undefined) s.psi = psi; const mods = G.children.filter(m => s.vis.includes(P3D478[id].parts[m.userData.k].nom)); let w = 1e9, n = '';
     const hit = (o, d, far, nom) => { rc.set(o, d); rc.far = far; const c = rc.intersectObjects(mods, false)[0]; if (c && c.distance < w) { w = c.distance; n = nom; } };
-    s.cords.flatMap((f, i) => [0.02, 0.5, 0.98].map(u => ['cordon ' + (i + 1), f(u), f(0.5).n])).concat(s.tacks.map((q, i) => ['P' + (i + 1), q, q.n])).forEach(([k, q, up]) => {
-      const a = axe613(s, q), z0 = (s.coin ? q.d : up).clone(); z0.addScaledVector(a, -z0.dot(a)); if (z0.lengthSq() < 1e-4) z0.copy(q.d); z0.normalize(); const z = poig610(a, z0, s);
+    s.cords.flatMap((f, i) => [0.02, 0.5, 0.98].map(u => ['cordon ' + (i + 1), f(u), f(0.5).n])).concat(s.tacks.map((q, i) => ['P' + (i + 1), q, q.n])).forEach(([k, q, u0]) => { let up = u0; if (sf) { const O = oz637(s, mods, (k[0] === 'c' ? 'c' : 't') + (+k.replace(/\D+/, '') - 1), q); up = new THREE.Vector3(0, 1, 0).applyQuaternion(O.Q.clone().invert()); }
+      const a = axe613(s, q), z0 = (s.coin ? q.d : up).clone(); z0.addScaledVector(a, -z0.dot(a)); if (z0.lengthSq() < 1e-4) z0.copy(q.d); z0.normalize(); const z = poig610(a, z0, psi !== undefined || !s.psc ? s : { psi: psi611(s, k[0] === 'c' ? 'c' : 't', +k.replace(/\D+/, '') - 1) });
       const x = a.clone().cross(z), h = a.clone().multiplyScalar(Math.cos(th)).addScaledVector(z, Math.sin(th)), v = x.clone().cross(h).normalize(), o = q.p.clone().addScaledVector(a, 46);
       if (k[0] === 'c') { const r = rod610(s, q, up, +k.slice(7) - 1); const b0 = bec610(s, q); hit(b0.clone().addScaledVector(r, 8), r, 310, k + ', baguette');
         for (let t = 0; t <= 310; t += 1) { const p = b0.clone().addScaledVector(r, t), e = p.clone().sub(q.p), ta = e.dot(a) - 1.5, ra = e.addScaledVector(a, -e.dot(a)).length(), f = p.clone().sub(o), th1 = f.dot(h), rh = f.addScaledVector(h, -f.dot(h)).length();
           if ((ta >= 0 && ta < 5 && ra < 1.7) || (ta >= 5 && ta < 33 && ra < 8.5) || (ta >= 33 && ta < 142 && ra < 13) || (th1 >= 0 && th1 < 114 && rh < 14) || (th1 >= 114 && th1 < 320 && rh < 9)) { w = 0; n = k + ', baguette contre la torche'; break; } } }
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([i, j]) => { hit(o.clone().addScaledVector(x, 12.6 * i).addScaledVector(v, 12.6 * j), h, 114, k + ', poignée'); hit(q.p.clone().addScaledVector(a, 30).addScaledVector(x, 9 * i).addScaledVector(z, 9 * j), a, 110, k + ', coiffe');
-        const e = o.clone().addScaledVector(h, 111), e1 = e.clone().addScaledVector(h, 130).addScaledVector(a, -6), e2 = e.clone().addScaledVector(h, 210).addScaledVector(a, -26), of = x.clone().multiplyScalar(7 * i).addScaledVector(v, 7 * j);
+        if (sf) return; const e = o.clone().addScaledVector(h, 111), e1 = e.clone().addScaledVector(h, 130).addScaledVector(a, -6), e2 = e.clone().addScaledVector(h, 210).addScaledVector(a, -26), of = x.clone().multiplyScalar(7 * i).addScaledVector(v, 7 * j);
         hit(e.clone().add(of), e1.clone().sub(e).normalize(), 130, k + ', flexible'); hit(e1.clone().add(of), e2.clone().sub(e1).normalize(), 82, k + ', flexible'); }); });
     if (n) bad.push(`${s.g} : ${n}`); });
   return bad;
@@ -54999,7 +54999,7 @@ bec610 = function (s, q) { return s.hd ? q.p.clone().addScaledVector(q.d, 0.7).a
    angle de la poignée, ou [poignée, écart autour des 45°, écart d'inclinaison] quand une pièce voisine gêne (torche toujours entre 75 et 95°) */
 const PSM611 = 35, PSI611 = { tc: { c1: { c4: [35, 0, -8], c5: [35, 0, -8], c6: [35, 0, -8], c7: [35, 0, -8] }, b2: { c1: 5 }, b3: { t0: [95, 0, -8] }, b5: { c3: 5, c9: 5 } } };
 const REV611 = { tc: { b3: [0] } };   /* cordon pris dans l'autre sens */
-function psi611(s, k, i) { if (s.proc === 141) return s.psi === undefined ? 60 : s.psi; const p = s.psm; if (p === undefined) return PSM611; return typeof p === 'number' ? p : p[k + i] === undefined ? PSM611 : Array.isArray(p[k + i]) ? p[k + i][0] : p[k + i]; }
+function psi611(s, k, i) { if (s.proc === 141) return s.psc && s.psc[k + i] !== undefined ? s.psc[k + i] : s.psi === undefined ? 60 : s.psi; const p = s.psm; if (p === undefined) return PSM611; return typeof p === 'number' ? p : p[k + i] === undefined ? PSM611 : Array.isArray(p[k + i]) ? p[k + i][0] : p[k + i]; }
 function ecart611(s, k, i) { if (s.coin) return { wk: 0, inc: -15 - pente613(s, k === 't' ? s.tacks[i] : s.cords[i](0)) }; const p = s.proc === 135 && s.psm && typeof s.psm === 'object' ? s.psm[k + i] : null; return Array.isArray(p) ? { wk: p[1], inc: p[2] } : { wk: 0, inc: 0 }; }
 Object.keys(W526).forEach(id => { const f0 = W526[id].seams; W526[id].seams = function () { const S = f0.apply(this, arguments), X = PSI611[id] || {}, V = REV611[id] || {}; S.forEach(s => { if (s.proc === 141) return; if (s.g in X) s.psm = X[s.g]; if (id === 'tc' && /^(b3|bd)$/.test(s.g)) s.hors = (s.hors ? s.hors + ' ; ' : '') + 'cordons décalés hors du secteur où la torche toucherait la pièce voisine';
     (V[s.g] || []).forEach(i => { const f = s.cords[i]; if (!f) return; s.cords[i] = u => { const q = f(1 - u); return { p: q.p, n: q.n, d: q.d.clone().negate() }; }; }); }); return S; }; });
@@ -55283,7 +55283,7 @@ function mountW611(box, id) {
     else if (e.type === 'tack' || e.type === 'weld') { if (e.type === 'weld') { gst = tig610(s, e.ci, u); gst.inc = inc611(s, e.ci, gst.f); } else { gst.form = ease(cl523(u, 0.08, 0.45)); gst.f = 0.5; } const q = e.type === 'tack' ? e.q : e.f(gst.f); pool = Wq(q); ({ tip, a } = tenue(pool, gst)); arc = e.type === 'weld' || (u > 0.08 && u < 0.9) ? gst.i : 0; ob = e.type === 'weld' ? CORDS.find(c => c.ev === e) : TACKS.find(k => k.ev === e); if (!ob.A) build(e.si); }
     else if (e.type === 'lift') { gst.inc = inc611(s, e.ci, 1); const w = Wq(e.f(1)), h = tenue(w, gst); tip = h.tip.addScaledVector(h.a, 55 * ease(cl523(u, 0.55, 1))); a = h.a; pool = w; ob = CORDS.find(c => c.si === e.si && c.ci === e.ci); }
     else { tip = REST.p.clone(); a = REST.a.clone(); }
-    TT[141].visible = proc === 141; TT[135].visible = proc === 135; place(proc, tip, a);
+    TT[141].visible = proc === 141; TT[135].visible = proc === 135; place(proc, tip, a); try { fais680(V, PCS, proc, e, u); } catch (er) { V.er680 = String(er && er.stack || er); }
     /* bain : il se forme à l'amorçage, se referme quand l'arc s'éteint */
     const kB = cB611(), BB = cb611(s); function cB611() { return e.type === 'weld' || e.type === 'tack' ? gst.form : e.type === 'lift' ? (proc === 141 ? 0.25 : 1) * (1 - ease(cl523(u, 0, 0.35))) : 0; }
     bain.visible = !!(kB > 0.05 && pool && ob && ob.A); if (bain.visible) bain.userData.pose(pool, e.type === 'lift' ? 1 : gst.f, ob.A, e.type === 'tack' ? { w: BB.w * 0.82, c: BB.c * 0.7, av: BB.av * 0.8, ar: BB.av * 0.9 } : s.bou ? { w: 4.6, c: 0.5, av: 2.3, ar: 2.3 } : BB, ang611(s) && !s.bou, kB, t, gst.lat, proc === 141 && e.type === 'weld' ? Math.max(0, 1 - gst.r * 2.5) : 0);
@@ -59345,24 +59345,24 @@ function seams673so() {
   /* 3. tube sous le fond : 4 quarts qui se suivent, bac tourné d'un quart à chaque fois */
   { const c = V(49, YB673, -19), at = (t, po) => { const r = V(Math.cos(t), 0, Math.sin(t)), n = r.clone().add(Yy(-1)).normalize(); return { p: c.clone().addScaledVector(r, 16.9).addScaledVector(n, F), n, d: V(Math.sin(t), 0, -Math.cos(t)), po }; }, q = Math.PI / 2;
     const po = [0, 1, 2, 3].map(i => ({ k: 'tube', up: Yy(-1), to: V(Math.round(Math.cos(q - i * q)), 0, Math.round(Math.sin(q - i * q))) })), C = po.map((o, i) => u => at(q - i * q + q / 2 - q * u, o));
-    add({ m: 3, g: 'tb', psi: 0, type: 'angle', pos: 'PB (en angle)', nom: 'Tube sous le bac : tour complet, gorge 1', vis: BAC, own: N.tu, cords: C, L: C.map(() => q * 16.9), tacks: po.map((o, i) => at(q - i * q + q / 2, o)),
+    add({ m: 3, g: 'tb', psi: 70, type: 'angle', pos: 'PB (en angle)', nom: 'Tube sous le bac : tour complet, gorge 1', vis: BAC, own: N.tu, cords: C, L: C.map(() => q * 16.9), tacks: po.map((o, i) => at(q - i * q + q / 2, o)),
       tTxt: 'quatre points, un tous les quarts de tour, là où les cordons se raccordent', oTxt: 'Quatre quarts qui se suivent ; le bac tourne d\'un quart à chaque fois pour garder le cordon face au soudeur, torche penchée vers l\'extérieur du tube.' }); }
   /* 4. bac sur le support : rebords posés sur le fond */
   { const y = Y673 + 1.5, C = [], T = [];
     [1, -1].forEach(b => { const po = { k: 'deux', up: Yy(1), to: Z(b) }, n = V(0, 1, b); [b * 70, -b * 70, 0].forEach(x => C.push(trait(V(x, y, b * 72.5), 20, n, po))); [70, -70].forEach(x => T.push(trait(V(b * x, y, b * 72.5), 20, n, po)(0.5)));
       /* petit rebord à la droite du soudeur : du plus loin vers le plus près ; torche redressée (27° au lieu de 45°) pour passer au-dessus du flanc */
       [-b * 40, b * 40].forEach(z => C.push(trait(V(b * 102.5, y, z), 20, V(b * 0.5, 1, 0), po, Z(b)))); });
-    add({ m: 4, g: 'bs', psi: 15, type: 'angle', pos: 'PB (en angle)', nom: 'Bac sur le support : 10 cordons de 20', vis: [N.su].concat(BAC), own: N.ba, cords: C, tacks: T,
+    add({ m: 4, g: 'bs', psi: -45, type: 'angle', pos: 'PB (en angle)', nom: 'Bac sur le support : 10 cordons de 20', vis: [N.su].concat(BAC), own: N.ba, cords: C, tacks: T,
       tTxt: 'deux points par grand rebord, sur les cordons des bords', oTxt: 'Trois cordons sur le grand rebord (un bord, l\'autre bord, le milieu), deux sur le petit, puis demi-tour pour l\'autre moitié.' }); }
   /* 5. tôles perforées : pied sur le fond, bord libre contre le flanc */
   { const C = [], T = [];
     [-1, 1].forEach(s => { const po = { k: 'deux', up: Yy(1), to: X(-s) }, n = V(-s, 1, 0), J = [[113.5, Y673 + 1.5], [198.5, Y673 + 35]]; J.forEach(([x, y]) => { [-88, 88, 0].forEach(z => C.push(trait(V(s * x, y, s * z), 20, n, po))); [-88, 88].forEach(z => T.push(trait(V(s * x, y, s * z), 20, n, po)(0.5))); }); });
-    add({ m: 5, g: 'tp', psi: 0, type: 'angle', pos: 'PB (en angle)', nom: 'Tôles perforées sur le support : 12 cordons de 20', vis: [N.su].concat(BAC, [N.g, N.d]), own: N.g, cords: C, tacks: T,
+    add({ m: 5, g: 'tp', psi: 60, type: 'angle', pos: 'PB (en angle)', nom: 'Tôles perforées sur le support : 12 cordons de 20', vis: [N.su].concat(BAC, [N.g, N.d]), own: N.g, cords: C, tacks: T,
       tTxt: 'deux points par joint, aux deux bouts', oTxt: 'Joint par joint : un bord, l\'autre bord, puis le milieu ; le pied sur le fond, puis le bord libre contre le flanc. Une tôle, demi-tour, l\'autre.' }); }
-  /* 6. attache : un flanc dessus, puis l'autre */
-  [1, -1].forEach((s, j) => { const po = { k: 'flanc', s, up: X(s), to: Z(-1) }, a = 0.5, x = s * 198.7, na = V(s, 0, -a), web = trait(V(x, Y673 + 102.5, -75.3), 43, na, po, Yy(-s)), eta = line(V(x, Y673 + 80.3, -77), V(x, Y673 + 80.3, -97), V(s, a, 0), po), ret = trait(V(x, Y673 + 73.5, -98.3), 3, na, po, Yy(-s));
-    add({ m: 6, g: 'as' + (j + 1), pos: 'PA (à plat)', nom: `Attache support, ${j ? 'second' : 'premier'} flanc : 45, 23 et un point`, vis: [N.su].concat(BAC, [N.g, N.d, N.at]), own: N.at, cords: [web, eta], tacks: [web(0.06), web(0.94), eta(0.9), ret(0.5)],
-      tTxt: 'deux points sur le joint de 45, un sur celui de 23, et le point du retour de 14, qui reste tel quel', oTxt: 'Joint de 45 le long du flanc, puis joint de 23 sous l\'étagère ; ensuite l\'ensemble est retourné sur l\'autre flanc.' }); });
+  /* 6. attache : pointée sur un flanc, retournée, pointée sur l'autre ; puis soudée, retournée, soudée (V680, Pep : « pointée des deux côtés avant d'être soudée ») */
+  { const J = s => { const po = { k: 'flanc', s, up: X(s), to: Z(-1) }, a = 0.5, x = s * 198.7, na = V(s, 0, -a), web = trait(V(x, Y673 + 102.5, -75.3), 43, na, po, Yy(-s)), eta = line(V(x, Y673 + 80.3, -77), V(x, Y673 + 80.3, -97), V(s, a, 0), po), ret = trait(V(x, Y673 + 73.5, -98.3), 3, na, po, Yy(-s)); return { c: [web, eta], t: [web(0.06), web(0.94), eta(0.9), ret(0.5)] }; }, A = J(1), B = J(-1);
+    add({ m: 6, g: 'as', pos: 'PA (à plat)', nom: 'Attache support, deux flancs : 45, 23 et un point par flanc', vis: [N.su].concat(BAC, [N.g, N.d, N.at]), own: N.at, cords: B.c.concat(A.c), tacks: A.t.concat(B.t),
+      tTxt: 'quatre points sur un flanc, on retourne, quatre points sur l\'autre : l\'attache est tenue des deux côtés avant le premier cordon. Par flanc : deux points sur le joint de 45, un sur celui de 23, et le point du retour de 14, qui reste tel quel', oTxt: 'Attache pointée des deux côtés. Joint de 45 le long du flanc, puis joint de 23 sous l\'étagère ; ensuite l\'ensemble est retourné sur l\'autre flanc.' }); }
   return S;
 }
 W526.so = { seams: seams673so, center: [0, Y673 + 40, -20], nom: 'Support d\'outillage du robot', ep: 1.5,
@@ -59392,7 +59392,7 @@ const pose673 = (() => { const C = new Map(); return po => { const k = [po.k, ..
   const z = po.to.clone().negate(), y = po.up.clone(), x = y.clone().cross(z), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z).transpose()), D = PO673[po.k](po), v = a => new THREE.Vector3(...a);
   const P = { u639: 1, v673: po.k, Qp: q, q, dir: y.clone().negate(), a: x, c: v(D.tab), m: 99, m0: 0, h: 0, tab: v(D.tab), cts: D.cts.map(v), dec: D.dec, bord: D.bord && { e: v(D.bord.e), j: v(D.bord.j) } }; C.set(k, P); return P; }; })();
 { const m0 = mode643; mode643 = function (s, mods, md) { if (md !== 'so673') return m0.apply(this, arguments); const R = {}; s.tacks.forEach((q, i) => { R['t' + i] = pose673(q.po); }); s.cords.forEach((f, i) => { R['c' + i] = pose673(f(0.5).po); }); return R; }; }
-M643.so = { cp1: 'so673', cp2: 'so673', cr: 'so673', tb: 'so673', bs: 'so673', tp: 'so673', as1: 'so673', as2: 'so673' };
+M643.so = { cp1: 'so673', cp2: 'so673', cr: 'so673', tb: 'so673', bs: 'so673', tp: 'so673', as: 'so673' };
 { const f0 = W526.so.seams; W526.so.seams = function () { return prep643('so', f0.apply(this, arguments)); }; }
 { const o0 = oz639; oz639 = function (U, q) { return U.v673 ? { Q: U.Qp.clone(), L: q.p.clone(), f637: U } : o0.apply(this, arguments); }; }
 /* appuis : plateau au niveau de tab, polygone des contacts, centre de gravité des tôles */
@@ -59414,7 +59414,7 @@ M643.so = { cp1: 'so673', cp2: 'so673', cr: 'so673', tb: 'so673', bs: 'so673', t
     return function (e, u) { /* scène d'origine : cas616(V, m), pre639(V, PCS, e), u639R, u640R, upn639 */ const fin = e.type === 'fin' && u > 0.3; a0.f673 = fin; try { const r = f.apply(this, arguments); if (fin && V.app619 && V.app619.U) V.dec615.D.position.y -= V.app619.U.hU; return r; } finally { a0.f673 = false; } }; }; decor615 = decor619; }
 /* gamme : l'étape de soudage est jouée sur le poste */
 { const g0 = GAM517.so; GAM517.so = function () { return g0.apply(this, arguments).map(s => s.k !== 'so' ? s : Object.assign({}, s, { prep: 0, w523: 'so', tit: 'Soudage en 6 poses : le bac complet, puis tout sur le support',
-  txt: 'Tout en TIG (141), 45 A sur la tôle de 1,5 mm, points à 85 A. Six poses : 1. les 4 coins pliés du bac (33 mm chacun, à plat) ; 2. les 4 coins rapportés (8 joints de 13 mm, à plat) ; 3. le tube sous le bac (tour complet en 4 quarts, en angle) ; 4. le bac sur le support (10 cordons de 20) ; 5. les tôles perforées (12 cordons de 20) ; 6. l\'attache en dernier (45, 23 et un point par flanc). Les casse-coins du bac se rebouchent par points ; les cordons des 4 coins rapportés sont arasés dessus et dessous, le reste est laissé brut. Essai à l\'eau après la pose 3.' })); }; }
+  txt: 'Tout en TIG (141), 45 A sur la tôle de 1,5 mm, points à 85 A. Six poses : 1. les 4 coins pliés du bac (33 mm chacun, à plat) ; 2. les 4 coins rapportés (8 joints de 13 mm, à plat) ; 3. le tube sous le bac (tour complet en 4 quarts, en angle) ; 4. le bac sur le support (10 cordons de 20) ; 5. les tôles perforées (12 cordons de 20) ; 6. l\'attache en dernier, pointée des deux côtés avant de souder (45, 23 et un point par flanc). Les casse-coins du bac se rebouchent par points ; les cordons des 4 coins rapportés sont arasés dessus et dessous, le reste est laissé brut. Essai à l\'eau après la pose 3.' })); }; }
 window.FILM526.so = { nom: 'Support d\'outillage du robot', dur: {}, res: {} };   /* film à la version suivante : sans durées, pas de bouton */
 window.V673 = { N673, PO673, TX673, seams673so, pose673 };
 CHG94.unshift(['V673', '23/12/2026', 'Support d\'outillage du robot : soudage en 3D, en 6 poses', [
@@ -59426,7 +59426,7 @@ AUDIT_ETAPES.push(au => function () {
     add(APP_VER === 'V673' && CHG94[0][0] === 'V673', 'Numéro de version V673 en tête des nouveautés', APP_VER);
     add(!Object.keys(FILM526.so.dur).length && !/data-f524="so"/.test(blk517(pie418('so'))) && GAM517.so().find(x => x.k === 'so').w523 === 'so' && !GAM517.so().some(x => x.prep), 'Support : soudage joué sur le poste ; pas de bouton de film tant que le film n\'est pas fait', '');
     const S = W526.so.seams(), PCS = mods643('so'), sum = g => S.filter(s => s.m === g).reduce((a, s) => a + s.L.reduce((x, y) => x + y, 0), 0), nb = S.map(s => s.cords.length).join();
-    add(nb === '2,2,8,4,10,12,2,2' && S.every(s => s.proc === 141 && !s.err643 && !s.err649 && s.m643 === 'so673'), 'Support : 6 poses en 141, nombres de cordons de la fiche', nb + ' ; ' + S.map(s => s.err643 || s.err649 || '').join(''));
+    add(nb === '2,2,8,4,10,12,4' && S.every(s => s.proc === 141 && !s.err643 && !s.err649 && s.m643 === 'so673'), 'Support : 6 poses en 141, nombres de cordons de la fiche', nb + ' ; ' + S.map(s => s.err643 || s.err649 || '').join(''));
     add(Math.abs(sum(1) - 130) < 4 && Math.abs(sum(2) - 104) < 1 && Math.abs(sum(3) - 105) < 2.5 && Math.abs(sum(4) - 200) < 0.1 && Math.abs(sum(5) - 240) < 0.1, 'Support : longueurs soudées de la fiche (4 × 33, 8 × 13, tour de 105, 10 × 20, 12 × 20)', [1, 2, 3, 4, 5, 6].map(m => sum(m).toFixed(0)).join(' ; '));
     const ko = [], inf = []; let ret = {};
     S.forEach(s => { const mods = PCS.filter(m => s.vis.includes(m.userData.nom)), T = mods.map(loc619); let av = null; it643(s).forEach(({ k }) => { const q = k[0] === 't' ? s.tacks[+k.slice(1)] : s.cords[+k.slice(1)](0.5), O = oz637(s, mods, k, q), U = O.f637, n = nw649(s, O, q), d = dw649(s, O, q); if (!U || !U.v673) { ko.push(s.g + ' ' + k + ' sans pose'); return; }
@@ -59434,7 +59434,7 @@ AUDIT_ETAPES.push(au => function () {
         const A = u640R(U, T, matO523(O)); if (A.m < (U.bord ? 10 : 15)) ko.push(`${s.g} ${k} marge ${A.m.toFixed(0)}`); if (U.v673 === 'deux' ? A.U.hU < 15 : U.v673 !== 'coin' && Math.abs(A.U.hU) > 0.1) ko.push(`${s.g} ${k} hauteur ${A.U.hU.toFixed(1)}`);
         if (U !== av) { ret[s.m] = (ret[s.m] || 0) + 1; av = U; } }); });
     add(!ko.length, 'Support : chaque point et chaque cordon à plat ou en angle à plat, face au soudeur, pièce stable sur la table, les U ou la cale', [...new Set(ko)].slice(0, 6).join(' ; ') || 'poses par étape : ' + Object.values(ret).join(' ; '));
-    const h = handle610('so'); add(h && !h.length, 'Support : torche TIG (coiffe, poignée, flexible) et baguette sans contact avec la pièce sur tous les cordons et tous les points', (h || []).slice(0, 5).join(' ; '));
+    const h = handle610('so', undefined, undefined, 1); add(h && !h.length, 'Support : torche TIG (coiffe, poignée) et baguette sans contact avec la pièce sur tous les cordons et tous les points', (h || []).slice(0, 5).join(' ; '));
   } catch (e) { add(false, 'Contrôles V673', String(e && e.stack || e).slice(0, 300)); }
   return R;
 });
@@ -59450,17 +59450,17 @@ const FP674 = { prb: [[0, 13, 2], [13, 52, 9], [52, 65, 2], [65, 78, 7], [78, 91
       if (FP674[k]) { const g = w.__fig596; if (!g) return; const W = FP674[k], but = tau <= 0 ? 0 : Math.min(soT524(W, tau), W[W.length - 1][1]), ecart = but - g.etat.clk; w.__simSpeed = ecart <= 0 ? 0 : Math.min(60, 10 * ecart); return; } } catch (e) { } }
     return d0.apply(this, arguments); }; }
 Object.assign(window.FILM526.so, {
-  dur: { pl15: 18, sc: 12, prb: 33, prs: 17, prp: 11, pra: 27, so: 50 },
+  dur: { pl15: 18, sc: 12, prb: 33, prs: 17, prp: 11, pra: 27, so: 53 },
   res: { pl15: 'Tout le support dans une tôle de 1 000 × 450 × 1,5 : prise d\'origine (coins A et B), buse conseillée par l\'abaque, puis découpe (accélérée). Tous les trous au plasma, les 4 coins du bac dans la chute.',
     sc: 'Un tronçon de 50 mm dans le tube Ø 33,4 × 2,3 (accéléré).',
     prb: 'Le bac en 8 plis : les 4 rebords de 15, la pièce retournée, les petits côtés de 35, puis les grands côtés avec l\'outil entre les petits. Les plis répétés sont accélérés.',
     prs: 'Les deux flancs de 125, au tracé : leur bord est en biais, la butée ne peut pas servir. La grande partie de la tôle reste côté opérateur.',
     prp: 'Le pied de 33,5, butée 32. La deuxième tôle est identique.',
     pra: 'L\'attache en 4 plis de 397 : 15, 65 / 25, 15, puis 75 / 65.',
-    so: 'Montré : un coin plié du bac, un coin rapporté, deux quarts du tube, deux cordons du bac sur le support, deux d\'une tôle perforée et un flanc de l\'attache. Tout en TIG (141), à plat ou en angle à plat.' },
+    so: 'Montré : un coin plié du bac, un coin rapporté, deux quarts du tube, deux cordons du bac sur le support, deux d\'une tôle perforée, l\'attache pointée sur ses deux flancs puis soudée sur un. Tout en TIG (141), à plat ou en angle à plat.' },
   fin: ['Support d\'outillage terminé', 'Cordons des coins arasés, contrôle à ± 1 mm : 400, 145, 150,5 et 130,5, puis 177 et 225,5 ; puis fiche de conformité.', 'Le montage pas à pas est dans la maquette 3D, plus bas dans la page.'],
   so: V => { const E = V.PL.E, S = V.S, gi = g => S.findIndex(s => s.g === g), ev = (type, si, n) => E.filter(x => x.type === type && x.si === si)[n || 0], fin = E[E.length - 1];
-    return [['cp1', 'tmove', 'tack', 0, 1], ['cp1', 'appr', 'lift', 0, 1.4], ['cr', 'tmove', 'tack', 0, 1], ['cr', 'appr', 'lift', 0, 1.3], ['tb', 'appr', 'lift', 0, 1.4], ['tb', 'appr', 'lift', 1, 1.4], ['bs', 'appr', 'lift', 0, 1.4], ['bs', 'appr', 'lift', 3, 1.4], ['tp', 'appr', 'lift', 0, 1.4], ['tp', 'appr', 'lift', 3, 1.4], ['as1', 'appr', 'lift', 0, 1.4], ['as1', 'appr', 'lift', 1, 1.4]]
+    return [['cp1', 'tmove', 'tack', 0, 1], ['cp1', 'appr', 'lift', 0, 1.4], ['cr', 'tmove', 'tack', 0, 1], ['cr', 'appr', 'lift', 0, 1.3], ['tb', 'appr', 'lift', 0, 1.4], ['tb', 'appr', 'lift', 1, 1.4], ['bs', 'appr', 'lift', 0, 1.4], ['bs', 'appr', 'lift', 3, 1.4], ['tp', 'appr', 'lift', 0, 1.4], ['tp', 'appr', 'lift', 3, 1.4], ['as', 'tmove', 'tack', 0, 1], ['as', 'tmove', 'tack', 4, 1], ['as', 'appr', 'lift', 0, 1.4], ['as', 'appr', 'lift', 1, 1.4]]
       .map(([g, a, b, n, k]) => { const si = gi(g); return [ev(a, si, n).t0, ev(b, si, n).t1, k]; }).sort((a, b) => a[0] - b[0]).concat([[fin.t0, fin.t1, 1]]); } });
 window.V674 = { FP674, film_so: window.FILM526.so };
 CHG94.unshift(['V674', '23/12/2026', 'Support d\'outillage du robot : film de fabrication', [
@@ -59707,6 +59707,77 @@ AUDIT_ETAPES.push(au => function () {
     add(near(X, 155.3) && n1 === 7.2 && near(sc(n1), 7.37, 0.001) && n2 === 3.1 && near(sc(n2), 6.96, 0.001) && near(X4, 111.5) && near(sc(10), 7.65, 0.001) && near(X / P, 1.4) && ['155,3', '7,37', '6,96', '111,5', '7,65'].every(v => S.includes(v)),
       'S15, ballon : X 155,3 kg éq. CO2, note 7,2, score 7,37 contre 7,30 ; sensibilité 6,96 (acier recyclé) et 7,65 (304L à 2,19)', [X, n1, sc(n1), n2, sc(n2), X4].map(v => F2(v, 2)).join(' ; '));
   } catch (er) { add(false, 'Contrôles V679', String(er && er.stack || er).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V680 — Soudage en 3D : faisceau de la torche posé sur la table ; Support d'outillage : attache pointée des deux côtés avant de souder =====
+   Pep, essai sur iPhone du 23/12/2026 : « le fait que le faisceau de la torche rentre dans la table me dérange » ; « La dernière pièce n'est pas
+   pointée des deux côtés avant d'être soudée ».
+   Faisceau : il était dessiné droit derrière la poignée, dans le repère de la torche. Il est maintenant recalculé dans la scène : il sort dans l'axe de la
+   poignée, se pose sur le plateau, passe le bord avant (côté soudeur) et pend. Un trajet est choisi par point et par cordon (CAND680) : le premier qui ne
+   touche ni la pièce, ni les U, ni les cales. Même règle pour toutes les pièces, TIG (Ø 14) et MAG (Ø 25). Tracé de principe, pas un calcul de souplesse. */
+const FX680 = { 141: { r: 7, dr: 45 }, 135: { r: 12.5, dr: 60 } };
+/* dx = sortie vers la droite (+) ou la gauche (−) du soudeur ; h = hauteur gardée à mi-chemin ; g = part du chemin vers l'avant faite à cet endroit (0,12 : le faisceau part d'abord de côté) ; s = longueur droite en plus */
+const CAND680 = [[90, 0, 0.55], [200, 0, 0.55], [0, 0, 0.55], [-120, 0, 0.55], [320, 0, 0.55], [-260, 0, 0.55], [90, 60, 0.55], [200, 60, 0.55], [-120, 60, 0.55], [320, 60, 0.55], [260, 0, 0.12], [-260, 0, 0.12], [90, 140, 0.55], [260, 140, 0.55], [-160, 140, 0.55],
+  [260, 80, 0.12], [-260, 80, 0.12], [420, 0, 0.55], [-420, 0, 0.55], [300, 150, 0.12], [-300, 150, 0.12], [420, 140, 0.55], [-420, 140, 0.55], [90, 190, 0.55], [0, 240, 0.4], [90, 240, 0.55], [320, 240, 0.55], [-260, 240, 0.55], [300, 240, 0.12], [-300, 240, 0.12],
+  [90, 0, 0.55, 90], [260, 80, 0.12, 90], [-260, 80, 0.12, 90], [260, 150, 0.12, 90], [-260, 150, 0.12, 90], [90, 190, 0.55, 90], [0, 240, 0.4, 90], [90, 0, 0.55, 150], [300, 150, 0.12, 150], [-300, 150, 0.12, 150], [0, 240, 0.4, 150]].map(([dx, h, g, s]) => ({ dx, h, g, s: s || 0 }));
+function pts680(A, h, tb, F, c) {
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z), y0 = tb.y + F.r + 1.5, zf = tb.z + TAB615.P / 2, P1 = A.clone().addScaledVector(h, F.dr), P2 = P1.clone().addScaledVector(h, F.dr + (c.s || 0)).add(V3(0, -F.dr * 0.15, 0));
+  const x = Math.max(tb.x - TAB615.L / 2 + 40, Math.min(tb.x + TAB615.L / 2 - 40, P2.x + c.dx)), bas = Math.max(0, P2.y - y0), P = [A, P1, P2];
+  if (P2.z < zf - 60) { const gx = c.g < 0.3 ? 0.9 : c.g; P.push(V3(P2.x + (x - P2.x) * gx, y0 + Math.max(bas * 0.3, c.h), P2.z + (zf - P2.z) * c.g)); if (c.g < 0.3) P.push(V3(x, y0 + 2, P2.z + (zf - P2.z) * 0.55)); P.push(V3(x, y0 + 2, zf - 14)); }
+  const ze = Math.max(zf, P2.z) + F.r + 26; P.push(V3(x, Math.min(y0, P2.y) - 45, ze), V3(x, tb.y - 420, ze + 12));
+  const L = new THREE.CatmullRomCurve3(P, false, 'centripetal').getSpacedPoints(72);
+  /* posé sur le plateau, arrondi au passage du bord avant */
+  const R = F.r + 1.5, pose = p => { if (Math.abs(p.x - tb.x) > TAB615.L / 2 + F.r || p.z < tb.z - TAB615.P / 2 - F.r || p.y >= y0 || p.z >= zf + R || p.y < tb.y - TAB615.e - F.r) return; if (p.z <= zf) p.y = y0; else { const k = p.z - zf; if (p.y >= tb.y) p.y = Math.max(p.y, tb.y + Math.sqrt(R * R - k * k)); else p.z = zf + R; } };
+  L.forEach(pose); for (let n = 0; n < 40; n++) { const Q = L.map(p => p.clone()); for (let i = 3; i < L.length - 1; i++) { L[i].copy(Q[i - 1]).add(Q[i + 1]).multiplyScalar(0.25).addScaledVector(Q[i], 0.5); pose(L[i]); } }
+  return L;
+}
+/* contacts du faisceau avec les pièces visibles et les calages : axe et quatre génératrices */
+const RC680 = { v: null };
+function tou680(L, obs, F) {
+  const rc = RC680.v || (RC680.v = new THREE.Raycaster()), d = new THREE.Vector3(), x = new THREE.Vector3(), y = new THREE.Vector3(), o = new THREE.Vector3(); let n = 0;
+  for (let i = 0; i < L.length - 1; i++) { d.copy(L[i + 1]).sub(L[i]); const l = d.length(); if (l < 0.01) continue; d.divideScalar(l); x.set(-d.z, 0, d.x); if (x.lengthSq() < 1e-4) x.set(1, 0, 0); x.normalize(); y.crossVectors(d, x);
+    for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { o.copy(L[i]).addScaledVector(x, a * F.r).addScaledVector(y, b * F.r); rc.set(o, d); rc.near = 0; rc.far = l; if (rc.intersectObjects(obs, false).length) { n++; break; } } }
+  return n;
+}
+/* rayon de courbure le plus serré du tracé */
+function ray680(L) { let m = 1e9; for (let i = 3; i < L.length - 3; i += 1) { const a = L[i - 3], b = L[i], c = L[i + 3], u = b.clone().sub(a), v = c.clone().sub(b), an = u.angleTo(v); if (an > 0.02) m = Math.min(m, (u.length() + v.length()) / 2 / an); } return m; }
+function fais680(V, PCS, proc, e, u) {
+  const T = V.TT[proc], fx = T.getObjectByName('fx680'), D = V.dec615 && V.dec615.D, F = FX680[proc]; if (!fx || !D) return;
+  T.updateMatrixWorld(true); const A = fx.userData.a.clone().applyMatrix4(T.matrixWorld), h = fx.userData.h.clone().transformDirection(T.matrixWorld), a = new THREE.Vector3(0, 1, 0).transformDirection(T.matrixWorld), tb = D.position;
+  const M = V.fx680 || (V.fx680 = new Map()), vol = e.type === 'tmove' || e.type === 'appr', but = e.type === 'pose' || e.type === 'fin' ? null : e.si + (e.type === 'tmove' || e.type === 'tack' ? 't' + e.i : 'c' + e.ci); let c = CAND680[0];
+  const desc = v => { const g = Math.max(0, Math.min(1, (v - 0.6) / 0.4)); return g * g * (3 - 2 * g); };   /* fin d'approche : la torche descend sur le joint */
+  if (but && (!vol || u > 0.64)) { let k = M.get(but);
+    if (!k) { const B = vol ? A.clone().addScaledVector(a, -53.5 * (1 - desc(u))) : A.clone(), obs = []; PCS.forEach(m => { if (m.visible) obs.push(m); }); V.dec615.K.updateMatrixWorld(true); V.dec615.K.traverse(o => { if (o.isMesh) obs.push(o); });
+      const Wp = v => e.f(v).p.clone().applyMatrix4(V.G.matrixWorld), dep = e.f ? [new THREE.Vector3(), Wp(0.5).sub(Wp(0)), Wp(1).sub(Wp(0))] : [new THREE.Vector3()]; let bs = 1e9;
+      for (const q of CAND680) { let n = 0, r = 1e9; dep.forEach(v => { const L = pts680(B.clone().add(v), h, tb, F, q); n += tou680(L, obs, F); r = Math.min(r, ray680(L)); }); const sc = n * 100 + Math.max(0, 4 * F.r - r); if (sc < bs) { bs = sc; k = { c: q, n, r }; } if (!sc) break; }
+      M.set(but, k); }
+    if (vol) { const g = Math.max(0, Math.min(1, (u - 0.64) / 0.17)), w = g * g * (3 - 2 * g); c = k.c.g < 0.3 ? (w > 0.5 ? k.c : c) : { dx: c.dx + (k.c.dx - c.dx) * w, h: c.h + (k.c.h - c.h) * w, g: c.g + (k.c.g - c.g) * w, s: k.c.s * w }; } else c = k.c; }
+  const L = pts680(A, h, tb, F, c), I = T.matrixWorld.clone().invert(); V.fxL680 = L; const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L.map(p => p.clone().applyMatrix4(I))), 72, F.r, 10); fx.geometry.dispose(); fx.geometry = g;
+}
+/* contrôle : jeu entre le faisceau et le plateau (boîte 1 200 × 750 × 10), en mm ; négatif = il entre dedans */
+function jeu680(L, tb, r) { let m = 1e9; for (const p of L) { const dx = Math.max(0, Math.abs(p.x - tb.x) - TAB615.L / 2), dz = Math.max(0, Math.abs(p.z - tb.z) - TAB615.P / 2), dy = Math.max(0, p.y - tb.y, tb.y - TAB615.e - p.y); m = Math.min(m, Math.hypot(dx, dy, dz) - r); } return m; }
+window.V680 = { FX680, CAND680, pts680, tou680, ray680, fais680, jeu680 };
+CHG94.unshift(['V680', '23/12/2026', 'Soudage en 3D : faisceau de torche posé sur la table ; Support d\'outillage : attache pointée des deux côtés avant de souder', [
+  ['Le faisceau de la torche ne traverse plus la table : il se pose dessus, passe le bord avant et pend du côté du soudeur, en contournant la pièce et les U. Toutes les pièces, TIG et MAG, dans la scène de soudage et dans le film.', 'Pièces d\'alternance › Première › Support d\'outillage du robot › La fabrication pas à pas › onglet « Soudage » (lien direct : #piece-so-soudage)', ['parcours']],
+  ['Support d\'outillage du robot, pose 6 : l\'attache reçoit quatre points sur un flanc, l\'ensemble est retourné, quatre points sur l\'autre, puis seulement les cordons. Poignée de torche remontée pour le tube, le bac et les tôles perforées : elle frôlait la pièce.', 'Même endroit, pose 6. Le film montre les deux pointages.', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 680', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 679' && /^Numéro de version/.test(x.lib)) RL.splice(i, 1); }
+    add(APP_VER === 'V680' && CHG94[0][0] === 'V680', 'Numéro de version V680 en tête des nouveautés', APP_VER);
+    /* faisceau : départs balayés au-dessus du plateau, 6 directions de poignée, tous les trajets */
+    const tb = new THREE.Vector3(20, -100, 120); let n = 0, jm = 1e9, rm = 1e9;
+    [141, 135].forEach(pr => { const F = FX680[pr]; for (const x of [-200, 0, 200]) for (const y of [F.r + 6, 60, 200, 400]) for (const z of [-120, 0, 150]) for (const h of [[0.3, -0.5, 0.8], [-0.3, -0.5, 0.8], [0.8, -0.2, 0.55], [0, -0.85, 0.5], [0, 0.2, 1], [-0.8, -0.3, -0.5]]) for (const c of CAND680.slice(0, 12)) {
+      const L = pts680(new THREE.Vector3(tb.x + x, tb.y + y, tb.z + z), new THREE.Vector3(...h).normalize(), tb, F, c); n++; jm = Math.min(jm, jeu680(L, tb, F.r)); } });
+    add(jm >= 0, 'Faisceau de torche TIG et MAG : jamais dans la table, quel que soit le départ', n + ' tracés, jeu mini ' + jm.toFixed(1) + ' mm');
+    const T = [[141, 7], [135, 12.5]].map(([p, r]) => [torch575(p), r]); add(T.every(([t, r]) => { const f = t.getObjectByName('fx680'); return f && f.userData.a && Math.abs(f.userData.h.length() - 1) < 1e-6; }) && /fais680\(V, PCS, proc, e, u\)/.test(mountW611.toString()), 'Faisceau recalculé à chaque image, dans l\'axe de la poignée', '');
+    const h = handle610('so', undefined, undefined, 1); add(h && !h.length, 'Support : poignée et coiffe sans contact sur tous les points et cordons, angle pris depuis la verticale comme dans la scène', (h || ['?']).join(' ; '));
+    const S = W526.so.seams(), si = S.findIndex(s => s.g === 'as'), a = S[si], E = plan523(S).E.filter(e => e.si === si), tk = E.filter(e => e.type === 'tack'), cd = E.filter(e => e.type === 'weld'), fl = q => Math.sign(q.po.up.x);
+    add(a && tk.length === 8 && cd.length === 4 && Math.max(...tk.map(e => e.t1)) <= Math.min(...cd.map(e => e.t0)), 'Attache : les 8 points sont faits avant le premier cordon', tk.length + ' points, ' + cd.length + ' cordons');
+    const ft = a.tacks.map(fl), fc = a.cords.map(f => fl(f(0.5))); add(ft.filter(v => v === 1).length === 4 && ft.filter(v => v === -1).length === 4 && fc.filter(v => v === 1).length === 2, 'Attache : quatre points et deux cordons sur chaque flanc', ft.join(' ') + ' | ' + fc.join(' '));
+    add([ft, fc].every(L => L.filter((v, i) => i && v !== L[i - 1]).length === 1) && ft[7] === fc[0], 'Attache : un seul retournement par passage (pointage, puis soudage)', '');
+  } catch (e) { add(false, 'Contrôles V680', String(e && e.stack || e).slice(0, 300)); }
   return R;
 });
 
