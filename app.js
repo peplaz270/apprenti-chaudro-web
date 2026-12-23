@@ -7999,7 +7999,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V686';
+const APP_VER = 'V687';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -60044,6 +60044,35 @@ AUDIT_ETAPES.push(au => function () {
     add(Object.keys(FL[10]).length === 18 && Object.keys(T12).every(d => FL[10][d].join() === T12[d]) && Object.keys(BR686).every(d => +d > 150 || FL[10][d].join() === FL[16][d].join()), 'Outil « Brides et joints » : raccordement PN 10 selon l\'EN 1092-1:2018, tableau 12', '');
   } catch (er) { add(false, 'Contrôles V686', String(er && er.stack || er).slice(0, 300)); }
   finally { const K = JSON.parse(keep); Object.keys(CV.st).forEach(k => { if (!(k in K)) delete CV.st[k]; }); Object.assign(CV.st, K); }
+  return R;
+});
+
+/* ===== V687 — 23/12/2026 — soudage 3D : la page de la pièce n'attend plus le calcul des poses (Pep, iPhone : « Le soudage du raccordement met une dizaine de secondes ») =====
+   Cause : la barre « Pièce / Soudure » (soud614) demande la liste des soudures dès l'affichage de la page. Si la table poses-soudage.json (V683) n'était pas
+   encore arrivée (lien direct, ouverture rapide), toutes les poses étaient recalculées d'un bloc, écran figé. Or la barre n'a besoin que des noms :
+   seams() est appelé sans la recherche des poses (G683.noms), et la table est demandée dès le démarrage de l'appli. */
+{ const p0 = prep643; prep643 = function (id, S) { return G683.noms ? (id === 'tc' ? split647(S) : S) : p0.apply(this, arguments); }; }
+soud614 = function (id) { if (G614.S[id]) return G614.S[id]; const W = W526[id]; if (!W) return (G614.S[id] = { ph: {}, L: [] });
+  const av = G683.noms; G683.noms = true; try { return (G614.S[id] = { ph: W.ph, L: W.seams().map(s => ({ m: s.m, nom: s.nom })) }); } finally { G683.noms = av; } };
+/* pièces en STEP (Conduit, Plancha) : la maquette simplifiée d'avant l'arrivée du fichier restait en mémoire, d'où des poses introuvables dans la table,
+   recalculées d'un bloc (et sur la mauvaise maquette). Elle n'est plus gardée. */
+{ const m0 = mods643; mods643 = function (id) { const D = P3D478[id], prov = D && D.step && !STP482[id], c = mods643.c || {}; if (prov || (c[id] && c[id].prov687)) delete mods643.c;
+    const P = m0.apply(this, arguments); if (P && prov) P.prov687 = 1; return P; }; }
+charge683();
+window.V687 = { soud614 };
+CHG94.unshift(['V687', '23/12/2026', 'Soudage en 3D : ouverture plus rapide depuis un lien', [
+  ['La page d\'une pièce s\'affiche tout de suite, même ouverte par un lien direct : l\'écran ne reste plus figé avant le soudage en 3D.', 'Pièces d\'alternance › Raccordement › La fabrication pas à pas › Soudage', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 687', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 686' && /^Numéro de version/.test(x.lib)) RL.splice(i, 1); }
+    add(APP_VER === 'V687' && CHG94[0][0] === 'V687', 'Numéro de version V687 en tête des nouveautés', APP_VER);
+    const ko = []; Object.keys(W526).forEach(id => { const a = JSON.stringify(soud614(id).L), b = JSON.stringify(W526[id].seams().map(s => ({ m: s.m, nom: s.nom }))); if (a !== b) ko.push(id); });
+    add(!ko.length, 'Barre des soudures : mêmes soudures, dans le même ordre, que la scène 3D', ko.join(', '));
+    const t = G683.t, lus = G683.lus, n = G683.manque.size; G614.S = {}; G683.t = null; try { soud614('rt'); } finally { G683.t = t; G614.S = {}; }
+    add(G683.lus === lus && G683.manque.size === n && !G683.noms, 'Barre des soudures : affichée sans calcul de pose');
+    const st = STP482.tc; if (st) { delete STP482.tc; const n = mods643('tc').length; STP482.tc = st; const k = cle683(mods643('tc').slice(0, 1)); add(n && k !== null, 'Conduit : la vraie maquette remplace la maquette provisoire', k + ''); }
+  } catch (er) { add(false, 'Contrôles V687', String(er && er.stack || er).slice(0, 300)); }
   return R;
 });
 
