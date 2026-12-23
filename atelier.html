@@ -162,9 +162,23 @@ const OFF386={"maq:chariot":[2.53,1.21,1.25,0.85,1],"maq:rack-chutes":[1.74,-0.9
 function sat386(o){if(!MAQ.length||o.some(m=>/^maq:(chariot|rack-chutes|benne)$/.test(m.mod)))return;o.filter(m=>/^maq:scie-/.test(m.mod)).forEach(s=>{const t=s.a*Math.PI/180,c=Math.cos(t),n=Math.sin(t);
   const s0=MACH0.find(a=>a[0]===s.id);if(s0&&Math.abs(s0[2]-s.x)<.05&&Math.abs(s0[3]-s.y)<.05&&s0[4]===s.a){MACH0.filter(a=>/^maq:(chariot|rack-chutes|benne)$/.test(a[8])&&a[0].endsWith('-'+s.id)).forEach(a=>{const m=rec(a);if(m&&o.length<120&&!o.some(x=>x.id===m.id))o.push(m)});return}/* scie à sa place d'origine : éléments à leur place d'origine */
   Object.keys(OFF386).forEach(key=>{const d=OFF386[key],r=MAQ.find(q=>q[0]===key);if(!r||o.length>=120)return;const X=d[0]*c+d[1]*n,Z=-d[0]*n+d[1]*c,m=rec([key.slice(4)+'-'+s.id,r[4],s.x+X,s.y-Z,s.a,d[2],d[3],d[4],key,r[3]+' ('+s.n+')']);if(m)o.push(m)})})}
+/* V683 : sur téléphone, la page de la machine n'affiche rien (cadre « att683-maq », voir confort.js) et sa maquette est allégée :
+   pièces de même matière réunies en une seule (moins d'appels de dessin), textures de 512 points au plus. PC : inchangé. */
+const ATT683=(()=>{try{return matchMedia('(max-width:760px)').matches||(navigator.deviceMemory>0&&navigator.deviceMemory<=4)}catch(e){return false}})();
+function leger683(src){const out=new THREE.Group(),B=new Map(),SG=new Map(),ids=new Map(),id=x=>{if(!x)return 0;if(!ids.has(x))ids.set(x,ids.size+1);return ids.get(x)};out.name=src.name;
+  const sig=m=>{if(!SG.has(m))SG.set(m,m.type+JSON.stringify(MATK.map(k=>m[k]))+['color','emissive','specular','sheen'].map(k=>m[k]&&m[k].isColor?m[k].getHex():'').join()+TEXK.map(k=>id(m[k])).join()+(m.normalScale?m.normalScale.x+'/'+m.normalScale.y:''));return SG.get(m)};
+  src.children.slice().forEach(o=>{const g=o.geometry,A=g.attributes,P=A.position,at=Object.keys(A).filter(k=>k==='position'||k==='normal'||k==='uv'||k==='color'),plein=g.drawRange.start===0&&!(g.drawRange.count<(g.index?g.index.count:P.count));
+    if(!(o.isMesh||o.isLineSegments)||Array.isArray(o.material)||!plein||(o.material.transparent&&o.isMesh)||o.material.isLineDashedMaterial||o.renderOrder){out.add(o);return}
+    const kb=(o.isMesh?'m':'l')+sig(o.material)+at.map(k=>k+A[k].itemSize).join()+o.castShadow,b=B.get(kb)||B.set(kb,{o,at,L:[],n:0,i:0}).get(kb);b.L.push(o);b.n+=P.count;b.i+=g.index?g.index.count:P.count});
+  B.forEach(b=>{if(b.L.length<2){out.add(b.o);return}const D={},I=b.n>65535?new Uint32Array(b.i):new Uint16Array(b.i),v=new THREE.Vector3(),nm=new THREE.Matrix3();let v0=0,i0=0;b.at.forEach(k=>D[k]=new Float32Array(b.n*b.o.geometry.attributes[k].itemSize));
+    b.L.forEach(o=>{const g=o.geometry,M=o.matrix,neg=o.isMesh&&M.determinant()<0,N=g.attributes.position.count,m=g.index?g.index.count:N;nm.getNormalMatrix(M);
+      b.at.forEach(k=>{const a=g.attributes[k],z=a.itemSize,d=D[k];for(let i=0;i<N;i++){const j=(v0+i)*z;if(k==='position'||k==='normal'){v.fromBufferAttribute(a,i);if(k==='position')v.applyMatrix4(M);else v.applyMatrix3(nm).normalize();d[j]=v.x;d[j+1]=v.y;d[j+2]=v.z}else{d[j]=a.getX(i);d[j+1]=a.getY(i);if(z>2)d[j+2]=a.getZ(i);if(z>3)d[j+3]=a.getW(i)}}});
+      for(let i=0;i<m;i++){const q=neg?i-i%3+[0,2,1][i%3]:i;I[i0+i]=v0+(g.index?g.index.getX(q):q)}v0+=N;i0+=m});
+    const G=new THREE.BufferGeometry();b.at.forEach(k=>G.setAttribute(k,new THREE.BufferAttribute(D[k],b.o.geometry.attributes[k].itemSize)));G.setIndex(new THREE.BufferAttribute(I,1));G.computeBoundingBox();G.computeBoundingSphere();
+    const n=b.o.isMesh?new THREE.Mesh(G,b.o.material):new THREE.LineSegments(G,b.o.material);n.castShadow=b.o.castShadow;n.receiveShadow=b.o.receiveShadow;out.add(n)});return out}
 const MQ={},MQQ=[];let MQrun=0;
 function maq386(mod){if(MQ[mod])return MQ[mod];const r=MAQ.find(x=>x[0]===mod);if(!r)return Promise.reject(new Error('maquette inconnue : '+mod));return MQ[mod]=new Promise((ok,ko)=>{MQQ.push({r,ok,ko});pump386()})}
-function frame386(page){return new Promise((ok,ko)=>{const f=document.createElement('iframe'),t0=Date.now();f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.title='maquette '+page;
+function frame386(page){return new Promise((ok,ko)=>{const f=document.createElement('iframe'),t0=Date.now();f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.title='maquette '+page;if(ATT683)f.name='att683-maq';
   f.style.cssText='position:fixed;left:-4000px;top:0;width:480px;height:360px;border:0;opacity:0;pointer-events:none';
   f.onload=()=>{const w=()=>{let q=null;try{q=f.contentWindow.__maq3d}catch(e){f.remove();return ko(e)}if(q&&typeof q.objet==='function')return ok(f);if(Date.now()-t0>45000){f.remove();ko(new Error('point d\'accès absent : '+page))}else setTimeout(w,150)};w()};
   f.src='machines/'+page+'/machine.html?atelier=386';document.body.appendChild(f)})}
@@ -179,7 +193,7 @@ function geo386(g,G){if(G.has(g))return G.get(g);const n=new THREE.BufferGeometr
   if(g.index)n.setIndex(new THREE.BufferAttribute(arr386(g.index.array),1));(g.groups||[]).forEach(q=>n.addGroup(q.start,q.count,q.materialIndex));n.setDrawRange(g.drawRange.start,g.drawRange.count);n.computeBoundingBox();n.computeBoundingSphere();G.set(g,n);return n}
 function tex386(x,T){if(!x)return null;if(T.has(x))return T.get(x);let n=null;const im=x.image;
   if(x.isDataTexture&&im&&im.data)n=new THREE.DataTexture(arr386(im.data),im.width,im.height,x.format,x.type);
-  else if(im&&im.tagName!=='VIDEO'&&(im.width||im.naturalWidth)){const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;try{c.getContext('2d').drawImage(im,0,0);n=new THREE.Texture(c)}catch(e){n=null}}
+  else if(im&&im.tagName!=='VIDEO'&&(im.width||im.naturalWidth)){const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;const q=ATT683?Math.min(1,512/Math.max(c.width,c.height)):1;if(q<1){c.width=Math.max(1,Math.round(c.width*q));c.height=Math.max(1,Math.round(c.height*q))}try{c.getContext('2d').drawImage(im,0,0,c.width,c.height);n=new THREE.Texture(c)}catch(e){n=null}}
   if(n){['wrapS','wrapT','magFilter','minFilter','anisotropy','encoding','flipY','premultiplyAlpha','generateMipmaps','rotation'].forEach(k=>{if(x[k]!==undefined)n[k]=x[k]});n.repeat.set(x.repeat.x,x.repeat.y);n.offset.set(x.offset.x,x.offset.y);n.center.set(x.center.x,x.center.y);n.needsUpdate=true}
   T.set(x,n);return n}
 const MATK=['opacity','transparent','side','flatShading','vertexColors','depthWrite','depthTest','alphaTest','wireframe','polygonOffset','polygonOffsetFactor','polygonOffsetUnits','roughness','metalness','emissiveIntensity','envMapIntensity','shininess','reflectivity','bumpScale','linewidth','dashSize','gapSize','scale','toneMapped','blending','clearcoat','clearcoatRoughness','transmission','visible'];
@@ -194,7 +208,7 @@ function copy386(root,skip){const out=new THREE.Group(),G=new Map(),Mt=new Map()
         const n=o.isMesh?new THREE.Mesh(geo,ms):o.isLineSegments?new THREE.LineSegments(geo,ms):o.isLineLoop?new THREE.LineLoop(geo,ms):new THREE.Line(geo,ms);
         n.matrixAutoUpdate=false;n.matrix.fromArray(o.matrixWorld.elements);n.matrix.decompose(n.position,n.quaternion,n.scale);n.castShadow=!!o.isMesh&&o.castShadow!==false;n.receiveShadow=!!o.isMesh;n.renderOrder=o.renderOrder||0;n.name=o.name||'';
         if(!o.isMesh&&ms.isLineDashedMaterial)n.computeLineDistances();out.add(n)}}
-    o.children.forEach(walk)})(root);return out}
+    o.children.forEach(walk)})(root);return ATT683?leger683(out):out}
 const $=s=>document.querySelector(s),card=$('#card'),lst=$('#lst'),stage=$('#stage');
 let sel=null,tour=null,pins=[],showPins=true,go;
 const PJ=id=>POSTES.find(p=>p.id===id);
@@ -637,7 +651,18 @@ function placeholder(g,L,P,H){box(g,L,H,P,M(0x6e7a80,.3,.6,{transparent:true,opa
 function glb(k){return GLB[k]=GLB[k]||fetch('img/atelier/'+k+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>new Promise((ok,ko)=>{const s=atob(j.glb),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);loader.parse(u.buffer,'',ok,ko)}))}
 /* V409 : maquettes détaillées à la demande sur téléphone ou petit appareil */
 const LZ409={on:(()=>{try{return matchMedia('(max-width:760px)').matches||(navigator.deviceMemory>0&&navigator.deviceMemory<=4)}catch(e){return false}})()};
-setTimeout(()=>{try{const q=document.getElementById('b-pin');if(matchMedia('(max-width:760px)').matches&&q&&q.classList.contains('on'))q.click()}catch(e){}/* téléphone : étiquettes masquées au départ (elles se chevauchaient) */const b=document.getElementById('b-maq409');if(!b)return;b.hidden=!LZ409.on;b.addEventListener('click',()=>{LZ409.on=false;b.hidden=true;MACHS.forEach(g=>{if(g.userData.glb===2){g.userData.want409=1;fill(g)}})})},0);
+setTimeout(()=>{try{const q=document.getElementById('b-pin');if(matchMedia('(max-width:760px)').matches&&q&&q.classList.contains('on'))q.click()}catch(e){}/* téléphone : étiquettes masquées au départ (elles se chevauchaient) */const b=document.getElementById('b-maq409');if(!b)return;b.hidden=!LZ409.on||auto683();b.addEventListener('click',()=>{b.hidden=true;try{localStorage.removeItem('atl683')}catch(e){}suite683()});if(LZ409.on&&auto683())setTimeout(suite683,300)},0);
+/* V683 : les maquettes remplacent seules les boîtes grises, la plus proche du regard d'abord, une page à la fois ; rien ne se charge pendant qu'on touche
+   l'écran. Le bouton reste sur un appareil de 4 Go ou moins, ou si l'atelier a été coupé deux fois de suite pendant le chargement (clé atl683). */
+function auto683(){try{return !(navigator.deviceMemory<=4)&&(+localStorage.getItem('atl683')||0)<2}catch(e){return true}}
+const note683=v=>{try{if(v)localStorage.setItem('atl683',v);else localStorage.removeItem('atl683')}catch(e){}};let nb683=0;
+addEventListener('pagehide',()=>{if(nb683)note683(0)});
+function suite683(){const L=MACHS.filter(g=>g.userData.glb===2);if(!L.length){LZ409.on=false;nb683=0;note683(0);return}
+  if(document.hidden||fly||MQrun||performance.now()-LT638.t<800)return setTimeout(suite683,200);
+  if(!nb683){let n=0;try{n=+localStorage.getItem('atl683')||0}catch(e){}note683(n+1);nb683=1}
+  const v=new THREE.Vector3(),d=g=>{v.copy(g.position).project(C);const vu=v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;return g.position.distanceTo(C.position)+(vu?0:1000)},page=g=>(MAQ.find(r=>r[0]===g.userData.m.mod)||[])[1];
+  L.sort((a,b)=>d(a)-d(b));const k=page(L[0]),A=L.filter(g=>page(g)===k);A.forEach(g=>{g.userData.want409=1;fill(g)});
+  Promise.all([...new Set(A.map(g=>g.userData.m.mod))].map(m=>maq386(m).catch(()=>0))).then(()=>{LT638.dirty=1;LT638.sh=-1e9;setTimeout(suite683,80)})}
 window.__lz409=()=>{const c={};MACHS.forEach(g=>{const k=String(g.userData.glb);c[k]=(c[k]||0)+1});return c};
 function fill(g){const m=g.userData.m,body=g.userData.body;body.clear();
   if(m.mod.startsWith('maq:')&&LZ409.on&&!g.userData.want409&&!MQ[m.mod]){placeholder(body,m.L,m.P,m.H);g.userData.glb=2;return}

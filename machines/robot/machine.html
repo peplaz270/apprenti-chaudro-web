@@ -2426,6 +2426,7 @@ function elClear(e, C0){                                        // V372 : C0 = a
   return !hit;
 }
 function refineBL(els){
+  if(/[?&]atelier=/.test(location.search)) return els;            // V683 : page ouverte par l'atelier 3D, pièce et bridage non repris
   const C = torchCloud(); if(!C || !C.n) return els;
   const {hx, hy} = LIBP[CURP] ? LIBP[CURP].base : STLB.base, used = e => els.some(x => x !== e && x.i === e.i && x.j === e.j);
   // butées : un autre trou du même côté si la torche la touche

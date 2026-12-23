@@ -1,3 +1,16 @@
+/* V683 : page préparée d'avance (films : étape suivante ; atelier 3D : maquette). La page dont le cadre s'appelle « att683 » se charge et se dessine
+   avec une horloge arrêtée, puis attend __go683() (film524) pour démarrer ; « att683-maq » (atelier 3D) ne dessine rien : seule sa maquette est lue. */
+(function () {
+  var w = window; if (!/^att683/.test(w.name || '')) return;
+  var raf = w.requestAnimationFrame.bind(w), caf = w.cancelAnimationFrame.bind(w), now = performance.now.bind(performance), t0 = now(), dec = 0, att = true, muet = w.name === 'att683-maq', file = [], n = 0, dern = 0;
+  performance.now = function () { return att ? t0 : now() - dec; };
+  /* en attente : 4 images par seconde pendant 2,5 s au plus après le chargement (matières et textures prêtes), puis plus rien */
+  function vide() { if (!att || muet) return; var t = now(); if (document.readyState === 'complete' && !dern) dern = t + 2500; if (dern && t > dern) return; var L = file; file = []; raf(function () { L.forEach(function (x) { x.f(att ? t0 : now() - dec); }); }); }
+  var tic = muet ? 0 : setInterval(vide, 250);
+  w.requestAnimationFrame = function (f) { if (att) { file.push({ i: --n, f: f }); return n; } return raf(function (t) { f(t - dec); }); };
+  w.cancelAnimationFrame = function (i) { if (i < 0) file = file.filter(function (x) { return x.i !== i; }); else caf(i); };
+  w.__go683 = function () { if (!att) return; att = false; dec = now() - t0; clearInterval(tic); var L = file; file = []; L.forEach(function (x) { raf(function (t) { x.f(t - dec); }); }); };
+})();
 /* V400 — Réglages « Aa Confort » de l'application repris dans les pages 3D (machines/<dossier>/machine.html et atelier.html).
    Une seule source : la clé bac_a11 que l'application écrit (A11_PRE / A11_OPT, bloc V10 de app.js). Cette page la lit à l'ouverture ;
    l'application envoie aussi {t:'a11', a} à chaque cadre affiché quand un réglage change (a11Apply, bloc V400 de app.js), et la page

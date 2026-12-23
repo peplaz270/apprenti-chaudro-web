@@ -7993,7 +7993,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V682';
+const APP_VER = 'V683';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -59883,6 +59883,91 @@ AUDIT_ETAPES.push(au => function () {
       add(dbl(e('cabpas', 'cmo', 43.4, 2.5, 13, 2.5), pose) && dbl(e('rackpas', 'rack', 18.6, 1.9, 3.2, .9), pose) && !dbl(e('cabpas', 'cmo', 20, 9, 13, 2.5), pose) && !dbl(e('lav1', 'lavabo', 43, 2.5, 1, .5), pose), 'Atelier 3D : éléments en double écartés (cabines, rack sur une machine), les autres gardés', 'règle dbl9');
     }
   } catch (er) { add(false, 'Contrôles V682', String(er && er.stack || er).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V683 — 23/12/2026 — soudage 3D : calcul d'équilibre préparé d'avance (Pep, essai iPhone : ouverture « Moyen » ; « Corrige ») =====
+   Cause : à la 1re ouverture d'un soudage, seams() refaisait d'un seul bloc la recherche des poses stables (faces637, cales637, tient643, tient649)
+   et des angles de torche (mag648) : écran figé. Les résultats sont maintenant lus dans img/p3d/poses-soudage.json, fabriqué par scripts/poses_soudage.mjs avec
+   CES MÊMES fonctions. Chaque tôle est reconnue par ses mesures (nombre de sommets, centre, étendue), pas par son nom seul : si une pièce change,
+   ses résultats ne sont plus pris et le calcul d'origine reprend (juste, mais lent) ; l'audit « Version 683 » le signale alors.
+   APRÈS TOUTE MODIFICATION D'UNE PIÈCE, D'UN JOINT OU D'UNE POSE : node scripts/poses_soudage.mjs, puis publier poses-soudage.json. */
+const G683 = { t: null, rec: null, att: null, W: new WeakMap(), lus: 0, manque: new Set() };
+/* mesures d'une tôle dans le repère de la maquette : [sommets, centre x y z, étendue quadratique x y z] */
+function mes683(me) { const a = loc619(me), n = a.length / 3, s = [0, 0, 0, 0, 0, 0]; for (let i = 0; i < a.length; i += 3) for (let j = 0; j < 3; j++) { const v = a[i + j]; s[j] += v; s[j + 3] += v * v; }
+  return [n].concat(s.map((v, j) => j < 3 ? v / (n || 1) : Math.sqrt(v / (n || 1)))); }
+const pres683 = (a, b, tol) => { if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > tol) return false; return true; };
+/* repère de l'ensemble de tôles dans la table (rangs des tôles), null si une tôle est inconnue */
+function cle683(mods) { const T = G683.rec || G683.t; if (!T || !T.p || !mods.length) return null; const K = [];
+  for (const me of mods) { let k = G683.W.get(me); if (k === undefined) { const m = mes683(me); k = T.p.findIndex(q => pres683(q, m, 2e-5)); if (k < 0 && G683.rec) k = T.p.push(m) - 1; G683.W.set(me, k); } if (k < 0) return null; K.push(k); }
+  return K.join('.'); }
+/* lit la valeur préparée, sinon calcule (et l'enregistre quand poses_soudage.mjs fabrique la table) */
+function lit683(grp, k, calc, plie, ouvre) { const T = G683.t; if (k !== null && T && T[grp] && T[grp][k] !== undefined && !G683.rec) { G683.lus++; return ouvre(T[grp][k]); }
+  if (T && !G683.rec) G683.manque.add(grp + ' ' + k); const r = calc(); if (G683.rec && k !== null) G683.rec[grp][k] = plie(r); return r; }
+const plie683 = L => L.map(o => [o.q.toArray(), o.dir.toArray(), o.m, o.m0, o.h].concat(o.cal ? [o.cal] : [])), ouvre683 = L => L.map(a => Object.assign({ q: new THREE.Quaternion(...a[0]), dir: new THREE.Vector3(...a[1]), m: a[2], m0: a[3], h: a[4] }, a[5] ? { cal: a[5] } : {}));
+/* poses posées sur une face */
+/* La mémoire d'origine était rangée par NOMS de tôles : « Demi-transformation (1) + (2) » existe dans le Raccordement ET l'Évacuation, « Corps » dans le Conduit
+   ET la Plancha. La 2e pièce ouverte reprenait donc les poses de la 1re. Elle est maintenant rangée par géométrie (repère de l'ensemble, sinon les tôles elles-mêmes). */
+{ const f0 = faces637, C = new Map(), W = new WeakMap(); let nW = 0; const num = me => { if (!W.has(me)) W.set(me, ++nW); return W.get(me); };
+  const f1 = (s, mods) => { faces637.c = {}; const F = f0(s, mods); faces637.c = {}; return F; };
+  G683.oublie = () => C.clear(); faces637 = function (s, mods) { const k = cle683(mods), kv = k !== null ? 'k' + k : 'm' + mods.map(num).join('.') + '|' + s.vis.join('|'), rec = !!G683.rec; let F = C.get(kv); if (F && F.rec683 === rec) return F;
+    F = lit683('f', k, () => f1(s, mods), plie683, v => { const o = ouvre683(v); o.g = geo637(mods); return o; }); F.rec683 = rec; C.set(kv, F); return F; };
+  /* poses calées ; F.D (directions des faces) manque quand les faces viennent de la table : refait par le calcul d'origine si besoin */
+  const c0 = cales637; cales637 = function (s, mods) { const F = faces637(s, mods); if (F.cal) return F.cal;
+    return lit683('c', cle683(mods), () => { if (!F.D) F.D = f1(s, mods).D; return c0.apply(this, arguments); }, plie683, v => (F.cal = ouvre683(v))); }; }
+/* pose stable sur la table ? (même matrice de pose à 0,001 près) */
+function tient683(mods, M, calc) { const k = cle683(mods), T = G683.t, e = Array.from(M.elements);
+  if (k !== null && G683.rec) { const L = G683.rec.b[k] || (G683.rec.b[k] = []), x = L.find(q => pres683(q[0], e, 1e-3)); if (x) return !!x[1]; const r = calc(); L.push([e.map(v => +v.toFixed(5)), r ? 1 : 0]); return r; }
+  if (k !== null && T && T.b[k]) { const x = T.b[k].find(q => pres683(q[0], e, 1e-3)); if (x) { G683.lus++; return !!x[1]; } } if (T) G683.manque.add('b ' + k); return calc(); }
+{ const t0 = tient649; tient649 = function (mods, O) { if (O.f637 && O.f637.u639) return true; return tient683(mods, matO523(O), () => t0.apply(this, arguments)); };
+  const u0 = tient643; tient643 = function (s, mods, f, x) { if (!f.cal) return true; const S0 = s.p637; let O; s.p637 = { [x.k]: f }; try { O = oz637(s, mods, x.k, x.Q[Math.floor(x.Q.length / 2)]); } finally { s.p637 = S0; } return tient683(mods, matO523(O), () => u0.apply(this, arguments)); };
+  const c0 = cand643; cand643 = function (s, mods) { return lit683('d', cle683(mods), () => c0.apply(this, arguments), L => { const C = cales637(s, mods); return L.filter(f => f.cal).map(f => C.indexOf(f)); }, v => { const C = cales637(s, mods); return faces637(s, mods).slice().concat(v.map(i => C[i])); }); }; }
+/* angle de torche MAG : repéré par l'ensemble, la soudure et la place de ses joints */
+{ const m0 = mag648; mag648 = function (s, mods) { const J = s.tacks.concat(s.cords.flatMap(f => [f(0.02), f(0.5), f(0.98)])).map(q => [q.p.x, q.p.y, q.p.z, q.d.x * q.p.y + q.d.y * q.p.z + q.d.z * q.p.x, q.n.x * q.p.y + q.n.y * q.p.z + q.n.z * q.p.x]).reduce((a, q, i) => a.map((v, j) => v + q[j] * (1 + i / 7)), [0, 0, 0, 0, 0]);   /* le rang compte : l'ordre des cordons change d'une étape à l'autre */
+    const c = cle683(mods), k = c === null ? null : [c, s.g, s.tacks.length, s.cords.length, JSON.stringify(s.psm || 0)].join('|'), v = k !== null && !G683.rec && G683.t && (G683.t.m[k] || []).find(x => pres683(x[0], J, 0.05));
+    if (v) { G683.lus++; if (v[1]) s.psm = JSON.parse(JSON.stringify(v[1])); s.ko648 = v[2].slice(); return; }
+    if (G683.t && !G683.rec) G683.manque.add('m ' + k); const a = s.psm; m0.apply(this, arguments); if (G683.rec && k !== null) (G683.rec.m[k] = G683.rec.m[k] || []).push([J, s.psm !== a ? s.psm : 0, s.ko648]); }; }
+/* table chargée une fois ; sans elle (hors ligne, fichier absent), le calcul d'origine reste */
+function charge683() { return G683.att || (G683.att = fetch('img/p3d/poses-soudage.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(t => { G683.t = t; G683.W = new WeakMap(); }).catch(() => { G683.ko = 1; })); }
+{ const m0 = mount523; mount523 = function (box) { const id = box && box.dataset ? box.dataset.w523 : ''; if (W526[id] && !G683.t && !G683.ko && !G683.rec) { if (box.dataset.a683) return; box.dataset.a683 = '1'; box.innerHTML = '<p class="hint">Chargement du poste de soudage…</p>'; charge683().then(() => { delete box.dataset.a683; if (box.isConnected) mount523(box); }); return; } return m0.apply(this, arguments); }; }
+{ const b0 = blk517; blk517 = function () { charge683(); return b0.apply(this, arguments); }; }
+/* ---------- films : l'étape suivante se charge derrière le carton de l'étape en cours, puis prend sa place sans attente ---------- */
+function cree683(st, i) { const s = st.F.seg[i].s, d = document.createElement('div'); d.className = 'f524v'; d.style.visibility = 'hidden';
+  d.innerHTML = s.w523 ? `<div class="w523" data-w523="${esc(s.w523)}"></div>` : `<iframe name="att683" title="${esc(s.tit)} — ${esc(s.mac)}" src="${s.src}"></iframe>`; return d; }
+function prep683(st, i) { if (st.stop || st.q683 || i < 0 || i >= st.F.seg.length || st.view.querySelector('.w523') && st.F.seg[i].s.w523) return;
+  const d = cree683(st, i); st.q683 = { i, d }; st.view.before(d);
+  if (st.F.seg[i].s.w523) { const t0 = Date.now(), f = () => { if (st.stop || !st.q683 || st.q683.d !== d) return; const V = W523.v; if (V && d.contains(V.box) && V.PL) { try { V.w524 = soWin524(V); V.hold = soT524(V.w524, 0); } catch (e) { } setTimeout(() => { if (st.q683 && st.q683.d === d) V.off = true; }, 900); } else if (Date.now() - t0 < 30000) setTimeout(f, 100); }; setTimeout(f, 50); } }
+{ const m0 = mount524; mount524 = function (st, i) { const q = st.q683; st.q683 = null; clearTimeout(st.t683);
+    if (q && q.i === i) { const v = st.view; st.view = q.d; v.remove(); if (W523.v && v.contains(W523.v.box)) W523.v.stop = true; q.d.style.visibility = ''; const f = q.d.querySelector('iframe'); if (f) { const go = () => { try { f.contentWindow.__go683(); } catch (e) { return false; } return true; }; if (!go()) f.addEventListener('load', go, { once: true }); } else if (W523.v && q.d.contains(W523.v.box)) W523.v.off = false; prep683(st, i + 1); return; }
+    if (q) { if (W523.v && q.d.contains(W523.v.box)) W523.v.stop = true; q.d.remove(); }
+    m0.apply(this, arguments); if (i < 0) prep683(st, 0); else st.t683 = setTimeout(() => prep683(st, i + 1), 1500); }; }
+window.G683 = G683; window.V683 = { charge683, cle683, mes683 };
+CHG94.unshift(['V683', '23/12/2026', 'Téléphone : soudage en 3D, films et atelier 3D plus rapides', [
+  ['Films de fabrication : la machine de l\'étape suivante se prépare pendant le carton ; plus d\'écran vide entre deux étapes.', 'Pièces d\'alternance › Réducteur › Film de la fabrication', ['parcours']],
+  ['Atelier 3D sur téléphone : les machines détaillées remplacent toutes seules les boîtes grises, la plus proche d\'abord. Rien ne se charge pendant que tu touches l\'écran.', 'Outils › Atelier en 3D'],
+  ['Soudage en 3D : l\'Évacuation et la Plancha gardent toujours leurs propres poses, même ouvertes après le Raccordement ou le Conduit.', 'Pièces d\'alternance › Évacuation › La fabrication pas à pas › Soudage', ['parcours']],
+  ['Le soudage en 3D des pièces d\'alternance s\'ouvre en quelques secondes : l\'écran ne reste plus figé à la première ouverture, ni dans les films. Les poses, les calages et l\'ordre des cordons ne changent pas.', 'Pièces d\'alternance › Raccordement ou Conduit › La fabrication pas à pas › Soudage', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 683', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 682' && /^Numéro de version/.test(x.lib)) RL.splice(i, 1); }
+    add(APP_VER === 'V683' && CHG94[0][0] === 'V683', 'Numéro de version V683 en tête des nouveautés', APP_VER);
+    const st = ['tc', 'pl'].filter(i => !STP482[i]); if (!G683.t && !G683.ko || st.length) { charge683(); st.forEach(i => load482(i)); add(false, 'Soudage préparé d\'avance', 'vérification en cours : relancer l\'audit dans quelques secondes'); return R; }
+    add(G683.t, 'Soudage préparé d\'avance : fichier poses-soudage.json lu', 'fichier absent : le calcul se fait à l\'ouverture');
+    if (!G683.t) return R; G683.manque.clear(); G683.oublie(); /* les autres contrôles essaient aussi des poses inventées */ Object.keys(W526).forEach(id => W526[id].seams());
+    add(!G683.manque.size, 'Soudage préparé d\'avance : résultats à jour pour toutes les pièces (sinon : node scripts/poses_soudage.mjs)', [...G683.manque].slice(0, 6).join(' ; '));
+    /* recoupement : 12 poses reprises au hasard dans la table et recalculées par la fonction d'origine */
+    let nb = 0; const ko = []; ['rt', 'tc', 'pl', 'et'].forEach(id => { const P = mods643(id); W526[id].seams().forEach(s => { const mods = P.filter(m => s.vis.includes(m.userData.nom)), k = mods.length ? cle683(mods) : null, L = k !== null && G683.t.b[k]; if (!L || nb >= 12 || Math.random() > 0.35) return; const x = L[Math.floor(Math.random() * L.length)], A = appuis619(mods.map(loc619), new THREE.Matrix4().fromArray(x[0]), null, null); nb++;
+      if ((A.sup.every(z => z.h <= 50) && A.m >= A.m0 - 0.5) !== !!x[1]) ko.push(id + ' ' + s.g); }); });
+    add(!ko.length, 'Soudage préparé d\'avance : poses tirées au hasard, recalculées et retrouvées', ko.join(', ') || nb + ' poses');
+    /* films et atelier 3D */
+    { const F = film524('rb'), st = { F, stop: false }, d = cree683(st, 0), f = d.querySelector('iframe'); add(f && f.name === 'att683' && f.getAttribute('src') === F.seg[0].s.src && d.style.visibility === 'hidden', 'Films : page de l\'étape suivante préparée derrière l\'étape en cours'); }
+    const G = window.G683B || (window.G683B = {}); if (!G.etat) { G.etat = 'en cours'; Promise.all(['atelier.html', 'confort.js', 'machines/robot/machine.html'].map(u => fetch(u, { cache: 'no-store' }).then(r => r.text()))).then(T => { G.T = T; G.etat = 'fait'; }).catch(e => { G.T = ['', '', '']; G.etat = 'échec ' + e; }); }
+    const T = G.T || ['', '', ''], det = G.etat === 'en cours' ? 'vérification en cours : relancer l\'audit dans quelques secondes' : 'absent';
+    add(/w\.__go683 = function/.test(T[1]) && /\^att683/.test(T[1]), 'Pages préparées d\'avance : horloge arrêtée jusqu\'à leur tour (confort.js)', det);
+    add(/function suite683\(/.test(T[0]) && /function leger683\(/.test(T[0]) && /f\.name='att683-maq'/.test(T[0]), 'Atelier 3D sur téléphone : machines chargées seules, la plus proche d\'abord, et allégées', det);
+    add(/atelier=\/\.test\(location\.search\)\) return els/.test(T[2]), 'Atelier 3D : cellule robot lue sans le calcul de bridage', det);
+  } catch (er) { add(false, 'Contrôles V683', String(er && er.stack || er).slice(0, 300)); }
   return R;
 });
 
