@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V669';
+const APP_VER = 'V670';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -59098,6 +59098,29 @@ AUDIT_ETAPES.push(au => function () {
     add(/ent437/.test(guideAuto73.toString()) && /gdPos73/.test(close437.toString()), 'Guide : jamais ouvert sous la page d\'entrée, bulle replacée quand elle se ferme');
     const w = JSON.stringify(gdRead73()); add(!('bac_premiers' in localStorage) && nc('#vo669') <= 1, 'Premiers pas : aucune nouvelle clé de mémoire (champ pas de bac_guide)', w);
   } catch (er) { add(false, 'Contrôles V669', String(er && er.stack || er).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V670 — 23/12/2026 — Page du robot sur téléphone : panneaux visibles (Pep : « Oui corrige ») =====
+   Le correctif est dans confort.js (scripts/v670_confort.js) : panneau ouvert, la vue se partage entre la 3D, le panneau et la barre de boutons.
+   Ici : le numéro, la nouveauté et le contrôle, mesuré dans un cadre à la taille d'un téléphone avec le vrai confort.js. */
+window.V670 = {};
+CHG94.unshift(['V670', '23/12/2026', 'Robot : les panneaux sont visibles sur téléphone', [
+  ['Page du robot, sur téléphone : les panneaux Axes, Teach, Pièce, Bridage et Cordon s\'ouvraient sous le bas de l\'écran. Ils s\'affichent maintenant sous la vue 3D, ou à sa droite quand le téléphone est couché. Rien ne change sur ordinateur.', 'Pages des machines › Robot de soudage', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 670', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 669' && /^Numéro de version/.test(x.lib)) RL.splice(i, 1); }
+    add(APP_VER === 'V670' && CHG94[0][0] === 'V670', 'Numéro de version V670 en tête des nouveautés', APP_VER);
+    const x = new XMLHttpRequest(); x.open('GET', 'confort.js', false); x.send(); const t = x.status === 200 ? x.responseText : '';
+    /* même squelette et mêmes règles que machines/robot/machine.html (panneau rangé sous la vue sous 760 px) */
+    const mes = (w, h) => { const f = document.createElement('iframe'); f.style.cssText = `position:fixed;left:-3000px;top:0;width:${w}px;height:${h}px;border:0;visibility:hidden`; document.body.appendChild(f);
+      try { const d = f.contentDocument; d.open(); d.write('<!DOCTYPE html><html class="m469"><head><style>*{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;flex-direction:column;overflow:hidden}main{flex:1;display:flex;min-height:0}#stage{flex:1;position:relative;min-width:0}canvas{display:block;width:100%;height:100%}.views{position:absolute;display:flex}.pan{position:absolute;left:12px;bottom:12px;width:440px;overflow:auto;display:grid}@media (max-width:760px){.pan{position:relative;left:auto;bottom:auto;width:auto;max-height:46vh}}</style><script>' + t.replace(/<\/script/gi, '<\\/script') + '<\/script></head><body class="panel"><main><div id="stage"><canvas></canvas><div class="views"><button>Axes</button></div><div class="pan"><div class="pan-top"><b>Axes</b></div><div style="height:900px"></div></div></div></main></body></html>'); d.close();
+        const r = s => d.querySelector(s).getBoundingClientRect(), c = r('canvas'), p = r('.pan'), v = r('.views'), deb = w < h ? p.top >= c.bottom - 1 : p.left >= c.right - 1;
+        return { ok: p.height > 100 && c.height > 100 && c.width > 150 && p.bottom <= v.top + 1 && v.bottom <= h + 1 && deb, d: `${w} × ${h} : 3D ${Math.round(c.width)} × ${Math.round(c.height)}, panneau ${Math.round(p.width)} × ${Math.round(p.height)}, bas du panneau ${Math.round(p.bottom)}` }; } finally { f.remove(); } };
+    const A = t ? [mes(428, 746), mes(375, 560), mes(832, 380), mes(667, 330)] : [];
+    add(A.every(a => a.ok), 'Page du robot sur téléphone : panneau entier à l\'écran, à côté de la 3D et au-dessus des boutons, debout et couché', A.map(a => a.d).join(' ; '));
+  } catch (er) { add(false, 'Contrôles V670', String(er && er.stack || er).slice(0, 300)); }
   return R;
 });
 

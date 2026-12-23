@@ -189,3 +189,21 @@
   function aria() { PAN.forEach(function (x) { var z = document.querySelector(x[1]); if (z && !z.hasAttribute('data-t668')) { z.setAttribute('data-t668', ''); z.setAttribute('role', 'button'); z.tabIndex = 0; z.setAttribute('aria-expanded', 'false'); } }); }
   if (document.readyState === 'complete') aria(); else addEventListener('load', aria);
 })();
+/* V670 — Page du robot sur téléphone (Pep : « Oui corrige ») : les panneaux Axes, Teach, Pièce, Bridage et Cordon s'ouvraient sous le bas de l'écran
+   (la page les range sous la vue, mais la V469 donne toute la hauteur à la 3D). Panneau ouvert (body.panel, posé par la page) : la vue se partage,
+   debout la 3D au-dessus et le panneau dessous, couché la 3D à gauche et le panneau à droite ; la barre de boutons reste en bas. */
+(function () {
+  'use strict';
+  var S = 'html.m469 body.panel #stage', st = document.createElement('style'); st.id = 'm670css';
+  st.textContent = '@media (max-width:760px),(max-height:520px){' + [
+    S + '{display:grid!important;grid-template:"cv" minmax(0,1fr) "pan" auto "bar" auto/minmax(0,1fr)}',
+    S + '>canvas{grid-area:cv;min-width:0;min-height:0}',
+    S + '>.views{grid-area:bar;position:relative;min-width:0}',
+    S + '>.pan{grid-area:pan;position:relative;left:auto;right:auto;top:auto;bottom:auto;width:auto;min-width:0;max-height:46vh;border-radius:0;border-width:1px 0 0;padding:8px 12px;box-shadow:none;overscroll-behavior:contain}',
+    S + '>.pan>.pan-top:first-child{position:sticky;top:-8px;z-index:1;background:var(--panel);margin:-8px -12px 0;padding:8px 12px 4px}'
+  ].join('') + '}@media (max-height:520px) and (orientation:landscape){' + [
+    S + '{grid-template:"cv pan" minmax(0,1fr) "bar bar" auto/minmax(0,1fr) minmax(0,46%)}',
+    S + '>.pan{max-height:none;min-height:0;align-content:start;border-width:0 0 0 1px}'
+  ].join('') + '}';
+  (document.head || document.documentElement).appendChild(st);
+})();
