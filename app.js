@@ -7993,7 +7993,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V681';
+const APP_VER = 'V682';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -59853,6 +59853,36 @@ AUDIT_ETAPES.push(au => function () {
     add(ORD669.join(' ') === 'metier piece outil cours reviser garder' && A.length > 20 && !bad.length, 'Premiers pas : cours, réviser et garder son travail, chaque étape avec son texte, sa zone et son geste', bad.join(' ') || A.length + ' étapes');
     add(saute681('#piece-rb') && saute681('#outil-masse') && !saute681('#nimporte'), 'Lien direct : la page d\'entrée ne passe plus devant un écran demandé');
   } catch (er) { add(false, 'Contrôles V681', String(er && er.stack || er).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V682 — 23/12/2026 — Atelier 3D : murs et sol comme à l'atelier, éléments en double retirés (demandes de Pep du 23/12/2026) =====
+   atelier.html, modifié par scripts/V682_apply.py. Textures dessinées par le code (aucune photo embarquée) d'après les 28 photos du dossier « Couloir » :
+   béton banché (joints, trous de tige, bulles, coulures), enduit crème en partie haute, sol brut taché côté machines, peinture gris clair sur les
+   circulations, salissures au pied des murs. Demi-définition sur téléphone (LT638).
+   Doublons : mig617 complétait une ancienne disposition avec les éléments V617 même quand le formateur avait déjà placé les siens au même endroit.
+   dbl9 compare les emprises (plus de 10 cm de recouvrement) : cabines, portes sectionnelles, portes, rack posé sur une machine. Un couloir remplace
+   la porte simple posée au même endroit. Rien n'est réécrit dans la base. */
+window.V682 = {};
+CHG94.unshift(['V682', '23/12/2026', 'Atelier 3D : murs et sol comme à l\'atelier', [
+  ['Les murs prennent l\'aspect du béton banché, le haut des murs est crème, le sol est en béton brut côté machines et peint en gris clair sur les passages. Textures dessinées d\'après les photos de l\'atelier.', 'Outils › Références et matière › « Notre atelier en 3D ».', null],
+  ['Les éléments en double sont retirés (cabines, portes, rack) : ce que le formateur a placé reste à sa place.', 'Outils › Références et matière › « Notre atelier en 3D ».', null]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 682', ok: !!ok, lib, det: ok ? '' : det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 681' && /^Numéro de version/.test(x.lib)) RL.splice(i, 1); }
+    add(+APP_VER.slice(1) >= 682, 'Numéro de version V682 ou suivant', APP_VER);
+    const a = (G617.t || '').replace(/\r/g, ''), d = G617.etat === 'fait' ? 'absent d\'atelier.html' : 'vérification en cours : relancer l\'audit dans quelques secondes';
+    add(/const pei9=/.test(a) && /const sal9=/.test(a) && /const cre9=/.test(a) && /map:floor,aoMap:sal9/.test(a) && /T9=LT638\.on\?512:1024/.test(a), 'Atelier 3D : textures du sol, des circulations et des murs, allégées sur téléphone', d);
+    /* essai réel de la règle des doublons, avec les fonctions d'atelier.html */
+    const f1 = /function sur9\([\s\S]*?\n(?=function dbl9)/.exec(a), f2 = /function dbl9\([^\n]*/.exec(a);
+    if (!f1 || !f2) add(false, 'Atelier 3D : éléments en double écartés', d);
+    else {
+      const dbl = new Function(f1[0] + f2[0] + ';return dbl9')(), e = (id, mod, x, y, L, P) => ({ id, mod, x, y, a: 0, L, P });
+      const pose = [e('cmo-x', 'cmo', 43, 2.5, 13, 2.5), e('cin', 'glb:cintreuse', 18, 2, 1, 1), e('pas', 'passage', 30, .6, 40, 1.2)];
+      add(dbl(e('cabpas', 'cmo', 43.4, 2.5, 13, 2.5), pose) && dbl(e('rackpas', 'rack', 18.6, 1.9, 3.2, .9), pose) && !dbl(e('cabpas', 'cmo', 20, 9, 13, 2.5), pose) && !dbl(e('lav1', 'lavabo', 43, 2.5, 1, .5), pose), 'Atelier 3D : éléments en double écartés (cabines, rack sur une machine), les autres gardés', 'règle dbl9');
+    }
+  } catch (er) { add(false, 'Contrôles V682', String(er && er.stack || er).slice(0, 300)); }
   return R;
 });
 
