@@ -6915,17 +6915,20 @@ const JT36 = { fib: ['Fibre sans amiante', 2], gra: ['Graphite renforcé', 2], p
 function lgJt36() { let k = String(cvGet('lgjt', 'fib')); if (!JT36[k]) k = 'fib'; const e = parseFloat(cvGet('lgje', JT36[k][1])); return { k, lib: JT36[k][0], e: e > 0 ? e : JT36[k][1] }; }
 /* V686, EN 1092-1:2018, tableau 13 (PN 16) : [épaisseur des types 11, 12, 13 et 05 ; collet du type 32 ; longueur des types 12 et 13] ; DN 400 et plus non lus : ancienne valeur approchée */
 const BR686 = { 15: [16, 12, 22], 20: [18, 14, 26], 25: [18, 14, 28], 32: [18, 14, 30], 40: [18, 14, 32], 50: [18, 16, 28], 65: [18, 16, 32], 80: [20, 16, 34], 100: [20, 18, 40], 125: [22, 18, 44], 150: [22, 20, 44], 200: [24, 20, 44], 250: [26, 22, 46], 300: [28, 24, 46], 350: [30, 26, 57] };
-const br686 = d => BR686[d] || [FLH35[d][1], 5, FLH35[d][1] + 2];
+/* V690, tableau 12 (PN 10), à partir du DN 200 : [hauteur du type 11, épaisseur du type 01, puis comme BR686] ; jusqu'au DN 150, mêmes cotes qu'en PN 16 */
+const BR690 = { 200: [62, 24, 24, 20, 44], 250: [68, 26, 26, 22, 46], 300: [68, 26, 26, 22, 46], 350: [68, 30, 26, 22, 53], 400: [72, 32, 26, 24, 57], 450: [72, 36, 28, 24, 63], 500: [75, 38, 28, 26, 67] };
+const p10690 = d => String(cvGet('lgpn', '16')) === '10' && BR690[d], flh690 = d => p10690(d) ? BR690[d].slice(0, 2) : FLH35[d];
+const br686 = d => p10690(d) ? BR690[d].slice(2) : BR686[d] || [FLH35[d][1], 5, FLH35[d][1] + 2];
 /* épaisseur serrée par les boulons d'un joint, sans le joint, selon le type de bride */
-const ep686 = (t, d) => FLH35[d] ? 2 * (t === 'b01' ? FLH35[d][1] : t === 'b02' ? FLH35[d][1] + br686(d)[1] : br686(d)[0]) : 40;
-const ej36 = () => lgJt36().e, cf36 = d => 2 * (FLH35[d][0] + ej36());
+const ep686 = (t, d) => FLH35[d] ? 2 * (t === 'b01' ? flh690(d)[1] : t === 'b02' ? flh690(d)[1] + br686(d)[1] : br686(d)[0]) + (t === 'pap' ? FTF35[d][1] : 0) : 40; /* papillon : les boulons traversent aussi la vanne */
+const ej36 = () => lgJt36().e, cf36 = d => 2 * (flh690(d)[0] + ej36());
 /* corps des instruments en ligne (débitmètre…) : longueurs courantes, à vérifier sur le catalogue */
 const INA36 = d => +d <= 50 ? 200 : +d <= 100 ? 250 : +d <= 200 ? 350 : +d <= 300 ? 500 : 600;
-Object.assign(LGC35.b11, { L: d => 2 * FLH35[d][0] + ej36(), w: 1, jn: 1, sh: 'brides type 11' });
-Object.assign(LGC35.b01, { L: d => 2 * FLH35[d][1] + ej36(), w: 0, jn: 1, sh: 'brides type 01' });
-Object.assign(LGC35.b02, { L: d => 2 * (FLH35[d][1] + br686(d)[1]) + ej36(), w: 1, jn: 1, sh: 'brides tournantes' });
+Object.assign(LGC35.b11, { L: d => 2 * flh690(d)[0] + ej36(), w: 1, jn: 1, sh: 'brides type 11' });
+Object.assign(LGC35.b01, { L: d => 2 * flh690(d)[1] + ej36(), w: 0, jn: 1, sh: 'brides type 01' });
+Object.assign(LGC35.b02, { L: d => 2 * (flh690(d)[1] + br686(d)[1]) + ej36(), w: 1, jn: 1, sh: 'brides tournantes' });
 Object.assign(LGC35.b13, { L: d => 2 * br686(d)[2] + ej36(), w: 0, jn: 1, sh: 'brides filetées' });
-Object.assign(LGC35.b05, { L: d => FLH35[d][0] + br686(d)[0] + ej36(), w: 1, jn: 1, sh: 'bride pleine' });
+Object.assign(LGC35.b05, { L: d => flh690(d)[0] + br686(d)[0] + ej36(), w: 1, jn: 1, sh: 'bride pleine' });
 Object.assign(LGC35.van, { L: d => FTF35[d][0] + cf36(d), w: 1, jn: 2, sh: 'vanne', how: 'Isolement. Encombrement = face à face EN 558 série 14 + 2 brides à collerette + 2 joints.' });
 Object.assign(LGC35.pap, { L: d => FTF35[d][1] + cf36(d), w: 1, jn: 2, sh: 'papillon', how: 'Serrée entre deux brides. Encombrement = face à face EN 558 série 20 + 2 brides + 2 joints.' });
 Object.assign(LGC35.cla, { L: d => FTF35[d][2] + cf36(d), w: 1, jn: 2, sh: 'clapet', how: 'Un seul sens de passage : flèche dans le sens du fluide. Encombrement = face à face + 2 brides + 2 joints.' });
@@ -7100,19 +7103,19 @@ function lgCompPanel36(LL) {
   const a = lgActive36(), L = LL.find(x => x.k === a) || LL[0], D = L.D, n = D.seg.length, segO = lgSegO36(L), sel = (i, k, v, o, w = 150, at = 'data-lc') => `<select ${at}="${i}.${k}" style="max-width:${w}px" aria-label="${k}">${Object.entries(o).map(([q, l]) => `<option value="${esc(q)}"${String(v) === String(q) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`, num = (i, k, v, w = 74) => `<input type="number" step="any" data-lc="${i}.${k}" value="${+(+v).toFixed(1)}" style="width:${w}px" aria-label="${k}">`;
   const typO = Object.fromEntries(Object.entries(LGC35).map(([k, v]) => [k, v.lib])), dirO = Object.fromEntries(Object.entries(LG_AX34).map(([k, v]) => [k, v])), dnO = { '': 'DN de la ligne', ...Object.fromEntries(Object.keys(DN).map(k => [k, 'DN ' + k])) };
   const rows = D.comps.map(c => `<tr><td>${c.i + 1}</td><td>${sel(c.i, 't', c.t, typO, 220)}</td><td>${sel(c.i, 's', c.s, segO, 130)}</td><td>${num(c.i, 'd', c.d)} depuis ${sel(c.i, 'r', c.r, { a: 'l\'axe du nœud ' + lgNode36(L.k, c.s), b: 'l\'axe du nœud ' + lgNode36(L.k, c.s + 1) }, 150, 'data-lc36')}</td><td>${LGC35[c.t].br ? `${sel(c.i, 'dir', c.dir, dirO, 64)} ${sel(c.i, 'dnb', c.dnb, dnO, 120)} ${num(c.i, 'lb', c.lb, 70)}` : num(c.i, 'L', c.L)}</td><td style="text-align:center">${c.L > 0 || c.t === 'sch' ? `<input type="checkbox" data-lc36="${c.i}.w"${c.w ? ' checked' : ''} aria-label="Assemblage soudé avec jeu">` : '—'}</td><td><input type="text" maxlength="12" data-lc="${c.i}.n" value="${esc(c.n)}" style="width:62px" aria-label="Repère"></td><td><button class="x" type="button" data-act="lcrm35" data-i="${c.i}" aria-label="Retirer">×</button></td></tr>`).join('');
-  const pn = String(cvGet('lgpn', '16')), F = (FL[pn] || FL[16])[D.dn], h = FLH35[D.dn], J = lgJt36();
-  const lu686 = !!BR686[D.dn] && (pn === '16' || pn === '10' && +D.dn <= 150); /* PN 10 : mêmes cotes que PN 16 jusqu'au DN 150 (tableau 12) */
+  const pn = String(cvGet('lgpn', '16')), F = (FL[pn] || FL[16])[D.dn], h = flh690(D.dn), J = lgJt36();
+  const lu686 = pn === '10' ? !!(BR686[D.dn] || BR690[D.dn]) : pn === '16' && !!BR686[D.dn], pc690 = pn === '10' ? 'PN 10' : 'PN 16'; /* PN 10 : mêmes cotes que PN 16 jusqu'au DN 150 (tableau 12) */
   /* joints de toutes les lignes */
-  const jr = {}; LL.forEach(Lx => Lx.D.comps.forEach(c => { const q = LGC35[c.t].jn || 0; if (!q) return; const k = Lx.D.dn + '|' + ep686(c.t, Lx.D.dn), x = jr[k] || (jr[k] = { q: 0, n: [] }), sh = LGC35[c.t].sh; x.q += q; if (!x.n.includes(sh)) x.n.push(sh); }));
-  const jrows = Object.entries(jr).map(([k, x]) => [...k.split('|').map(Number), x]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map(([d, ser, { q, n: nb }]) => { const Fd = (FL[pn] || FL[16])[d], M = Fd ? Fd[3] : '', dm = M ? +M.slice(1) : 0, lb = Fd ? ser + J.e + 0.8 * dm + 2 * (PAS[M] || 2) : 0; return `<tr><td>DN ${esc(d)}</td><td>${esc(J.lib)}, ${F2(J.e, 1)} mm, PN ${esc(pn)}</td><td class="n">${q}</td><td>${Fd ? `${Fd[2]} × ${M}, longueur ≥ ${F2(Math.ceil(lb / 5) * 5, 0)} mm (${esc(nb.join(', '))})` : 'hors table'}</td><td class="n">${Fd ? q * Fd[2] : '—'}</td></tr>`; }).join('');
+  const jr = {}; LL.forEach(Lx => Lx.D.comps.forEach(c => { const q = LGC35[c.t].jn || 0; if (!q) return; const k = Lx.D.dn + '|' + ep686(c.t, Lx.D.dn) + '|' + (c.t === 'pap' ? 1 : 0), x = jr[k] || (jr[k] = { q: 0, n: [] }), sh = LGC35[c.t].sh; x.q += q; if (!x.n.includes(sh)) x.n.push(sh); }));
+  const jrows = Object.entries(jr).map(([k, x]) => [...k.split('|').map(Number), x]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map(([d, ser, tr, { q, n: nb }]) => { const Fd = (FL[pn] || FL[16])[d], M = Fd ? Fd[3] : '', dm = M ? +M.slice(1) : 0, lb = Fd ? ser + (tr ? 2 : 1) * J.e + 0.8 * dm + 2 * (PAS[M] || 2) : 0; return `<tr><td>DN ${esc(d)}</td><td>${esc(J.lib)}, ${F2(J.e, 1)} mm, PN ${esc(pn)}</td><td class="n">${q}</td><td>${Fd ? `${Fd[2]} × ${M}, longueur ≥ ${F2(Math.ceil(lb / 5) * 5, 0)} mm (${tr ? 'traversants, un seul jeu par vanne ' : ''}${esc(nb.join(', '))})` : 'hors table'}</td><td class="n">${Fd ? (tr ? q / 2 : q) * Fd[2] : '—'}</td></tr>`; }).join('');
   return `<div class="blk" id="lc35"><h3><span class="tt">Fonction avancée : brides, vannes, appareillage, piquages</span><span class="sub">${esc(L.nm)} · ${D.comps.length} accessoire${D.comps.length > 1 ? 's' : ''}</span></h3>
   <p class="hint">Placez sur un tronçon ce qu'on trouve sur un isométrique. Cote = distance mesurée depuis l'axe d'un nœud (le point où se croisent les axes des tubes) jusqu'à l'axe de l'accessoire : elle est dessinée en bleu sur la figure. Encombrement = longueur prise sur le tube (brides et joints compris) : valeur de catalogue proposée, à vérifier et à corriger ici. Case « soudé » cochée : un jeu de soudage de chaque côté ; décochée (bride plate, filetée…) : pas de jeu. Un accessoire avec un encombrement coupe le tube : la liste de débit sépare le tube, l'accessoire et les jeux.</p>
   ${n ? `<div class="lines-f" style="padding:6px 14px 10px"><label class="msel">Ajouter <select id="lc35t">${Object.entries(typO).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select></label><label class="msel">sur le tronçon <select id="lc36s">${Object.entries(segO).map(([k, l]) => `<option value="${k}"${+k === n - 1 ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label><button class="btn sm pri" type="button" data-act="lcadd36">+ Ajouter</button></div>` : '<p class="hint">Tracez d\'abord au moins un tronçon.</p>'}
   ${rows ? `<div class="tw"><table class="t ptab" data-cap="Accessoires de la ligne : type, tronçon, cote depuis l'axe d'un nœud, encombrement, assemblage soudé, repère"><thead><tr><th>N°</th><th>Type</th><th>Tronçon</th><th>Cote de position (mm)</th><th>Encombrement (mm), ou branche : direction, DN, longueur</th><th>Soudé (jeu)</th><th>Repère</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
   <div class="cvctl">${selIn('lgpn', 'Brides : pression', pn, { 10: 'PN 10', 16: 'PN 16', 40: 'PN 40' }, true)}${selIn('lgjt', 'Joints : type', J.k, Object.fromEntries(Object.entries(JT36).map(([k, v]) => [k, v[0]])), true)}${numIn('lgje', 'Joints : épaisseur', J.e, 'mm')}</div>
-  ${jrows ? `<div class="tw"><table class="t" data-cap="Joints et boulonnerie à prévoir sur toutes les lignes (valeurs à vérifier)"><thead><tr><th>Diamètre</th><th>Joint</th><th class="n">Joints</th><th>Boulonnerie par joint</th><th class="n">Boulons en tout</th></tr></thead><tbody>${jrows}</tbody></table></div>` : '<p class="hint" style="margin:0 14px 10px">Aucun joint : ajoutez des brides ou des appareils à brides.</p>'}
-  <div class="tw"><table class="t" data-cap="Catalogue de brides pour le DN ${D.dn} (PN 16, ${BR686[D.dn] ? 'EN 1092-1:2018, tableau 13' : 'valeurs à vérifier'})"><thead><tr><th>Type</th><th>Montage et usage</th><th class="n">Encombrement, joint compris</th></tr></thead><tbody>${Object.entries(LGC35).filter(([, v]) => v.fl).map(([k, v]) => `<tr><td>${esc(v.lib)}</td><td>${esc(v.how)}</td><td class="n">${F2(v.L(D.dn), 1)} mm</td></tr>`).join('')}</tbody></table></div>
-  <p class="hint">DN ${D.dn}, PN ${esc(pn)} : ${F ? `Ø extérieur ${F[0]} mm, entraxe des trous K = ${F[1]} mm, ${F[2]} × ${F[3]}` : 'pas de bride de ce DN à cette pression dans la table'}. PN 16 : hauteur d'une bride à collerette ${h[0]} mm, épaisseur d'une bride plate ${h[1]} mm. Joint ${esc(J.lib.toLowerCase())} de ${F2(J.e, 1)} mm. ${lu686 ? 'Cotes de l\'EN 1092-1:2018, tableau ' + (pn === '10' ? 12 : 13) + '. Avant de couper, contrôlez les brides reçues.' : 'Encombrements et épaisseurs calculés avec des brides PN 16, à vérifier sur la norme ou le catalogue avant de couper.'}</p></div>`;
+  ${jrows ? `<div class="tw"><table class="t" data-cap="Joints et boulonnerie à prévoir sur toutes les lignes (valeurs à vérifier)"><thead><tr><th>Diamètre</th><th>Joint</th><th class="n">Joints</th><th>Boulonnerie par assemblage</th><th class="n">Boulons en tout</th></tr></thead><tbody>${jrows}</tbody></table></div>` : '<p class="hint" style="margin:0 14px 10px">Aucun joint : ajoutez des brides ou des appareils à brides.</p>'}
+  <div class="tw"><table class="t" data-cap="Catalogue de brides pour le DN ${D.dn} (${pc690}, ${lu686 || pn === '40' && BR686[D.dn] ? 'EN 1092-1:2018, tableau ' + (pn === '10' ? 12 : 13) : 'valeurs à vérifier'})"><thead><tr><th>Type</th><th>Montage et usage</th><th class="n">Encombrement, joint compris</th></tr></thead><tbody>${Object.entries(LGC35).filter(([, v]) => v.fl).map(([k, v]) => `<tr><td>${esc(v.lib)}</td><td>${esc(v.how)}</td><td class="n">${F2(v.L(D.dn), 1)} mm</td></tr>`).join('')}</tbody></table></div>
+  <p class="hint">DN ${D.dn}, PN ${esc(pn)} : ${F ? `Ø extérieur ${F[0]} mm, entraxe des trous K = ${F[1]} mm, ${F[2]} × ${F[3]}` : 'pas de bride de ce DN à cette pression dans la table'}. ${pc690} : hauteur d'une bride à collerette ${h[0]} mm, épaisseur d'une bride plate ${h[1]} mm. Joint ${esc(J.lib.toLowerCase())} de ${F2(J.e, 1)} mm. ${lu686 ? 'Cotes de l\'EN 1092-1:2018, tableau ' + (pn === '10' ? 12 : 13) + '. Avant de couper, contrôlez les brides reçues.' : 'Encombrements et épaisseurs calculés avec des brides PN 16, à vérifier sur la norme ou le catalogue avant de couper.'}</p></div>`;
 }
 /* 3. liste de débit (tube séparé des accessoires et des jeux) et mise en barre de toutes les lignes */
 function lgCutPanel36(LL) {
@@ -7213,6 +7216,7 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
 document.addEventListener('input', ev => { const el = ev.target; if (el && el.dataset && (el.dataset.ln36 || el.dataset.lc36)) ev.stopPropagation(); }, true);
 document.addEventListener('change', ev => { const el = ev.target; if (!el || !el.dataset) return;
   if (el.dataset.cv === 'lgjt') { delete CV.st.lgje; return; }
+  if (el.dataset.cv === 'lgpn') { maj690(el.value); return; }
   if (el.dataset.lc36) { ev.stopPropagation(); const [i, k] = el.dataset.lc36.split('.'), c = (CV.st.lgc || [])[+i]; if (!c) return; if (k === 'w') c.w = el.checked ? 1 : 0; else if (k === 'r') { const D = lgData(), sl = D.seg[c.s] ? D.seg[c.s][1] : 0, old = c.r === 'b' ? 'b' : 'a'; if (el.value !== old) { c.d = +Math.max(0, sl - (+c.d || 0)).toFixed(1); c.r = el.value === 'b' ? 'b' : 'a'; } } S.noFit = 1; const y = window.scrollY; renderMain(); window.scrollTo(0, y); return; }
   if (el.dataset.ln36) { ev.stopPropagation(); const [ks, f] = el.dataset.ln36.split('.'), k = +ks, L = lgEnsure36(), M = L[k]; if (!M) return;
     if (f === 'nm') M.nm = String(el.value || '').slice(0, 20) || 'Ligne ' + String.fromCharCode(65 + k);
@@ -7999,7 +8003,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V689';
+const APP_VER = 'V690';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -60039,7 +60043,7 @@ AUDIT_ETAPES.push(au => function () {
     const h = lgCompPanel36(lgAll36()).replace(/<[^>]+>/g, ' ');
     add(/longueur ≥ 60 mm/.test(h) && /longueur ≥ 100 mm/.test(h) && !/NaN|undefined/.test(h) && /tableau 13/.test(h), 'Créer une ligne : une ligne de boulons par épaisseur serrée (DN 100 : 60 et 100 mm), source affichée', (h.match(/longueur ≥ \d+ mm/g) || []).join(' ; '));
     const ver = (pn, d) => { CV.st.lgpn = pn; CV.st.lgd = d; return /à vérifier sur la norme/.test(lgCompPanel36(lgAll36()).replace(/<[^>]+>/g, ' ')); };
-    add(!ver('16', '350') && !ver('10', '150') && ver('10', '200') && ver('40', '50') && ver('16', '400'), 'Mention « à vérifier » levée en PN 16 jusqu\'au DN 350 et en PN 10 jusqu\'au DN 150, gardée ailleurs', '');
+    add(!ver('16', '350') && !ver('10', '150') && !ver('10', '200') && ver('40', '50') && ver('16', '400'), 'Mention « à vérifier » levée en PN 16 jusqu\'au DN 350 et en PN 10 jusqu\'au DN 500 (V690), gardée ailleurs', '');
     const T12 = { 200: '340,295,8,M20', 250: '395,350,12,M20', 300: '445,400,12,M20', 350: '505,460,16,M20', 400: '565,515,16,M24', 450: '615,565,20,M24', 500: '670,620,20,M24' };
     add(Object.keys(FL[10]).length === 18 && Object.keys(T12).every(d => FL[10][d].join() === T12[d]) && Object.keys(BR686).every(d => +d > 150 || FL[10][d].join() === FL[16][d].join()), 'Outil « Brides et joints » : raccordement PN 10 selon l\'EN 1092-1:2018, tableau 12', '');
   } catch (er) { add(false, 'Contrôles V686', String(er && er.stack || er).slice(0, 300)); }
@@ -60204,6 +60208,39 @@ AUDIT_ETAPES.push(au => function () {
     gdMenu73(document.getElementById('gdb73') || document.body); const m = document.getElementById('gdp73'), L = m ? [...m.children] : []; if (m) m.remove(); if (foc && foc.focus) foc.focus();
     add(L.length >= 1 && L.length <= 2 && L[0].dataset.a669 === 'liste' && L.slice(1).every(e => /^onglet:/.test(e.dataset.id || '')), 'Menu « ? Guide » : Premiers pas et aide de l\'écran, plus de visite générale', L.map(e => e.textContent).join(' | '));
   } catch (er) { add(false, 'Contrôles V689', String(er && er.stack || er).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V690 — 23/12/2026 — « Créer une ligne » : brides PN 10 et boulons de la vanne papillon (décision de Pep : « Corriger les deux ») =====
+   Tableau 12 (PN 10) de l'EN 1092-1:2018, lu par Pep : à partir du DN 200, les encombrements ne sont plus calculés avec les brides PN 16 (données BR690, fonctions flh690 et br686).
+   Vanne papillon serrée entre deux brides : un seul jeu de boulons traversants, longueur = 2 brides + vanne + 2 joints + écrou et dépassement.
+   Changer la pression met à jour les encombrements restés à la valeur du catalogue ; une valeur saisie à la main n'est pas touchée. Corrections faites par scripts/V690_apply.py. */
+/* encombrement du catalogue, pour la pression pn */
+function cat690(t, d, pn) { const o = CV.st.lgpn; CV.st.lgpn = pn; try { return LGC35[t] && LGC35[t].L && FLH35[d] ? LGC35[t].L(d) : NaN; } catch (e) { return NaN; } finally { if (o === undefined) delete CV.st.lgpn; else CV.st.lgpn = o; } }
+function maj690(pn) {
+  const f = (L, d) => (Array.isArray(L) ? L : []).forEach(c => { if (!c || !LGC35[c.t] || !LGC35[c.t].jn) return; if (['10', '16'].some(q => Math.abs(cat690(c.t, d, q) - c.L) < 1e-6)) c.L = cat690(c.t, d, pn); });
+  f(CV.st.lgc, lgTube35().dn); (Array.isArray(CV.st.lgL) ? CV.st.lgL : []).forEach(M => { if (M && M.k) f(M.k.lgc, M.k.lgd || '100'); });
+}
+window.V690 = { BR690, maj690 };
+CHG94.unshift(['V690', '23/12/2026', 'Créer une ligne : brides PN 10 et vanne papillon', [
+  ['En PN 10, à partir du DN 200, l\'encombrement des brides et des appareils à brides suit le tableau 12 de l\'EN 1092-1:2018. En DN 350, une bride à collerette compte 68 mm (avant 82).', 'Outils › Créer une ligne', null],
+  ['Vanne papillon : un seul jeu de boulons traversants, avec la longueur de la vanne. En DN 100 PN 16 : 8 boulons M16 de 115 mm au moins (avant 16 boulons de 60 mm).', 'Outils › Créer une ligne', null]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 690', ok: !!ok, lib, det: det || '' }), keep = JSON.stringify(CV.st);
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 689' && /^Numéro de version/.test(x.lib)) RL.splice(i, 1); }
+    add(+APP_VER.slice(1) >= 690, 'Numéro de version V690 ou suivant', APP_VER);
+    Object.keys(CV.st).filter(k => /^lg|^ist$/.test(k)).forEach(k => delete CV.st[k]);
+    const e = lgJt36().e, val = [['b11', 350, '10', 136], ['b11', 350, '16', 164], ['b01', 200, '10', 48], ['b02', 250, '10', 96], ['b13', 350, '10', 106], ['b05', 300, '10', 94], ['b11', 100, '10', 104], ['b11', 500, '10', 150]];
+    const ko = val.filter(x => Math.abs(cat690(x[0], x[1], x[2]) - e - x[3]) > 1e-9);
+    add(!ko.length, 'Brides PN 10 : encombrements selon l\'EN 1092-1:2018, tableau 12 ; PN 16 inchangé', ko.map(x => x.join(' ') + ' : ' + (cat690(x[0], x[1], x[2]) - e)).join(' ; '));
+    Object.assign(CV.st, { ist: 'E 4000', lgd: '100', lgc: [{ s: 0, t: 'pap', d: 1000, L: LGC35.pap.L('100') }, { s: 0, t: 'van', d: 2500, L: LGC35.van.L('100') }] });
+    const h = lgCompPanel36(lgAll36()).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    add(/2 8 × M16, longueur ≥ 115 mm \(traversants, un seul jeu par vanne papillon\) 8 /.test(h) && /2 8 × M16, longueur ≥ 60 mm \(vanne\) 16 /.test(h), 'Vanne papillon DN 100 : 2 joints, 8 boulons traversants de 115 mm au moins ; vanne à brides : 2 jeux de 8', (h.match(/\d 8 × M16.{0,80}/g) || []).join(' ; '));
+    Object.assign(CV.st, { lgd: '350', lgc: [{ s: 0, t: 'b11', d: 1000, L: cat690('b11', 350, '16') }, { s: 0, t: 'b11', d: 2500, L: 200 }] }); maj690('10');
+    add(CV.st.lgc[0].L === 136 + e && CV.st.lgc[1].L === 200, 'Changer de pression : l\'encombrement du catalogue suit, une valeur saisie à la main reste', CV.st.lgc.map(c => c.L).join(' ; '));
+  } catch (er) { add(false, 'Contrôles V690', String(er && er.stack || er).slice(0, 300)); }
+  finally { const K = JSON.parse(keep); Object.keys(CV.st).forEach(k => { if (!(k in K)) delete CV.st[k]; }); Object.assign(CV.st, K); }
   return R;
 });
 
