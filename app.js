@@ -7992,7 +7992,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V674';
+const APP_VER = 'V675';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -59474,6 +59474,41 @@ AUDIT_ETAPES.push(au => function () {
     const N = { prb: 'sob', prs: 'sos', prp: 'sop', pra: 'soa' }, ko = Object.keys(N).filter(k => { const n = window.FIG596[N[k]].steps.length, f = FP674[k], t = n * 13 + 9.5; return f[0][0] !== 0 || f.some((w, i) => i && w[0] !== f[i - 1][1]) || Math.abs(f[f.length - 1][1] - t) > 0.3 || lg(f) > C.dur[k] || C.dur[k] - lg(f) > 1.5; });
     add(!ko.length, 'Film du support : chaque pliage montré du premier pli au contrôle final, dans la durée prévue', ko.join(', ') || Object.keys(N).map(k => k + ' ' + lg(FP674[k]).toFixed(1)).join(' ; '));
   } catch (e) { add(false, 'Contrôles V674', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
+
+
+/* ===== V675 — 23/12/2026 — Premiers pas, parcours « Utiliser un outil » : on présente avant de régler (Pep, 23/12/2026) =====
+   « explique l'onglet, ensuite recherche, présente l'outil masse et ensuite on règle. Il faut accompagner correctement ».
+   Ordre : ouvrir l'onglet, ce qu'il contient (boîte à outils, dossiers), chercher, ouvrir l'outil, à quoi il sert, ce qu'on lui donne, ce qu'il
+   répond, et seulement ensuite changer l'épaisseur et comparer. Étapes ajoutées dans PAS669.outil ; moteur V669 et calculs inchangés. */
+MOT669.kn = 'Le poids est une force, en kilonewtons (kN). On s\'en sert dans les calculs de résistance ; pour lever ou transporter, on regarde les kilos.';
+function boite675() { S.tq = ''; S.tf = null; S.tool = null; S.toolOpen = false; vue669('outils')(); }
+{ const L669 = PAS669.outil.L; PAS669.outil.d = () => '3 min';
+  PAS669.outil.L = () => { const L = L669(), e = id => L.find(s => s.id === id), neuf = (id, o) => Object.assign({ id, lire: true }, o);
+    return [...L.filter(s => ['menu', 'nav'].includes(s.id)),
+      neuf('onglet', { h: 'L\'onglet « Outils »', x: `C'est votre boîte à outils : ${TOOLS.length} outils pour les calculs de l'atelier et du bureau. Vous donnez les cotes, l'outil fait le calcul.`, va: boite675, el: q669('.vhead') }),
+      neuf('dossiers', { h: 'Des outils rangés par dossier', x: 'Pliage, découpe, soudage, calculs… Chaque dossier réunit les outils d\'un même travail. On ouvre un dossier pour voir ce qu\'il contient.', va: boite675, el: q669('.dossiers') }),
+      Object.assign(e('cherche'), { h: 'Plus rapide : la recherche', x: 'Vous devez lever une tôle et vous voulez savoir combien elle pèse. Pas besoin de connaître le bon dossier : un mot suffit.', va: boite675 }),
+      Object.assign(e('ouvre'), { h: 'L\'outil est trouvé', x: 'La liste ne garde que les outils qui correspondent à votre mot.' }),
+      neuf('presente', { h: 'À quoi sert cet outil', x: '« Masse et surface » donne la masse d\'une pièce sans la peser. On s\'en sert avant de la lever, de la transporter ou de donner un prix.', va: outil669, el: q669('.chead'), avec: '.tinfo' }),
+      neuf('cases', { h: 'Ce que vous lui donnez', x: 'La forme, la matière, les cotes en millimètres et la quantité. Un exemple est déjà rempli : une tôle d\'acier de 2 000 × 1 000, épaisseur 5 mm.', va: outil669, el: q669('#o-tool .cvctl') }),
+      neuf('repond', { h: 'Ce qu\'il vous répond', x: `Cette tôle pèse 78,5 kg : on ne la porte pas seul. L'outil donne aussi la surface à peindre et le ${m669('kn', 'poids en kN')}.`, va: outil669, el: q669('#o-tool .cvnote .big') }),
+      Object.assign(e('epais'), { h: 'À vous de régler', x: 'La même tôle, mais plus épaisse : combien pèse-t-elle en 10 mm ? Les autres cases ne changent pas.', g: 'Dans « Épaisseur », remplacez 5 par 10.', avec: 'label.cvs:has(#cv_me)' }),
+      Object.assign(e('lit'), { h: 'Comparez', x: 'Deux fois plus épais, deux fois plus lourd : 157 kg au lieu de 78,5. Le résultat change dès que vous changez une case.' })]; }; }
+window.V675 = { boite675 };
+
+CHG94.unshift(['V675', '23/12/2026', 'Premiers pas : l\'outil est présenté avant d\'être réglé', [
+  ['Le parcours « Utiliser un outil » explique d\'abord l\'onglet Outils et ses dossiers, puis la recherche, puis à quoi sert « Masse et surface », ce qu\'on lui donne et ce qu\'il répond. Le réglage de l\'épaisseur vient après.', '« ? Guide » › « Premiers pas, accompagné » › Utiliser un outil', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 675', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 674' && /^Numéro de version/.test(x.lib)) RL.splice(i, 1); }
+    add(APP_VER === 'V675' && CHG94[0][0] === 'V675', 'Numéro de version V675 en tête des nouveautés', APP_VER);
+    const o = PAS669.outil.L().map(s => s.id).join(' '); add(o === 'menu nav onglet dossiers cherche ouvre presente cases repond epais lit', 'Premiers pas, outil : onglet, recherche et présentation de l\'outil avant le réglage', o);
+    const m0 = CV.st, t = document.createElement('div'); let kg = ''; try { CV.st = {}; t.innerHTML = tMasse(); kg = t.textContent.replace(/[\u00a0\u202f]/g, ' '); } finally { CV.st = m0; }
+    add(/78,50 kg/.test(kg) && !!t.querySelector('.cvctl') && !!t.querySelector('.cvnote .big'), 'Premiers pas, outil : l\'exemple déjà rempli donne bien 78,5 kg', kg.slice(0, 80));
+  } catch (er) { add(false, 'Contrôles V675', String(er && er.stack || er).slice(0, 300)); }
   return R;
 });
 
