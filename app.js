@@ -7993,7 +7993,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V684';
+const APP_VER = 'V685';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -59990,6 +59990,24 @@ AUDIT_ETAPES.push(au => function () {
     add(/241 \/ 1,5 = 160,7 MPa/.test(J) && !/au-delà de 200 °C, on lit/.test(J) && !/proches de 20 °C/.test(J), 'S2 et S19 : la règle dit quand Rp0,2 à chaud décide', '');
     add(!/10028-2 \(à vérifier\)|10028-2 et -3 \(non déposées/.test(JSON.stringify(SM543)), 'USMC8A S2 : P265GH confirmé par l\'EN 10028-2:2017 ; P355NL reste à vérifier', '');
   } catch (er) { add(false, 'Contrôles V684', String(er && er.stack || er).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V685 — 23/12/2026 — Atelier 3D : retour aux murs et au sol clairs d'avant la V682 (Pep, 23/12/2026 : « L'atelier est quand même plus clair », « C'est mieux avant ») =====
+   atelier.html, modifié par scripts/V685_apply.py : les textures de la V682 sont retirées, les couleurs d'origine reviennent.
+   Gardés de la V682 : éléments en double écartés (dbl9), panneaux et murs du couloir sans scintillement. Gardé de la V683 : chargement allégé sur téléphone. */
+window.V685 = {};
+CHG94.unshift(['V685', '23/12/2026', 'Atelier 3D : retour aux murs et au sol clairs', [
+  ['Les murs et le sol retrouvent leurs couleurs claires d\'avant la V682. Les éléments en double restent retirés.', 'Outils › Références et matière › « Notre atelier en 3D ».', null]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 685', ok: !!ok, lib, det: ok ? '' : det || '' });
+  try {
+    /* contrôle V682 des textures : sans objet, elles sont retirées ; remplacé par le contrôle ci-dessous */
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && ((x.grp === 'Version 684' && /^Numéro de version/.test(x.lib)) || (x.grp === 'Version 682' && /^Atelier 3D : textures du sol/.test(x.lib)))) RL.splice(i, 1); }
+    add(+APP_VER.slice(1) >= 685, 'Numéro de version V685 ou suivant', APP_VER);
+    const a = (G617.t || '').replace(/\r/g, ''), d = G617.etat === 'fait' ? 'atelier.html' : 'vérification en cours : relancer l\'audit dans quelques secondes';
+    add(!/const (pei9|sal9|cre9)=/.test(a) && /const floor=tex\(1024,1024,/.test(a) && /const bet7=tex\(512,512,/.test(a) && /M\(0xffffff,\.05,\.32,\{map:floor\}\)/.test(a), 'Atelier 3D : murs et sol clairs d\'avant la V682', d);
+  } catch (er) { add(false, 'Contrôles V685', String(er && er.stack || er).slice(0, 300)); }
   return R;
 });
 
