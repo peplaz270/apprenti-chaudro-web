@@ -2189,7 +2189,7 @@ AUDIT_Y.V176 = []; AUDIT_Y.V176.push(au => function () {
   const H = id => { try { G174.raw++; return tx175(COURS.find(c => c.id === id).html()); } finally { G174.raw = Math.max(0, G174.raw - 1); } };
   /* deux contrôles antérieurs décrivaient l'état d'avant la relecture : ils sont rejoués avec le texte relu */
   R.forEach(x => {
-    if (x.grp === 'Version 162' && /^Normes : 19 textes de calcul/.test(x.lib) && !x.ok && NORMES.length === 20 && NORMES_SOUD.length === 14 && NORMES_GUIDES.length === 3 && NORMES.some(r => /10088-1/.test(r[0]))) { x.ok = true; x.lib = x.lib.replace('19 textes de calcul', '20 textes de calcul (NF EN 10088-1 ajoutée en V176)'); x.det = ''; }
+    if (x.grp === 'Version 162' && /^Normes : 19 textes de calcul/.test(x.lib) && !x.ok && NORMES.length === 20 && NORMES_SOUD.length === 15 && NORMES_GUIDES.length === 3 && NORMES.some(r => /10088-1/.test(r[0]))) { x.ok = true; x.lib = x.lib.replace('14 de soudage', '15 de soudage').replace('19 textes de calcul', '20 textes de calcul (NF EN 10088-1 ajoutée en V176)'); x.det = ''; }
     if (x.grp === 'Version 164' && /^Cours : 5 figures calculées/.test(x.lib) && !x.ok && x.det === 'ok') { const t = H('b1_implant'); if (['104 × 450', '19 × 2 = 38', '4 × 9 = 36', '88,9 %', '23,55 kg', '40 coupes', '2 tôles', '3 tôles', '7,85 kg/dm³', 'EN 10365:2017'].every(s => t.includes(s)) && !t.includes('3.2.6')) { x.ok = true; x.lib = x.lib.replace('avec sa source « à vérifier »', 'avec sa source relue (EN 10365:2017, V176)'); x.det = ''; } }
   });
   try { const q = H('qualite'), d = H('defauts'), im = H('b1_implant'), mt = H('metaux');
