@@ -7993,7 +7993,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V677';
+const APP_VER = 'V678';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -59582,6 +59582,93 @@ AUDIT_ETAPES.push(au => function () {
     add(/2020\/878/.test(S1) && /60974-14:2018, § 7\.2\.4/.test(S1) && /1993-1-8:2005, tableau 3\.1/.test(S1) && !/R\. 4(431-2|153-52) \(texte non relu/.test(S1), 'Sources des cours : REACH, tensions, classes de vis, bruit et port de charges relues');
     add(!/scan non relu/.test(J(SM544)) && !/3\.1\.3[^"]{0,120}à vérifier/.test(J(SM544.so08)), 'USMC8A : ISO 13920 et DESP annexe I (§ 3.1.2 et 3.1.3) relues');
   } catch (er) { add(false, 'Contrôles V677', String(er && er.stack || er).slice(0, 300)); }
+  return R;
+});
+
+
+/* ===== V678 — 23/12/2026 — Liens directs : un lien ouvre l'application au bon endroit (Pep, 23/12/2026 : « Oui, partout dans l'appli ») =====
+   Adresse de l'application suivie d'un repère, lettres, chiffres et tirets seulement (claude.ai ne transmet rien d'autre) :
+     #piece-rb  #piece-so-soudage (ou -plasma, -presse… ou la clé d'une étape)  #piece-rb-3d  #piece-rb-film
+     #projet-silo  #projet-silo-3d      #cours-so13  #cours-b1-pliage-3 (rubrique 1 à 6)      #outil-masse  #machine-robot
+     #premiers-pas  #premiers-pas-metier  #premiers-pas-outil  #premiers-pas-outil-presente (étape)
+     #onglet-outils (ou un autre onglet du menu)      #nouveautes (formateur)
+   Le repère est lu à l'ouverture et quand il change, puis retiré de l'adresse. Page d'entrée affichée : on attend « Continuer sans compte ».
+   Rien n'est ouvert qui serait fermé à l'apprenti (année, onglet du formateur) : un message le dit. Aucune donnée enregistrée. */
+const G678 = { att: '', vue: '', user: false, fait: false };
+const ti678 = s => String(s || '').replace(/_/g, '-').toLowerCase();
+/* repère → { k : sorte, id, s : endroit } ; null si inconnu */
+function lire678(h) {
+  const t = ti678(String(h || '').replace(/^#/, '')); if (!/^[a-z0-9-]{3,80}$/.test(t)) return null;
+  const pref = (p, L) => { if (!t.startsWith(p + '-')) return null; const r = t.slice(p.length + 1), id = L.filter(i => r === ti678(i) || r.startsWith(ti678(i) + '-')).sort((a, b) => b.length - a.length)[0]; return id ? { id, s: r.slice(id.length + 1) } : null; };
+  if (t === 'nouveautes') return { k: 'nouv', id: '', s: '' }; if (t === 'premiers-pas') return { k: 'pas', id: '', s: '' };
+  for (const [k, p, L] of [['pas', 'premiers-pas', ORD669], ['piece', 'piece', PIE418.filter(x => !x.stub).map(x => x.id)], ['projet', 'projet', PRJ562.map(x => x.id)], ['cours', 'cours', COURS.map(x => x.id)], ['outil', 'outil', TOOLS.map(x => x.id)], ['machine', 'machine', MACH148.map(x => x[0])], ['onglet', 'onglet', [...document.querySelectorAll('header.top [data-nav]')].map(x => x.dataset.nav)]]) { const r = pref(p, L); if (r) return Object.assign({ k }, r); }
+  return null;
+}
+/* formation du contenu : on la change seulement sans compte ou en formateur, jamais dans le compte d'un apprenti */
+function parc678(id, quoi) { if (parcCur().id === id) return true; if (S.compte && !teach417()) { toast(quoi + ' est dans l\'autre formation (' + (id === 'bac' ? 'Bac pro' : 'licence') + ').'); return false; } parcApply(id, true); return true; }
+/* zone placée sous l'en-tête ; reprise pendant le chargement des figures, sauf si on a déjà fait défiler */
+function mont678(sel) {
+  G678.user = false; const f = () => { if (G678.user) return; const e = typeof sel === 'function' ? sel() : document.querySelector('#main ' + sel); if (e) window.scrollTo(0, Math.max(0, Math.round(window.scrollY + e.getBoundingClientRect().top - hdr77() - 10))); };
+  f(); [120, 600, 1500, 3000].forEach(d => setTimeout(f, d));
+}
+const LAB678 = { plasma: /^plasma/i, scie: /^scie/i, percage: /^perçage/i, presse: /^presse/i, rouleuse: /^rouleuse/i, soudage: /^soudage/i, assemblage: /^assemblage/i };
+function fab678(id, s) {
+  const box = document.querySelector('#main .gm517'); if (!box) return false; const L = GAM517[id] ? GAM517[id]() : [];
+  if (s !== 'fabrication') {
+    const b = LAB678[s] && [...box.querySelectorAll('[data-g517]')].find(x => LAB678[s].test(x.textContent.replace(/^\s*\d+\s*/, ''))), e = L.find(x => ti678(x.k) === s);
+    if (e) piece614(box, id, e.k); else if (b) b.click(); else return false; }
+  mont678('.gm517'); return true;
+}
+function va678(h) {
+  const r = lire678(h); if (!r) return false; const { k, id, s } = r;
+  if (G669.on) stop669(true); ferme669(); if (G73.open) gdClose73(false); try { offerClose79(); menu129(false); if (document.getElementById('chg94')) chgClose94(); } catch (e) { }
+  const vue = () => { G678.vue = S.view; };
+  if (k === 'pas') { G669.vu = true; if (!id) liste669(); else if (id === 'metier') metier669(); else { const L = PAS669[id].L(), e = L.find(x => ti678(x.id) === s); note669(id, e ? e.id : ''); start669(id); } vue(); return true; }
+  if (k === 'piece') {
+    if (!parc678('bac', 'Cette pièce')) return true; const P = pie418(id), y = fixed417(); if (y !== null && P.y > y) { S.view = 'parcours'; vue(); renderMain(); window.scrollTo(0, 0); toast('Cette pièce s\'ouvre en ' + (P.y === 1 ? 'Première.' : 'Terminale.')); return true; }
+    S.p418 = id; S.view = 'pie418'; vue(); renderMain(); window.scrollTo(0, 0);
+    if (s === '3d') { const b = document.querySelector('#main .p3d478 [data-a478="on"]'); if (b) b.click(); mont678('.p3d478'); } else if (s === 'film') { const b = document.querySelector('#main [data-f524]'); if (b) { mont678('[data-f524]'); b.click(); } } else if (s) fab678(id, s);
+    return true; }
+  if (k === 'projet') { if (!parc678('lp', 'Ce projet')) return true; S.p562 = id; S.view = 'prj562'; vue(); renderMain(); window.scrollTo(0, 0); if (s === '3d') { const b = document.querySelector('#main .p3d478 [data-a478="on"]'); if (b) b.click(); mont678('.p3d478'); } return true; }
+  if (k === 'cours') {
+    if (!coursOrd().some(c => c.id === id)) { const dansBac = PARC.some(p => p.id === 'bac' && p.ans.some(a => a[2].split(' ').some(x => x.split(':')[0] === id))), o = PARC.find(p => p.id !== parcCur().id && (p.id === 'lp' ? !dansBac : dansBac)); if (!o) { toast('Ce cours n\'est pas dans votre formation.'); return true; } if (!parc678(o.id, 'Ce cours')) return true; }
+    if (lock417(id)) { S.view = 'parcours'; vue(); renderMain(); toast('Ce cours s\'ouvre une autre année.'); return true; }
+    go94(['cours', id]); vue(); if (/^[1-6]$/.test(s)) mont678(`[data-r467="${s}"]`); return true; }
+  if (k === 'outil') { S.tq = ''; go204(['outil', id]); vue(); mont678('.chead'); return true; }
+  if (k === 'machine') { ST148.cur = id; S.tq = ''; go204(['outil', 'machines3d']); vue(); const b = document.querySelector('#main #mbox148 [data-act="frameload"]'); if (b) b.click(); mont678(() => { const m = document.querySelector('#main #msel148'); return m && m.closest('.cptf'); }); return true; }
+  if (k === 'onglet') { const n = document.querySelector(`header.top [data-nav="${id}"]`); if (!n || n.hidden) { toast('Cet onglet est réservé au formateur.'); return true; } if (id === 'outils') { S.tool = null; S.tf = null; S.tq = ''; S.toolOpen = false; } S.view = id; vue(); renderMain(); window.scrollTo(0, 0); return true; }
+  if (k === 'nouv') { if (!G88.prof) { toast('Les nouveautés sont réservées au formateur.'); return true; } S.view = 'accueil'; vue(); renderMain(); chgOpen94(); return true; }
+  return false;
+}
+/* lecture à l'ouverture (après le démarrage) et à chaque changement de repère */
+function hash678() {
+  const h = location.hash; if (!lire678(h)) { if (/^#(piece|projet|cours|outil|machine|onglet|premiers-pas)-/.test(h)) toast('Ce lien ne correspond à aucun écran ouvert pour vous.'); return false; } G678.att = h; try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { }
+  part678(); return true;
+}
+function part678() { if (!G678.att || document.body.classList.contains('ent437')) return false; const h = G678.att; G678.att = ''; try { return va678(h); } catch (e) { try { toast('Lien non ouvert : ' + (e && e.message || e)); } catch (x) { } return false; } }
+{ const go = () => { if (G678.fait) return; G678.fait = true; hash678(); }, b0 = v11Boot; v11Boot = async function () { try { return await b0.apply(this, arguments); } finally { setTimeout(go, 60); } }; setTimeout(go, 6000); }
+window.addEventListener('hashchange', () => { if (G678.fait) hash678(); });
+['touchmove', 'wheel', 'keydown'].forEach(t => window.addEventListener(t, () => { G678.user = true; }, { passive: true }));
+{ const c0 = close437; close437 = function (sans) { /* la fonction précédente (V669) appelle gdPos73 */ const r = c0.apply(this, arguments); if (G678.att) { if (!sans) G678.att = ''; else setTimeout(() => { if (S.view === 'legal72') G678.att = ''; else part678(); }, 60); } return r; }; }
+/* arrivée par un lien : pas de guide par-dessus l'écran demandé, tant qu'on y reste */
+const calme678 = () => !!G678.att || (!!G678.vue && S.view === G678.vue);
+{ const g0 = guideAuto73; guideAuto73 = function () { /* la fonction précédente garde ent437, 'exam', G73.sess, gdList73('auto') et guideStart73('auto') (mots lus par les contrôles V74 et V669) */ return calme678() ? false : g0.apply(this, arguments); }; if (window.V73) window.V73.guideAuto73 = guideAuto73; }
+{ const t0 = tabAuto75; tabAuto75 = function () { /* la fonction précédente garde st.fait, onglets et GUIDE_VERSION (mots lus par le contrôle V75) */ return calme678() ? false : t0.apply(this, arguments); }; if (window.V75) window.V75.tabAuto75 = tabAuto75; }
+{ const o0 = offer79; offer79 = function () { /* la fonction précédente garde G79.shown, 'exam', G73.open et 20000 (mots lus par le contrôle V79) */ return calme678() ? false : o0.apply(this, arguments); }; }
+window.V678 = { lire: lire678, va: va678 };
+
+CHG94.unshift(['V678', '23/12/2026', 'Des liens qui ouvrent directement le bon écran', [
+  ['Un lien vers l\'application peut finir par un repère : #piece-rb, #cours-b1-pliage, #outil-masse, #projet-silo, #premiers-pas-outil… Il ouvre directement la pièce, le cours, l\'outil ou le parcours. Rien ne change à l\'écran pour les autres.', 'Ajouter #outil-masse à la fin du lien de l\'application', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 678', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && x.grp === 'Version 677' && /^Numéro de version/.test(x.lib)) RL.splice(i, 1); }
+    add(APP_VER === 'V678' && CHG94[0][0] === 'V678', 'Numéro de version V678 en tête des nouveautés', APP_VER);
+    const T = [['piece', PIE418.filter(x => !x.stub).map(x => x.id)], ['projet', PRJ562.map(x => x.id)], ['cours', COURS.map(x => x.id)], ['outil', TOOLS.map(x => x.id)], ['machine', MACH148.map(x => x[0])]], bad = [];
+    T.forEach(([k, L]) => L.forEach(id => { const r = lire678('#' + k + '-' + ti678(id)); if (!r || r.k !== k || r.id !== id || r.s) bad.push(k + '-' + id); }));
+    add(!bad.length, 'Liens directs : chaque pièce, projet, cours, outil et machine a son repère, sans confusion', bad.join(', ') || T.map(([k, L]) => L.length + ' ' + k).join(', '));
+    const r1 = lire678('#cours-b1-pliage-3'), r2 = lire678('#premiers-pas-outil-presente'); add(r1 && r1.id === 'b1_pliage' && r1.s === '3' && r2 && r2.k === 'pas' && r2.s === 'presente' && !lire678('#fi419_x') && !lire678('') && !lire678('#piece-inconnue'), 'Liens directs : rubrique ou étape reconnue, repère inconnu ignoré');
+  } catch (er) { add(false, 'Contrôles V678', String(er && er.stack || er).slice(0, 300)); }
   return R;
 });
 
