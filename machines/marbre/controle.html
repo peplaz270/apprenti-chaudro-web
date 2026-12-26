@@ -1,0 +1,94 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Contrôle sur marbre</title>
+<style>
+/* V701 : contrôle final d'une pièce d'alternance, posée sur le marbre, chaque contrôle avec son outil (réponses de Pep du 26/12/2026).
+   Adresse : controle.html#ctrl701&k=<pièce>. Pièces et contrôles : window.parent.V701 (scripts/v701.js). Outils : lib/outils3d.js, d'après ses photos.
+   Texte sous la vue, jamais dessus (règle de la V668). Pilotage : window.__ctrl701 ; messages vis516 (pause). */
+html,body{margin:0;height:100%;overflow:hidden;background:#d6dadc;color:#15181b;font:14px/1.35 system-ui,"Segoe UI",sans-serif}
+body{display:flex;flex-direction:column}
+#v{position:relative;flex:1;min-height:0}#v canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#cote{position:absolute;left:0;top:0;background:#0b57a4;color:#fff;font-weight:700;font-size:14px;padding:2px 7px;border-radius:4px;pointer-events:none;white-space:nowrap;display:none}
+#bas{display:flex;gap:10px;align-items:center;background:#fafaf7;border-top:1px solid #b9c0c4;padding:6px 10px;min-height:52px;box-sizing:border-box}
+#txt{flex:1;min-width:0}#txt small{display:block;color:#4d565d;font-size:12px}#txt b{display:block;font-size:15px}#txt span{display:block;font-size:13px}
+#nav{display:flex;gap:5px}#nav button{min-width:44px;min-height:44px;border:1px solid #8b959b;border-radius:7px;background:#fff;color:#15181b;font-size:16px;cursor:pointer}#nav button:focus-visible{outline:3px solid #01A3DD}
+.film #nav{display:none}.film #bas{order:-1;border-top:0;border-bottom:1px solid #b9c0c4}
+@media (max-width:520px){#txt b{font-size:13.5px}#txt span{font-size:12px}#txt small{font-size:11px}.film #bas{min-height:44px;padding:3px 8px}.film #txt span{display:none}}
+</style></head><body>
+<div id="v"><canvas id="c" aria-label="Pièce sur le marbre et outil de contrôle, en 3D"></canvas><div id="cote"></div></div>
+<div id="bas"><div id="txt" aria-live="polite"><small></small><b>Chargement…</b><span></span></div><div id="nav"><button type="button" data-a="-1" aria-label="Contrôle précédent">‹</button><button type="button" data-a="pp" aria-label="Pause">❚❚</button><button type="button" data-a="1" aria-label="Contrôle suivant">›</button></div></div>
+<script src="../../lib/three.min.js"></script><script src="../../lib/OrbitControls.js"></script><script src="../../lib/outils3d.js"></script>
+<script>
+(async () => {
+  'use strict';
+  const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), PI = Math.PI, D2 = PI / 180, cl = x => Math.max(0, Math.min(1, x)), es = x => { x = cl(x); return x * x * (3 - 2 * x); }, v3 = a => V(a[0], a[1], a[2]);
+  const E = document.getElementById('txt').children, dire = (a, b, c) => [a, b, c].forEach((t, i) => { if (E[i].textContent !== t) E[i].textContent = t; });
+  let film = false; try { film = !!(window.frameElement && window.frameElement.closest('#film524')); } catch (e) { } document.documentElement.classList.toggle('film', film);
+  const id = (location.hash.match(/[&#]k=(\w+)/) || [])[1]; let P = null; try { P = window.parent !== window && window.parent.V701 ? await window.parent.V701.donnees(id) : null; } catch (e) { }
+  if (!P) { dire('', 'Contrôle sur marbre', 'Cette page s\'ouvre depuis une pièce d\'alternance, dans « La fabrication pas à pas ».'); document.getElementById('nav').style.display = 'none'; return; }
+  const cv = document.getElementById('c'), R = new T.WebGLRenderer({ canvas: cv, antialias: true }), S = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, 5, 9000); S.background = new T.Color(0xd6dadc);
+  R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+  S.add(new T.HemisphereLight(0xffffff, 0x8b8f92, .62)); const sol = new T.DirectionalLight(0xffffff, .62); sol.position.set(500, 1100, 700); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left: -750, right: 750, top: 750, bottom: -750, near: 100, far: 2600 }); sol.shadow.bias = -.0012; S.add(sol); const l2 = new T.DirectionalLight(0xffffff, .2); l2.position.set(-700, 400, -300); S.add(l2);
+  const ombre = o => { o.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); return o; };
+  S.add(ombre(OUT3D.marbre())); const etab = new T.Mesh(new T.BoxGeometry(1500, 60, 900), new T.MeshPhongMaterial({ color: 0xb98f5e, shininess: 6 })); etab.position.y = -130; etab.receiveShadow = true; S.add(etab);
+  const TR = new T.LineBasicMaterial({ color: 0x1b262d, transparent: true, opacity: .6 });
+  /* mètre à ruban : crochet en a, lecture en b (dessin simple, boîtier estimé) */
+  const JAU = new T.MeshPhongMaterial({ color: 0xf0c51d, side: T.DoubleSide }), NO = new T.MeshPhongMaterial({ color: 0x23282b }), GAB = new T.MeshPhongMaterial({ color: 0xe0a030, side: T.DoubleSide }), COT = new T.MeshBasicMaterial({ color: 0x0b57a4, depthTest: false, transparent: true });
+  const boite = (g, x0, x1, y0, y1, z0, z1, m) => { const o = new T.Mesh(new T.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m); o.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); g.add(o); return o; };
+  const metre = (L, dep = 14, cr = 1) => { const g = new T.Group(); boite(g, 0, L + dep, .2, .9, -8, 8, JAU); if (cr) boite(g, -1.2, 0, -9, 1, -8, 8, NO); for (let i = 10; i < L + dep; i += 10) boite(g, i - .35, i + .35, .9, 1.1, i % 100 ? (i % 50 ? 4 : 1) : -8, 8, NO); boite(g, L + dep, L + dep + 64, .2, 62, -16, 16, JAU); boite(g, L + dep + 10, L + dep + 54, 12, 52, -17, 17, NO); return g; };
+  const regle = L => { const g = new T.Group(); boite(g, 0, L, 0, 40, -3, 3, new T.MeshPhongMaterial({ color: 0xc9ced2, shininess: 60, specular: 0x555555 })); return g; };
+  const gabarit = r => { const s = new T.Shape(), n = 40; for (let i = 0; i <= n; i++) { const a = (-160 + 140 * i / n) * D2, p = [r * Math.cos(a), r * Math.sin(a)]; i ? s.lineTo(...p) : s.moveTo(...p); } const g = new T.ExtrudeGeometry(s, { depth: 5, bevelEnabled: false }); g.rotateX(PI / 2); const G = new T.Group(), m = new T.Mesh(g, GAB); m.add(new T.LineSegments(new T.EdgesGeometry(g, 30), TR)); G.add(m); return G; };
+  const base = (o, x, y, z) => { o.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x, y, z)); return o; };
+  /* ---------- tableaux : la pièce dans sa pose, posée sur le marbre ---------- */
+  const TB = P.T.map(t => {
+    const g = new T.Group(), q = new T.Quaternion().setFromEuler(new T.Euler(...(t.r || [0, 0, 0]).map(a => a * D2))), B = new T.Box3();
+    t.p.forEach(n => { const p = P.pieces.find(x => x.nom === n), geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(new Float32Array(p.pos), 3)); geo.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(q)); geo.computeVertexNormals(); geo.computeBoundingBox(); B.union(geo.boundingBox);
+      const m = new T.Mesh(geo, new T.MeshPhongMaterial({ color: p.col, shininess: 28, specular: 0x333333, side: T.DoubleSide })); m.add(new T.LineSegments(new T.EdgesGeometry(geo, 28), TR)); g.add(m); });
+    const c = B.getCenter(V()), dep = V(-c.x + (t.c ? t.c[0] : 0), -B.min.y, -c.z + (t.c ? t.c[1] : 0)); g.position.copy(dep); ombre(g); g.visible = false; S.add(g);
+    const pt = a => v3(a).applyQuaternion(q).add(dep), di = a => v3(a).normalize().applyQuaternion(q).normalize(); return { t, g, B: B.clone().translate(dep), pt, di };
+  });
+  /* ---------- outils : posés au contact, coordonnées dans le repère de la pièce ---------- */
+  const CK = []; TB.forEach((b, ti) => b.t.ck.forEach(k => {
+    const o = new T.Group(); let ex = V(0, 1, 0), g, m = null; const { pt, di } = b;
+    if (k.k === 'reg' || k.k === 'met' || k.k === 'plan') { const d = di(k.d), n = di(k.n), z = d.clone().cross(n); g = k.k === 'reg' ? OUT3D.reglet(k.L) : k.k === 'met' ? metre(k.L, k.dep, k.cr) : regle(k.L); base(o, d, n, z); o.position.copy(pt(k.a)).addScaledVector(d, k.k === 'met' && k.cr !== 0 ? -.3 : 0); ex = n; if (k.m) m = [pt(k.m[0]), pt(k.m[1])]; }
+    else if (k.k === 'gab') { g = gabarit(k.r - .3); o.position.copy(pt(k.a)); o.rotation.y = (k.y || 0) * D2; }
+    else if (k.k === 'eq') { g = OUT3D.equerre(); const x = di(k.n), y = V(0, 1, 0); base(o, x, y, x.clone().cross(y)); const p = pt(k.a); p.y = 0; o.position.copy(p); ex = x; }
+    else if (k.k === 'eqs') { g = OUT3D.equerreSimple(); const x = di(k.u), y = di(k.v), z = x.clone().cross(y); base(o, x, y, z); o.position.copy(pt(k.a)).addScaledVector(x, -15).addScaledVector(y, -15); ex = x.clone().add(y).normalize().negate(); }
+    else if (k.k === 'rap') { const u = di(k.u), w = di(k.v), a = u.angleTo(w) - PI / 2; g = OUT3D.rapporteur(a); g.regle.rotation.z = a; const y = u.clone().negate(), x = w.clone().addScaledVector(y, -Math.sin(a)).divideScalar(Math.cos(a)).normalize(), z = x.clone().cross(y); base(o, x, y, z); const yc = (9 * Math.sin(a) - 7.5) / Math.cos(a); o.position.copy(pt(k.a)).addScaledVector(x, -9).addScaledVector(y, -yc); ex = u.clone().add(w).normalize().negate(); }
+    else if (k.k === 'pla') { g = new T.Group(); const e = new T.Box3(), y = 1.2, h = V(); b.g.updateMatrixWorld(true); b.g.children.forEach(m => { const q = m.geometry.attributes.position; for (let i = 0; i < q.count; i++) { h.fromBufferAttribute(q, i).add(b.g.position); if (h.y < 1) e.expandByPoint(h); } }); [[e.min.x, e.max.x, e.min.z - 4, e.min.z], [e.min.x, e.max.x, e.max.z, e.max.z + 4], [e.min.x - 4, e.min.x, e.min.z - 4, e.max.z + 4], [e.max.x, e.max.x + 4, e.min.z - 4, e.max.z + 4]].forEach(([a, c, d, f]) => boite(g, a, c, 0, y, d, f, new T.MeshBasicMaterial({ color: 0x0b57a4 }))); }
+    o.add(k.k === 'pla' ? g : ombre(g)); if (k.plus) { const h = new T.Group(), d = di(k.plus.d), n = di(k.plus.n); h.add(ombre(regle(k.plus.L))); base(h, d, n, d.clone().cross(n)); h.position.copy(pt(k.plus.a)); o.updateMatrixWorld(true); o.attach(h); } S.add(o); o.visible = false; o.updateMatrixWorld(true);
+    let li = null; if (m) { const d = m[1].clone().sub(m[0]), L = d.length(); li = new T.Group(); const w = new T.Mesh(new T.CylinderGeometry(1.3, 1.3, L, 8), COT); w.position.y = L / 2; li.add(w); [[0, 1], [L, -1]].forEach(([y, s]) => { const c = new T.Mesh(new T.ConeGeometry(4.5, 14, 14), COT); c.position.y = y + 7 * s; if (s > 0) c.rotation.x = PI; li.add(c); }); li.traverse(x => { x.renderOrder = 9; }); li.position.copy(m[0]); li.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); li.visible = false; S.add(li); }
+    if (k.e) ex = di(k.e);
+    CK.push({ ti, k, o, ex, m, li, p0: o.position.clone(), box: new T.Box3().setFromObject(k.k === 'pla' ? b.g : o) });
+  }));
+  /* ---------- temps : 3 s par contrôle, une seconde de plus à chaque nouvelle pièce ---------- */
+  let TT = 0; CK.forEach((c, i) => { c.neuf = !i || CK[i - 1].ti !== c.ti; c.t0 = TT; TT += c.neuf ? P.dt + P.dn : P.dt; c.t1 = TT; }); TT += .2;
+  const vue = c => { const b = TB[c.ti], w = c.k.w || [30, 28], a = w[0] * D2, p = w[1] * D2, d = V(Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p)), r = b.B.getBoundingSphere(new T.Sphere()), o = c.box.getBoundingSphere(new T.Sphere()), z = c.k.z || .55, ce = o.center.clone().lerp(r.center, z), ra = o.radius + (r.radius - o.radius) * z; return { d, c: ce, r: Math.max(80, ra) }; };
+  const VUE = CK.map(vue), or = new T.OrbitControls(cam, cv); or.enableDamping = false; let main = false; or.addEventListener('start', () => { main = true; });
+  const place = (d, c, r) => { const f = cam.fov * D2 / 2, h = Math.min(Math.tan(f), Math.tan(f) * cam.aspect); cam.position.copy(c).addScaledVector(d, r / h * 1.04); or.target.copy(c); cam.lookAt(c); };
+  const lab = document.getElementById('cote'); let cur = -1;
+  const apply = t => {
+    t = Math.max(0, Math.min(TT - 1e-3, t)); let i = CK.findIndex(c => t < c.t1); if (i < 0) i = CK.length - 1; const c = CK[i], x = t - c.t0 - (c.neuf ? P.dn : 0), e = es(x / .7);
+    if (i !== cur) { main = false; cur = i; } TB.forEach((b, j) => { b.g.visible = j === c.ti; }); CK.forEach(o => { o.o.visible = false; if (o.li) o.li.visible = false; });
+    c.o.visible = x > 0; c.o.position.copy(c.p0).addScaledVector(c.ex, c.k.k === 'pla' ? 0 : 90 * (1 - e)); if (c.li) c.li.visible = x > .75;
+    const a = VUE[Math.max(0, c.neuf ? i : i - 1)], z = VUE[i], w = es((t - c.t0) / 1); if (!main) place(a.d.clone().lerp(z.d, w).normalize(), a.c.clone().lerp(z.c, w), a.r + (z.r - a.r) * w);
+    const T0 = TB[c.ti].t; dire(`${i + 1} / ${CK.length} · ${T0.t} · ${T0.q}`, x > 0 ? c.k.c : 'La pièce est posée sur le marbre', x > 0 ? c.k.s : ''); etiq(c, x > .75);
+  };
+  const etiq = (c, on) => { on = on && !!c.k.l; lab.style.display = on ? 'block' : 'none'; if (!on) return; if (lab.textContent !== c.k.l) lab.textContent = c.k.l; const p = c.m ? c.m[0].clone().lerp(c.m[1], c.k.le || .5) : c.box.getCenter(V()); cam.updateMatrixWorld(); p.project(cam); const w = cv.clientWidth, h = cv.clientHeight, a = lab.offsetWidth, b = lab.offsetHeight; lab.style.transform = `translate(${Math.max(4, Math.min(w - a - 4, (p.x + 1) / 2 * w - a / 2))}px,${Math.max(4, Math.min(h - b - 4, (1 - p.y) / 2 * h - b - 12))}px)`; };
+  const taille = () => { const w = cv.parentNode.clientWidth || 640, h = cv.parentNode.clientHeight || 360; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); sale = true; }; let sale = true; addEventListener('resize', taille); or.addEventListener('change', () => { sale = true; });
+  let tm = 0, jeu = true, off = false, hold = null, der = 0, vu = -1; const pp = document.querySelector('[data-a=pp]');
+  const bouton = () => { pp.textContent = jeu ? '❚❚' : '▶'; pp.setAttribute('aria-label', jeu ? 'Pause' : 'Lecture'); };
+  document.getElementById('nav').addEventListener('click', ev => { const a = ev.target.dataset.a; if (!a) return; if (a === 'pp') jeu = !jeu; else { const n = (cur + +a + CK.length) % CK.length; tm = CK[n].t1 - .6; jeu = false; } bouton(); });
+  addEventListener('message', ev => { const d = ev.data; if (d && d.t === 'vis516') off = !d.on; });
+  taille(); const boucle = ts => { requestAnimationFrame(boucle); const dt = Math.min(.1, (ts - der) / 1000); der = ts; if (hold === null && jeu && !off) { tm += dt; if (tm >= TT) tm = 0; } const t = hold === null ? tm : hold; if (t !== vu || sale) { apply(t); R.render(S, cam); vu = t; sale = false; } };
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches && !film) { jeu = false; tm = CK[0].t1 - .6; bouton(); }
+  /* ---------- contrôle des contacts : arêtes de l'un contre faces de l'autre ---------- */
+  const tris = (o, dep) => { const L = []; o.updateMatrixWorld(true); o.traverse(m => { if (!m.isMesh || m.isInstancedMesh) return; const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, p = g.attributes.position; for (let i = 0; i < p.count; i += 3) L.push([0, 1, 2].map(j => V().fromBufferAttribute(p, i + j).applyMatrix4(m.matrixWorld).add(dep))); }); return L; };
+  const croise = (A, B) => { const bb = L => { const b = new T.Box3(); L.forEach(t => t.forEach(p => b.expandByPoint(p))); return b; }, I = bb(A).intersect(bb(B)); if (I.isEmpty()) return 0; const f = L => L.map(t => ({ t, b: new T.Box3().setFromPoints(t) })).filter(x => x.b.intersectsBox(I)), a = f(A), b = f(B), ray = new T.Ray(), h = V(); let n = 0;
+    const un = (X, Y) => X.forEach(x => { const c = Y.filter(y => y.b.intersectsBox(x.b)); if (!c.length) return; for (let i = 0; i < 3; i++) { const p = x.t[i], q = x.t[(i + 1) % 3], d = q.clone().sub(p), L = d.length(); if (L < 1e-6) continue; ray.set(p, d.divideScalar(L)); c.forEach(y => { if (ray.intersectTriangle(y.t[0], y.t[1], y.t[2], false, h) && h.distanceTo(p) < L) n++; }); } }); un(a, b); un(b, a); return n; };
+  /* pour chaque outil : rien ne se croise à 0,4 mm du contact, l'outil touche si on l'avance de 0,8 mm ; et jamais dans le marbre */
+  const contacts = () => { S.updateMatrixWorld(true); return CK.map((c, i) => { if (c.k.k === 'pla') return { i, k: 'pla', ok: true }; const pos = c.o.position.clone(); c.o.position.copy(c.p0); const pc = tris(TB[c.ti].g, V(0, 0, 0)), A = tris(c.o, c.ex.clone().multiplyScalar(c.k.k === 'gab' ? 0 : .4)), libre = croise(A, pc), C = c.k.k === 'gab' ? 1 : croise(tris(c.o, c.ex.clone().multiplyScalar(-.8)), pc); let bas = 1e9; A.forEach(t => t.forEach(p => { if (Math.abs(p.x) < 315 && Math.abs(p.z) < 200) bas = Math.min(bas, p.y); })); c.o.position.copy(pos); return { i, k: c.k.k, libre, touche: C, bas: +bas.toFixed(2), ok: !libre && C > 0 && bas > -.65 }; }); };
+  /* cotes lues sur la maquette : distance entre les deux bouts de chaque flèche */
+  window.__ctrl701 = { TT, n: CK.length, CK, TB, apply, contacts, cotes: () => CK.map(c => c.m ? +c.m[0].distanceTo(c.m[1]).toFixed(2) : null), get hold() { return hold; }, set hold(v) { hold = v; } };
+  requestAnimationFrame(boucle);
+})();
+</script></body></html>

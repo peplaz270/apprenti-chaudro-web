@@ -8003,7 +8003,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V700';
+const APP_VER = 'V701';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -61216,6 +61216,150 @@ AUDIT_ETAPES.push(au => function () {
 });
 /* contrôles d'avant, remplacés par ceux de la V700 */
 const VIEUX700 = [[/^Version 69[89]$/, /^Numéro de version/], [/^Version 482$/, /^Corps de chauffe \(STEP\) : disque/], [/^Version 491$/, /^Corps de chauffe : cotes du texte/], [/^Version 492$/, /^Poulie à 1 420/]];
+
+
+/* ===== V701 — Contrôle final sur marbre, dans la fabrication pas à pas et dans les films des 8 pièces =====
+   Réponses de Pep du 26/12/2026 : « Quand tu contrôles, pose la pièce sur un marbre et donne un visuel des contrôles a faire » ; « Gabarit à passer à
+   l'intérieur après pointage » ; « Vérifier les angles des pièces pliées a l'equerre pour 90°, rapporteur pour le reste ».
+   Page : machines/marbre/controle.html (outils de lib/outils3d.js). Ici : les pièces, leur pose et les contrôles. Coordonnées dans le repère de la maquette (mm).
+   Outils : gab gabarit, reg réglet, met mètre, eq équerre à chapeau posée sur le marbre, eqs équerre simple, rap rapporteur, pla planéité (jour sous la pièce).
+   a = point de contact, d = sens de lecture, n = normale au contact, u et v = directions des deux faces depuis le coin, m = bouts de la cote.
+   Tolérances : seulement celles des plans et des dossiers déjà dans l'appli ; sans tolérance au dossier, la cote est donnée seule. */
+const Q701 = { po: 'après le pointage, avant de souder', pl: 'après le pliage', so: 'après les soudures', cr: 'après le croquage' };
+const S701 = { gab: 'Passé à l\'intérieur. Il doit porter partout, sans jour.', dia: 'Deux mesures à 90° l\'une de l\'autre : elles doivent être égales.', eq: 'L\'équerre touche sur toute sa hauteur, sans laisser de jour.', rap: 'Une face contre la base, l\'autre contre la règle, puis on lit l\'angle.' };
+const c30 = Math.cos(Math.PI / 6), c22 = Math.cos(Math.PI / 8), s22 = Math.sin(Math.PI / 8);
+const CT701 = {
+  rb: [
+    { t: 'Virole de transfert', q: Q701.po, p: ['Virole de transfert'], ck: [
+      { k: 'gab', r: 108, a: [0, 281, 0], c: 'Forme au gabarit', s: S701.gab, w: [15, 40] },
+      { k: 'reg', L: 300, a: [-110, 280, 0], d: [1, 0, 0], n: [0, 1, 0], m: [[-110, 281, 0], [110, 281, 0]], l: 'Ø 220', c: 'Diamètre extérieur : 220', s: S701.dia, w: [15, 40] }] },
+    { t: 'Virole d\'éjection', q: Q701.po, p: ['Virole d\'éjection'], ck: [
+      { k: 'rap', a: [-70, 595.41, 0], u: [0, -1, 0], v: [c30, -0.5, 0], c: 'Coupe à 60° de l\'axe, au rapporteur', s: S701.rap, w: [0, 12], z: .5 }] },
+    { t: 'Réducteur fini', q: Q701.so, p: '*', ck: [
+      { k: 'pla', c: 'Planéité de la bride : 1 mm au plus', s: 'Bride posée sur le marbre : on cherche le jour tout autour.', w: [30, 18], z: .7 },
+      { k: 'met', L: 430, a: [-110, 0, 0], d: [0, 1, 0], n: [-1, 0, 0], cr: 0, m: [[-112, 0, 0], [-112, 430, 0]], l: '430', c: 'Hauteurs : 150, 280 et 430', s: 'Mètre debout sur le marbre, contre la pièce : on lit à chaque joint.', w: [-50, 16], z: .7 }] }],
+  rt: [
+    { t: 'Virole d\'arrivée', q: Q701.po, p: ['Virole d\'arrivée'], r: [0, 0, 90], ck: [
+      { k: 'gab', r: 78, a: [126, 335, 0], c: 'Forme au gabarit', s: S701.gab, w: [15, 40] },
+      { k: 'reg', L: 200, a: [125, 415, 0], d: [0, -1, 0], n: [1, 0, 0], m: [[126, 415, 0], [126, 255, 0]], l: 'Ø 160', c: 'Diamètre extérieur : 160', s: S701.dia + ' Cylindricité : 0,5.', w: [15, 40] }] },
+    { t: 'Prisme de transfert', q: Q701.pl, p: ['Prisme de transfert (1)'], ck: [
+      { k: 'eqs', a: [-90, 32, 75], u: [1, 0, 0], v: [0, 0, -1], c: 'Pli à 90° à l\'équerre', s: S701.eq, w: [-35, 42], z: .5 },
+      { k: 'reg', L: 200, a: [-90, 60, 74], d: [1, 0, 0], n: [0, 1, 0], m: [[-90, 61, 74], [90, 61, 74]], l: '180', c: 'Largeur extérieure : 180', s: 'Réglet posé sur le chant de la pièce.', w: [10, 40] }] },
+    { t: 'Raccordement fini', q: Q701.so, p: '*', ck: [
+      { k: 'pla', c: 'Planéité de la bride : 1 mm au plus', s: 'Bride posée sur le marbre : on cherche le jour tout autour.', w: [30, 18], z: .7 },
+      { k: 'reg', L: 500, a: [125, 0, 0], d: [0, 1, 0], n: [1, 0, 0], m: [[127, 0, 0], [127, 335, 0]], l: '335', le: .6, c: 'Axe de la virole d\'arrivée à 335', s: 'On lit le bas (255) et le haut (415) de la virole : l\'axe est au milieu.', w: [50, 14], z: .7 }] }],
+  tc: [
+    { t: 'Corps Ø 220', q: Q701.po, p: ['Corps'], r: [0, 0, 90], ck: [
+      { k: 'gab', r: 108.5, a: [558, 250, 0], c: 'Forme au gabarit', s: S701.gab, w: [15, 40] },
+      { k: 'reg', L: 300, a: [557, 360, 0], d: [0, -1, 0], n: [1, 0, 0], m: [[558, 360, 0], [558, 140, 0]], l: 'Ø 220', c: 'Diamètre extérieur : 220', s: S701.dia, w: [15, 40] }] },
+    { t: 'Prisme', q: Q701.pl, p: ['Prisme'], ck: [
+      { k: 'eqs', a: [345, 90, 80], u: [1, 0, 0], v: [0, 0, -1], c: 'Pli à 90° à l\'équerre', s: S701.eq, w: [-35, 38], z: .5 }] },
+    { t: 'Module 2 fini', q: Q701.so, p: ['Corps', 'Prisme', 'Piquage de raccordement', 'Cadre cornière du prisme 20 × 20', 'Brides 221-290 du corps (2)', 'Bride 136-180 du piquage'], ck: [
+      { k: 'eq', a: [560, 0, 0], n: [1, 0, 0], c: 'Bride d\'équerre sur le marbre : 1 mm au plus', s: S701.eq, w: [50, 14], z: .5 },
+      { k: 'reg', L: 500, a: [260, 250 + 145 * Math.cos(.55), -145 * Math.sin(.55)], d: [1, 0, 0], n: [0, Math.cos(.55), -Math.sin(.55)], m: [[260, 250 + 146.5 * Math.cos(.55), -146.5 * Math.sin(.55)], [560, 250 + 146.5 * Math.cos(.55), -146.5 * Math.sin(.55)]], l: '300', c: 'Entre les faces des brides : 300', s: 'Mesurer en plusieurs points : l\'écart donne le parallélisme, 1 mm au plus.', w: [165, 32], z: .7 },
+      { k: 'reg', L: 500, a: [370, 0, 120], d: [0, 1, 0], n: [0, 0, 1], m: [[370, 0, 122], [370, 450, 122]], l: '450', c: 'Hauteur à la face de la bride du piquage : 450', s: 'Réglet debout sur le marbre.', w: [25, 14], z: .8 }] }],
+  et: [
+    { t: 'Élément du coude', q: Q701.po, p: ['Coude cylindrique (élément 1)'], ck: [
+      { k: 'gab', r: 73.5, a: [0, 226, 0], y: -90, c: 'Forme au gabarit', s: S701.gab, w: [-75, 42] },
+      { k: 'rap', a: [75, 289.95, 0], u: [0, -1, 0], v: [-c22, -s22, 0], c: 'Coupe à 67,5° de la génératrice, au rapporteur', s: 'Deux éléments coupés à 22,5° donnent le coude à 45°.', w: [0, 12], z: .5 }] },
+    { t: 'Évacuation finie', q: Q701.so, p: '*', ck: [
+      { k: 'pla', c: 'Le cadre porte à plat sur le marbre', s: 'On cherche le jour tout autour.', w: [30, 18], z: .7 },
+      { k: 'reg', L: 300, a: [-126.1, 0, 0], d: [0, 1, 0], n: [-1, 0, 0], m: [[-128, 0, 0], [-128, 254.15, 0]], l: '254', c: 'Bas de la face de bride : 254', s: 'Bride à 45° et bas à 254 : son centre est à 319,5.', w: [-40, 14], z: .7 }] }],
+  pl: [
+    { t: 'Corps', q: Q701.pl, p: ['Corps'], r: [180, 0, 0], ck: [
+      { k: 'eq', a: [226.5, 343, -120], n: [1, 0, 0], c: 'Côté à 90° à l\'équerre', s: S701.eq, w: [40, 22], z: .5 },
+      { k: 'reg', L: 500, a: [-226.5, 168, -202.7], d: [1, 0, 0], n: [0, -1, 0], m: [[-226.5, 167, -202.7], [226.5, 167, -202.7]], l: '453', c: 'Largeur extérieure : 453', s: 'Réglet posé sur le chant de la pièce.', w: [15, 30], z: .8 }] },
+    { t: 'Socle', q: Q701.so, p: ['Socle (moitié gauche)', 'Socle (moitié droite)'], r: [180, 0, 0], ck: [
+      { k: 'rap', a: [-278, 54.94, 215], u: [.4145, .910, 0], v: [0, -1, 0], c: 'Côté : 155,5° au rapporteur', s: S701.rap, w: [0, 14], z: .25 },
+      { k: 'rap', a: [-220, 55.06, 241.5], u: [0, .760, -.650], v: [0, -1, 0], c: 'Avant : 139,5° au rapporteur', s: S701.rap, w: [-90, 14], z: .25 }] },
+    { t: 'Plaque de cuisson', q: Q701.pl, p: ['Plaque de cuisson'], c: [0, 70], ck: [
+      { k: 'rap', a: [120, 327.5, 151.2], u: [0, -.866, .5], v: [0, 0, -1], c: 'Rebord : 120° au rapporteur', s: 'La plaque dépasse du marbre, pour laisser passer la base du rapporteur.', w: [75, 22], z: .25 }] },
+    { t: 'Support de brûleur', q: Q701.pl, p: ['Support brûleur'], ck: [
+      { k: 'rap', a: [100, 268, 204.65], u: [0, -.866, -.5], v: [0, 0, -1], c: 'Pli à 60° au rapporteur', s: S701.rap, w: [72, 20], z: .25 }] },
+    { t: 'Support de bac', q: Q701.pl, p: ['Support bac'], ck: [
+      { k: 'rap', a: [100, 343, 179.6], u: [0, -Math.SQRT1_2, -Math.SQRT1_2], v: [0, 0, 1], c: 'Pli à 135° au rapporteur', s: S701.rap, w: [-72, 20], z: .25 }] }],
+  so: [
+    { t: 'Support', q: Q701.pl, p: ['Support'], ck: [
+      { k: 'eq', a: [200, 80.5, -80], n: [1, 0, 0], c: 'Flanc à 90° à l\'équerre', s: S701.eq, w: [40, 22], z: .5 }] },
+    { t: 'Bac', q: Q701.pl, p: ['Bac'], r: [180, 0, 0], ck: [
+      { k: 'reg', L: 200, a: [-89, 48.5, 40], d: [1, 0, 0], n: [0, -1, 0], m: [[-89, 47.2, 40], [89, 47.2, 40]], l: '178', c: 'Longueur extérieure : 178', s: 'Puis la largeur : 118.', w: [15, 40] },
+      { k: 'reg', L: 150, a: [60, 83.5, -72.5], d: [0, -1, 0], n: [0, 0, -1], m: [[60, 83.5, -74], [60, 48.5, -74]], l: '35', c: 'Hauteur : 35', s: 'Réglet debout sur le marbre, contre le rebord.', w: [25, 22] }] },
+    { t: 'Support fini', q: Q701.so, p: '*', r: [0, 0, 90], ck: [
+      { k: 'reg', L: 500, a: [-200, 100, 100], d: [1, 0, 0], n: [0, 0, 1], m: [], l: '400', c: 'Longueur : 400 ± 1', s: 'Support posé sur un flanc, réglet debout sur le marbre.', w: [30, 14], z: .8 },
+      { k: 'eq', a: [-200, 80.5, 86], n: [0, -1, 0], c: 'Fond d\'équerre sur le flanc', s: S701.eq, w: [40, 16], z: .5 }] }],
+  te: [
+    { t: 'Cylindre Ø 180', q: Q701.po, p: ['Cylindre pénétré Ø 180'], ck: [
+      { k: 'gab', r: 88.5, a: [11.25, 298, 37.5], c: 'Forme au gabarit', s: S701.gab, w: [15, 40] },
+      { k: 'reg', L: 200, a: [-78.75, 297, 37.5], d: [1, 0, 0], n: [0, 1, 0], m: [[-78.75, 298, 37.5], [101.25, 298, 37.5]], l: 'Ø 180', c: 'Diamètre extérieur : 180', s: S701.dia, w: [15, 40] }] },
+    { t: 'Support mural', q: Q701.pl, p: ['Support mural'], r: [90, 0, 0], ck: [
+      { k: 'eq', a: [-128.8, 110, 162.5], n: [-1, 0, 0], c: 'Pli à 90° sur le marbre, à l\'équerre', s: S701.eq, w: [-20, 24], z: .5 },
+      { k: 'eqs', a: [-128.8, 200, 37.5], u: [1, 0, 0], v: [0, 0, 1], c: 'Pli du haut : 90° à l\'équerre', s: S701.eq, w: [-20, 24], z: .5 },
+      { k: 'reg', L: 150, a: [-60, 230, 162.5], d: [0, 0, -1], n: [0, 1, 0], m: [[-104, 232, 162.5], [-104, 232, 37.5]], l: '125', c: 'Hauteur extérieure : 125', s: 'Réglet debout sur le marbre. Puis la base : 140.', w: [20, 20], z: .5 }] },
+    { t: 'Té fini', q: Q701.so, p: '*', ck: [
+      { k: 'reg', L: 300, a: [128.75, 0, 37.5], d: [0, 1, 0], n: [1, 0, 0], m: [[130.5, 0, 37.5], [130.5, 300, 37.5]], l: '300', c: 'Hauteur entre les faces des brides : 300', s: 'Mesurer en trois points : l\'écart donne le parallélisme, 1 mm au plus.', w: [35, 14], z: .75 },
+      { k: 'eq', a: [11.25, 0, -162.5], n: [0, 0, -1], c: 'Bride du piquage d\'équerre : 1 mm au plus', s: S701.eq, w: [140, 16], z: .5 },
+      { k: 'reg', L: 300, a: [60, 0, -162.5], d: [0, 1, 0], n: [0, 0, -1], m: [], l: '80 et 260', c: 'Bride du piquage : 80 en bas, 260 en haut', s: 'L\'axe du piquage est au milieu : 170.', w: [150, 14], z: .6 }] }],
+  cdc: [
+    { t: 'Foyer', q: Q701.cr, p: ['Demi-tronc de cône (1)', 'Demi-tronc de cône (2)', 'Disque de raccordement'], ck: [
+      { k: 'met', L: 790, a: [-395, 256, 0], d: [1, 0, 0], n: [0, 1, 0], m: [[-395, 258, 0], [395, 258, 0]], l: 'Ø 790', c: 'Grande base au mètre : 790', s: 'Deux mesures à 90° l\'une de l\'autre, 3 mm d\'écart au plus. Sinon, on redresse.', w: [15, 30], z: .8 }] },
+    { t: 'Corps fini', q: Q701.so, p: ['Plaque de cuisson', 'Demi-tronc de cône (1)', 'Demi-tronc de cône (2)', 'Disque de raccordement', 'Demi-ceinture gauche', 'Demi-ceinture droite', 'Supports main courante (3)', 'Fixation potence', 'Goussets support potence (2)', 'Tube main courante', 'Fonds main courante (2)'], c: [0, 14], ck: [
+      { k: 'met', L: 283.5, a: [69.3, 0, -40], d: [0, 1, 0], n: [0, 0, 1], cr: 0, e: [0, 1, 0], plus: { L: 1000, a: [-500, 283.5, -43.5], d: [1, 0, 0], n: [0, 1, 0] }, m: [[69.3, 0, -38], [69.3, 283.5, -38]], l: '283,5', c: 'Hauteur : 283,5 ± 2', s: 'Règle posée sur la ceinture, mètre descendu jusqu\'au marbre par une lumière du disque.', w: [20, 42], z: .5 },
+      { k: 'met', L: 862, a: [-431, 283.5, 0], d: [1, 0, 0], n: [0, 1, 0], m: [[-431, 285, 0], [431, 285, 0]], l: 'Ø 862', c: 'Diamètre de la ceinture : 862 ± 3', s: 'Au mètre, dans deux sens à 90°.', w: [15, 34], z: .8 },
+      { k: 'met', L: 1009.1, a: [15, 283.5, 431], d: [0, 0, -1], n: [0, 1, 0], m: [[15, 285, 0], [15, 285, -578.1]], l: '578', c: 'Potence à 578 ± 3 de l\'axe', s: 'Du bord de la ceinture au bout de la fixation : 431 + 578 = 1 009 mm.', w: [60, 34], z: .8 },
+      { k: 'met', L: 895.2, a: [-447.6, 300.3, 250], d: [1, 0, 0], n: [0, 1, 0], cr: 1, m: [[-447.6, 302, 250], [447.6, 302, 250]], l: '895', c: 'Corde de la main courante : 895 ± 3', s: 'Au mètre, d\'un bout du tube à l\'autre.', w: [10, 36], z: .8 },
+      { k: 'plan', L: 600, a: [-300, 262, -262], d: [1, 0, 0], n: [0, 1, 0], c: 'Planéité de la plaque : 3 mm au plus', s: 'Règle posée sur le chant : on cherche le jour dessous, dans plusieurs sens.', w: [15, 30], z: .8 }] }]
+};
+/* « Longueur du support » et « bride du piquage » : bouts de la cote */
+CT701.so[2].ck[0].m = [[-200, 100, 102], [200, 100, 102]]; CT701.te[2].ck[2].m = [[60, 80, -164.5], [60, 260, -164.5]];
+/* maquette donnée à la page : positions en mm dans le repère de l'ensemble */
+const donnees701 = async id => { const C = CT701[id]; if (!C) return null; if (P3D478[id].step) try { await load482(id); } catch (e) { } const M = mods643(id); if (!M) return null;
+  const pieces = M.map(m => { m.updateMatrixWorld(true); const g = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(m.matrixWorld), k = m.material && m.material.color; return { nom: m.userData.nom, col: k ? k.getHex() : 0x9aa7af, pos: g.attributes.position.array }; });
+  return { id, dt: DT701, dn: DN701, pieces, T: C.map(t => Object.assign({}, t, { p: t.p === '*' ? pieces.map(p => p.nom) : t.p })) }; };
+const DT701 = 3, DN701 = 1;
+const dur701 = id => CT701[id].reduce((a, t) => a + DN701 + t.ck.length * DT701, 0.2);
+window.V701 = { CT701, donnees: donnees701, dur701 };
+/* gamme : dernière étape de chaque pièce ; film : la page est tenue au temps du film */
+MAC614.marbre = 'Contrôle'; NOM614['Contrôle sur marbre'] = 'Contrôles sur marbre'; LAB678.controle = /^contrôle/i;
+Object.keys(CT701).forEach(id => { const g0 = GAM517[id]; GAM517[id] = function () { const L = g0.apply(this, arguments), n = CT701[id].reduce((a, t) => a + t.ck.length, 0), tk = tasks418(pie418(id)), f = tk.find(x => x.last) || tk[tk.length - 1];
+  return L.concat([{ k: 'ct', ab: 'Contrôle sur marbre', task: f.id, mac: 'Marbre en granit 630 × 400', tit: `Contrôle sur marbre : ${n} contrôles, chacun avec son outil`, src: 'machines/marbre/controle.html#ctrl701&k=' + id,
+    txt: CT701[id].map(t => `${t.t} (${t.q}) : ${t.ck.map(c => c.c.charAt(0).toLowerCase() + c.c.slice(1)).join(' ; ')}.`).join(' ') + (id === 'cdc' ? ' Restent à relever au mètre, non montrés ici : support avant à 550 ± 3 et bout du tube à 42,6 ± 3.' : '') + ' Une cote hors tolérance se corrige avant de continuer, puis tout est noté sur la fiche de conformité.' }]); };
+  const D = id === 'rb' ? DUR524 : FILM526[id].dur, R = id === 'rb' ? RES524 : FILM526[id].res; D.ct = Math.ceil(dur701(id)); R.ct = 'La pièce est posée sur le marbre. Chaque contrôle est montré avec son outil.'; });
+{ const d0 = drive524; drive524 = function (sg, tl, tau, w) { if (sg.s.k !== 'ct') return d0.apply(this, arguments); const c = w && w.__ctrl701; if (c) c.hold = Math.max(0, Math.min(c.TT - .05, tau)); }; }
+
+CHG94.unshift(['V701', '26/12/2026', 'Contrôle final sur marbre, dans la fabrication pas à pas et dans les films', [
+  ['Nouvelle étape « Contrôle » pour les 8 pièces qui ont un film : la pièce est posée sur le marbre et chaque contrôle est montré avec son outil (gabarit, équerre, rapporteur, réglet, mètre).', 'Pièces d\'alternance › Intersection murale › La fabrication pas à pas › Contrôle', ['parcours']],
+  ['Gabarit passé à l\'intérieur de la virole après le pointage ; équerre pour les plis à 90°, rapporteur pour les autres angles.', 'Pièces d\'alternance › Plancha › La fabrication pas à pas › Contrôle', ['parcours']],
+  ['Les films se terminent maintenant par ces contrôles.', 'Pièces d\'alternance › Film de la fabrication', ['parcours']]]]);
+/* contrôles d'avant qui comptaient les étapes sans le contrôle final : mêmes règles, relues ci-dessous sans l'étape « ct » */
+const VIEUX701 = [[/^Version 524$/, /^Film du Réducteur : toutes les étapes/], [/^Version 525$/, /^Gamme du raccordement : 6 étapes/], [/^Version 525$/, /^Film : rien pour le raccordement/],
+  [/^Version 526$/, /^Film du raccordement : les 7 étapes/], [/^Version 577$/, /^Fabrication pas à pas : contrôle dimensionnel/], [/^Version 614$/, /^Un onglet par machine/], [/^Version 655$/, /^Film de la Plancha : les 12 étapes/],
+  [/^Version 659$/, /^Film de l'évacuation : les 6 étapes/], [/^Version 672$/, /^Gamme du support : plasma/], [/^Version 674$/, /^Film du support : (les 7 étapes|environ 2 à 4)/], [/^Version 696$/, /^(Fiche et gamme du Té|Viroles du Té sur la Bombled|Film du Té)/],
+  [/^Version 700$/, /^(Gamme du Corps de chauffe : 8|Film du Corps de chauffe)/]];
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 701', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && VIEUX701.some(([g, l]) => g.test(x.grp) && l.test(x.lib))) RL.splice(i, 1); }
+    add(+APP_VER.slice(1) >= 701, 'Numéro de version V701 ou suivant', APP_VER);
+    const IDS = Object.keys(CT701), G = {}; IDS.forEach(id => { G[id] = GAM517[id](); });
+    add(IDS.join() === 'rb,rt,tc,et,pl,so,te,cdc' && IDS.every(id => { const L = G[id], s = L[L.length - 1]; return s.k === 'ct' && L.filter(x => x.k === 'ct').length === 1 && tasks418(pie418(id)).some(t => t.id === s.task) && groups614(L).pop().lab === 'Contrôle'; }), 'Contrôle sur marbre : dernière étape de la gamme des 8 pièces, reliée à une tâche du dossier', '');
+    const N = { rb: 9, rt: 7, tc: 12, et: 6, pl: 12, so: 7, te: 6, cdc: 7 }, F = {}; IDS.forEach(id => { F[id] = film524(id); });
+    add(IDS.every(id => { const S = F[id].S, K = G[id].filter(s => !s.prep && (s.src || s.w523)).map(s => s.k); return S.length === N[id] + 1 && S.map(s => s.k).join() === K.join() && S[N[id]].k === 'ct' && S.every(s => s.res); }), 'Films : les étapes d\'avant, dans l\'ordre de la gamme, puis le contrôle sur marbre', IDS.map(id => id + ' ' + F[id].S.length).join(', '));
+    add(IDS.every(id => { const L = G[id], g = groups614(L); return g.reduce((a, x) => a + x.L.length, 0) === L.length && g.every(x => MAC614[x.g] && new Set(x.L.map(nom614)).size === x.L.length) && L.every(s => tasks418(pie418(id)).some(t => t.id === s.task)); }) && groups614(G.pl).length === 5, 'Un onglet par machine, le contrôle en plus ; aucune étape perdue, chacune reliée à une tâche du dossier', '');
+    { const ko = []; ['tc', 'rb', 'rt'].forEach(id => G[id].filter(s => !s.prep && s.k !== 'ct').forEach(s => { const h = stepHtml517(id, s, pie418(id)); if (!/class="ctl577"/.test(h) || !/Dimensionnel/.test(h) || !/Géométrique/.test(h) || !/Visuel/.test(h)) ko.push(id + ' ' + s.k); })); add(!ko.length, 'Conduit, Réducteur, Raccordement : contrôle dimensionnel, géométrique et visuel écrit à la fin de chaque étape de fabrication', ko.join(', ')); }
+    add(IDS.every(id => F[id].T >= 120 && F[id].T <= 330), 'Films : entre 2 minutes et 5 minutes 30, contrôle compris', IDS.map(id => id + ' ' + Math.round(F[id].T)).join(', '));
+    add(IDS.every(id => { const s = F[id].S[N[id]]; return s.D >= dur701(id) && s.D < dur701(id) + 1.5; }), 'Films : 3 secondes par contrôle, une seconde de plus à chaque nouvelle pièce', '');
+    const L = IDS.flatMap(id => CT701[id].flatMap(t => t.ck.map(c => ({ id, t, c })))), ang = c => { const a = new THREE.Vector3(...c.u), b = new THREE.Vector3(...c.v); return a.angleTo(b) * 180 / Math.PI; }, nb = t => parseFloat((t.match(/\d+(,\d+)?/) || ['0'])[0].replace(',', '.'));
+    { const ko = L.filter(({ c }) => c.k === 'rap' ? Math.abs(ang(c) - nb(c.c)) > 0.2 || Math.abs(ang(c) - 90) < 1 : c.k === 'eqs' ? Math.abs(ang(c) - 90) > 0.01 : false); add(!ko.length && L.filter(x => x.c.k === 'rap').length === 7, 'Équerre pour les angles à 90°, rapporteur pour les 7 autres ; angle dessiné = angle écrit', ko.map(x => x.id + ' ' + x.c.c).join(' ; ')); }
+    { const ko = L.filter(({ c }) => c.m && !/ et /.test(c.l) && Math.abs(new THREE.Vector3(...c.m[0]).distanceTo(new THREE.Vector3(...c.m[1])) - nb(c.l)) > 0.3); add(!ko.length, 'Longueur de chaque flèche = cote écrite, à 0,3 mm', ko.map(x => x.id + ' ' + x.c.c).join(' ; ')); }
+    { const gb = L.filter(x => x.c.k === 'gab'); add(gb.length === 5 && gb.every(x => x.t.q === Q701.po) && ['rb', 'rt', 'tc', 'et', 'te'].every(id => gb.some(x => x.id === id)), 'Gabarit passé à l\'intérieur de la virole, après le pointage', ''); }
+    { const ko = []; let att = 0; IDS.forEach(id => { if (P3D478[id].step && !STP482[id]) { try { load482(id); } catch (e) { } att++; return; } const M = mods643(id), nm = M.map(m => m.userData.nom);
+        CT701[id].forEach(t => { if (t.p !== '*') t.p.forEach(n => { if (!nm.includes(n)) ko.push(id + ' ' + n); });
+          /* le bout de la cote est bien sur la pièce : un sommet de la maquette à la même hauteur de lecture */
+          const S = M.filter(m => t.p === '*' || t.p.includes(m.userData.nom)); t.ck.forEach(c => { if (c.k !== 'reg' && c.k !== 'met' || !c.m) return; const d = new THREE.Vector3(...c.d).normalize(), h = new THREE.Vector3(...c.m[1]).dot(d), v = new THREE.Vector3(); let b = 1e9; S.forEach(m => { const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) b = Math.min(b, Math.abs(v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).dot(d) - h)); }); if (b > 0.6 && !/^Axe de la virole/.test(c.c)) ko.push(`${id} ${c.c} : ${b.toFixed(1)} mm`); }); }); });
+      add(!att && !ko.length, 'Pièces et cotes lues sur les maquettes des 8 pièces', att ? 'vérification en cours : relancer l\'audit dans quelques secondes' : ko.join(' ; ')); }
+  } catch (e) { add(false, 'Contrôles V701', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);
