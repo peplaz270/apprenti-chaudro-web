@@ -8003,7 +8003,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V696';
+const APP_VER = 'V697';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -60461,7 +60461,7 @@ const SAD696 = (() => { const P = [0], n = 720, p = t => [65 * Math.cos(t), 170 
   const L = P[n], at = s => { s = ((s % L) + L) % L; let i = 1; while (P[i] < s) i++; return (i - 1 + (s - P[i - 1]) / (P[i] - P[i - 1])) * 2 * Math.PI / n; }; return { L, at, p }; })();
 /* torche MAG [poignée, écart, inclinaison] là où la pièce, une bride ou la table gêne la position normale : relevé sans contact, faisceau au-dessus de
    la table compris ; sous le piquage, la torche se couche dans le sens de l'avance (45° au plus) pour passer sous la bride */
-const PSM696 = { pp: { t2: [60, -15, -15] }, ph: { t2: [30, 0, 20] }, ps: Object.fromEntries([0, 1, 2, 3, 4, 5].map(i => ['t' + i, [35, 0, -15]])), sb: { c7: 20 }, sp: { c2: [15, 0, 25] }, sh: { c2: [15, 5, 30], c5: [0, -10, 5] } };
+const PSM696 = { pp: { t2: [60, -15, -15] }, ph: { t2: [30, 0, 20] }, ps: Object.fromEntries([0, 1, 2, 3, 4, 5].map(i => ['t' + i, [35, 0, -15]])), sb: { c2: [34, -9, -20], c7: [-15, -9, -5] }, sp: { c2: [15, 0, 25] }, sh: { c2: [15, 5, 30], c5: [0, -10, 5] } };
 function seams696te() {
   const F = 1.2, N = N696, S = [], up = { A: d696(0, 1, 0), B: d696(0, -1, 0), C: d696(0, 0, 1), D: d696(0, 0, -1) };
   /* cordon : P(u) → [point, normale] dans le repère de la fiche ; avance vers la gauche du soudeur, sauf sens imposé (cordons des bouts) */
@@ -60482,7 +60482,7 @@ function seams696te() {
   const rad = a => d696(Math.cos(a * DG696), 0, Math.sin(a * DG696));
   const bas = (k, rv) => TB8696.map((a, i) => cord(ring(a, 90, 6, 25, 1), { k, up: up.A, to: rad(a) }, (rv || []).includes(i) ? -1 : 0)), haut = k => TB6696.map(a => cord(ring(a, 90, 294, 35, -1), { k, up: up.B, to: rad(a) }));
   const bpq = k => TB4696.map(a => { const r = ring(a, 65, 0, 30, 0); return cord(u => { const [p] = r(u), t = Math.atan2(p[0], -p[2]); return [[-p[2], 170 + p[0], 194], [Math.cos(t), Math.sin(t), -1]]; }, { k, up: up.D, to: d696(-Math.sin(a * DG696), Math.cos(a * DG696), 0) }); });
-  const sad = (k, i) => cord(u => { const t = SAD696.at(i * SAD696.L / 8 - 12.5 + 25 * u), [x, y, z] = SAD696.p(t), n = [Math.cos(t) + x / 90, Math.sin(t), z / 90]; return [[x, y, z], n]; }, { k, up: up.C, to: d696([0, 1, 2, 7].includes(i) ? 1 : -1, 0, 0) });
+  const sad = (k, i) => cord(u => { const t = SAD696.at(i * SAD696.L / 8 - 12.5 + 25 * u), [x, y, z] = SAD696.p(t), n = [Math.cos(t) + x / 90, Math.sin(t), z / 90]; return [[x, y, z], n]; }, { k, up: up.C, to: d696(Math.cos(SAD696.at(i * SAD696.L / 8)), Math.sin(SAD696.at(i * SAD696.L / 8)), 0) });
   const e50 = (k, y, u0, to) => cord(u => [[90, y - 12.5 + 25 * u, 0], [1, 0, 1]], { k, up: u0, to }), e35 = (k, y, u0, to) => cord(u => [[0, y - 12.5 + 25 * u, -90], [-1, 0, -1]], { k, up: u0, to });
   /* 3. pointage complet */
   const T = (g, nom, vis, own, tacks, tTxt, couv) => add({ m: 3, g, proc: 135, type: 'angle', pos: g === 'ps' ? 'points, joint vertical' : 'PB (en angle)', nom, vis, own, tacks, tTxt, couv696: couv, oTxt: '' }), m5 = L => L.map(f => f(0.5));
@@ -60494,9 +60494,9 @@ function seams696te() {
   T('ps', 'Pointage : support mural, 3 points par bord', V6, N.su, m5(Y3.flatMap(y => [e50('te_A5', y, up.A, d696(1, 0, 1).normalize())]).concat(Y3.map(y => e35('te_A5', y, up.A, d696(-1, 0, -1).normalize())))), '3 points sur le bord de 50, puis 3 sur le bord de 35 : le support est sur une cale de 80', ['s5', 's3']);
   /* 4 à 7 : cordons */
   const C = (m, g, nom, own, cords, oTxt) => add({ m, g, proc: 135, type: 'angle', pos: 'PB (en angle)', nom, vis: V6, own, cords, tTxt: '', oTxt }), SY = [155, 94, 216];
-  C(4, 'sb', 'Bride du bas : 8 × 25, entre les trous', N.cy, bas('te_A', [2, 7]), 'En vis-à-vis ; la pièce tourne pour garder le cordon face au soudeur. Chaque cordon recouvre son point.');
+  C(4, 'sb', 'Bride du bas : 8 × 25, entre les trous', N.cy, bas('te_A'), 'En vis-à-vis ; la pièce tourne pour garder le cordon face au soudeur. Chaque cordon recouvre son point.');
   C(5, 's5', 'Support, bord de 50 : 3 × 25', N.su, SY.map(y => e50('te_C', y, up.C, d696(1, 0, 0))), 'Le milieu, puis les bouts.');
-  C(5, 'sq', 'Piquage sur le cylindre : 8 × 25', N.pi, [0, 2, 4, 6, 3, 5, 1, 7].map(i => sad('te_C', i)), 'Un cordon sur deux d\'abord, puis les autres : deux demi-tours en tout.');
+  C(5, 'sq', 'Piquage sur le cylindre : 8 × 25', N.pi, [0, 2, 4, 6, 3, 5, 1, 7].map(i => sad('te_C', i)), 'Un cordon sur deux d\'abord, puis les autres. La pièce tourne à chaque cordon : joint face au soudeur, torche toujours dans le même sens.');
   C(6, 'sp', 'Bride du piquage : 4 × 30, entre les trous', N.pi, bpq('te_D'), 'En vis-à-vis, la pièce tourne sur la bride du piquage.');
   C(6, 's3', 'Support, bord de 35 : 3 × 25', N.su, SY.map(y => e35('te_D', y, up.D, d696(-1, 0, 0))), 'Le milieu, puis les bouts.');
   C(7, 'sh', 'Bride du haut : 6 × 35, entre les trous', N.cy, haut('te_B'), 'En vis-à-vis, la pièce tourne sur la bride du haut.');
@@ -60619,6 +60619,24 @@ AUDIT_ETAPES.push(au => function () {
     add(/data-f524="te"/.test(blk517(pie418('te'))) && Sh.length === 6 && Sh.every(s => s.res) && Fi.T >= 120 && Fi.T <= 240, 'Film du Té : bouton affiché, 6 étapes résumées, 2 à 4 minutes', Math.round(Fi.T) + ' s');
     add(W.every((w, i) => isFinite(w[0]) && w[1] > w[0] && (!i || w[0] >= W[i - 1][1] - 1e-6)) && W[W.length - 1][1] === fin && lg(W) <= C.dur.so + 0.05 && C.dur.so - lg(W) <= 3 && Object.keys(FP696).every(k => lg(FP696[k]) <= C.dur[k] && C.dur[k] - lg(FP696[k]) <= 2), 'Film du Té : soudage, roulages et pliage montrés jusqu\'au bout dans la durée prévue', lg(W).toFixed(1) + ' / ' + C.dur.so);
   } catch (e) { add(false, 'Contrôles V696', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
+
+/* V697 — Té : la torche MAG garde toujours le même sens, c'est la pièce qui tourne (demande de Pep, 26/12/2026). La correction elle-même est dans
+   seams696te (piquage : pose dans l'axe de chaque cordon ; bride du bas : cordons 3 et 8 repris dans le sens normal) et PSM696.sb. */
+window.V697 = { ok: true };
+CHG94.unshift(['V697', '26/12/2026', 'Té 180-130 : la torche ne change plus de sens, la pièce tourne', [
+  ['Soudage du Té : à chaque cordon MAG, la pièce est tournée pour que le joint soit face au soudeur, et la torche avance toujours du même côté. Corrigé sur le piquage (points et cordons) et sur la bride du bas (cordons 3 et 8).', 'Pièces d\'alternance › Terminale › Intersection murale › La fabrication pas à pas › Soudage', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 697', ok: !!ok, lib, det: det || '' });
+  try {
+    add(+APP_VER.slice(1) >= 697, 'Numéro de version V697 ou suivant', APP_VER);
+    /* sens d'avance vers la gauche du soudeur et joint face à lui ; pointage du support exclu (joints verticaux) */
+    const ko = []; let n = 0; W526.te.seams().forEach(s => { if (s.proc !== 135 || s.g === 'ps') return; [['point', s.tacks], ['cordon', s.cords.map(f => f(0.5))]].forEach(([k, L]) => L.forEach((q, i) => { n++;
+      const up = q.po.up, g = q.po.to.clone().cross(up), h = q.n.clone().addScaledVector(up, -q.n.dot(up)).normalize(); if (q.d.dot(g) < 0.9 || h.dot(q.po.to) < 0.95) ko.push(`${s.g} ${k} ${i + 1}`); })); });
+    add(n === 58 && !ko.length, 'Té : torche MAG toujours dans le même sens, joint toujours face au soudeur, c\'est la pièce qui tourne', n + ' points et cordons ; ' + ko.slice(0, 8).join(', '));
+    const m = W526.te.seams().find(s => s.g === 'sb').psm || {}; add(Object.values(m).every(p => !Array.isArray(p) || (p[2] >= -20 && p[0] >= -30 && p[0] <= 45)), 'Té, bride du bas : poignée toujours du même côté ; torche droite (5° au plus) au cordon 3, sous le piquage', JSON.stringify(m));
+  } catch (e) { add(false, 'Contrôles V697', String(e && e.stack || e).slice(0, 300)); }
   return R;
 });
 
