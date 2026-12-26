@@ -8003,7 +8003,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V704';
+const APP_VER = 'V705';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -61444,6 +61444,34 @@ AUDIT_ETAPES.push(au => function () {
     const p = OUT3D.pointeTracer(), b = new THREE.Box3().setFromObject(p); add(Math.abs(b.min.y) < 0.01 && Math.abs(b.max.y - 150) < 0.01, 'Pointe à tracer : pointe à l\'origine, 150 de long', b.max.y.toFixed(0));
     const pe = id => GAM517[id]().find(s => s.k === 'pe').txt; add(/pointe à tracer/.test(pe('rb')) && /pointe à tracer/.test(pe('et')) && /pointe à tracer/.test(RES524.pe) && /pointe à tracer/.test(FILM526.et.res.pe), 'Perçage du Réducteur et de l\'Évacuation : traçage au trusquin et à la pointe à tracer, dans la gamme et dans le film', '');
   } catch (e) { add(false, 'Contrôles V704', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V705 — Rouleuse Bombled : le levier ouvre le carter d'engrenage =====
+   Pep, 26/12/2026, 23 h 03 : « on lève le genre de levier qui libére le carter de l'engrenage. Propose un visuel du système » ; visuel accepté à 23 h 19 (« Oui, c'est bien ça »).
+   D'après ses photos (Drive « Rouleuse bombled », levier baissé et levier levé) : levier moleté et capot rouge vissés sur une bague tournante ; carter gris fixe.
+   Levier levé : le capot rouge rentre sous le carter, le rouleau supérieur sort vers l'opérateur avec son engrenage. Remplace le chapeau qui se soulevait (V393).
+   Page montée par scripts/V705_pages.py (géométrie : scripts/fig705_tete.js). Dans les films, la caméra s'approche de la tête pendant l'ouverture (cam705).
+   Torches SR17 et MB EVO PRO 501 : version suivante. */
+{ const m = MACH148.find(x => x[0] === 'rouleusebombled'); m[3] = m[3].replace('chapeau et verrou du rouleau supérieur', 'levier, bague tournante et capot rouge de l\'engrenage'); }
+window.V705 = { carter: 'levier, bague tournante, capot rouge' };
+
+CHG94.unshift(['V705', '26/12/2026', 'Rouleuse Bombled : le levier ouvre le carter d\'engrenage', [
+  ['Levier levé, la bague tourne et le capot rouge rentre sous le carter : l\'engrenage est dégagé, le rouleau supérieur se tire vers soi. La vue s\'approche pendant ce geste.', 'Pièces d\'alternance › Intersection murale › La fabrication pas à pas › Rouleuse', ['parcours']]]]);
+const VIEUX705 = [[/^Version 704$/, /^Numéro de version/], [/^Version 393$/, /^Rouleuse Bombled : croquage par l'arrière/], [/^Version 396$/, /^Rouleuse Bombled : volant avant/]];
+const G705 = {};
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 705', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && VIEUX705.some(([g, l]) => g.test(x.grp) && l.test(x.lib))) RL.splice(i, 1); }
+    add(+APP_VER.slice(1) >= 705, 'Numéro de version V705 ou suivant', APP_VER);
+    if (!G705.chk) { G705.chk = 1; fetch('machines/rouleusebombled/machine.html', { cache: 'no-store' }).then(r => r.text()).then(t => { G705.p = t; }, e => { G705.p = 'échec ' + e; }); }
+    const p = G705.p, w = 'vérification en cours : relancer l\'audit dans quelques secondes';
+    add(p && /CAP\.rotation\.x = -R705\*ease\(lt\)/.test(p) && /capot705 = 1/.test(p) && /levier705 = 1/.test(p) && /carter705 = 1/.test(p) && /pignon\(1, -Math\.PI\/2, RUp\)/.test(p) && !/chapeau rouge|verrou moleté/.test(p), 'Bombled : levier, bague et capot rouge tournent ensemble, carter fixe, engrenage qui sort avec le rouleau supérieur (remplace le chapeau levé)', p ? '' : w);
+    add(p && (p.match(/Lever le levier moleté/g) || []).length === 3 && (p.match(/rabaisser le levier/g) || []).length === 2 && /croquage par l'arrière|Croquage par l\\'arrière/.test(p) && /par le côté sorti en premier/.test(p) && /SIM\.kap\[i\] < ks/.test(p), 'Bombled : le geste du levier est écrit pour la virole, la pièce et le cône ; croquage par l\'arrière et courbure pas à pas gardés (remplace V393)', p ? '' : w);
+    add(p && /function cam705\(\)/.test(p) && /tick\+\+; cam705\(\); draw\(\);/.test(p), 'Bombled : la vue s\'approche de la tête pendant l\'ouverture, puis revient', p ? '' : w);
+    add(p && /c\.gap = t < b\('pin'\) \? g0 : lerp\(g0, 0, kOf\('pin', t\)\);/.test(p) && /W1\.rotation\.z = \(c\.rt - T_REST\)\/\(\(T_BEND - T_REST\)\*0\.6\)\*2\*Math\.PI;/.test(p) && /W2\.rotation\.z = \(0\.004 - c\.gap\)\/0\.004\*2\*Math\.PI;/.test(p) && /Second volant : épaisseur de tôle \(réglée une seule fois\)/.test(p) && /keep = typeof CAP !== 'undefined'/.test(p), 'Bombled : volant avant = rouleau cintreur, second volant = épaisseur réglée une seule fois (remplace V396)', p ? '' : w);
+  } catch (e) { add(false, 'Contrôles V705', String(e && e.stack || e).slice(0, 300)); }
   return R;
 });
 

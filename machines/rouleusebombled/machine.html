@@ -102,7 +102,7 @@ ol li em{font-style:normal;color:var(--muted);font-size:12px}
     </div>
     <div class="hint">Glisser : tourner · Molette / pincer : zoom · Clic droit : déplacer</div>
     <div class="anim" role="group" aria-label="Animation du roulage">
-      <div class="row"><button id="b-play" type="button">▶ Rouler une virole Ø 300 × 2 mm</button><input id="r-t" type="range" min="0" max="55.4" step="0.05" value="0" aria-label="Avancement"></div>
+      <div class="row"><button id="b-play" type="button">▶ Rouler une virole Ø 300 × 2 mm</button><input id="r-t" type="range" min="0" max="56.4" step="0.05" value="0" aria-label="Avancement"></div>
       <div id="ph">Tôle d'acier 2 × 800 mm, longueur développée 936 mm (fibre moyenne Ø 298). Croquage des deux bouts par l'arrière, puis deux passes entières.</div>
       <div id="vals"></div>
     </div>
@@ -111,7 +111,7 @@ ol li em{font-style:normal;color:var(--muted);font-size:12px}
   <aside>
     <h2>Nomenclature</h2>
     <ol id="nom"></ol>
-    <p class="note">Ancienne rouleuse manuelle Bombled (Paris), fonte peinte en gris. La plaque a été repeinte : on devine « …36 » et peut-être « 1000 × 5 », sans certitude. Numéros fondus sur la tête droite : 2174 et 35635. Cotes estimées d'après les photos (à ±10 %) : rouleaux supérieur et inférieur Ø 80 × 1 000, rouleau cintreur Ø 60. Pièces relevées sur les 10 photos : pieds en A (« BOMBLED PARIS » fondu sur le pied droit), tablette, tête droite à engrenages hélicoïdaux et chapeau rouge du rouleau supérieur, levier moleté de verrouillage, deux volants rouges à l'avant, manivelle à l'arrière droite sur l'arbre qui longe la machine, grand carter rond à gauche (engrenages, étiquette « DANGER »). Volants (indiqués par l'atelier) : le volant avant règle le rouleau cintreur (un tour entier, puis on affine petit à petit), le second règle l'épaisseur de tôle une seule fois. Ce que les photos ne montrent pas, dessiné d'après le principe et signalé : le mécanisme caché dans le carter rond, la façon de libérer le rouleau supérieur pour sortir la virole (ici : verrou levé, rouleau tiré vers soi comme sur les deux autres rouleuses). Animation : croquage de chaque bout par l'arrière, passes entières, sortie de la virole.</p>
+    <p class="note">Ancienne rouleuse manuelle Bombled (Paris), fonte peinte en gris. La plaque a été repeinte : on devine « …36 » et peut-être « 1000 × 5 », sans certitude. Numéros fondus sur la tête droite : 2174 et 35635. Cotes estimées d'après les photos (à ±10 %) : rouleaux supérieur et inférieur Ø 80 × 1 000, rouleau cintreur Ø 60. Pièces relevées sur les 10 photos : pieds en A (« BOMBLED PARIS » fondu sur le pied droit), tablette, tête droite à engrenages hélicoïdaux, capot rouge et levier moleté sur une bague tournante (levier levé : l'engrenage est dégagé et le rouleau supérieur sort vers l'opérateur), deux volants rouges à l'avant, manivelle à l'arrière droite sur l'arbre qui longe la machine, grand carter rond à gauche (engrenages, étiquette « DANGER »). Volants (indiqués par l'atelier) : le volant avant règle le rouleau cintreur (un tour entier, puis on affine petit à petit), le second règle l'épaisseur de tôle une seule fois. Ce que les photos ne montrent pas, dessiné d'après le principe et signalé : le mécanisme caché dans le carter rond, la façon de libérer le rouleau supérieur pour sortir la virole (ici : verrou levé, rouleau tiré vers soi comme sur les deux autres rouleuses). Animation : croquage de chaque bout par l'arrière, passes entières, sortie de la virole.</p>
   </aside>
 </main>
 
@@ -232,7 +232,7 @@ const LUMR = oblong(rm[0], rm[1], Math.hypot(r1[0] - r0[0], r1[1] - r0[1]) + 0.0
 const WINF = [[-0.11, 0.20], [0.07, 0.20], [0.06, 0.54], [-0.10, 0.54]];
 const LEGF = [[0.28, 0], [0.28, 0.05], [0.21, 0.07], [0.13, 0.70], [0.11, YU - 0.06]];
 const TOP = [[0.075, YU + 0.03], [0.05, YU + 0.062], [0.0, YU + 0.075], [-0.08, YU + 0.07], [-0.16, YU + 0.035], [-0.22, YU - 0.02], [-0.245, YU - 0.10], [-0.23, 0.70], [-0.21, 0.07], [-0.28, 0.05], [-0.28, 0]];
-const RF = [...LEGF, [0.11, YU - 0.028], [-0.03, YU - 0.028], [-0.03, YU + 0.028], [0.075, YU + 0.028], ...TOP];
+const RF = [...LEGF, [0.11, YU - 0.028], [-0.03, YU - 0.028], [-0.03, YU + 0.028], ...Array.from({length:11}, (_, i) => { const a = (11 + 8.9*i)*Math.PI/180; return [0.076*Math.cos(a), YU + 0.013 + 0.076*Math.sin(a)]; }), ...TOP.slice(3)];   // V705 : tête ronde
 const LF = [...LEGF, [0.11, YU + 0.01], ...TOP];
 profX(LF, -XF1, -XF0, M.fonte, [WINF, LUMR]);
 const RFM = profX(RF, XF0, XF1, M.fonte, [WINF, LUMR]); RFM.userData.flasqueDroit = 1;
@@ -258,24 +258,45 @@ function roll(r, y, z, mat, jL, jR, name, parent){
 }
 const UPG = new THREE.Group(); UPG.position.set(PIVX, YU, 0); root.add(UPG);
 const RUp = roll(RU, 0, 0, M.rouleau, -XF1, XF1 + 0.09, 'sup', UPG); RUp.g.position.set(-PIVX, 0, 0);
-// bout moleté du rouleau supérieur (sort avec le rouleau)
-{ cylX(0.02, XF1 + 0.08, XF1 + 0.17, M.axe, RUp.g, 28); for(let i = 0; i < 7; i++) cylX(0.0205, XF1 + 0.10 + i*0.01, XF1 + 0.104 + i*0.01, M.noirMat, RUp.g, 28); }
-// chapeau du palier du rouleau supérieur (tête droite, intérieur peint en rouge) et son verrou moleté : on le lève pour libérer le bout
-// du rouleau (mouvement supposé, à confirmer)
-const CAP = new THREE.Group(); CAP.position.set(0, YU, 0); root.add(CAP);
-{ const c = box(0.077, 0.11, 0.12, XF1 + 0.0415, 0.015, -0.005, M.fonte, CAP); c.userData.palier = 1;
-  box(0.002, 0.07, 0.08, XF1 + 0.081, 0.015, 0.0, M.rouge, CAP); }
-const LAT = new THREE.Group(); LAT.position.set(XF1 + 0.03, 0.07, 0.03); CAP.add(LAT);
-{ cylY(0.012, 0, 0.08, M.axe, LAT, 18); for(let i = 0; i < 6; i++) cylY(0.0125, 0.03 + i*0.008, 0.033 + i*0.008, M.noirMat, LAT, 18); const b = new THREE.Mesh(new THREE.SphereGeometry(0.014, 16, 12), M.axe); b.position.y = 0.08; LAT.add(b); }   // V394 : moitié moins haut (Pep)
-const RLo = roll(RL, YL, 0, M.rouleau, -0.70, XF1 + 0.07, 'inf');
+const RLo = roll(RL, YL, 0, M.rouleau, -0.70, XF1, 'inf');
 const r0b = rearAt(T_REST);
-const RRe = roll(RR, r0b[1], r0b[0], M.vert, -XF1 - 0.005, XF1 + 0.005, 'arr');
-// carter d'engrenages fixe de la tête droite (engrenages hélicoïdaux visibles par le dessus)
-box(0.08, 0.10, 0.125, XF1 + 0.04, YL - 0.025, 0.0075, M.fonte);
-{ const g = cylX(0.034, XF1 + 0.015, XF1 + 0.065, M.noirMat, root, 18); g.position.set(XF1 + 0.04, YL + 0.008, 0); }
+const RRe = roll(RR, r0b[1], r0b[0], M.vert, -XF1 - 0.005, XF1 + 0.0015, 'arr');
+/* ---------- V705 : tête droite d'après les photos de Pep (Drive « Rouleuse bombled » et photo du 26/12/2026) ----------
+   Pep : « on lève le genre de levier qui libére le carter de l'engrenage » ; visuel accepté (« Oui, c'est bien ça »).
+   Carter fixe ouvert vers l'opérateur (capot du haut, bac du bas, flasque à écrous papillon) ; ensemble tournant CAP = bague ouverte,
+   levier moleté et capot rouge vissés ensemble. Levier levé : le capot rouge rentre sous le carter, l'ouverture de la bague vient devant
+   l'encoche, le rouleau supérieur sort vers l'opérateur avec son engrenage. Cotes estimées (échelle : rouleau Ø 80), en mm, 0 = face du pied. */
+const R705 = 113*Math.PI/180;
+const CAP = new THREE.Group(); CAP.position.set(XF1, YU, 0); CAP.scale.setScalar(0.001); CAP.userData.bague705 = 1; root.add(CAP);
+{ const D = Math.PI/180, YB = (YL - YU)*1000, blanc = std({color:0xc3c8c6, roughness:0.62, metalness:0.1}), dent = std({color:0x6c7074, roughness:0.32, metalness:0.95}); [blanc, dent].forEach(m => m.color.convertSRGBToLinear());
+  const FIX = new THREE.Group(); FIX.position.copy(CAP.position); FIX.scale.setScalar(0.001); FIX.userData.carter705 = 1; root.add(FIX);
+  const S = f => { const s = new THREE.Shape(); f(s); s.closePath(); return s; };
+  const ext = (s, x0, x1, mat, p) => { const m = shadow(new THREE.Mesh(new THREE.ExtrudeGeometry(s, {depth:x1 - x0, bevelEnabled:false, curveSegments:28}), mat)); m.rotation.y = -Math.PI/2; m.position.x = x1; p.add(m); return m; };
+  const arc = (r0, r1, a0, a1) => S(s => { s.absarc(0, 0, r1, a0*D, a1*D, false); s.absarc(0, 0, r0, a1*D, a0*D, true); });
+  // carter fixe
+  ext(arc(57, 62, 55, 180), 30, 76, blanc, FIX);
+  [[YB + 12, 2, 23], [0, 23, 76]].forEach(([yr, x0, x1]) => ext(S(s => { s.moveTo(-62, yr); s.lineTo(-62, YB); s.absarc(0, YB, 62, 180*D, 360*D, false); s.lineTo(62, YB + 12); s.lineTo(57, YB + 12); s.lineTo(57, YB); s.absarc(0, YB, 57, 360*D, 180*D, true); s.lineTo(-57, yr); }), x0, x1, blanc, FIX));   // bac : la bague tourne au-dessus de sa partie gauche
+  { const s = S(s => { s.moveTo(-62, 0); s.lineTo(-62, YB); s.absarc(0, YB, 62, 180*D, 360*D, false); s.lineTo(62, -44); s.quadraticCurveTo(62, -24, 42, -24); s.lineTo(0, -24); s.absarc(0, 0, 24, -90*D, -270*D, true); s.lineTo(38, 24); s.quadraticCurveTo(56, 24, 55, 34); s.absarc(0, 0, 62, 33*D, 180*D, false); });
+    const h = new THREE.Path(); h.absarc(0, YB, 27, 0, Math.PI*2, false); s.holes.push(h); ext(s, 74, 80, blanc, FIX); }
+  [[47, YB + 24], [-48, YB - 22]].forEach(([z, y]) => { const e = cylX(4, 80, 90, M.vis, FIX, 6); e.position.y = y; e.position.z = z; [-1, 1].forEach(k => { const o = shadow(new THREE.Mesh(new THREE.SphereGeometry(5, 12, 8), M.vis)); o.scale.set(0.4, 1, 1.5); o.position.set(88, y - 3*k, z + 8*k); FIX.add(o); }); });
+  // engrenages hélicoïdaux, chacun tourne avec son rouleau ; à peine plus petits que le rouleau (Ø 80) : la virole passe par-dessus en sortant
+  const pignon = (sens, dec, R) => { const n = 15, s = S(s => { for(let i = 0; i < n; i++) [[-0.30, 34], [-0.17, 39.4], [0.17, 39.4], [0.30, 34]].forEach(([d, r], j) => { const a = (i + d)*2*Math.PI/n + dec; s[i + j ? 'lineTo' : 'moveTo'](r*Math.cos(a), r*Math.sin(a)); }); });
+    const g = new THREE.ExtrudeGeometry(s, {depth:33, steps:10, bevelEnabled:false}), p = g.attributes.position; for(let i = 0; i < p.count; i++){ const a = sens*p.getZ(i)*0.0125, x = p.getX(i), y = p.getY(i); p.setXY(i, x*Math.cos(a) - y*Math.sin(a), x*Math.sin(a) + y*Math.cos(a)); }
+    g.computeVertexNormals(); const m = shadow(new THREE.Mesh(g, dent)); m.scale.setScalar(0.001); m.rotation.y = -Math.PI/2; m.position.x = XF1 + 0.0605; m.userData.pignon705 = 1; R.g.add(m); };
+  pignon(1, -Math.PI/2, RUp); pignon(-1, Math.PI/2 + Math.PI/15, RLo);
+  cylX(0.013, XF1, XF1 + 0.028, M.axe, RLo.g, 24); cylX(0.022, XF1 + 0.028, XF1 + 0.07, M.axe, RLo.g, 24);   // arbre du bas aminci sous la bague
+  cylX(0.025, XF1 + 0.0605, XF1 + 0.069, M.axe, RUp.g, 32); cylX(0.015, XF1 + 0.07, XF1 + 0.086, M.vis, RLo.g, 6);
+  // bout moleté du rouleau supérieur (sort avec le rouleau)
+  cylX(0.0165, XF1 + 0.09, XF1 + 0.134, M.axe, RUp.g, 28); { const b = shadow(new THREE.Mesh(new THREE.SphereGeometry(0.0165, 22, 14), M.axe)); b.position.x = XF1 + 0.134; RUp.g.add(b); }
+  for(let i = 0; i < 9; i++) cylX(0.0169, XF1 + 0.099 + i*0.0037, XF1 + 0.1008 + i*0.0037, M.noirMat, RUp.g, 28);
+  // ensemble tournant : bague ouverte, patte vissée, capot rouge, levier moleté
+  ext(arc(46, 66, -81, 201), 2, 21, blanc, CAP).userData.palier = 1; ext(arc(52, 55, -58, 60), 23, 70, M.rouge, CAP).userData.capot705 = 1;
+  ext(arc(50, 60, -20, 10), 21, 25, M.noir, CAP); [-14, 4].forEach(a => { const v = cylX(2.6, 25, 26.5, M.vis, CAP, 14); v.position.y = 57.5*Math.sin(a*D); v.position.z = 57.5*Math.cos(a*D); });
+  const L = new THREE.Group(); L.rotation.x = 14*D; L.userData.levier705 = 1; CAP.add(L); const c = (r, a, b, m) => { const o = cylZ(r, a, b, m, L, 22); o.position.x = 11.5; };
+  c(6.5, 62, 78, M.axe); c(7.5, 78, 142, M.vis); for(let i = 0; i < 12; i++) c(7.8, 80 + i*5, 82.2 + i*5, M.noirMat); const b = shadow(new THREE.Mesh(new THREE.SphereGeometry(7.6, 16, 12), M.axe)); b.position.set(11.5, 0, 142); L.add(b); }
 // paliers du rouleau cintreur (bout extérieur droit), coulissent dans la lumière inclinée
 const BRG = [];
-{ const b = new THREE.Group(); b.rotation.x = DANG; root.add(b); BRG.push(b); box(0.012, 0.055, 0.05, XF1 + 0.006, 0, 0, M.fonte, b); const c = cylX(0.018, XF1 + 0.012, XF1 + 0.02, M.noirMat, b, 20); void c; }
+{ const b = new THREE.Group(); b.rotation.x = DANG; root.add(b); BRG.push(b); const c = cylX(0.0235, XF1 - 0.02, XF1 + 0.0012, M.noirMat, b, 28); void c; }
 
 // ---------- entraînement : manivelle à l'arrière droite, sur l'arbre qui longe la machine jusqu'au carter rond de gauche ----------
 const YA = YU - 0.07, ZA = -0.20;
@@ -363,10 +384,10 @@ const PH = [
   ['pi4', 39.4, 40.4, '19. Engager le bout A entre les rouleaux.'],
   ['rg2', 40.4, 41.4, '20. Monter le rouleau cintreur au rayon final : un tour, puis on affine.'],
   ['ps2', 41.4, 48.4, '21. 2e passe : rouler toute la tôle à la manivelle, la virole se ferme autour du rouleau supérieur.'],
-  ['lac', 48.4, 49.0, '22. Basculer le verrou moleté et lever le chapeau rouge du palier (à confirmer).'],
-  ['piv', 49.0, 50.6, '23. Tirer le rouleau supérieur vers soi : son bout sort de l\'encoche du pied droit (à confirmer).'],
-  ['sor', 50.6, 53.2, '24. Sortir la virole par la droite, le long du rouleau supérieur.'],
-  ['fer', 53.2, 55.4, '25. Remettre le rouleau en place, reposer le chapeau, refermer le verrou, redescendre le rouleau cintreur.']];
+  ['lac', 48.4, 50.0, '22. Lever le levier moleté : la bague tourne d\'environ un quart de tour, le capot rouge rentre sous le carter et dégage l\'engrenage.'],
+  ['piv', 50.0, 51.6, '23. Tirer le rouleau supérieur vers soi, avec son engrenage : son bout sort de l\'encoche du pied droit.'],
+  ['sor', 51.6, 54.2, '24. Sortir la virole par la droite, le long du rouleau supérieur.'],
+  ['fer', 54.2, 56.4, '25. Repousser le rouleau en place, rabaisser le levier : le capot rouge recouvre l\'engrenage. Redescendre le rouleau cintreur.']];
 /* ---------- V696 : mode figure, 4 passages, pièce sortie et tournée de 180° entre deux ---------- */
 const FR696 = ARC700 ? [0.45, 0.75, 1] : [0.5, 0.62, 0.74, 1], NP700 = FR696.length, TR696 = FR696.map(k => tFor(RV/k));
 if(Q518){
@@ -387,13 +408,13 @@ if(Q518){
     if(i < NP700 - 1){ add('bs' + i, 0.7, 'Redescendre le rouleau cintreur pour dégager la pièce.'); add('tn' + i, 4.2, `Sortir la pièce, la tourner de 180° : l\'arête ${nm(i + 1)} entre maintenant en premier.`); } }
   if(ARC700){ const x = 'Redescendre le rouleau cintreur, sortir la demi-ceinture par l\'arrière et contrôler le rayon intérieur de 425 au gabarit.'; add('lac', 0.7, x); add('piv', 0.1, x); add('sor', 2.6, x); add('fer', 1.6, x); }
   else {
-  add('lac', 0.7, 'Les deux arêtes se touchent : la virole peut sortir. Basculer le verrou moleté et lever le chapeau rouge du palier (à confirmer).');
-  add('piv', 1.5, 'Tirer le rouleau supérieur vers soi : son bout sort de l\'encoche du pied droit (à confirmer).');
+  add('lac', 1.8, 'Les deux arêtes se touchent : la virole peut sortir. Lever le levier moleté : la bague tourne d\'environ un quart de tour, le capot rouge rentre sous le carter et dégage l\'engrenage.');
+  add('piv', 1.6, 'Tirer le rouleau supérieur vers soi, avec son engrenage : son bout sort de l\'encoche du pied droit.');
   add('sor', 2.4, 'Sortir la virole par la droite, le long du rouleau supérieur. Ensuite : pointage à l\'établi, puis gabarit passé à l\'intérieur.');
-  add('fer', 2, 'Remettre le rouleau en place, reposer le chapeau, refermer le verrou, redescendre le rouleau cintreur.'); }
+  add('fer', 2.2, 'Repousser le rouleau en place, rabaisser le levier : le capot rouge recouvre l\'engrenage. Redescendre le rouleau cintreur.'); }
   L.push(['mv3', 1e6, 1e6 + 1, '']); PH.splice(0, PH.length, ...L);
 }
-const TT = Q518 ? PH.find(p => p[0] === 'fer')[2] : 55.4, DT = 0.02;
+const TT = Q518 ? PH.find(p => p[0] === 'fer')[2] : 56.4, DT = 0.02;
 const ph = k => PH.find(p => p[0] === k), lerp = (a, b, k) => a + (b - a)*Math.min(1, Math.max(0, k)), kOf = (k, t) => { const p = ph(k); return (t - p[1])/(p[2] - p[1]); };
 const ease = k => { k = Math.min(1, Math.max(0, k)); return k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2)/2; };
 const inP = (k, t) => { const p = ph(k); return t >= p[1] && t < p[2]; };
@@ -537,7 +558,7 @@ function apply(t){
   RUp.g.rotation.x = S.F/RU; RLo.g.rotation.x = -S.F/RL; RRe.g.rotation.x = -S.F/RR;
   CRK.rotation.x = -S.F/RL*0.25; ARBM.rotation.x = CRK.rotation.x;     // démultiplication du carter rond (supposée)
   const lt = ARC700 || t < ph('lac')[1] ? 0 : t < ph('fer')[1] ? Math.min(1, kOf('lac', t)) : Math.max(0, Math.min(1, 1 - (kOf('fer', t) - 0.5)*2.5));
-  LAT.rotation.z = -0.5*Math.min(1, lt*2); CAP.position.y = YU + 0.12*Math.max(0, lt*2 - 1);   // verrou basculé, puis chapeau levé
+  CAP.rotation.x = -R705*ease(lt); ST.lev = lt;   // V705 : levier levé, la bague et le capot rouge tournent
   UPG.rotation.y = -YAWMAX*c.yaw;
   SHG.matrix.identity();
   if(c.mv) SHG.matrix.copy(moveMatrix(c.mv[0], c.mv[1]));
@@ -556,9 +577,9 @@ const REP = [
   ['Rouleau supérieur Ø 80 (estimé)', [-0.25, YU + RU + 0.002, 0.01]],
   ['Rouleau inférieur, pinceur, Ø 80 (estimé)', [-0.25, YL, RL + 0.004]],
   ['Rouleau cintreur (peint en vert), à l\'arrière, Ø 60 (estimé)', [-0.25, r0b[1] - 0.02, r0b[0] - RR]],
-  ['Chapeau du rouleau supérieur (intérieur rouge), bout moleté', [XF1 + 0.12, YU + 0.05, 0.0]],
-  ['Verrou moleté du chapeau', [XF1 + 0.03, YU + 0.17, 0.03], 'fonctionnement à confirmer'],
-  ['Carter d\'engrenages hélicoïdaux de la tête droite', [XF1 + 0.08, YL - 0.03, 0.06]],
+  ['Capot rouge de l\'engrenage, vissé à la bague tournante', [XF1 + 0.046, YU + 0.01, 0.056]],
+  ['Levier moleté de la bague : levé, il dégage l\'engrenage et le rouleau supérieur', [XF1 + 0.0115, YU - 0.022, 0.135]],
+  ['Carter fixe des engrenages hélicoïdaux, à écrous papillon', [XF1 + 0.082, YL - 0.045, 0.02]],
   ['Volant avant : réglage du rouleau cintreur (un tour entier, puis on affine)', [XF1 + 0.03, 0.36, 0.27]],
   ['Second volant : épaisseur de tôle (réglée une seule fois)', [XF1 + 0.0, 0.68, 0.20]],
   ['Manivelle d\'entraînement (arrière droite)', [XF1 + 0.12, YA - 0.30, ZA]],
@@ -624,6 +645,16 @@ function resize(){
 }
 new ResizeObserver(resize).observe(canvas.parentElement); resize();
 const v = new THREE.Vector3(), ray = new THREE.Raycaster(); let tick = 0, last = performance.now();
+const CAM705 = {w:0, u:0, on:/fig5(18|20)/.test(location.hash) && !ARC700};
+function cam705(){
+  if(!CAM705.on || anim || (Q518 ? !window.FIG518 : !(window.FIG520 && FIG520.full && ST.s && ST.s.cone))) return;
+  const p = k => (Q518 ? ph : kph)(k), a = Q518 ? p('lac')[1] : p('k7')[1] + 0.6, z = Q518 ? p('piv')[2] : p('k8')[1] + (TT - p('k8')[1])*(ph('piv')[2] - ph('piv')[1])/(ph('fer')[1] - ph('piv')[1]), e = x => { x = Math.min(1, Math.max(0, x)); return x*x*(3 - 2*x); };
+  const f = Q518 ? p('sor')[2] : TT + 9, w = e(ST.t - a + 1)*(1 - e(ST.t - f)), u = e((ST.t - z + 0.3)/0.9), C5 = CAM705; if(w === C5.w && u === C5.u) return;   // tête, puis recul pour suivre la pièce qui sort, puis retour
+  if(!C5.w){ const n = camera.aspect < 0.9, k = n ? 1.25 : 1, k2 = n ? 2.1 : 1.5, q = (x, y, z, d) => { const T = new THREE.Vector3(x, y, z); return [T.clone().add(new THREE.Vector3(0.42, 0.30, 0.78).multiplyScalar(d)).sub(camera.position), T.sub(controls.target)]; };
+    C5.A = q(XF1 + 0.02, YU - 0.02, 0.05, k); C5.B = q(0.52, YU - 0.02, 0.22, k2); C5.p = new THREE.Vector3(); C5.q = new THREE.Vector3(); }
+  const P = C5.A[0].clone().lerp(C5.B[0], u).multiplyScalar(w), Q = C5.A[1].clone().lerp(C5.B[1], u).multiplyScalar(w);
+  camera.position.add(P).sub(C5.p); controls.target.add(Q).sub(C5.q); C5.p.copy(P); C5.q.copy(Q); C5.w = w; C5.u = u;
+}
 function draw(){ controls.update(); renderer.render(scene, camera); if(CW394) CW394(); }
 function frame(now){
   const dt = Math.min(0.1, (now - last)/1000); last = now;
@@ -633,7 +664,7 @@ function frame(now){
     if(k >= 1) anim = null;
   }
   if(ST.play){ const t = Math.min(TT, ST.t + dt); apply(t); if(t >= TT){ ST.play = false; playLbl(); } }
-  tick++; draw();
+  tick++; cam705(); draw();
   if(showTags){
     const w = canvas.clientWidth, h = canvas.clientHeight;
     for(const t of tags){
@@ -1227,7 +1258,7 @@ html.fig518 .anim{position:fixed!important;left:8px!important;right:auto!importa
   KPH[0][3] = t1;
   KPH.forEach(p => { p[3] = p[3].replace(/rayon 150 mm/, `rayon ${f(d/2)} mm`).replace(/rayon 250 mm/, `rayon ${f(D/2)} mm`).replace(/le demi-cône est formé/, `le ${nom.toLowerCase()} est formé${KFULL ? ', les deux bords se rejoignent pour la soudure' : ''}`).replace(/Dégager le demi-cône/, `Dégager le ${nom.toLowerCase()}`); });
   if(KFULL) kph('k5')[3] = 'Fin de la passe 3 : guider le flanc à la main jusqu\'à ce que les deux bords se rejoignent, génératrices toujours parallèles aux rouleaux.';
-  if(KFULL){ kph('k7')[3] = 'Redescendre le rouleau cintreur à sa position de départ ; lever le chapeau rouge du palier (à confirmer).'; kph('k8')[3] = 'Le cône est fermé autour du rouleau supérieur : tirer le rouleau supérieur vers soi, puis sortir le cône par la droite, le long du rouleau.'; }
+  if(KFULL){ kph('k7')[3] = 'Redescendre le rouleau cintreur à sa position de départ. Lever le levier moleté : la bague tourne d\'environ un quart de tour, le capot rouge rentre sous le carter et dégage l\'engrenage.'; kph('k8')[3] = 'Le cône est fermé autour du rouleau supérieur : tirer le rouleau supérieur vers soi, avec son engrenage, puis sortir le cône par la droite, le long du rouleau.'; }
   window.FIG520 = {E:E*1000, D, d, H, G:KG*1000, RI:KRI*1000, RE:KRE*1000, sect:KPHI*180/Math.PI, full:KFULL};
   setTimeout(() => { setMode396('c'); anim = null; { const k = camera.aspect < 0.9 ? 1.5 : 1; camera.position.set(0.32*k, 0.95 + 1.0*k, 0.98*k); controls.target.set(0, 0.95, -0.1); } controls.update(); apply(0); ST.play = true; playLbl(); }, 700);
   setInterval(() => { if(!ST.play && ST.t >= TT - 1e-6 && !FIG520.att){ FIG520.att = 1; setTimeout(() => { FIG520.att = 0; if(!ST.play){ apply(0); ST.play = true; } }, 4000); } }, 800);
