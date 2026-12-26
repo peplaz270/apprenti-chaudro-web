@@ -8003,7 +8003,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V701';
+const APP_VER = 'V702';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -60711,14 +60711,14 @@ function pre698(V, PCS, s, f, L) {
   const pr = (d, N) => d.clone().addScaledVector(N, -d.dot(N)).normalize(), but = new THREE.Vector3(0.4, 0.45, 0.8).normalize(), ivd = d => d.clone().transformDirection(inv); let ko = 0;
   F.forEach(z => { const a = z.T[S >> 1], N = a.N, dT = pr(q0.d, N), wT = pr(a.p.clone().sub(q0.p), N); let best = null;
     for (const an of [24, 34, 46, 60, 72]) { for (const tl of [0, 25, -20, 50, 75, 95]) for (const sd of [-1, 1]) { const c = Math.cos(tl * Math.PI / 180), si = Math.sin(tl * Math.PI / 180), h = dT.clone().multiplyScalar(sd * c).addScaledVector(wT, si), ax = h.multiplyScalar(Math.cos(an * Math.PI / 180)).addScaledVector(N, Math.sin(an * Math.PI / 180)).normalize();
-        let nb = 0; [0, S >> 1, S - 1].forEach(i => { const p = z.T[i].p.clone().addScaledVector(N, 1.2); nb += tige(p, ax, 34, 270, 8) + tige(p, ax, 16, 40, 5); }); if (best && nb >= best.n) continue;
-        const e = pr(ivd(but), ax), g = ax.clone().cross(e); let mm = null; for (const r of [0, 25, -25, 50, -50, 80, -80, 115, -115, 150, 180]) { const m = e.clone().multiplyScalar(Math.cos(r * Math.PI / 180)).addScaledVector(g, Math.sin(r * Math.PI / 180)), k = [0, S - 1].reduce((t, i) => t + tige(z.T[i].p.clone().addScaledVector(ax, 200), m, 14, 252, 9), 0); if (!mm || k < mm.k) mm = { m, k }; if (!k) break; }
+        let nb = 0; [0, S >> 1, S - 1].forEach(i => { const p = z.T[i].p.clone().addScaledVector(N, 1.2); nb += tige(p, ax, 34, 150, 8.6) + tige(p, ax, 150, 300, 20) + tige(p, ax, 16, 40, 5); }); if (best && nb >= best.n) continue;
+        const e = pr(ivd(but), ax), g = ax.clone().cross(e); let mm = null; for (const r of [0, 25, -25, 50, -50, 80, -80, 115, -115, 150, 180]) { const m = e.clone().multiplyScalar(Math.cos(r * Math.PI / 180)).addScaledVector(g, Math.sin(r * Math.PI / 180)), k = [0, S - 1].reduce((t, i) => t + tige(z.T[i].p.clone().addScaledVector(ax, 203), m, 14, 313, 15), 0); if (!mm || k < mm.k) mm = { m, k }; if (!k) break; }
         if (!best || nb + mm.k < best.n) best = { n: nb + mm.k, ax, m: mm.m, N, wT }; if (!best.n) break; } if (best && !best.n) break; if (best && !best.n) break; }
     Object.assign(z, best); ko += best.n; });
   /* brosse : le long du cordon, sinon en biais ou relevée du bout */
   let B = null; const dT = pr(q0.d, n0), eT = n0.clone().cross(dT);
   for (const pt of [0, 14, 28, 42, 56]) { for (const rt of [0, 180, 20, -20, 160, -160, 45, -45, 135, -135, 90, -90]) for (const dc of pt ? [58] : [0, 58]) { const h = dT.clone().multiplyScalar(Math.cos(rt * Math.PI / 180)).addScaledVector(eT, Math.sin(rt * Math.PI / 180)), c = Math.cos(pt * Math.PI / 180), si = Math.sin(pt * Math.PI / 180), z = h.clone().multiplyScalar(c).addScaledVector(n0, si), y = n0.clone().multiplyScalar(c).addScaledVector(h, -si), o = q0.p.clone().addScaledVector(z, dc);
-      let n = 0; [-12, 12].forEach(m => { const p = o.clone().addScaledVector(z, m); n += tige(p.clone().addScaledVector(y, 35), z, -64, 66, 8) + tige(p.clone().addScaledVector(y, 46), z, 60, 184, 8); }); if (!B || n < B.n) B = { n, z, y, o }; if (!n) break; } if (B && !B.n) break; }
+      let n = 0; [-12, 12].forEach(m => { const p = o.clone().addScaledVector(z, m); n += tige(p.clone().addScaledVector(y, 44), z, -72, 80, 13.5) + tige(p.clone().addScaledVector(y, 45), z, 80, 214, 13.5); }); if (!B || n < B.n) B = { n, z, y, o }; if (!n) break; } if (B && !B.n) break; }
   ko += B.n;
   /* grattons : 0,5 à 1,2 mm, collés de 4 à 12 mm du cordon */
   let g0 = 7; const rnd = () => (g0 = (g0 * 16807) % 2147483647) / 2147483647, GR = []; F.forEach((z, k) => { const c = Math.max(5, Math.round(L / 2.6)); for (let i = 0; i < c; i++) { const u = 0.03 + 0.94 * (i + 0.8 * rnd()) / c, a = pied(u, z.sg, 3.4 + (Math.min(13, z.l) - 3.4) * Math.pow(rnd(), 1.3)); if (a) GR.push({ k, u, r: 0.5 + 0.7 * rnd(), p: a.p.addScaledVector(a.N, 0.3), v: a.N.clone().multiplyScalar(130 + 130 * rnd()).addScaledVector(q0.d, 160 * (rnd() - 0.5)).addScaledVector(z.wT, 50 * rnd()) }); } });
@@ -61358,6 +61358,39 @@ AUDIT_ETAPES.push(au => function () {
           const S = M.filter(m => t.p === '*' || t.p.includes(m.userData.nom)); t.ck.forEach(c => { if (c.k !== 'reg' && c.k !== 'met' || !c.m) return; const d = new THREE.Vector3(...c.d).normalize(), h = new THREE.Vector3(...c.m[1]).dot(d), v = new THREE.Vector3(); let b = 1e9; S.forEach(m => { const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) b = Math.min(b, Math.abs(v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).dot(d) - h)); }); if (b > 0.6 && !/^Axe de la virole/.test(c.c)) ko.push(`${id} ${c.c} : ${b.toFixed(1)} mm`); }); }); });
       add(!att && !ko.length, 'Pièces et cotes lues sur les maquettes des 8 pièces', att ? 'vérification en cours : relancer l\'audit dans quelques secondes' : ko.join(' ; ')); }
   } catch (e) { add(false, 'Contrôles V701', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V702 — les vrais outils à main de l'atelier dans les gestes et les films (photos et notes de Pep, 26/12/2026) =====
+   Dessins : lib/outils3d.js (window.OUT3D), chargé en tête de page et dans les pages plasma, scie, perceuse, rouleuse Bombled, cintreuse et marbre.
+   - Plasma : burin 150, marteau rivoir 1 000 g, meuleuse Milwaukee filaire, feutre ; burin tranchant le long de la rive, disque incliné de 30°.
+   - Scie : étau au bord de l'établi, meuleuse. Perceuse : trusquin plat inox 250, pointeau, marteau rivoir.
+   - Bombled : maillet en bois, poignée de la cornière rouge.
+   - Soudage : burin, marteau rivoir et brosse du dégrattonnage ; pince-étau STANLEY à becs coudés ; serre-joints de l'atelier.
+   À confirmer par Pep : sens du trusquin ; ouverture du chapeau rouge de la Bombled (non montrée). Torches SR17 et MB EVO PRO 501 : version suivante. */
+const outil702 = (k, ...a) => { const o = OUT3D[k](...a); o.traverse(m => { if (!m.isMesh) return; m.castShadow = true; const c = m.material; if (!c.userData.l7) { c.userData.l7 = 1; if (c.color) c.color.convertSRGBToLinear(); } }); return o; };   /* couleurs : scène de soudage en sRGB, comme les pages machines */
+outils698 = function () { return { bu: outil702('burin'), ma: outil702('marteau'), br: outil702('brosse') }; };
+/* repères de la bibliothèque : serrage suivant y, corps vers − z */
+{ const p0 = pince619; pince619 = function (m, P) { const c = P.c.clone().normalize(), w = P.w.clone().normalize(), z = w.clone().negate(), x = c.clone().cross(z).normalize(), l = P.J1.distanceTo(P.J2); let o = null;
+  if (P.k === 'pb' || P.k === 'pince') { o = outil702('pinceEtau', l); o.position.copy(P.J1).lerp(P.J2, 0.5); } else if (P.k === 'sj') { o = outil702('serreJoint', l, P.T); o.position.copy(P.J2); } else return p0.apply(this, arguments);
+  const g = new THREE.Group(); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, c, z)); g.add(o); return g; }; }
+window.V702 = { outil702 };
+
+CHG94.unshift(['V702', '26/12/2026', 'Les outils de l\'atelier, comme sur les photos', [
+  ['Burin, marteau rivoir, meuleuse, feutre, trusquin, pointeau, maillet : redessinés d\'après les photos de l\'atelier, dans la fabrication pas à pas et dans les films.', 'Pièces d\'alternance › Corps de chauffe › La fabrication pas à pas › Plasma', ['parcours']],
+  ['Soudage : burin, marteau et brosse du dégrattonnage, pince-étau à becs coudés, serre-joints.', 'Pièces d\'alternance › Intersection murale › La fabrication pas à pas › Soudage', ['parcours']]]]);
+const VIEUX702 = [[/^Version 701$/, /^Numéro de version/]];
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 702', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && VIEUX702.some(([g, l]) => g.test(x.grp) && l.test(x.lib))) RL.splice(i, 1); }
+    add(+APP_VER.slice(1) >= 702, 'Numéro de version V702 ou suivant', APP_VER);
+    const bx = o => { o.updateMatrixWorld(true); return new THREE.Box3().setFromObject(o); }, K = window.OUT3D || {}, o = outils698(), s = (g, a) => { const b = bx(g), v = b.max.clone().sub(b.min); return v[a]; };
+    add(['burin', 'marteau', 'meuleuse', 'brosse', 'pinceEtau', 'equerre', 'equerreSimple', 'rapporteur', 'trusquin', 'pointeau', 'maillet', 'feutre', 'serreJoint', 'corniere', 'etau'].every(k => typeof K[k] === 'function'), 'Bibliothèque des outils de l\'atelier chargée', Object.keys(K).join(', '));
+    add(Math.abs(s(o.bu, 'y') - 150) < 1 && Math.abs(s(o.ma, 'y') - 115) < 1 && Math.abs(s(o.ma, 'z') - 335) < 4 && Math.abs(s(o.br, 'z') - 290) < 6, 'Dégrattonnage : burin de 150, marteau rivoir 115 × 335, brosse de 290', [s(o.bu, 'y'), s(o.ma, 'y'), s(o.ma, 'z'), s(o.br, 'z')].map(v => v.toFixed(0)).join(' · '));
+    { const J1 = new THREE.Vector3(10, 0, 5), J2 = new THREE.Vector3(10, 1.5, 5), c = new THREE.Vector3(0, 1, 0), w = new THREE.Vector3(1, 0, 0), a = bx(pince619({}, { k: 'pb', J1, J2, c, w, b: new THREE.Vector3(0, 0, 1), T: 35 })), d = bx(pince619({}, { k: 'sj', J1, J2: new THREE.Vector3(10, 60, 5), c, w, T: 115 }));
+      add(a.min.x > 4 && a.max.x > 200 && a.max.x < 260 && a.min.y < 0 && a.max.y > 1.5 && d.max.x > 125 && d.max.x < 165 && d.max.y > 200 && d.min.y < -20, 'Pince-étau et serre-joint : mors au point de serrage, corps du côté libre', `${a.min.x.toFixed(0)} à ${a.max.x.toFixed(0)} ; ${d.min.y.toFixed(0)} à ${d.max.y.toFixed(0)}`); }
+  } catch (e) { add(false, 'Contrôles V702', String(e && e.stack || e).slice(0, 300)); }
   return R;
 });
 

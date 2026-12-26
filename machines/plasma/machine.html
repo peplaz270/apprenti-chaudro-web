@@ -150,7 +150,7 @@ table.ref td:first-child,table.ref th:first-child{text-align:left}
 </main>
 
 <script src="../../lib/three.min.js"></script><script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
-<script src="../../lib/OrbitControls.js"></script><script>window.THREE&&THREE.OrbitControls||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>')</script>
+<script src="../../lib/OrbitControls.js"></script><script src="../../lib/outils3d.js"></script><script>window.THREE&&THREE.OrbitControls||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>')</script>
 <script src="../../lib/RoomEnvironment.js"></script><script>window.THREE&&THREE.RoomEnvironment||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"><\/script>')</script>
 <script src="../../lib/BufferGeometryUtils.js"></script><script>window.THREE&&THREE.BufferGeometryUtils||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"><\/script>')</script>
 <script src="../../lib/GLTFExporter.js"></script><script>window.THREE&&THREE.GLTFExporter||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"><\/script>')</script>
@@ -1110,9 +1110,13 @@ simEnd = function simEnd345(stopped){
 const simUpdate0 = simUpdate;
 simUpdate = function simUpdate345(dt){ jog345(dt); simUpdate0(dt); };
 document.getElementById('hud-close').addEventListener('click', () => { if(O345) simEnd(true); });
+/* ---------- V702 : outils à main de l'atelier (lib/outils3d.js, d'après les photos de Pep), en mm dans la bibliothèque, en mètres ici ---------- */
+const outil702 = (k, ...a) => { const g = new THREE.Group(), o = OUT3D[k](...a); o.scale.setScalar(0.001); g.add(o); g.o = o; g.userData.demo = true;
+  o.traverse(m => { if(m.isMesh){ m.castShadow = true; m.userData.demo = true; const c = m.material; if(!c.userData.l7){ c.userData.l7 = 1; if(c.color) c.color.convertSRGBToLinear(); } } }); return g; };
+const orient702 = (g, y, z) => { y = y.clone().normalize(); z = z.clone().addScaledVector(y, -z.dot(y)).normalize(); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(y.clone().cross(z), y, z)); };
 /* ---------- V698 : après la découpe (réponses de Pep, 26/12/2026) : grosses scories au burin, meuleuse, repère au feutre APRÈS le meulage, tri de la chute ----------
    Horloge propre (secondes réelles, en pause avec le film) : la découpe accélérée n'accélère pas ces gestes. Chute la plus grande d'un seul tenant :
-   300 × 300 au moins = rack ; plus petite = éprouvettes de 200 × 50 à la cisaille. Outils et établi simplifiés, dessinés à l'échelle. */
+   300 × 300 au moins = rack ; plus petite = éprouvettes de 200 × 50 à la cisaille. Outils : V702. Établi simplifié. */
 const FIN698 = {burin:3, meule:3, feutre:2.6, chute:3};
 const fin698 = (() => {
   const T1 = FIN698.burin, T2 = T1 + FIN698.meule, T3 = T2 + FIN698.feutre, T4 = T3 + FIN698.chute, BX = 0.3, BZ = -9, BH = 0.9;
@@ -1144,17 +1148,16 @@ const fin698 = (() => {
     const pc = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth:e, bevelEnabled:false}), partMat); pc.rotation.x = -Math.PI/2; pc.position.y = BH; pc.castShadow = pc.receiveShadow = true; et.add(pc);
     const cum = [0], A = [...O, O[0]]; for(let i = 1; i < A.length; i++) cum.push(cum[i-1] + Math.hypot(A[i][0] - A[i-1][0], A[i][1] - A[i-1][1])); const per = cum[cum.length - 1];
     const at = u => { const d = Math.max(0, Math.min(per - 1e-9, u*per)); let i = 1; while(i < cum.length - 1 && cum[i] < d) i++; const a = A[i-1], c = A[i], f = (d - cum[i-1]) / Math.max(1e-9, cum[i] - cum[i-1]), l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; return {x:a[0] + (c[0] - a[0])*f, y:a[1] + (c[1] - a[1])*f, tx:(c[0] - a[0])/l, ty:(c[1] - a[1])/l}; };
+    const sg = O.reduce((a, q, i) => { const r = O[(i + 1) % O.length]; return a + q[0]*r[1] - r[0]*q[1]; }, 0) > 0 ? 1 : -1;   /* sens du contour : + = matière à gauche */
     const nb = Math.max(40, Math.min(260, Math.round(per / 0.012))), rn = rnd(97), z0 = BH + e, sco = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), met(0x2b2522, 0.95, 0.15), nb), D = [];
     for(let i = 0; i < nb; i++){ const q = at((i + rn()*0.7)/nb), gros = i % 4 === 0; D.push({u:i/nb, x:q.x, z:-q.y, r:gros ? 0.0042 + rn()*0.002 : 0.0016 + rn()*0.001, gros}); } sco.castShadow = true; et.add(sco);
-    const burin = new THREE.Group(); box(0.02, 0.17, 0.011, met(0x3d4348, 0.4), 0, 0.115, 0, burin); const tr = cyl(0.0005, 0.010, 0.03, met(0xb9bec2, 0.3), 0, 0.015, 0, burin); tr.rotation.x = Math.PI; tr.scale.z = 0.5; cyl(0.0085, 0.0085, 0.05, met(0x3d4348, 0.4), 0, 0.22, 0, burin);
-    const mart = new THREE.Group(); box(0.03, 0.03, 0.10, met(0x50565b, 0.4), 0, 0, 0, mart); const ma = cyl(0.012, 0.014, 0.3, met(0xb98a52, 0.8, 0), 0.16, 0, 0, mart); ma.rotation.z = Math.PI/2; et.add(burin, mart);
-    const meul = new THREE.Group(), dq = cyl(0.0625, 0.0625, 0.005, met(0x4a3a30, 0.9, 0.1), 0, 0, 0, meul); dq.name = 'Disque'; cyl(0.022, 0.03, 0.035, met(0x9aa0a4, 0.35), 0, 0.022, 0, meul); box(0.055, 0.05, 0.075, met(0x9aa0a4, 0.4), 0.02, 0.055, 0, meul); const co = cyl(0.031, 0.034, 0.21, met(0x1f7d86, 0.55, 0.1), 0.155, 0.06, 0, meul); co.rotation.z = Math.PI/2; const po = cyl(0.014, 0.016, 0.12, met(0x17191b, 0.7, 0), 0.01, 0.06, 0.095, meul); po.rotation.x = Math.PI/2; const ca = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.018, 28, 1, true, 0, Math.PI), met(0x6b7175, 0.4)); ca.material.side = THREE.DoubleSide; ca.position.y = 0.006; meul.add(ca); et.add(meul);
+    const burin = outil702('burin'), mart = outil702('marteau'), meul = outil702('meuleuse'); et.add(burin, mart, meul);
     const NE = 140, ep = new Float32Array(NE*3), eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.BufferAttribute(ep, 3)); const etin = new THREE.Points(eg, new THREE.PointsMaterial({color:0xffb050, size:0.007, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false})); etin.frustumCulled = false; et.add(etin);
     /* 3. le repère, écrit sur la pièce ébavurée */
     const [mx, my, md] = place(s), mq = P([mx, my]), rep = String(s.rep || (String(s.name).match(/^(?:rep(?:ère)?\.?\s*)?([0-9]+[a-z]?)\b/i) || [])[1] || k + 1), mh = Math.max(12, Math.min(Math.max(46, LX*90), md*1.25)) / 1000;
     const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const cx2 = cv.getContext('2d'); cx2.fillStyle = '#10131a'; cx2.font = 'italic 700 118px "Comic Sans MS","Segoe Print",cursive'; cx2.textAlign = 'center'; cx2.textBaseline = 'middle'; cx2.fillText(rep, 128, 68, 250);
     const tex = new THREE.CanvasTexture(cv), mark = new THREE.Mesh(new THREE.PlaneGeometry(2*mh, mh), new THREE.MeshBasicMaterial({map:tex, transparent:true, depthWrite:false})); mark.rotation.set(-Math.PI/2, Math.PI, 0, 'YXZ'); mark.position.set(mq[0], z0 + 0.0006, -mq[1]); mark.visible = false; et.add(mark);
-    const feutre = new THREE.Group(); cyl(0.0085, 0.0085, 0.12, met(0x1d1f22, 0.6, 0), 0, 0.085, 0, feutre); cyl(0.006, 0.002, 0.022, met(0xf4f4f0, 0.6, 0), 0, 0.012, 0, feutre); feutre.rotation.set(-0.5, 0, -0.35); et.add(feutre);
+    const feutre = outil702('feutre'); orient702(feutre, new THREE.Vector3(0.35, 1, -0.35), new THREE.Vector3(0, 0, 1)); et.add(feutre);
     /* 4. la chute : rack à tôles, ou cisaille guillotine et éprouvettes, ou benne */
     const C = chute(job), ch = new THREE.Group(); ch.position.set(BX + 6, 0, BZ); g.add(ch); const cl = C.L/1000, cw = C.l/1000, tm = met(0x6a7075, 0.5, 0.6), mv = [];
     if(C.sort === 'rack'){ const bl = met(0x2c5a86, 0.6, 0.3), w = Math.max(1.2, cl + 0.3); [-0.24, 0, 0.24].forEach(z => { [-1, 1].forEach(i => box(0.05, 1.12, 0.05, bl, i*Math.min(w*0.32, cl*0.36), 0.56, z, ch)); }); [-1, 1].forEach(i => box(0.05, 0.08, 0.62, bl, i*Math.min(w*0.32, cl*0.36), 0.04, 0, ch)); box(w, 0.012, 0.0015*2, tm, 0, 0, 0, ch).visible = false;
@@ -1164,7 +1167,7 @@ const fin698 = (() => {
       for(let i = 0; i < n; i++){ const o = box(q ? 0.048 : 0.198, Math.max(0.0015, e), q ? 0.198 : 0.048, met(0xb4babe, 0.4, 0.5), 0, 0.832, 0, ch); o.userData = {r:Math.floor(i / rang), c:i % rang, q, i}; mv.push(o); } mv.rang = rang; mv.q = q; mv.n = n;
       box(0.5, 0.02, 0.4, met(0x8a6a45, 0.9, 0), 0, 0.2, -0.65, ch); }
     else { const bl = met(0x7a4a2a, 0.8, 0.3); box(1.2, 0.02, 0.8, bl, 0, 0.1, 0, ch); [-1, 1].forEach(i => { box(1.2, 0.6, 0.02, bl, 0, 0.4, i*0.4, ch); box(0.02, 0.6, 0.8, bl, i*0.6, 0.4, 0, ch); }); mv.push(box(Math.min(1, cl), Math.max(0.0015, e), Math.max(0.02, cw), met(0x7d8489, 0.45, 0.6), 0, 1, 0, ch)); }
-    return {job, g, mark, mh, feutre, et, pc, D, sco, at, z0, e, burin, mart, meul, dq, etin, ep, C, ch, mv, LX, LY, ph:-1, cl, cw};
+    return {job, sg, g, mark, mh, feutre, et, pc, D, sco, at, z0, e, burin, mart, meul, etin, ep, C, ch, mv, LX, LY, ph:-1, cl, cw};
   }
   const O4 = new THREE.Object3D();
   function vue(p, t){ flyTo(new THREE.Vector3(...p), new THREE.Vector3(...t)); }
@@ -1181,10 +1184,11 @@ const fin698 = (() => {
       s.feutre.visible = ph === 0; s.feutre.position.set(m.userData.x + s.mh*(1 - 2*u0) + (fin ? -0.05 : 0), s.z0 + (fin ? 0.05 : 0.001), m.position.z + (fin ? 0 : s.mh*0.35*Math.sin(t*22))); }
     const ub = Math.max(0, Math.min(1, (t - 0.7) / (T1 - 0.9))), um = Math.max(0, Math.min(1, (t - T1 - 0.2) / (T2 - T1 - 0.4)));
     s.D.forEach((d, i) => { const la = d.gros ? d.u > ub || t < 0.7 : d.u > um || t < T1 + 0.2; O4.position.set(d.x, s.z0 + d.r*0.35, d.z); O4.scale.setScalar(la ? d.r : 1e-6); O4.updateMatrix(); s.sco.setMatrixAt(i, O4.matrix); }); s.sco.instanceMatrix.needsUpdate = true;
-    /* burin presque à plat contre la rive, tranchant vers le cordon de scories, marteau dessus */
-    s.burin.visible = s.mart.visible = ph === 1; if(ph === 1){ const q = s.at(ub), v = new THREE.Vector3(-q.tx, 0, q.ty), c = Math.abs(Math.sin(t*15)), dir = v.clone().multiplyScalar(-0.92).add(new THREE.Vector3(0, 0.39, 0)).normalize(); dir.x *= -1; dir.z *= -1; dir.y = Math.abs(dir.y);
-      s.burin.position.set(q.x, s.z0 + 0.002, -q.y); s.burin.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); s.mart.position.copy(s.burin.position).addScaledVector(dir, 0.262 + 0.07*c); s.mart.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir); }
-    s.meul.visible = s.etin.visible = ph === 2; if(ph === 2){ const q = s.at(um), nx = q.ty, nz = q.tx; s.meul.position.set(q.x + nx*0.045, s.z0 + 0.018, -q.y + nz*0.045); s.meul.rotation.set(0, Math.atan2(-nz, nx), 0.28, 'YXZ'); s.dq.rotation.y = t*60;
+    /* burin presque à plat sur la tôle, tranchant le long de la rive : on pousse vers l'extérieur ; marteau rivoir dans son axe */
+    s.burin.visible = s.mart.visible = ph === 1; if(ph === 1){ const q = s.at(ub), ex = new THREE.Vector3(q.ty*s.sg, 0, q.tx*s.sg), tg = new THREE.Vector3(q.tx, 0, -q.ty), c = Math.abs(Math.sin(t*11)), ax = ex.clone().multiplyScalar(-0.75).addScaledVector(tg, -0.35).add(new THREE.Vector3(0, 0.42, 0)).normalize();
+      s.burin.position.set(q.x, s.z0 + 0.0008, -q.y).addScaledVector(ex, -0.004); orient702(s.burin, ax, new THREE.Vector3(0, 1, 0)); s.mart.position.copy(s.burin.position).addScaledVector(ax, 0.1505 + 0.034*c); orient702(s.mart, ax, tg.clone().multiplyScalar(-0.9).add(new THREE.Vector3(0, 0.35, 0))); }
+    s.meul.visible = s.etin.visible = ph === 2; if(ph === 2){ const q = s.at(um), nx = q.ty*s.sg, nz = q.tx*s.sg, ex = new THREE.Vector3(nx, 0, nz), tg = new THREE.Vector3(q.tx, 0, -q.ty);   /* V702 : disque incliné d'environ 30° sur l'arête, corps au-dessus de la pièce */
+      const ha = ex.clone().multiplyScalar(-0.866).add(new THREE.Vector3(0, 0.5, 0)), zt = ha.clone().multiplyScalar(-0.88).addScaledVector(tg, -0.475); s.meul.position.set(q.x, s.z0 + 0.0022, -q.y).addScaledVector(ha, 0.0625).addScaledVector(zt.normalize(), 0.0625); orient702(s.meul, ex.clone().multiplyScalar(0.5).add(new THREE.Vector3(0, 0.866, 0)), zt);
       for(let i = 0; i < s.ep.length/3; i++){ const a = R(), l = 0.02 + 0.28*a, w = (R() - 0.5)*0.35*a; s.ep[3*i] = q.x - q.tx*l + nx*w; s.ep[3*i+1] = s.z0 + 0.004 + 0.05*a*R(); s.ep[3*i+2] = -q.y + q.ty*l + nz*w; } s.etin.geometry.attributes.position.needsUpdate = true; }
     if(ph === 3){ const u = Math.max(0, Math.min(1, (t - T3 - 0.9) / 1.6)), k = u*u*(3 - 2*u);
       if(C.sort === 'rack') s.mv[0].position.x = -(1 - k) * (s.cl + 0.5);

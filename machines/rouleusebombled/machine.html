@@ -116,7 +116,7 @@ ol li em{font-style:normal;color:var(--muted);font-size:12px}
 </main>
 
 <script src="../../lib/three.min.js"></script><script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
-<script src="../../lib/OrbitControls.js"></script><script>window.THREE&&THREE.OrbitControls||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>')</script>
+<script src="../../lib/OrbitControls.js"></script><script src="../../lib/outils3d.js"></script><script>window.THREE&&THREE.OrbitControls||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>')</script>
 <script src="../../lib/RoomEnvironment.js"></script><script>window.THREE&&THREE.RoomEnvironment||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"><\/script>')</script>
 <script src="../../fsp149.js" data-base="../../"></script>
 <script>
@@ -888,7 +888,7 @@ const KCL = 0.050, KZFc = -(RU + 0.0003), KZCc = KZFc - KTF, KZBc = KZFc - KCL; 
 { const mt = std({color:0xb3231c, roughness:0.6, metalness:0.2}); mt.color.convertSRGBToLinear();
   const v = shadow(new THREE.Mesh(new THREE.BoxGeometry(1, KCL, KTF), mt)); v.userData.demo = true; v.userData.fen = 1; KFEN.add(v);    /* aile verticale (longueur par scale.x) */
   const hz = shadow(new THREE.Mesh(new THREE.BoxGeometry(1, KTF, KCL), mt)); hz.userData.demo = true; hz.userData.fen = 1; KFEN.add(hz); }   /* aile basse */
-let KCX = null;
+let KCX = null, KPOI = null;
 // hauteur du dessous de la cornière : point le plus haut du rouleau cintreur sous l'aile basse (z de KZBc à KZFc), + 0,3 mm
 function kY0(tl){ const r = rearAt(tl), dz = r[0] < KZBc ? KZBc - r[0] : r[0] > KZFc ? r[0] - KZFc : 0; return dz >= RR ? null : r[1] + Math.sqrt(RR*RR - dz*dz) + 0.0003; }
 const kY0d = () => YP - E/2 - KTF - 0.0003;
@@ -932,15 +932,18 @@ function kCorn(tl){
 function kFen(tl){ const C = kCorn(tl); KCX = C.x === null ? null : C; const [v, hz] = KFEN.children;
   const x0 = C.x === null ? KXS + 0.02 : C.x, L = Math.max(0.05, XB - x0), xm = x0 + L/2;
   v.visible = hz.visible = true; v.scale.set(L, 1, 1); hz.scale.set(L, 1, 1);
+  if(!KPOI){ KPOI = outil702('corniere', 130); KPOI.o.children[0].visible = false; KFEN.add(KPOI); } KPOI.visible = L > 0.2; KPOI.position.set(xm + L/2 - 0.09, C.y0, KZFc);   /* V702 */
   v.position.set(xm, C.y0 + KCL/2, KZFc - KTF/2); hz.position.set(xm, C.y0 + KTF/2, KZFc - KCL/2); }
 // angle de flanc où la petite base quitte la cornière, réglage final (pour KFL)
 function kUc(){ const k0 = KAL, k2 = KAL2, s0 = KSBb, c0 = KCBb; kLamB(kBend(KTL, 1).lb); KAL = KALF; KAL2 = 0; const C = kCorn(KTL); KAL = k0; KAL2 = k2; KSBb = s0; KCBb = c0; return C.x !== null ? C.u : KSF2; }
 const KCT = new THREE.Mesh(new THREE.SphereGeometry(0.007, 14, 10), new THREE.MeshBasicMaterial({color:0xf0a020})); KCT.userData.demo = true; KCT.visible = false; root.add(KCT);
-// maillet (tête caoutchouc, manche bois) : petits coups sur la petite base quand l'arc ne touche plus la cornière
+/* ---------- V702 : outils à main de l'atelier (lib/outils3d.js, d'après les photos de Pep), en mm dans la bibliothèque, en mètres ici ---------- */
+const outil702 = (k, ...a) => { const g = new THREE.Group(), o = OUT3D[k](...a); o.scale.setScalar(0.001); g.add(o); g.o = o; g.userData.demo = true;
+  o.traverse(m => { if(m.isMesh){ m.castShadow = true; m.userData.demo = true; const c = m.material; if(!c.userData.l7){ c.userData.l7 = 1; if(c.color) c.color.convertSRGBToLinear(); } } }); return g; };
+const orient702 = (g, y, z) => { y = y.clone().normalize(); z = z.clone().addScaledVector(y, -z.dot(y)).normalize(); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(y.clone().cross(z), y, z)); };
+// maillet en bois (V702, photo de Pep) : petits coups sur la petite base quand l'arc ne touche plus la cornière
 const KMAL = new THREE.Group(); KMAL.visible = false; KMAL.userData.demo = true; root.add(KMAL);
-{ const mh = std({color:0xa87d42, roughness:0.8}), mb = std({color:0xb98d4e, roughness:0.8}); mh.color.convertSRGBToLinear(); mb.color.convertSRGBToLinear();
-  const hd = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.10, 24), mh); hd.rotation.z = Math.PI/2; hd.position.x = 0.05; hd.userData.demo = true; KMAL.add(hd);
-  const ma = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.30, 12), mb); ma.position.set(0.05, 0.18, 0); ma.userData.demo = true; KMAL.add(ma); }
+KMAL.add(outil702('maillet')); orient702(KMAL.children[0], new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0));
 // déroulé du demi-cône sur le même curseur (0 à TT) ; V530 : trois passes alternées
 const KPH = [
   ['k1', 0, 3, 'Demi-cône Ø 500 / Ø 300 × 300 (génératrice 316 mm) : le rouleau cintreur, aligné avec le rouleau inférieur, porte la cornière 50 × 50 × 5, droite : aile verticale contre le rouleau supérieur, aile basse vers l\'arrière, posée sur le rouleau cintreur. Poser le flanc derrière les rouleaux (côté rouleau cintreur), sur l\'aile basse, la génératrice du bord parallèle aux rouleaux, engagée jusqu\'au pincement ; le bord de la petite base calé dans l\'angle de la cornière.'],
@@ -1081,7 +1084,7 @@ function applyCone(t){
   coneMesh(c.php); KG3.visible = true; KFEN.visible = true;
   if(KFULL){ const off = t >= kph('k4c')[1] && c.php > KPHI*KFL + 1e-6 || c.nc569 ? 1 : 0;   /* V569 : la cornière revient pour la passe 2, retirée pour la passe 3 */ KFEN.position.set(0, -0.35*off, -0.55*off); KFEN.visible = !off; }
   { const xm = KFEN.children[0].position.x, k1 = kph('kr1'), k2 = kph('kr2'), g = t < k1[1] ? 0 : t < k1[2] ? c.rt : t < k2[1] ? 1 : t < k2[2] && !KFULL ? 1 - c.rt : KFULL && t < k2[2] ? 1 : 0, e = ease(Math.max(0, Math.min(1, (g - 0.3)/0.3)));   /* V698 : la cornière est levée et portée à l'autre bout des rouleaux */
-    KFEN.position.x = -2*xm*e; if(e > 0 && e < 1){ KFEN.position.y = 0.16*Math.min(1, 4*e, 4*(1 - e)); KFEN.position.z = 0; KFEN.visible = true; } }   /* V520 : cornière retirée (écartée et posée plus bas) ; V527 : vers l'arrière */
+    KFEN.position.x = -2*xm*e; if(KPOI) KPOI.position.x = xm + (e < 0.5 ? 1 : -1)*(KFEN.children[0].scale.x/2 - 0.09); if(e > 0 && e < 1){ KFEN.position.y = 0.16*Math.min(1, 4*e, 4*(1 - e)); KFEN.position.z = 0; KFEN.visible = true; } }   /* V520 : cornière retirée (écartée et posée plus bas) ; V527 : vers l'arrière */
   if(c.ex) KG3.matrix.makeTranslation(PIVX, YU, 0).multiply(new THREE.Matrix4().makeRotationY(-YAWMAX*c.ex.yaw)).multiply(new THREE.Matrix4().makeTranslation(-PIVX, -YU, 0)).multiply(new THREE.Matrix4().makeTranslation(c.ex.slide, -0.02*c.ex.yaw*c.ex.yaw, 0));
   else { KG3.matrix.makeTranslation(0, c.dy + 0.25*c.lift, -c.dz + 0.36*c.back); if(c.mir) KG3.matrix.scale(new THREE.Vector3(-1, 1, 1)); }
   if(c.rt >= 0 && !c.ex){ const u = c.rt, cl = v => Math.max(0, Math.min(1, v)), E1 = (a, z) => ease(cl((u - a)/(z - a))), a = Math.PI*(E1(0.3, 0.55) - (u < 0.425 ? 0 : 1)), cx = (KXL + KXS)/2;   /* V569 : tirée vers l'avant, levée, demi-tour, passée derrière la machine par-dessus, redescendue et glissée jusqu'au pincement comme au départ */
@@ -1137,7 +1140,7 @@ function colCorn(dt = 0.1){
   const obs = []; root.traverse(o => { if(o.isMesh && !o.userData.demo && !o.userData.barrel && o.geometry.attributes.position && !inRoll(o)) obs.push(o); });
   for(let t = 0; t <= TT + 1e-9; t += dt){
     apply(t); root.updateMatrixWorld(true); if(!KFEN.visible) continue;
-    const P = []; KFEN.children.forEach(m => { const g = m.geometry.parameters; for(let i = 0; i <= 60; i++) for(let j = 0; j <= 4; j++) for(let k = 0; k <= 4; k++) P.push(new THREE.Vector3(-0.5 + i/60, (-0.5 + j/4)*g.height, (-0.5 + k/4)*g.depth).applyMatrix4(m.matrixWorld)); });
+    const P = []; KFEN.children.slice(0, 2).forEach(m => { const g = m.geometry.parameters; for(let i = 0; i <= 60; i++) for(let j = 0; j <= 4; j++) for(let k = 0; k <= 4; k++) P.push(new THREE.Vector3(-0.5 + i/60, (-0.5 + j/4)*g.height, (-0.5 + k/4)*g.depth).applyMatrix4(m.matrixWorld)); });
     const sb = new THREE.Box3().setFromPoints(P).expandByScalar(0.005);
     const near = obs.map(m => ({m, b:new THREE.Box3().setFromObject(m)})).filter(o => o.b.intersectsBox(sb)).map(o => ({b:o.b.expandByScalar(0.001), T:triList(o.m), m:o.m}));
     const RI = ROLLS.map(R => ({R, inv:new THREE.Matrix4().copy(R.g.matrixWorld).invert()}));
