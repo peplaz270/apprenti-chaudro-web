@@ -121,7 +121,7 @@ table.ref td:first-child,table.ref th:first-child{text-align:left}
       <b>Simulation de découpe</b>
       <div id="hud-ph"></div><div id="hud-xy"></div>
       <div class="bar"><i id="hud-bar"></i></div>
-      <p id="hud-txt">Platine 300 × 200 dans une tôle S235 de 6 mm : prise d'origine A / B à la manette, réglage de la source, puis trous d'abord et contour extérieur en dernier. Démonstration accélérée : vitesses et temps non représentatifs (voir l'abaque de coupe du manuel).</p>
+      <p id="hud-txt">Platine 300 × 200 dans une tôle S235 de 6 mm : prise d'origine A / B à la manette, réglage de la source, puis trous d'abord et contour extérieur en dernier. Démonstration accélérée : vitesses et temps non représentatifs (voir les réglages du pupitre).</p>
     </div>
     <div class="hint">Glisser : tourner · Molette / pincer : zoom · Clic droit : déplacer</div>
     <div id="load">Chargement du modèle…</div>
@@ -143,7 +143,7 @@ table.ref td:first-child,table.ref th:first-child{text-align:left}
         <tr><td>E · Électrode</td><td colspan="4">220842 (220777 CopperPlus : à vérifier)</td></tr>
       </tbody>
     </table>
-    <p class="note">Références Hypertherm pour la torche machine du Powermax85 (catalogue Duramax). * Le tableau des cartouches Hypertherm donne 220947 pour le FineCut mécanisé : à vérifier dans le manuel opérateur. Épaisseurs coupées à l'atelier : 1,5 à 10 mm ; le choix de la buse (35 A = FineCut, 45, 65 ou 85 A) est donné par l'écran du pupitre de la simulation, d'après les abaques du manuel Powermax65/85. Formes de l'éclaté indicatives.</p>
+    <p class="note">Références Hypertherm pour la torche machine du Powermax85 (catalogue Duramax). * Le tableau des cartouches Hypertherm donne 220947 pour le FineCut mécanisé : à vérifier dans le manuel opérateur. Épaisseurs coupées à l'atelier : 1,5 à 10 mm ; le choix de la buse (35 A = FineCut, 45, 65 ou 85 A) est donné par l'écran du pupitre de la simulation, d'après le tableau de réglages ThunderCut de l'atelier (acier, 1 à 15 mm). Formes de l'éclaté indicatives.</p>
     </div>
     <p class="note">Zone de découpe 3 000 × 1 500 : donnée machine. Encombrement du bâti, hauteurs, portique et équipements voisins : relevés sur photos (perspective corrigée, focale 26 mm), à ±10 % près, donc à vérifier au mètre. Nomenclature validée par le formateur le 12/11/2026 ; « Simple » montre les 12 organes principaux, « Avancée » ajoute les 12 autres et les consommables. Pastille blanche pointillée : encore « à confirmer ».</p>
   </aside>
@@ -810,7 +810,7 @@ function setJob213(job){
   const Ltot = parts.reduce((s, [, , a, b]) => s + 2*(a + b), 0); VS = Math.max(75, Ltot / 45); VR = Math.max(650, VS * 6);
   JOB = {lab:`${job.lab || 'Imbrication'} · ${W} x ${H} x ${e}`, n:parts.length, W, H, e, rot, Ltot,
     fin:`Terminé — ${parts.length} pièce(s) découpée(s) une par une, dans l'ordre de l'imbrication (${(Ltot/1000).toLocaleString('fr-FR', {maximumFractionDigits:1})} m de coupe).${rot ? ' Tôle tournée d\'un quart de tour pour tenir sur la grille.' : ''}`};
-  const ht = document.getElementById('hud-txt'); if(ht) ht.textContent = `Imbrication envoyée par L'Apprenti Chaudro : ${parts.length} pièce(s) sur une tôle ${W} × ${H} × ${e} mm, découpées rangée par rangée, amorçage sur le coin de chaque pièce. Démonstration accélérée : vitesses et temps non représentatifs (voir l'abaque de coupe du manuel).`;
+  const ht = document.getElementById('hud-txt'); if(ht) ht.textContent = `Imbrication envoyée par L'Apprenti Chaudro : ${parts.length} pièce(s) sur une tôle ${W} × ${H} × ${e} mm, découpées rangée par rangée, amorçage sur le coin de chaque pièce. Démonstration accélérée : vitesses et temps non représentatifs (voir les réglages du pupitre).`;
   btnSim.textContent = 'Simulation de découpe (imbrication)';
   return null;
 }
@@ -845,7 +845,7 @@ setJob213 = function setJob220(job){
   VS = Math.max(75, Ltot / 45); VR = Math.max(650, VS * 6);
   JOB = {lab:`${job.lab || 'Imbrication'} · ${W} x ${H} x ${e}`, n:S.length, W, H, e, rot, Ltot, shapes:true,
     fin:`Terminé — ${S.length} pièce(s) découpée(s) à leur vrai contour : trous d'abord, contour en dernier, dans l'ordre de l'imbrication (${(Ltot/1000).toLocaleString('fr-FR', {maximumFractionDigits:1})} m de coupe).${rot ? ' Tôle tournée d\'un quart de tour pour tenir sur la grille.' : ''}`};
-  const ht = document.getElementById('hud-txt'); if(ht) ht.textContent = `Imbrication aux vraies formes envoyée par L'Apprenti Chaudro : ${S.length} pièce(s) sur une tôle ${W} × ${H} × ${e} mm ; pour chaque pièce, les trous puis le contour, chaque amorçage dans la chute avec une entrée en arc. Démonstration accélérée : vitesses et temps non représentatifs (voir l'abaque de coupe du manuel).`;
+  const ht = document.getElementById('hud-txt'); if(ht) ht.textContent = `Imbrication aux vraies formes envoyée par L'Apprenti Chaudro : ${S.length} pièce(s) sur une tôle ${W} × ${H} × ${e} mm ; pour chaque pièce, les trous puis le contour, chaque amorçage dans la chute avec une entrée en arc. Démonstration accélérée : vitesses et temps non représentatifs (voir les réglages du pupitre).`;
   btnSim.textContent = 'Simulation de découpe (imbrication)';
   return null;
 };
@@ -872,8 +872,10 @@ const BUSE345 = {
   45: {lib:'45 A', ref:'220941', pts:[[0.5,45,9000,0],[1,45,9000,0],[1.5,45,9000,0.1],[2,45,6600,0.3],[3,45,3850,0.4],[4,45,2200,0.4],[6,45,1350,0.5]]},
   65: {lib:'65 A', ref:'220819', pts:[[3,65,5200,0.2],[4,65,4250,0.5],[6,65,2550,0.5],[8,65,1700,0.5],[10,65,1100,0.7],[12,65,850,1.2],[16,65,560,2.0]]},
   85: {lib:'85 A', ref:'220816', pts:[[3,85,6800,0.1],[4,85,5650,0.2],[6,85,3600,0.5],[8,85,2500,0.5],[10,85,1680,0.5],[12,85,1280,0.7],[16,85,870,1.0],[20,85,570,1.5]]}};
-const ATL345 = [[1.5,3600],[2,3000],[3,2400],[6,1500]];   // avances des programmes TopSolid de l'atelier (75 fichiers .iso, ressources-prog plasma)
-const ATB345 = [[3,65],[6,85]];   // V569 : règle de l'atelier (Pep, 11/12/2026) : 65 A pour 3 mm, 85 A pour 6 mm ; sinon la plus petite buse dont l'abaque couvre l'épaisseur
+// V694 : tableau ThunderCut « ACIER » de l'atelier (Pep, 26/12/2026), copie de TAB694 de app.js — épaisseur : [A, saignée mm, hauteur d'allumage mm,
+// hauteur de coupe mm, temporisation de plongée ms, avance mm/s, SmartHOLE % de l'avance]. Il remplace ATL345 et la règle des buses de la V569.
+const TAB694 = { 1: [30, 1.2, 5, 2, 100, 45, 100], 1.5: [30, 1.2, 5, 2, 100, 45, 100], 2: [45, 1.6, 5, 2, 500, 45, 80], 3: [65, 1.8, 5, 2, 800, 45, 60], 4: [65, 1.8, 5, 2, 500, 34, 40], 5: [65, 1.8, 5, 2, 500, 25, 40], 6: [85, 2, 5, 2, 500, 25, 30], 8: [85, 2, 7, 2.5, 500, 21, 30], 10: [85, 2, 7, 3, 500, 12, 50], 12: [85, 2, 7, 3, 600, 15, 30], 15: [85, 2, 7, 4, 600, 11, 30] };
+const BUS694 = {30:35, 45:45, 65:65, 85:85};   // ampérage du tableau → buse ; 30 A avec la buse « 35 A » (FineCut) : confirmé par Pep le 26/12/2026
 const TOL345 = 3, AM345 = 4;                                  // tolérance de prise des coins (mm) ; secondes par amorçage (comme la fiche Remo cut de l'appli)
 function abaque345(k, e){
   const P = BUSE345[k].pts; if(e < P[0][0] - 1e-9 || e > P[P.length - 1][0] + 1e-9) return null;
@@ -883,16 +885,26 @@ function abaque345(k, e){
   }
   return null;
 }
+// réglage d'une buse pour une épaisseur : tableau de l'atelier si c'est sa buse, sinon abaque du fabricant
+function reg694(k, e){
+  const T = TAB694[e]; if(T && BUS694[T[0]] === k) return {A:T[0], v:T[5] * 60, d:T[4] / 1000, atelier:T};
+  return abaque345(k, e);
+}
+// buse conseillée : tableau de l'atelier ; hors tableau, buse de l'épaisseur juste en dessous si son abaque couvre la tôle, sinon la plus petite qui la couvre
+function buse694(e){
+  if(TAB694[e]) return BUS694[TAB694[e][0]];
+  const d = Object.keys(TAB694).map(Number).filter(x => x < e).sort((a, b) => b - a)[0], k = d && BUS694[TAB694[d][0]];
+  return k && abaque345(k, e) ? k : [35, 45, 65, 85].find(x => abaque345(x, e)) || null;
+}
 function job345(){
   const per = P => P.reduce((t, q, i) => i ? t + Math.hypot(q[0] - P[i-1][0], q[1] - P[i-1][1]) : 0, 0);
   const L = CONTOURS.reduce((t, c) => t + per(c.pts), 0), n = CONTOURS.length, e = JOB ? JOB.e : Math.round(SH.e * 10000) / 10;
   const lab = JOB ? JOB.lab : 'Platine de démonstration · S235 · 600 x 400 x 6';
-  const rows = [35, 45, 65, 85].map(k => { const a = abaque345(k, e); return a ? Object.assign({k}, a, {t: L / a.v * 60 + n * AM345}) : {k}; });
-  const ab = ATB345.find(([ee]) => Math.abs(ee - e) < 1e-9), ra = ab && rows.find(x => x.k === ab[1] && x.v), r = ra || rows.find(x => x.v);
-  const atl = ATL345.find(([ee]) => Math.abs(ee - e) < 1e-9);
+  const rows = [35, 45, 65, 85].map(k => { const a = reg694(k, e); return a ? Object.assign({k}, a, {t: L / a.v * 60 + n * AM345}) : {k}; });
+  const rec = buse694(e);
   let ts600 = null; try { const k = (location.hash.match(/[&#]k=([\w-]+)/) || [])[1], F = window.parent && window.parent !== window ? window.parent.FIG517 : null; ts600 = (JOB && JOB.ts) || (F && k && F[k] && F[k].ts) || null; } catch(e){}
   if(ts600 && ts600.t > 0 && ts600.L > 0){ const vs = ts600.L / ts600.t; ts600 = Object.assign({}, ts600, {v: Math.round(vs * 60), tt: ts600.t + Math.max(0, L - ts600.L) / vs}); }   // avance601 : avance TopSolid = longueur coupée / temps de coupe
-  return {L, n, e, lab, rows, rec: r ? r.k : null, atl: atl ? atl[1] : null, ts600};
+  return {L, n, e, lab, rows, rec, ts600};
 }
 const esc345 = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mmss = s => { s = Math.round(s); return Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s'; };
@@ -1003,7 +1015,7 @@ function rowsHtml345(J){
   return J.rows.map(r => {
     const b = BUSE345[r.k];
     if(!r.v) return `<tr class="hors"><td><input type="radio" name="buse345" value="${r.k}" disabled aria-label="${b.lib}"></td><td>${b.lib}</td><td colspan="6">hors abaque pour ${fmt(J.e)} mm (abaque de ${fmt(b.pts[0][0])} à ${fmt(b.pts[b.pts.length - 1][0])} mm)</td></tr>`;
-    return `<tr class="${r.k === J.rec ? 'rec' : ''}"><td><input type="radio" name="buse345" value="${r.k}" ${r.k === (O345.choix || J.rec) ? 'checked' : ''} aria-label="${b.lib}"></td><td>${b.lib}${r.k === J.rec ? '<br>conseillée' : ''}</td><td>${r.A} A</td><td>${fmt(b.pts[0][0])} à ${fmt(b.pts[b.pts.length - 1][0])} mm</td><td>${r.v.toLocaleString('fr-FR')} mm/min${r.interp ? ' *' : ''}</td><td>${r.d.toLocaleString('fr-FR')} s</td><td>${mmss(r.t)}</td><td>${J.n}</td></tr>`;
+    return `<tr class="${r.k === J.rec ? 'rec' : ''}"><td><input type="radio" name="buse345" value="${r.k}" ${r.k === (O345.choix || J.rec) ? 'checked' : ''} aria-label="${b.lib}"></td><td>${b.lib}${r.k === J.rec ? (r.atelier ? '<br>atelier' : '<br>conseillée') : ''}</td><td>${r.A} A</td><td>${fmt(b.pts[0][0])} à ${fmt(b.pts[b.pts.length - 1][0])} mm</td><td>${r.v.toLocaleString('fr-FR')} mm/min${r.interp ? ' *' : ''}</td><td>${r.d.toLocaleString('fr-FR')} s</td><td>${mmss(r.t)}</td><td>${J.n}</td></tr>`;
   }).join('');
 }
 function ecran345(){
@@ -1011,16 +1023,16 @@ function ecran345(){
   if(O345.ecr === 'param'){
     ecr.innerHTML = `<div class="card"><h3 id="ecr345t">Pupitre Totem 2.0 — paramètres de coupe</h3>
 <p>${esc345(J.lab)} · épaisseur ${fmt(J.e)} mm · ${(J.L / 1000).toLocaleString('fr-FR', {maximumFractionDigits:2})} m de coupe · <b>${J.n} amorçages</b> · origine A : X ${fmt(O345.A[0])}, Y ${fmt(O345.A[1])} · tôle tournée de ${deg(O345.tm)}°</p>
-${rec ? `<p class="reg">Régler la source Powermax85 sur <b>${rec.A} A</b> et monter la buse <b>${BUSE345[rec.k].lib}</b> (réf. ${BUSE345[rec.k].ref})${J.ts600 && J.ts600.v ? ` ; avance <b>${J.ts600.v.toLocaleString('fr-FR')} mm/min</b> donnée par TopSolid : temps de coupe <b>${mmss(J.ts600.tt)}</b>` : ` : temps de coupe ${mmss(rec.t)}`}.</p>` : `<p class="alerte">Épaisseur de ${fmt(J.e)} mm hors des abaques de coupe du Powermax85 : découpe impossible à cette épaisseur.</p>`}
+${rec ? `<p class="reg">Régler la source Powermax85 sur <b>${rec.A} A</b> et monter la buse <b>${BUSE345[rec.k].lib}</b> (réf. ${BUSE345[rec.k].ref})${J.ts600 && J.ts600.v ? ` ; avance <b>${J.ts600.v.toLocaleString('fr-FR')} mm/min</b> donnée par TopSolid : temps de coupe <b>${mmss(J.ts600.tt)}</b>` : ` ; avance <b>${rec.v.toLocaleString('fr-FR')} mm/min</b> : temps de coupe ${mmss(rec.t)}`}.</p>${rec.atelier ? `<p>Tableau ThunderCut de l'atelier, acier ${fmt(J.e)} mm : saignée ${fmt(rec.atelier[1])} mm · hauteur d'allumage ${fmt(rec.atelier[2])} mm · hauteur de coupe ${fmt(rec.atelier[3])} mm · temporisation de plongée ${rec.atelier[4]} ms · avance ${rec.atelier[5]} mm/s${rec.atelier[6] < 100 ? `, ramenée à ${rec.atelier[6]} % dans les trous de moins de 1 000 mm² (SmartHOLE)` : ''}.</p>` : `<p>Épaisseur absente du tableau de l'atelier : valeurs de l'abaque du fabricant, à vérifier par un essai.</p>`}` : `<p class="alerte">Épaisseur de ${fmt(J.e)} mm hors des abaques de coupe du Powermax85 : découpe impossible à cette épaisseur.</p>`}
 <div class="tw"><table><thead><tr><th></th><th>Buse</th><th>Ampérage à régler</th><th>Abaque</th><th>Vitesse de coupe</th><th>Délai de perçage</th><th>Temps de coupe</th><th>Amorçages</th></tr></thead><tbody>${rowsHtml345(J)}</tbody></table></div>
-<p class="note">Abaques du manuel Powermax65/85 (réf. 806652 R4), torche machine, consommables protégés, acier doux, réglages de meilleure qualité${J.rows.some(r => r.interp) ? ' ; * entre deux épaisseurs du manuel : valeur intermédiaire' : ''}. Temps = longueur ÷ vitesse + ${AM345} s par amorçage (descente, perçage, remontée), sans les déplacements rapides. Buse conseillée : règle de l'atelier (65 A pour 3 mm, 85 A pour 6 mm), sinon la plus petite dont l'abaque couvre l'épaisseur. Buse 35 A de l'atelier = buse FineCut du manuel (abaque « vitesse faible »).${J.atl && !J.ts600 ? ` Avance des programmes TopSolid de l'atelier pour ${fmt(J.e)} mm : ${J.atl.toLocaleString('fr-FR')} mm/min.` : ''}</p>
-${J.ts600 ? `<p class="reg">Avance donnée par TopSolid : moyenne des programmes « Tôlerie usinage » de l'atelier (longueur coupée ÷ temps de coupe) pour ${J.ts600.n} pièces sur ${J.ts600.N} : <b>${(J.ts600.v || 0).toLocaleString('fr-FR')} mm/min</b> ; temps calculé par TopSolid ${mmss(J.ts600.t)} de coupe (${mmss(J.ts600.tg)} avec les déplacements rapides)${J.ts600.sans && J.ts600.sans.length ? ' ; sans programme TopSolid (' + esc345(J.ts600.sans.join(', ')) + ') : temps estimé à la même avance' : ''}. Les vitesses du tableau (abaque du fabricant) ne servent plus qu'au choix de l'ampérage et de la buse.</p>` : ''}
+<p class="note">Ligne « atelier » : tableau ThunderCut de l'atelier, acier. Autres lignes : abaques du manuel Powermax65/85 (réf. 806652 R4), torche machine, consommables protégés, acier doux, réglages de meilleure qualité${J.rows.some(r => r.interp) ? ' ; * entre deux épaisseurs du manuel : valeur intermédiaire' : ''}. Temps = longueur ÷ vitesse + ${AM345} s par amorçage (descente, perçage, remontée), sans les déplacements rapides. Buse 35 A de l'atelier = buse FineCut du manuel (abaque « vitesse faible »).</p>
+${J.ts600 ? `<p class="reg">Avance donnée par TopSolid : moyenne des programmes « Tôlerie usinage » de l'atelier (longueur coupée ÷ temps de coupe) pour ${J.ts600.n} pièces sur ${J.ts600.N} : <b>${(J.ts600.v || 0).toLocaleString('fr-FR')} mm/min</b> ; temps calculé par TopSolid ${mmss(J.ts600.t)} de coupe (${mmss(J.ts600.tg)} avec les déplacements rapides)${J.ts600.sans && J.ts600.sans.length ? ' ; sans programme TopSolid (' + esc345(J.ts600.sans.join(', ')) + ') : temps estimé à la même avance' : ''}. Les vitesses de la liste ci-dessus ne servent plus qu'au choix de l'ampérage et de la buse.</p>` : ''}
 <div class="act">${rec ? '<button class="go" data-a="monter">Monter la buse choisie</button>' : ''}<button data-a="fermer">Fermer</button></div></div>`;
   } else {
     const lcd = !O345.src ? ['off', '— —'] : O345.def ? ['def', '0-30'] : ['', O345.amp + ' A'];
     ecr.innerHTML = `<div class="card"><h3 id="ecr345t">Source Powermax85 — buse ${BUSE345[O345.buse].lib} montée</h3>
 <div class="srow"><span class="lcd ${lcd[0]}" aria-live="polite">${lcd[1]}</span>
-<label>Ampérage réglé <input type="number" min="25" max="85" step="1" value="${O345.amp}" data-amp ${O345.src ? '' : 'disabled'}> A</label><span>abaque : <b>${ch.A} A</b></span></div>
+<label>Ampérage réglé <input type="number" min="25" max="85" step="1" value="${O345.amp}" data-amp ${O345.src ? '' : 'disabled'}> A</label><span>à régler : <b>${ch.A} A</b></span></div>
 ${!O345.src ? '<p>Source éteinte : le voyant est noir. Rallume-la pour acquitter le défaut.</p>' : O345.def ? '<p class="alerte">Défaut 0-30 : consommables de la torche touchés source sous tension. Comme le dit le manuel : couper la source, vérifier que les consommables sont bien montés, puis la remettre sous tension. Sans cela, la torche se déplace mais l\'arc ne s\'amorce pas.</p>' : '<p>Source prête, défaut acquitté.</p>'}
 <div class="act"><button data-a="off" ${O345.src ? '' : 'disabled'}>Couper la source (O)</button><button data-a="on" ${O345.src ? 'disabled' : ''}>Rallumer la source (I)</button><button class="go" data-a="lancer">Lancer la découpe</button><button data-a="retour">← Choix de la buse</button></div>
 <p class="note" data-msg></p></div>`;
@@ -1036,7 +1048,7 @@ function lancer345(){
   const D = O345, J = D.J, ch = J.rows.find(r => r.k === D.buse), c = Math.cos(D.tm), s = Math.sin(D.tm);
   D.rem = [];
   if(D.buse !== J.rec) D.rem.push(`buse ${BUSE345[D.buse].lib} au lieu de la ${BUSE345[J.rec].lib} conseillée : coupe en ${mmss(ch.t)} au lieu de ${mmss(J.rows.find(r => r.k === J.rec).t)}, mais saignée plus large et usure plus rapide des consommables sur cette épaisseur`);
-  if(Math.abs(D.amp - ch.A) > 2) D.rem.push(`ampérage réglé ${D.amp} A au lieu de ${ch.A} A (abaque de la buse ${BUSE345[D.buse].lib}) : ${D.amp < ch.A ? 'coupe incomplète, bavures' : 'buse abîmée, saignée trop large'}`);
+  if(Math.abs(D.amp - ch.A) > 2) D.rem.push(`ampérage réglé ${D.amp} A au lieu de ${ch.A} A (buse ${BUSE345[D.buse].lib}) : ${D.amp < ch.A ? 'coupe incomplète, bavures' : 'buse abîmée, saignée trop large'}`);
   DRY345 = !!D.def; D.st = 'cut'; ecr.hidden = true; pad.hidden = true; stage.classList.remove('pad345'); mk345.visible = false; JOG.vx = JOG.vy = 0;
   const P2M = p => [D.A[0] + p[0] * c - p[1] * s, D.A[1] + p[0] * s + p[1] * c], keep = CONTOURS;
   CONTOURS = entrees351(keep).map(o => Object.assign({}, o, {pierce:P2M(o.pierce), pts:o.pts.map(P2M)}));   // V351 : entrées dans la chute
@@ -1425,7 +1437,7 @@ function stats359(j){
 }
 function recap359(k){
   if(!SUITE358) return null;
-  const e = +SUITE358.list[0].e, a = abaque345(k, e); if(!a) return null;
+  const e = +SUITE358.list[0].e, a = reg694(k, e); if(!a) return null;
   const R = SUITE358.list.map((j, i) => { const s = stats359(j); return Object.assign({i, lab:j.lab, t:s.L / a.v * 60 + s.n * AM345}, s); });
   const T = R.reduce((o, r) => ({p:o.p + r.p, n:o.n + r.n, L:o.L + r.L, t:o.t + r.t}), {p:0, n:0, L:0, t:0});
   return {k, e, a, R, T};
@@ -1437,7 +1449,7 @@ function recapHtml359(k){
   return `<div id="rc359"><h3>Récapitulatif des ${C.R.length} tôles — buse ${BUSE345[k].lib}, ${C.a.v.toLocaleString('fr-FR')} mm/min</h3>
 <div class="tw"><table><thead><tr><th>Tôle</th><th>Pièces</th><th>Amorçages</th><th>Longueur de coupe</th><th>Temps de coupe</th></tr></thead><tbody>${C.R.map(row).join('')}
 <tr><td><b>Total</b></td><td><b>${C.T.p}</b></td><td><b>${C.T.n}</b></td><td><b>${m(C.T.L)}</b></td><td><b>${mmss(C.T.t)}</b></td></tr></tbody></table></div>
-<p class="note">Même calcul que le pupitre : longueur ÷ vitesse de l'abaque + ${AM345} s par amorçage, sans les déplacements rapides, la pose des tôles ni la prise d'origine. ✓ = tôle découpée.</p></div>`;
+<p class="note">Même calcul que le pupitre : longueur ÷ avance + ${AM345} s par amorçage, sans les déplacements rapides, la pose des tôles ni la prise d'origine. ✓ = tôle découpée.</p></div>`;
 }
 { const e0 = ecran345; ecran345 = function(){
     e0.apply(this, arguments);
