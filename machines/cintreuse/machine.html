@@ -535,7 +535,7 @@ html.fig700 main{display:block!important;position:fixed!important;inset:0!import
     const ME = out(OUT3D.meuleuse()), C0 = ME.children[0]; C0.children[0].visible = C0.children[1].visible = false;
     const dq = new THREE.Mesh(new THREE.CylinderGeometry(62.5, 62.5, 1.2, 48), new THREE.MeshPhongMaterial({color:0x1d2023, shininess:20})); C0.add(dq);
     const et = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({color:0xff9a2a, size:0.011, toneMapped:false})); et.frustumCulled = false; G.add(et);
-    const co = new THREE.Group(); G.add(co); { const xe = (R + rt)*Math.sin(A), z = zc - (R + rt)*Math.cos(A); const m = OUT3D.reglet(100, 20); void m; const r = mesh(new THREE.BoxGeometry(2*xe, 0.0015, 0.018), M.jaune, co); r.position.set(0, 0.04 + 2*rt + 0.002, z + 0.004); co.userData.c = 2*xe*1000; }
+    const co = new THREE.Group(); G.add(co); { const xe = (R + rt)*Math.sin(A), z = zc - (R + rt)*Math.cos(A); const r = mesh(new THREE.BoxGeometry(2*xe, 0.0015, 0.018), M.jaune, co); r.position.set(0, 0.04 + 2*rt + 0.002, z + 0.004); co.userData.c = 2*xe*1000; const gr = OUT3D.gradue(2*xe*1000, 18, 'met'); gr.scale.setScalar(0.001); gr.position.set(-xe, 0.04 + 2*rt + 0.0029, z + 0.004); co.add(gr); }
     const corde = Math.round(co.userData.c); TT = 11; const CUT = [[1.6, 3.9], [5, 7.3]];
     apply = t => {
       t = Math.max(0, Math.min(TT, t)); let on = -1, f = 0;

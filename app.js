@@ -8003,7 +8003,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V702';
+const APP_VER = 'V703';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -61391,6 +61391,34 @@ AUDIT_ETAPES.push(au => function () {
     { const J1 = new THREE.Vector3(10, 0, 5), J2 = new THREE.Vector3(10, 1.5, 5), c = new THREE.Vector3(0, 1, 0), w = new THREE.Vector3(1, 0, 0), a = bx(pince619({}, { k: 'pb', J1, J2, c, w, b: new THREE.Vector3(0, 0, 1), T: 35 })), d = bx(pince619({}, { k: 'sj', J1, J2: new THREE.Vector3(10, 60, 5), c, w, T: 115 }));
       add(a.min.x > 4 && a.max.x > 200 && a.max.x < 260 && a.min.y < 0 && a.max.y > 1.5 && d.max.x > 125 && d.max.x < 165 && d.max.y > 200 && d.min.y < -20, 'Pince-étau et serre-joint : mors au point de serrage, corps du côté libre', `${a.min.x.toFixed(0)} à ${a.max.x.toFixed(0)} ; ${d.min.y.toFixed(0)} à ${d.max.y.toFixed(0)}`); }
   } catch (e) { add(false, 'Contrôles V702', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V703 — Hauteur du Corps de chauffe, graduations du réglet et du mètre =====
+   Pep, 26/12/2026 : « Pour contrôler, tu mets une règle sur le disque et tu contrôles au mètre ou sinon tu retournes le corps de chauffe. […] Ajoute la graduation du mètre et du réglet ».
+   Le corps est décalé sur le marbre : la règle dépasse de la ceinture, le mètre se lit dehors, entre le marbre et le dessous de la règle.
+   La règle porte sur la ceinture, qui dépasse le disque de 21,5 mm. Graduations : lib/outils3d.js (gradue, reglet, metre), pages montées par scripts/V703_pages.py. */
+{ const t = CT701.cdc[1], c = t.ck[0]; t.c = [-185, 14];
+  Object.assign(c, { a: [462, 0, -2], plus: { L: 1000, a: [-490, 283.5, -5.5], d: [1, 0, 0], n: [0, 1, 0] }, m: [[462, 0, 0], [462, 283.5, 0]],
+    s: 'Règle posée en travers, mètre debout sur le marbre : on lit sous la règle. Ou bien on retourne le corps.', w: [38, 18], z: .4 }); }
+/* Conduit, entre les brides : zéro à l'autre bout, pour lire les chiffres à l'endroit */
+{ const c = CT701.tc.flatMap(t => t.ck).find(x => x.c === 'Entre les faces des brides : 300'); c.a = [560, c.a[1], c.a[2]]; c.d = [-1, 0, 0]; c.m.reverse(); }
+window.V703 = { cotes: 'réglet et mètre gradués' };
+
+CHG94.unshift(['V703', '26/12/2026', 'Mètre et réglet gradués, hauteur du Corps de chauffe', [
+  ['Le mètre et le réglet ont leurs graduations : un trait par millimètre, un chiffre par centimètre.', 'Pièces d\'alternance › Intersection murale › La fabrication pas à pas › Contrôle', ['parcours']],
+  ['Corps de chauffe : la hauteur se contrôle avec une règle posée en travers et le mètre à côté de la pièce.', 'Pièces d\'alternance › Corps de chauffe › La fabrication pas à pas › Contrôle', ['parcours']]]]);
+const VIEUX703 = [[/^Version 702$/, /^Numéro de version/]];
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 703', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && VIEUX703.some(([g, l]) => g.test(x.grp) && l.test(x.lib))) RL.splice(i, 1); }
+    add(+APP_VER.slice(1) >= 703, 'Numéro de version V703 ou suivant', APP_VER);
+    const gr = o => { o.updateMatrixWorld(true); const b = new THREE.Box3(); let n = 0; o.traverse(m => { if (m.userData.grad) { n++; b.expandByObject(m); } }); return { n, a: b.min.x, z: b.max.x }; }, r = gr(OUT3D.reglet(300)), m = gr(OUT3D.metre(283.5, 14, 0));
+    add(r.n === 3 && Math.abs(r.a) < 0.01 && Math.abs(r.z - 308) < 0.01 && m.n === 3 && Math.abs(m.a) < 0.01 && Math.abs(m.z - 297.5) < 0.01, 'Réglet et mètre gradués : zéro au bout de l\'outil, graduation sur toute la longueur', `${r.n} × 100, ${r.z.toFixed(1)} ; ${m.n} × 100, ${m.z.toFixed(1)}`);
+    const t = CT701.cdc[1], c = t.ck[0], x = t.c[0] + c.a[0];
+    add(c.a[0] - 12.5 > 431 && x + 12.5 < 315 && t.c[0] - 125 > -315 && c.plus.a[0] < -431 && c.plus.a[0] + c.plus.L > c.a[0] && c.plus.a[1] === 283.5, 'Corps de chauffe : règle portée des deux côtés de la ceinture, mètre dehors et posé sur le marbre', 'mètre à ' + x);
+  } catch (e) { add(false, 'Contrôles V703', String(e && e.stack || e).slice(0, 300)); }
   return R;
 });
 
