@@ -8003,7 +8003,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V703';
+const APP_VER = 'V704';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -61419,6 +61419,31 @@ AUDIT_ETAPES.push(au => function () {
     const t = CT701.cdc[1], c = t.ck[0], x = t.c[0] + c.a[0];
     add(c.a[0] - 12.5 > 431 && x + 12.5 < 315 && t.c[0] - 125 > -315 && c.plus.a[0] < -431 && c.plus.a[0] + c.plus.L > c.a[0] && c.plus.a[1] === 283.5, 'Corps de chauffe : règle portée des deux côtés de la ceinture, mètre dehors et posé sur le marbre', 'mètre à ' + x);
   } catch (e) { add(false, 'Contrôles V703', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V704 — Réglet gradué des deux côtés, pointe à tracer avec le trusquin =====
+   Pep, 26/12/2026, 21 h 13 : « Ok contrôle corps de chauffe. Mets la graduation des deux côtés sur le reglet c'est plus représentatif. C'est une pointe à tracer qui trace avec le trusquin ».
+   Le trusquin donne la cote, la pointe à tracer, tenue contre son bout, trace. Pages montées par scripts/V704_pages.py (lib/outils3d.js, perceuse). */
+{ const TR = 'au trusquin et à la pointe à tracer', f = s => s.replace(/tracés au trusquin à main/, 'tracés ' + TR).replace(/Traçage au trusquin et coup de pointeau/, 'Traçage au trusquin et à la pointe à tracer, coup de pointeau');
+  ['rb', 'et'].forEach(id => { const g0 = GAM517[id]; GAM517[id] = function () { const L = g0.apply(this, arguments); return L.map(s => s.k === 'pe' ? Object.assign({}, s, { txt: f(s.txt) }) : s); }; });
+  RES524.pe = f(RES524.pe); FILM526.et.res.pe = f(FILM526.et.res.pe); }
+window.V704 = { trace: 'trusquin et pointe à tracer' };
+
+CHG94.unshift(['V704', '26/12/2026', 'Pointe à tracer avec le trusquin, réglet gradué des deux côtés', [
+  ['Perçage : le trusquin donne la cote et c\'est la pointe à tracer, tenue contre son bout, qui trace.', 'Pièces d\'alternance › Intersection murale › La fabrication pas à pas › Perçage', ['parcours']],
+  ['Le réglet est gradué sur ses deux rives et ses deux faces.', 'Pièces d\'alternance › Intersection murale › La fabrication pas à pas › Contrôle', ['parcours']]]]);
+const VIEUX704 = [[/^Version 703$/, /^(Numéro de version|Réglet et mètre gradués)/]];
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 704', ok: !!ok, lib, det: det || '' });
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && VIEUX704.some(([g, l]) => g.test(x.grp) && l.test(x.lib))) RL.splice(i, 1); }
+    add(+APP_VER.slice(1) >= 704, 'Numéro de version V704 ou suivant', APP_VER);
+    const gr = o => { o.updateMatrixWorld(true); const b = new THREE.Box3(), h = []; o.traverse(m => { if (m.userData.grad) { const c = new THREE.Box3().setFromObject(m); b.union(c); h.push(c.min.y > 0.5 ? 'dessus' : 'dessous'); } }); return { h, a: b.min.x, z: b.max.x }; }, r = gr(OUT3D.reglet(300)), m = gr(OUT3D.metre(283.5, 14, 0));
+    add(r.h.filter(x => x === 'dessus').length === 3 && r.h.filter(x => x === 'dessous').length === 3 && Math.abs(r.a) < 0.01 && Math.abs(r.z - 308) < 0.01 && m.h.length === 3 && Math.abs(m.a) < 0.01 && Math.abs(m.z - 297.5) < 0.01, 'Réglet gradué sur ses deux faces, mètre gradué : zéro au bout de l\'outil, graduation sur toute la longueur (remplace V703)', `${r.h.length} plaques, ${r.z.toFixed(1)} ; ${m.h.length} plaques, ${m.z.toFixed(1)}`);
+    const p = OUT3D.pointeTracer(), b = new THREE.Box3().setFromObject(p); add(Math.abs(b.min.y) < 0.01 && Math.abs(b.max.y - 150) < 0.01, 'Pointe à tracer : pointe à l\'origine, 150 de long', b.max.y.toFixed(0));
+    const pe = id => GAM517[id]().find(s => s.k === 'pe').txt; add(/pointe à tracer/.test(pe('rb')) && /pointe à tracer/.test(pe('et')) && /pointe à tracer/.test(RES524.pe) && /pointe à tracer/.test(FILM526.et.res.pe), 'Perçage du Réducteur et de l\'Évacuation : traçage au trusquin et à la pointe à tracer, dans la gamme et dans le film', '');
+  } catch (e) { add(false, 'Contrôles V704', String(e && e.stack || e).slice(0, 300)); }
   return R;
 });
 

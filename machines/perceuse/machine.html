@@ -896,7 +896,8 @@ const outil702 = (k, ...a) => { const g = new THREE.Group(), o = OUT3D[k](...a);
   o.traverse(m => { if(m.isMesh){ m.castShadow = true; m.userData.demo = true; const c = m.material; if(!c.userData.l7){ c.userData.l7 = 1; if(c.color) c.color.convertSRGBToLinear(); } } }); return g; };
 const orient702 = (g, y, z) => { y = y.clone().normalize(); z = z.clone().addScaledVector(y, -z.dot(y)).normalize(); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(y.clone().cross(z), y, z)); };
 /* ---------- V698 : traçage au trusquin puis coup de pointeau montrés avant le perçage (réponse de Pep, 26/12/2026) ----------
-   Trusquin à main, pas celui de marbre (Pep, 16 h 39) : la pièce est à plat sur l'établi, la butée glisse le long du bord et la pointe trace.
+   Trusquin à main, pas celui de marbre (Pep, 16 h 39) : la pièce est à plat sur l'établi, la butée glisse le long du bord.
+   V704 : c'est une pointe à tracer, tenue contre le bout du trusquin, qui trace (Pep, 26/12/2026, 21 h 13).
    Une série de traits, un quart de tour, l'autre série, puis un coup de pointeau à chaque croisement. cfg : {half, open, E, h (hauteurs des traits, repère au centre), H (trous), nom, dire(b, s, i)}. */
 function trace698(cfg){
   const E = cfg.E, w = cfg.half, o = cfg.open, X0 = -2.6, Z0 = 1.4, D = 9, T1 = 2.6, T2 = 3.3, T3 = 5.7, T4 = 6.5; let G = null, on = false, vu = -1;
@@ -908,24 +909,25 @@ function trace698(cfg){
     const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, {depth:E, bevelEnabled:false}), met(0x8e959c, 0.42, 0.65)); m.position.z = -E; m.castShadow = m.receiveShadow = true; pc.add(m);
     const ink = new THREE.MeshBasicMaterial({color:0x10151d}), L = []; [0, 1].forEach(k => cfg.h.forEach((v, i) => (Math.abs(v) < o ? [[-w, -o], [o, w]] : [[-w, w]]).forEach(([a, b]) => { const l = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), ink); l.visible = false; pc.add(l); L.push({l, k, i, v, a, b}); })));
     const pts = cfg.H.map(([x, z]) => { const c = new THREE.Mesh(new THREE.CircleGeometry(0.0016, 18), new THREE.MeshBasicMaterial({color:0x050607})); c.position.set(x, -z, 0.0004); c.visible = false; pc.add(c); return c; });
-    const tr = outil702('trusquin', 20), po = outil702('pointeau'), ma = outil702('marteau'); g.add(tr, po, ma);
-    return {g, pc, L, pts, tr, po, ma}; }
+    const tr = outil702('trusquin', 20), pt = outil702('pointeTracer'), po = outil702('pointeau'), ma = outil702('marteau'); g.add(tr, pt, po, ma); orient702(pt, new THREE.Vector3(Math.sin(0.44), Math.cos(0.44), 0), new THREE.Vector3(0, 0, 1));
+    return {g, pc, L, pts, tr, pt, po, ma}; }
   function apply(t){ if(!G) G = monte(); const s = G, n = cfg.h.length; s.g.visible = true;
     { const v = t < T3 ? 0 : 1, k = (camera.aspect < 0.9 ? 1.45 : 1)*(0.55 + 1.6*w), C = new THREE.Vector3(X0 + (v ? 0.56 : 0.02), 0.86, Z0), p = new THREE.Vector3(0.22*k, 0.62*k, 0.8*k).add(C);
       if(!on){ on = true; anim = null; camera.position.copy(p); controls.target.copy(C); controls.update(); } else if(v !== vu) flyTo(p, C); vu = v; }
     /* pièce : à plat sur l'établi, tournée d'un quart de tour, puis posée sur le tas en acier */
     const q1 = ez((t - T1)/(T2 - T1)), q2 = ez((t - T3)/(T4 - T3)), pos = new THREE.Vector3(-0.02, 0.8202 + E + 0.05*Math.sin(Math.PI*q1), 0.0), pf = new THREE.Vector3(0.6, 0.85 + E, 0.02);
     s.pc.position.copy(pos).lerp(pf, q2); s.pc.position.y += 0.10*Math.sin(Math.PI*q2); s.pc.rotation.set(-Math.PI/2, 0, Math.PI/2*q1, 'XYZ');
-    const k = t < T2 ? 0 : 1, uu = Math.max(0, Math.min(0.9999, k ? (t - T2)/(T3 - T2) : t/T1))*n, i = Math.floor(uu), f = uu - i, tire = Math.max(0, Math.min(1, (f - 0.28)/0.62)), x = -w - 0.012 + (2*w + 0.024)*tire;
-    s.L.forEach(({l, k:kk, i:ii, v, a, b}) => { const c = kk < k || (kk === k && ii < i) || t >= T3 ? w : kk === k && ii === i && t < (k ? T3 : T1) ? x : (kk === 0 && t >= T1 ? w : -1), e = Math.min(b, c); l.visible = e > a + 1e-4; if(!l.visible) return; const m = (a + e)/2, len = e - a;
+    const k = t < T2 ? 0 : 1, uu = Math.max(0, Math.min(0.9999, k ? (t - T2)/(T3 - T2) : t/T1))*n, i = Math.floor(uu), f = uu - i, tire = Math.max(0, Math.min(1, (f - 0.28)/0.62)), xd = -w + Math.min(...cfg.h.map(v => w - Math.abs(v)))/2, x = xd + (w - xd)*tire, PT = 0.0212;
+    s.L.forEach(({l, k:kk, i:ii, v, a, b}) => { const c = kk < k || (kk === k && ii < i) || t >= T3 ? w : kk === k && ii === i && t < (k ? T3 : T1) ? x : (kk === 0 && t >= T1 ? w : -1), d = Math.max(a, xd), e = Math.min(b, c); l.visible = e > d + 1e-4; if(!l.visible) return; const m = (d + e)/2, len = e - d;
       if(kk === 0){ l.position.set(m, v, 0.0003); l.scale.set(len, 0.0011, 1); } else { l.position.set(v, -m, 0.0003); l.scale.set(0.0011, len, 1); } });
     s.tr.visible = t < T3 && !(t >= T1 && t < T2); { const v = cfg.h[i], ar = v > 1e-6, lev = f < 0.28 ? 0.06*Math.sin(Math.PI*Math.min(1, f/0.28)) : 0, u = ez(f/0.28), va = cfg.h[Math.max(0, i - 1)], za = va > 1e-6 ? -w : w, z = ar ? -w : w;
-      /* V702 : trusquin plat inox. Le coulisseau s'appuie sur le chant le plus proche du trait, l'arête du bout de la règle trace (sens à confirmer par Pep) */
-      s.tr.position.set(-0.02 + Math.max(-w + 0.028, Math.min(w - 0.028, f < 0.28 ? w - 2*w*u : x)), 0.8205 + E + lev, i && f < 0.28 ? -va + (va - v)*u : -v); const th = (i && f < 0.28 ? (va > 1e-6 ? 1 : 0) + ((ar ? 1 : 0) - (va > 1e-6 ? 1 : 0))*u : ar ? 1 : 0)*Math.PI, ou = new THREE.Vector3(Math.sin(th), 0, Math.cos(th)); orient702(s.tr, ou.clone().negate(), new THREE.Vector3(0, 1, 0)); s.tr.o.regler((i && f < 0.28 ? (w - Math.abs(va)) + (Math.abs(va) - Math.abs(v))*u : w - Math.abs(v))*1000); }
+      /* V702 : trusquin plat inox. Le coulisseau s'appuie sur le chant le plus proche du trait, l'arête du bout de la règle donne la cote ; la pointe à tracer, contre le bout de cette arête, trace (V704) */
+      s.tr.position.set(-0.02 - PT + (f < 0.28 ? w + (xd - w)*u : x), 0.8205 + E + lev, i && f < 0.28 ? -va + (va - v)*u : -v); const th = (i && f < 0.28 ? (va > 1e-6 ? 1 : 0) + ((ar ? 1 : 0) - (va > 1e-6 ? 1 : 0))*u : ar ? 1 : 0)*Math.PI, ou = new THREE.Vector3(Math.sin(th), 0, Math.cos(th)); orient702(s.tr, ou.clone().negate(), new THREE.Vector3(0, 1, 0)); s.tr.o.regler((i && f < 0.28 ? (w - Math.abs(va)) + (Math.abs(va) - Math.abs(v))*u : w - Math.abs(v))*1000); s.pt.position.copy(s.tr.position); s.pt.position.x += PT; s.pt.position.y += 0.0002; }
+    s.pt.visible = s.tr.visible;
     const nb = cfg.H.length, up = Math.max(0, (t - T4)/(D - 0.5 - T4))*nb, j = Math.min(nb - 1, Math.floor(up)), g = up - j, act = t >= T4; s.po.visible = s.ma.visible = act; s.pts.forEach((c, a) => { c.visible = up > a + 0.55; });
     if(act){ const c = s.pts[j].position, W = new THREE.Vector3(c.x, c.y, 0).applyEuler(s.pc.rotation).add(s.pc.position), fin = up >= nb ? 0.12 : 0; s.po.position.copy(W); s.po.position.y += 0.0005 + fin; s.ma.position.copy(W); orient702(s.ma, new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0.15)); s.ma.position.y += 0.1207 + fin + 0.07*Math.min(1, Math.abs(g - 0.55)/0.4); }
     const Hs = [...new Set(cfg.h.map(v => fr(w - Math.abs(v))))].join(' · ');
-    if(t < T3) cfg.dire('Traçage au trusquin à main', t >= T1 && t < T2 ? 'La pièce est tournée d’un quart de tour pour la deuxième série de traits.' : `La butée glisse le long du bord, la pointe trace : traits à ${Hs} mm du bord. ${cfg.nom}`, k ? '2e série : les croisements donnent les centres des trous' : `trait à ${fr(w - Math.abs(cfg.h[i]))} mm du bord`);
+    if(t < T3) cfg.dire('Traçage au trusquin et à la pointe à tracer', t >= T1 && t < T2 ? 'La pièce est tournée d’un quart de tour pour la deuxième série de traits.' : `Le trusquin glisse le long du bord. La pointe à tracer, tenue contre son bout, trace : traits à ${Hs} mm du bord. ${cfg.nom}`, k ? '2e série : les croisements donnent les centres des trous' : `trait à ${fr(w - Math.abs(cfg.h[i]))} mm du bord`);
     else cfg.dire('Coup de pointeau à chaque croisement', 'Pièce posée à plat sur un tas en acier, pointeau bien droit, un coup de marteau : le foret partira du pointage sans glisser.', `${s.pts.filter(c => c.visible).length} / ${nb} trous pointés`); }
   return {D, hold:null, apply, hide(){ if(!on) return false; on = false; if(G) G.g.visible = false; return true; }, get on(){ return on; }};
 }
