@@ -891,6 +891,42 @@ requestAnimationFrame(frame);
 // export GLB de la machine seule (mise en situation, flou et copeaux exclus)
 window.__perceuseGLB = () => new Promise(res => { const w = WP.visible, b = BLUR.visible; WP.visible = false; BLUR.visible = false;
   new THREE.GLTFExporter().parse(root, r => { WP.visible = w; BLUR.visible = b; res(r); }, {binary:true, maxTextureSize:2048}); });
+/* ---------- V698 : traçage au trusquin puis coup de pointeau montrés avant le perçage (réponse de Pep, 26/12/2026) ----------
+   Trusquin à main, pas celui de marbre (Pep, 16 h 39) : la pièce est à plat sur l'établi, la butée glisse le long du bord et la pointe trace.
+   Une série de traits, un quart de tour, l'autre série, puis un coup de pointeau à chaque croisement. cfg : {half, open, E, h (hauteurs des traits, repère au centre), H (trous), nom, dire(b, s, i)}. */
+function trace698(cfg){
+  const E = cfg.E, w = cfg.half, o = cfg.open, X0 = -2.6, Z0 = 1.4, D = 9, T1 = 2.6, T2 = 3.3, T3 = 5.7, T4 = 6.5; let G = null, on = false, vu = -1;
+  const met = (c, r = 0.5, m = 0.5) => new THREE.MeshStandardMaterial({color:new THREE.Color(c).convertSRGBToLinear(), roughness:r, metalness:m, envMapIntensity:0.5}), ez = u => u <= 0 ? 0 : u >= 1 ? 1 : u*u*(3 - 2*u), fr = v => String(Math.round(v*10000)/10).replace('.', ',');
+  function monte(){ const g = new THREE.Group(); g.position.set(X0, 0, Z0); scene.add(g); const P = {parent:g};
+    box(1.5, 0.04, 0.7, 0.28, 0.80, 0, M.wood, P); [[-0.4, -0.3], [0.96, -0.3], [-0.4, 0.3], [0.96, 0.3]].forEach(([x, z]) => box(0.05, 0.78, 0.05, x, 0.39, z, M.grey, P));
+    box(0.34, 0.03, 0.34, 0.6, 0.835, 0.02, met(0x59616a, 0.4, 0.6), P);
+    const pc = new THREE.Group(); g.add(pc); const s = new THREE.Shape(); s.moveTo(-w, -w); s.lineTo(w, -w); s.lineTo(w, w); s.lineTo(-w, w); s.closePath(); const h = new THREE.Path(); h.moveTo(-o, -o); h.lineTo(-o, o); h.lineTo(o, o); h.lineTo(o, -o); h.closePath(); s.holes.push(h);
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, {depth:E, bevelEnabled:false}), met(0x8e959c, 0.42, 0.65)); m.position.z = -E; m.castShadow = m.receiveShadow = true; pc.add(m);
+    const ink = new THREE.MeshBasicMaterial({color:0x10151d}), L = []; [0, 1].forEach(k => cfg.h.forEach((v, i) => (Math.abs(v) < o ? [[-w, -o], [o, w]] : [[-w, w]]).forEach(([a, b]) => { const l = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), ink); l.visible = false; pc.add(l); L.push({l, k, i, v, a, b}); })));
+    const pts = cfg.H.map(([x, z]) => { const c = new THREE.Mesh(new THREE.CircleGeometry(0.0016, 18), new THREE.MeshBasicMaterial({color:0x050607})); c.position.set(x, -z, 0.0004); c.visible = false; pc.add(c); return c; });
+    const tr = new THREE.Group(), cu = new THREE.Group(), fo = met(0x3a4046, 0.4), ac = met(0xb4babe, 0.25, 0.85); g.add(tr); box(0.05, 0.036, 0.018, 0, 0.0135, 0.009, fo, {parent:tr}); cyl(0.005, 0.016, 0, 0.040, 0.009, ac, 'y', 14, tr); cyl(0.009, 0.006, 0, 0.050, 0.009, fo, 'y', 14, tr);
+    tr.add(cu); box(0.009, 0.009, 0.25, 0, 0.018, 0.115, ac, {parent:cu}); cyl(0.0006, 0.018, 0, 0.009, 0, ac, 'y', 14, cu, 0.0035);
+    const po = new THREE.Group(); g.add(po); cyl(0.0055, 0.10, 0, 0.066, 0, fo, 'y', 18, po); cyl(0.0004, 0.016, 0, 0.008, 0, ac, 'y', 18, po, 0.0055); const ma = new THREE.Group(); g.add(ma); box(0.03, 0.09, 0.03, 0, 0.045, 0, fo, {parent:ma}); cyl(0.011, 0.26, 0.14, 0.045, 0, M.wood, 'x', 16, ma);
+    return {g, pc, L, pts, tr, cu, po, ma}; }
+  function apply(t){ if(!G) G = monte(); const s = G, n = cfg.h.length; s.g.visible = true;
+    { const v = t < T3 ? 0 : 1, k = (camera.aspect < 0.9 ? 1.45 : 1)*(0.55 + 1.6*w), C = new THREE.Vector3(X0 + (v ? 0.56 : 0.02), 0.86, Z0), p = new THREE.Vector3(0.22*k, 0.62*k, 0.8*k).add(C);
+      if(!on){ on = true; anim = null; camera.position.copy(p); controls.target.copy(C); controls.update(); } else if(v !== vu) flyTo(p, C); vu = v; }
+    /* pièce : à plat sur l'établi, tournée d'un quart de tour, puis posée sur le tas en acier */
+    const q1 = ez((t - T1)/(T2 - T1)), q2 = ez((t - T3)/(T4 - T3)), pos = new THREE.Vector3(-0.02, 0.8202 + E + 0.05*Math.sin(Math.PI*q1), 0.0), pf = new THREE.Vector3(0.6, 0.85 + E, 0.02);
+    s.pc.position.copy(pos).lerp(pf, q2); s.pc.position.y += 0.10*Math.sin(Math.PI*q2); s.pc.rotation.set(-Math.PI/2, 0, Math.PI/2*q1, 'XYZ');
+    const k = t < T2 ? 0 : 1, uu = Math.max(0, Math.min(0.9999, k ? (t - T2)/(T3 - T2) : t/T1))*n, i = Math.floor(uu), f = uu - i, tire = Math.max(0, Math.min(1, (f - 0.28)/0.62)), x = -w - 0.012 + (2*w + 0.024)*tire;
+    s.L.forEach(({l, k:kk, i:ii, v, a, b}) => { const c = kk < k || (kk === k && ii < i) || t >= T3 ? w : kk === k && ii === i && t < (k ? T3 : T1) ? x : (kk === 0 && t >= T1 ? w : -1), e = Math.min(b, c); l.visible = e > a + 1e-4; if(!l.visible) return; const m = (a + e)/2, len = e - a;
+      if(kk === 0){ l.position.set(m, v, 0.0003); l.scale.set(len, 0.0011, 1); } else { l.position.set(v, -m, 0.0003); l.scale.set(0.0011, len, 1); } });
+    s.tr.visible = t < T3 && !(t >= T1 && t < T2); { const v = cfg.h[i], ar = v > 1e-6, lev = f < 0.28 ? 0.06*Math.sin(Math.PI*Math.min(1, f/0.28)) : 0, u = ez(f/0.28), va = cfg.h[Math.max(0, i - 1)], za = va > 1e-6 ? -w : w, z = ar ? -w : w;
+      /* la butée s'appuie sur le bord le plus proche du trait */
+      s.tr.position.set(-0.02 + Math.max(-w + 0.026, Math.min(w - 0.026, f < 0.28 ? w - 2*w*u : x)), 0.8202 + E + lev, i && f < 0.28 ? za + (z - za)*u : z); s.tr.rotation.y = (i && f < 0.28 ? (va > 1e-6 ? 1 : 0) + ((ar ? 1 : 0) - (va > 1e-6 ? 1 : 0))*u : ar ? 1 : 0)*Math.PI; s.cu.position.z = -(w - Math.abs(v)); }
+    const nb = cfg.H.length, up = Math.max(0, (t - T4)/(D - 0.5 - T4))*nb, j = Math.min(nb - 1, Math.floor(up)), g = up - j, act = t >= T4; s.po.visible = s.ma.visible = act; s.pts.forEach((c, a) => { c.visible = up > a + 0.55; });
+    if(act){ const c = s.pts[j].position, W = new THREE.Vector3(c.x, c.y, 0).applyEuler(s.pc.rotation).add(s.pc.position), fin = up >= nb ? 0.12 : 0; s.po.position.copy(W); s.po.position.y += 0.0005 + fin; s.ma.position.copy(W); s.ma.position.y += 0.116 + fin + 0.07*Math.min(1, Math.abs(g - 0.55)/0.4); }
+    const Hs = [...new Set(cfg.h.map(v => fr(w - Math.abs(v))))].join(' · ');
+    if(t < T3) cfg.dire('Traçage au trusquin à main', t >= T1 && t < T2 ? 'La pièce est tournée d’un quart de tour pour la deuxième série de traits.' : `La butée glisse le long du bord, la pointe trace : traits à ${Hs} mm du bord. ${cfg.nom}`, k ? '2e série : les croisements donnent les centres des trous' : `trait à ${fr(w - Math.abs(cfg.h[i]))} mm du bord`);
+    else cfg.dire('Coup de pointeau à chaque croisement', 'Pièce posée à plat sur un tas en acier, pointeau bien droit, un coup de marteau : le foret partira du pointage sans glisser.', `${s.pts.filter(c => c.visible).length} / ${nb} trous pointés`); }
+  return {D, hold:null, apply, hide(){ if(!on) return false; on = false; if(G) G.g.visible = false; return true; }, get on(){ return on; }};
+}
 /* ---------- V522 : mode figure « perçage et taraudage de la bride du Réducteur » : #fig522 ----------
    Choix de Pep (07/12/2026) : bride tenue par deux serre-joints sur la table ; taraudage M12 à la main, au tourne-à-gauche, bride serrée à
    l'étau d'établi. Bride de raccordement 220 × 220 × 6 (ouverture 146), 8 trous à l'entraxe 185 (P3D478.rb, RB513.t6). La bride est posée
@@ -1125,14 +1161,17 @@ html.fig522 #stage canvas{width:100%!important;height:100%!important;display:blo
     QUILL.position.y = -quill; CAB.rotation.x = -quill/0.125*2*Math.PI*0.85;
     roB.textContent = txt[0]; roS.textContent = txt[1]; roI.textContent = txt[2];
   }
+  const TR = trace698({half:0.110, open:0.073, E:0.006, h:[-0.0925, 0, 0.0925], H:H8, nom:'Bride 220 × 220, entraxe 185.', dire:(b, x, i) => { roB.textContent = b; roS.textContent = x; roI.textContent = i; }});
   let t0 = performance.now(), off = false, last = performance.now();
   addEventListener('message', ev => { const d = ev.data; if(d && d.t === 'vis516') off = !d.on; });
   function step(now){
     requestAnimationFrame(step); const dt = Math.min(0.05, (now - last)/1000); last = now; if(off){ t0 += dt*1000; return; }
-    const H = window.__fig522 && window.__fig522.hold, t = H != null ? H : ((now - t0)/1000) % T; apply(t, dt); updChips522(dt); updDrops(dt);
+    const H = window.__fig522 && window.__fig522.hold; let t = H != null ? H : ((now - t0)/1000) % (T + TR.D) - TR.D;
+    if(H != null ? TR.hold != null : t < 0){ TR.apply(H != null ? TR.hold : t + TR.D); return; }   /* V698 : traçage et pointeau d'abord */
+    if(TR.hide()) camKey = null; apply(t, dt); updChips522(dt); updDrops(dt);
   }
   setTimeout(() => { anim = null; D.open = false; D.play = false; cam('drill', true); requestAnimationFrame(step); }, 600);
-  window.__fig522 = {SEG, T, P, H8, NRPM, apply, holeW, CLS, FG, TAPG, clampX, drillT, tapT};
+  window.__fig522 = {trace:TR, SEG, T, P, H8, NRPM, apply, holeW, CLS, FG, TAPG, clampX, drillT, tapT};
 })();
 
 /* ---------- V657 : mode figure « perçage du cadre et de la bride de l'Évacuation transformée » : #fig657 ----------
@@ -1360,11 +1399,14 @@ html.fig657 #stage canvas{width:100%!important;height:100%!important;display:blo
     QUILL.position.y = -quill; CAB.rotation.x = -quill/0.125*2*Math.PI*0.85;
     roB.textContent = txt[0]; roS.textContent = txt[1]; roI.textContent = txt[2];
   }
+  const TR = trace698({half:0.125, open:0.0985, E:0.006, h:[-0.1125, -0.085, 0, 0.085, 0.1125], H:hc, nom:'Cadre 250 × 250 : carré de 225 et axes. La bride Ø 185 se trace de la même façon.', dire:(b, x, i) => { roB.textContent = b; roS.textContent = x; roI.textContent = i; }});
   let t0 = performance.now(), off = false, last = performance.now();
   addEventListener('message', ev => { const d = ev.data; if(d && d.t === 'vis516') off = !d.on; });
   function step(now){
     requestAnimationFrame(step); const dt = Math.min(0.05, (now - last)/1000); last = now; if(off){ t0 += dt*1000; return; }
-    const H = window.__fig657 && window.__fig657.hold, t = H != null ? H : ((now - t0)/1000) % T; apply(t, dt); updChips657(dt); updDrops(dt);
+    const H = window.__fig657 && window.__fig657.hold; let t = H != null ? H : ((now - t0)/1000) % (T + TR.D) - TR.D;
+    if(H != null ? TR.hold != null : t < 0){ TR.apply(H != null ? TR.hold : t + TR.D); return; }   /* V698 : traçage et pointeau d'abord */
+    if(TR.hide()) camKey = null; apply(t, dt); updChips657(dt); updDrops(dt);
   }
   setTimeout(() => { anim = null; D.open = false; D.play = false; cam('drill', true); requestAnimationFrame(step); }, 600);
   /* ---------- contrôle : le carter (ouvert ou fermé) ne touche ni la pièce, ni l'étau, ni les serre-joints, ni la cale (boîtes englobantes, jeu 3 mm) ---------- */
@@ -1374,7 +1416,7 @@ html.fig657 #stage canvas{width:100%!important;height:100%!important;display:blo
     const O = []; [['pièce', PIECES.map(c => c.G)], ['étau', [VG]], ['serre-joint', CLS.map(c => c.g)], ['cale', [CALE]]].forEach(([nm, gs]) => gs.forEach(g => g.traverse(o => { if(o.isMesh && vis(o)) O.push([nm, bx(o)]); })));
     const hit = []; O.forEach(([nm, b]) => { if(K.some(k => k.intersectsBox(b)) && !hit.includes(nm)) hit.push(nm); }); return hit; }
   function colAll(dt = 0.25){ const H = []; for(let t = 0; t < T; t += dt){ const h = col(t); if(h.length) H.push([Math.round(t*100)/100, h.join('+')]); } return H; }
-  window.__fig657 = {SEG, T, P, PIECES, apply, CLS, clampX, drillT, rot, VG, CALE, col, colAll, v:662};
+  window.__fig657 = {trace:TR, SEG, T, P, PIECES, apply, CLS, clampX, drillT, rot, VG, CALE, col, colAll, v:662};
 })();
 
 window.__drill = {applyT, D, resetDrill, updDrill};

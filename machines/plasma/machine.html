@@ -902,9 +902,7 @@ function job345(){
   const lab = JOB ? JOB.lab : 'Platine de démonstration · S235 · 600 x 400 x 6';
   const rows = [35, 45, 65, 85].map(k => { const a = reg694(k, e); return a ? Object.assign({k}, a, {t: L / a.v * 60 + n * AM345}) : {k}; });
   const rec = buse694(e);
-  let ts600 = null; try { const k = (location.hash.match(/[&#]k=([\w-]+)/) || [])[1], F = window.parent && window.parent !== window ? window.parent.FIG517 : null; ts600 = (JOB && JOB.ts) || (F && k && F[k] && F[k].ts) || null; } catch(e){}
-  if(ts600 && ts600.t > 0 && ts600.L > 0){ const vs = ts600.L / ts600.t; ts600 = Object.assign({}, ts600, {v: Math.round(vs * 60), tt: ts600.t + Math.max(0, L - ts600.L) / vs}); }   // avance601 : avance TopSolid = longueur coupée / temps de coupe
-  return {L, n, e, lab, rows, rec, ts600};
+  return {L, n, e, lab, rows, rec};
 }
 const esc345 = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mmss = s => { s = Math.round(s); return Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s'; };
@@ -1023,10 +1021,10 @@ function ecran345(){
   if(O345.ecr === 'param'){
     ecr.innerHTML = `<div class="card"><h3 id="ecr345t">Pupitre Totem 2.0 — paramètres de coupe</h3>
 <p>${esc345(J.lab)} · épaisseur ${fmt(J.e)} mm · ${(J.L / 1000).toLocaleString('fr-FR', {maximumFractionDigits:2})} m de coupe · <b>${J.n} amorçages</b> · origine A : X ${fmt(O345.A[0])}, Y ${fmt(O345.A[1])} · tôle tournée de ${deg(O345.tm)}°</p>
-${rec ? `<p class="reg">Régler la source Powermax85 sur <b>${rec.A} A</b> et monter la buse <b>${BUSE345[rec.k].lib}</b> (réf. ${BUSE345[rec.k].ref})${J.ts600 && J.ts600.v ? ` ; avance <b>${J.ts600.v.toLocaleString('fr-FR')} mm/min</b> donnée par TopSolid : temps de coupe <b>${mmss(J.ts600.tt)}</b>` : ` ; avance <b>${rec.v.toLocaleString('fr-FR')} mm/min</b> : temps de coupe ${mmss(rec.t)}`}.</p>${rec.atelier ? `<p>Tableau ThunderCut de l'atelier, acier ${fmt(J.e)} mm : saignée ${fmt(rec.atelier[1])} mm · hauteur d'allumage ${fmt(rec.atelier[2])} mm · hauteur de coupe ${fmt(rec.atelier[3])} mm · temporisation de plongée ${rec.atelier[4]} ms · avance ${rec.atelier[5]} mm/s${rec.atelier[6] < 100 ? `, ramenée à ${rec.atelier[6]} % dans les trous de moins de 1 000 mm² (SmartHOLE)` : ''}.</p>` : `<p>Épaisseur absente du tableau de l'atelier : valeurs de l'abaque du fabricant, à vérifier par un essai.</p>`}` : `<p class="alerte">Épaisseur de ${fmt(J.e)} mm hors des abaques de coupe du Powermax85 : découpe impossible à cette épaisseur.</p>`}
+${rec ? `<p class="reg">Régler la source Powermax85 sur <b>${rec.A} A</b> et monter la buse <b>${BUSE345[rec.k].lib}</b> (réf. ${BUSE345[rec.k].ref}) ; avance <b>${rec.v.toLocaleString('fr-FR')} mm/min</b> : temps de coupe ${mmss(rec.t)}.</p>${rec.atelier ? `<p>Tableau ThunderCut de l'atelier, acier ${fmt(J.e)} mm : saignée ${fmt(rec.atelier[1])} mm · hauteur d'allumage ${fmt(rec.atelier[2])} mm · hauteur de coupe ${fmt(rec.atelier[3])} mm · temporisation de plongée ${rec.atelier[4]} ms · avance ${rec.atelier[5]} mm/s${rec.atelier[6] < 100 ? `, ramenée à ${rec.atelier[6]} % dans les trous de moins de 1 000 mm² (SmartHOLE)` : ''}.</p>` : `<p>Épaisseur absente du tableau de l'atelier : valeurs de l'abaque du fabricant, à vérifier par un essai.</p>`}` : `<p class="alerte">Épaisseur de ${fmt(J.e)} mm hors des abaques de coupe du Powermax85 : découpe impossible à cette épaisseur.</p>`}
 <div class="tw"><table><thead><tr><th></th><th>Buse</th><th>Ampérage à régler</th><th>Abaque</th><th>Vitesse de coupe</th><th>Délai de perçage</th><th>Temps de coupe</th><th>Amorçages</th></tr></thead><tbody>${rowsHtml345(J)}</tbody></table></div>
 <p class="note">Ligne « atelier » : tableau ThunderCut de l'atelier, acier. Autres lignes : abaques du manuel Powermax65/85 (réf. 806652 R4), torche machine, consommables protégés, acier doux, réglages de meilleure qualité${J.rows.some(r => r.interp) ? ' ; * entre deux épaisseurs du manuel : valeur intermédiaire' : ''}. Temps = longueur ÷ vitesse + ${AM345} s par amorçage (descente, perçage, remontée), sans les déplacements rapides. Buse 35 A de l'atelier = buse FineCut du manuel (abaque « vitesse faible »).</p>
-${J.ts600 ? `<p class="reg">Avance donnée par TopSolid : moyenne des programmes « Tôlerie usinage » de l'atelier (longueur coupée ÷ temps de coupe) pour ${J.ts600.n} pièces sur ${J.ts600.N} : <b>${(J.ts600.v || 0).toLocaleString('fr-FR')} mm/min</b> ; temps calculé par TopSolid ${mmss(J.ts600.t)} de coupe (${mmss(J.ts600.tg)} avec les déplacements rapides)${J.ts600.sans && J.ts600.sans.length ? ' ; sans programme TopSolid (' + esc345(J.ts600.sans.join(', ')) + ') : temps estimé à la même avance' : ''}. Les vitesses de la liste ci-dessus ne servent plus qu'au choix de l'ampérage et de la buse.</p>` : ''}
+
 <div class="act">${rec ? '<button class="go" data-a="monter">Monter la buse choisie</button>' : ''}<button data-a="fermer">Fermer</button></div></div>`;
   } else {
     const lcd = !O345.src ? ['off', '— —'] : O345.def ? ['def', '0-30'] : ['', O345.amp + ' A'];
@@ -1112,6 +1110,92 @@ simEnd = function simEnd345(stopped){
 const simUpdate0 = simUpdate;
 simUpdate = function simUpdate345(dt){ jog345(dt); simUpdate0(dt); };
 document.getElementById('hud-close').addEventListener('click', () => { if(O345) simEnd(true); });
+/* ---------- V698 : après la découpe (réponses de Pep, 26/12/2026) : grosses scories au burin, meuleuse, repère au feutre APRÈS le meulage, tri de la chute ----------
+   Horloge propre (secondes réelles, en pause avec le film) : la découpe accélérée n'accélère pas ces gestes. Chute la plus grande d'un seul tenant :
+   300 × 300 au moins = rack ; plus petite = éprouvettes de 200 × 50 à la cisaille. Outils et établi simplifiés, dessinés à l'échelle. */
+const FIN698 = {burin:3, meule:3, feutre:2.6, chute:3};
+const fin698 = (() => {
+  const T1 = FIN698.burin, T2 = T1 + FIN698.meule, T3 = T2 + FIN698.feutre, T4 = T3 + FIN698.chute, BX = 0.3, BZ = -9, BH = 0.9;
+  const met = (c, r = 0.5, m = 0.7) => new THREE.MeshStandardMaterial({color:new THREE.Color(c).convertSRGBToLinear(), roughness:r, metalness:m, envMapIntensity:0.5});
+  const box = (w, h, d, m, x, y, z, g) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+  const cyl = (a, b, h, m, x, y, z, g) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(a, b, h, 28), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
+  const aire = P => Math.abs(P.reduce((s, q, i) => { const r = P[(i + 1) % P.length]; return s + q[0]*r[1] - r[0]*q[1]; }, 0)) / 2;
+  const bb = P => [Math.min(...P.map(q => q[0])), Math.min(...P.map(q => q[1])), Math.max(...P.map(q => q[0])), Math.max(...P.map(q => q[1]))];
+  /* point de la pièce le plus loin des bords et des trous : place du repère */
+  function place(s){ const b = bb(s.o), R = [s.o, ...s.h]; let best = [0, 0, -1];
+    for(let i = 1; i < 28; i++) for(let j = 1; j < 28; j++){ const p = [b[0] + (b[2] - b[0])*i/28, b[1] + (b[3] - b[1])*j/28]; if(!in356(p, s.o) || s.h.some(h => in356(p, h))) continue;
+      let d = Infinity; R.forEach(P => P.forEach((a, k) => { d = Math.min(d, dseg351(p, a, P[(k + 1) % P.length])); })); if(d > best[2]) best = [p[0], p[1], d]; }
+    return best; }
+  /* plus grande bande libre d'un bord à l'autre de la tôle, 10 mm laissés au ras des pièces */
+  function chute(job){ const W = +job.W, H = +job.H, B = bb(job.shapes.flatMap(s => s.o)), L = [[W - B[2] - 10, H], [B[0] - 10, H], [W, H - B[3] - 10], [W, B[1] - 10]].map(([a, b]) => [Math.max(0, Math.floor(Math.max(a, b))), Math.max(0, Math.floor(Math.min(a, b)))]);
+    const c = L.sort((a, b) => b[1]*b[0] - a[1]*a[0])[0], n = c[1] >= 300 ? 0 : Math.max(Math.floor(c[0]/50) * Math.floor(c[1]/200), Math.floor(c[0]/200) * Math.floor(c[1]/50));
+    return {L:c[0], l:c[1], sort:c[1] >= 300 ? 'rack' : n ? 'cisaille' : 'benne', n}; }
+  let S = null;
+  function monte(job){
+    const g = new THREE.Group(); g.name = 'Fin_698'; scene.add(g);
+    const e = (+job.e || 3) / 1000;
+    /* 1 à 3. établi : la plus grande pièce, retournée (scories de la sortie du jet dessus) */
+    const k = job.shapes.reduce((a, s, i) => aire(s.o) > aire(job.shapes[a].o) ? i : a, 0), s = job.shapes[k], b = bb(s.o), cx = (b[0] + b[2])/2, cy = (b[1] + b[3])/2, lx = (b[2] - b[0])/1000, ly = (b[3] - b[1])/1000, tour = ly > lx;
+    const P = q => { const u = (q[0] - cx)/1000, w = (q[1] - cy)/1000; return tour ? [w, u] : [u, w]; }, LX = Math.max(lx, ly), LY = Math.min(lx, ly);
+    const O = s.o.map(P), sh = new THREE.Shape(); O.forEach((q, i) => i ? sh.lineTo(...q) : sh.moveTo(...q)); s.h.forEach(r => { const hp = new THREE.Path(); r.map(P).forEach((q, i) => i ? hp.lineTo(...q) : hp.moveTo(...q)); sh.holes.push(hp); });
+    const et = new THREE.Group(); et.position.set(BX, 0, BZ); g.add(et);
+    const bw = LX + 0.5, bd = Math.max(0.7, LY + 0.3); box(bw, 0.03, bd, met(0x8d9296, 0.45), 0, BH - 0.015, 0, et);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([i, j]) => box(0.06, BH - 0.03, 0.06, met(0x2c5a86, 0.6, 0.3), i*(bw/2 - 0.05), (BH - 0.03)/2, j*(bd/2 - 0.05), et));
+    const pc = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth:e, bevelEnabled:false}), partMat); pc.rotation.x = -Math.PI/2; pc.position.y = BH; pc.castShadow = pc.receiveShadow = true; et.add(pc);
+    const cum = [0], A = [...O, O[0]]; for(let i = 1; i < A.length; i++) cum.push(cum[i-1] + Math.hypot(A[i][0] - A[i-1][0], A[i][1] - A[i-1][1])); const per = cum[cum.length - 1];
+    const at = u => { const d = Math.max(0, Math.min(per - 1e-9, u*per)); let i = 1; while(i < cum.length - 1 && cum[i] < d) i++; const a = A[i-1], c = A[i], f = (d - cum[i-1]) / Math.max(1e-9, cum[i] - cum[i-1]), l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; return {x:a[0] + (c[0] - a[0])*f, y:a[1] + (c[1] - a[1])*f, tx:(c[0] - a[0])/l, ty:(c[1] - a[1])/l}; };
+    const nb = Math.max(40, Math.min(260, Math.round(per / 0.012))), rn = rnd(97), z0 = BH + e, sco = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), met(0x2b2522, 0.95, 0.15), nb), D = [];
+    for(let i = 0; i < nb; i++){ const q = at((i + rn()*0.7)/nb), gros = i % 4 === 0; D.push({u:i/nb, x:q.x, z:-q.y, r:gros ? 0.0042 + rn()*0.002 : 0.0016 + rn()*0.001, gros}); } sco.castShadow = true; et.add(sco);
+    const burin = new THREE.Group(); box(0.02, 0.17, 0.011, met(0x3d4348, 0.4), 0, 0.115, 0, burin); const tr = cyl(0.0005, 0.010, 0.03, met(0xb9bec2, 0.3), 0, 0.015, 0, burin); tr.rotation.x = Math.PI; tr.scale.z = 0.5; cyl(0.0085, 0.0085, 0.05, met(0x3d4348, 0.4), 0, 0.22, 0, burin);
+    const mart = new THREE.Group(); box(0.03, 0.03, 0.10, met(0x50565b, 0.4), 0, 0, 0, mart); const ma = cyl(0.012, 0.014, 0.3, met(0xb98a52, 0.8, 0), 0.16, 0, 0, mart); ma.rotation.z = Math.PI/2; et.add(burin, mart);
+    const meul = new THREE.Group(), dq = cyl(0.0625, 0.0625, 0.005, met(0x4a3a30, 0.9, 0.1), 0, 0, 0, meul); dq.name = 'Disque'; cyl(0.022, 0.03, 0.035, met(0x9aa0a4, 0.35), 0, 0.022, 0, meul); box(0.055, 0.05, 0.075, met(0x9aa0a4, 0.4), 0.02, 0.055, 0, meul); const co = cyl(0.031, 0.034, 0.21, met(0x1f7d86, 0.55, 0.1), 0.155, 0.06, 0, meul); co.rotation.z = Math.PI/2; const po = cyl(0.014, 0.016, 0.12, met(0x17191b, 0.7, 0), 0.01, 0.06, 0.095, meul); po.rotation.x = Math.PI/2; const ca = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.018, 28, 1, true, 0, Math.PI), met(0x6b7175, 0.4)); ca.material.side = THREE.DoubleSide; ca.position.y = 0.006; meul.add(ca); et.add(meul);
+    const NE = 140, ep = new Float32Array(NE*3), eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.BufferAttribute(ep, 3)); const etin = new THREE.Points(eg, new THREE.PointsMaterial({color:0xffb050, size:0.007, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false})); etin.frustumCulled = false; et.add(etin);
+    /* 3. le repère, écrit sur la pièce ébavurée */
+    const [mx, my, md] = place(s), mq = P([mx, my]), rep = String(s.rep || (String(s.name).match(/^(?:rep(?:ère)?\.?\s*)?([0-9]+[a-z]?)\b/i) || [])[1] || k + 1), mh = Math.max(12, Math.min(Math.max(46, LX*90), md*1.25)) / 1000;
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const cx2 = cv.getContext('2d'); cx2.fillStyle = '#10131a'; cx2.font = 'italic 700 118px "Comic Sans MS","Segoe Print",cursive'; cx2.textAlign = 'center'; cx2.textBaseline = 'middle'; cx2.fillText(rep, 128, 68, 250);
+    const tex = new THREE.CanvasTexture(cv), mark = new THREE.Mesh(new THREE.PlaneGeometry(2*mh, mh), new THREE.MeshBasicMaterial({map:tex, transparent:true, depthWrite:false})); mark.rotation.set(-Math.PI/2, Math.PI, 0, 'YXZ'); mark.position.set(mq[0], z0 + 0.0006, -mq[1]); mark.visible = false; et.add(mark);
+    const feutre = new THREE.Group(); cyl(0.0085, 0.0085, 0.12, met(0x1d1f22, 0.6, 0), 0, 0.085, 0, feutre); cyl(0.006, 0.002, 0.022, met(0xf4f4f0, 0.6, 0), 0, 0.012, 0, feutre); feutre.rotation.set(-0.5, 0, -0.35); et.add(feutre);
+    /* 4. la chute : rack à tôles, ou cisaille guillotine et éprouvettes, ou benne */
+    const C = chute(job), ch = new THREE.Group(); ch.position.set(BX + 6, 0, BZ); g.add(ch); const cl = C.L/1000, cw = C.l/1000, tm = met(0x6a7075, 0.5, 0.6), mv = [];
+    if(C.sort === 'rack'){ const bl = met(0x2c5a86, 0.6, 0.3), w = Math.max(1.2, cl + 0.3); [-0.24, 0, 0.24].forEach(z => { [-1, 1].forEach(i => box(0.05, 1.12, 0.05, bl, i*Math.min(w*0.32, cl*0.36), 0.56, z, ch)); }); [-1, 1].forEach(i => box(0.05, 0.08, 0.62, bl, i*Math.min(w*0.32, cl*0.36), 0.04, 0, ch)); box(w, 0.012, 0.0015*2, tm, 0, 0, 0, ch).visible = false;
+      box(w*0.95, 0.8, 0.003, tm, 0.06, 0.482, 0.17, ch); mv.push(box(cl, cw, Math.max(0.003, e), met(0x7d8489, 0.45, 0.6), 0, 0.082 + cw/2, 0.09, ch)); }
+    else if(C.sort === 'cisaille'){ const n = Math.min(24, C.n), q = Math.floor(cl/0.05) * Math.floor(cw/0.2) >= Math.floor(cl/0.2) * Math.floor(cw/0.05), rang = q ? Math.floor(cw/0.2) : Math.floor(cw/0.05), bl = met(0x3c6b58, 0.6, 0.3);
+      box(2.2, 0.8, 0.7, bl, 0, 0.4, 0.28, ch); box(2.2, 0.03, 0.72, met(0x565c61, 0.5), 0, 0.815, 0.28, ch); [-1, 1].forEach(i => box(0.12, 0.75, 0.5, bl, i*1.13, 1.1, -0.1, ch)); box(2.14, 0.22, 0.05, bl, 0, 1.35, -0.12, ch); const la = box(2.1, 0.12, 0.014, met(0xd4d8da, 0.25), 0, 1.02, -0.09, ch); la.name = 'Lame'; mv.la = la;
+      for(let i = 0; i < n; i++){ const o = box(q ? 0.048 : 0.198, Math.max(0.0015, e), q ? 0.198 : 0.048, met(0xb4babe, 0.4, 0.5), 0, 0.832, 0, ch); o.userData = {r:Math.floor(i / rang), c:i % rang, q, i}; mv.push(o); } mv.rang = rang; mv.q = q; mv.n = n;
+      box(0.5, 0.02, 0.4, met(0x8a6a45, 0.9, 0), 0, 0.2, -0.65, ch); }
+    else { const bl = met(0x7a4a2a, 0.8, 0.3); box(1.2, 0.02, 0.8, bl, 0, 0.1, 0, ch); [-1, 1].forEach(i => { box(1.2, 0.6, 0.02, bl, 0, 0.4, i*0.4, ch); box(0.02, 0.6, 0.8, bl, i*0.6, 0.4, 0, ch); }); mv.push(box(Math.min(1, cl), Math.max(0.0015, e), Math.max(0.02, cw), met(0x7d8489, 0.45, 0.6), 0, 1, 0, ch)); }
+    return {job, g, mark, mh, feutre, et, pc, D, sco, at, z0, e, burin, mart, meul, dq, etin, ep, C, ch, mv, LX, LY, ph:-1, cl, cw};
+  }
+  const O4 = new THREE.Object3D();
+  function vue(p, t){ flyTo(new THREE.Vector3(...p), new THREE.Vector3(...t)); }
+  function pose(t){
+    const s = S; if(!s) return; const ph = t < T1 ? 1 : t < T2 ? 2 : t < T3 ? 0 : 3, C = s.C, E = v => String(v).replace(/\B(?=(\d{3})+$)/g, ' ');
+    if(ph !== s.ph){ s.ph = ph; const pt = camera.aspect < 1 ? 1.75 : 1;   /* téléphone tenu droit : on recule */
+      if(ph === 0){ const d = Math.max(0.36, s.LX*0.8) * pt, m = s.mark.position; vue([BX + m.x*0.5 - 0.1*d, BH + 0.15 + 0.95*d, BZ - 0.2 - 0.6*d], [BX + m.x*0.5, BH, BZ + m.z*0.5]); }
+      else if(ph === 1){ const d = Math.max(0.36, s.LX*0.95) * pt; vue([BX - 0.25*d, BH + 0.25 + 0.7*d, BZ - 0.3 - 0.85*d], [BX, BH, BZ]); }
+      else if(ph === 3){ const d = (C.sort === 'cisaille' ? (camera.aspect < 1 ? 1.35 : 1.6) : 1.25 + s.cl*0.35) * pt; vue([BX + 6 - 0.55*d, 1.0 + 0.75*d, BZ - 1.45*d], [BX + 6, C.sort === 'cisaille' ? 0.62 : 0.55, BZ]); }
+      hudPh.textContent = ['Après le meulage : le repère de chaque pièce est écrit au feutre', 'Établi, pièce retournée : grosses scories enlevées au burin', 'Ébavurage des bords à la meuleuse',
+        C.sort === 'rack' ? `Chute de ${E(C.L)} × ${E(C.l)} (300 × 300 au moins) : gardée au rack` : C.sort === 'cisaille' ? `Chute de ${E(C.L)} × ${E(C.l)} (moins de 300 × 300) : débitée à la cisaille en éprouvettes de 200 × 50` : 'Chute trop petite pour une éprouvette de 200 × 50 : benne à ferraille'][ph]; }
+    hudBar.style.width = (100 * Math.min(1, t / T4)).toFixed(1) + '%'; hudXY.textContent = ''; part.visible = true; part.position.y = SH.y + 0.002;
+    { const u0 = Math.max(0, Math.min(1, (t - T2 - 0.5) / (T3 - T2 - 1.1))), m = s.mark, fin = t > T3 - 0.6; m.visible = t > T2 + 0.5; m.material.map.repeat.x = u0 || 1e-3; m.scale.x = u0 || 1e-3; m.position.x = m.userData.x === undefined ? (m.userData.x = m.position.x) : m.userData.x; m.position.x += s.mh * (1 - u0);
+      s.feutre.visible = ph === 0; s.feutre.position.set(m.userData.x + s.mh*(1 - 2*u0) + (fin ? -0.05 : 0), s.z0 + (fin ? 0.05 : 0.001), m.position.z + (fin ? 0 : s.mh*0.35*Math.sin(t*22))); }
+    const ub = Math.max(0, Math.min(1, (t - 0.7) / (T1 - 0.9))), um = Math.max(0, Math.min(1, (t - T1 - 0.2) / (T2 - T1 - 0.4)));
+    s.D.forEach((d, i) => { const la = d.gros ? d.u > ub || t < 0.7 : d.u > um || t < T1 + 0.2; O4.position.set(d.x, s.z0 + d.r*0.35, d.z); O4.scale.setScalar(la ? d.r : 1e-6); O4.updateMatrix(); s.sco.setMatrixAt(i, O4.matrix); }); s.sco.instanceMatrix.needsUpdate = true;
+    /* burin presque à plat contre la rive, tranchant vers le cordon de scories, marteau dessus */
+    s.burin.visible = s.mart.visible = ph === 1; if(ph === 1){ const q = s.at(ub), v = new THREE.Vector3(-q.tx, 0, q.ty), c = Math.abs(Math.sin(t*15)), dir = v.clone().multiplyScalar(-0.92).add(new THREE.Vector3(0, 0.39, 0)).normalize(); dir.x *= -1; dir.z *= -1; dir.y = Math.abs(dir.y);
+      s.burin.position.set(q.x, s.z0 + 0.002, -q.y); s.burin.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); s.mart.position.copy(s.burin.position).addScaledVector(dir, 0.262 + 0.07*c); s.mart.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir); }
+    s.meul.visible = s.etin.visible = ph === 2; if(ph === 2){ const q = s.at(um), nx = q.ty, nz = q.tx; s.meul.position.set(q.x + nx*0.045, s.z0 + 0.018, -q.y + nz*0.045); s.meul.rotation.set(0, Math.atan2(-nz, nx), 0.28, 'YXZ'); s.dq.rotation.y = t*60;
+      for(let i = 0; i < s.ep.length/3; i++){ const a = R(), l = 0.02 + 0.28*a, w = (R() - 0.5)*0.35*a; s.ep[3*i] = q.x - q.tx*l + nx*w; s.ep[3*i+1] = s.z0 + 0.004 + 0.05*a*R(); s.ep[3*i+2] = -q.y + q.ty*l + nz*w; } s.etin.geometry.attributes.position.needsUpdate = true; }
+    if(ph === 3){ const u = Math.max(0, Math.min(1, (t - T3 - 0.9) / 1.6)), k = u*u*(3 - 2*u);
+      if(C.sort === 'rack') s.mv[0].position.x = -(1 - k) * (s.cl + 0.5);
+      else if(C.sort === 'cisaille'){ const nr = Math.ceil(s.mv.n / s.mv.rang), p = u * nr, pas = s.mv.q ? 0.05 : 0.2, lg = s.mv.q ? 0.2 : 0.05; s.mv.la.position.y = 0.90 + 0.12*Math.abs(Math.cos(Math.PI*p));
+        s.mv.forEach(o => { const {r, c, i} = o.userData, tombe = p >= r + 0.5; if(tombe){ o.position.set((c - (s.mv.rang - 1)/2)*(lg + 0.004), 0.212 + (r % 8)*(s.e + 0.0005), -0.65); o.rotation.y = 0; } else { o.position.set((c - (s.mv.rang - 1)/2)*lg, 0.832, -0.09 + pas*(r - Math.floor(p + 0.5) + 0.5) + 0.0); } o.scale.setScalar(1); }); }
+      else s.mv[0].position.y = 1 - 0.85*k; }
+  }
+  function demonte(){ if(!S) return; scene.remove(S.g); S.g.traverse(o => { if(o.geometry) o.geometry.dispose(); }); S = null; }
+  return {durees:FIN698, duree:T4, chute, monte:job => { demonte(); S = monte(job); return S; }, pose, demonte,
+    joue(job, ok){ return new Promise(fini => { this.monte(job); let t = 0, a = 0; const pas = now => { const dt = a ? Math.min(0.1, (now - a)/1000) : 0; a = now; if(!ok()){ demonte(); window.__fin698 = undefined; return fini(); } if(!(window.__simSpeed < 0.001)) t += dt*(window.__fin698v || 1); pose(Math.min(t, T4 - 1e-3)); window.__fin698 = t; if(t >= T4 + 2.5){ demonte(); window.__fin698 = undefined; return fini(); } requestAnimationFrame(pas); }; requestAnimationFrame(pas); }); }};
+})();
 /* ---------- V517 : mode figure (gamme animée d'une pièce, dans les cours) : #nestfig&fig517&k=<clé> ----------
    Le travail (même format que NEST213 : W, H, e, parts, shapes) est lu dans window.parent.FIG517[clé].
    Les gestes de l'opérateur sont joués seuls : prise d'origine A (coin sud-ouest) puis B (coin sud-est), départ cycle,
@@ -1147,13 +1231,13 @@ html.fig517 #hud{width:auto!important;min-width:180px!important;max-width:calc(1
     O345.buse = O345.choix = J.rec; O345.amp = r.A; O345.src = true; O345.def = false; O345.ecr = 'source'; ecran345(); await wait(1800);
     lancer345();
     while(simSteps && t0 === tour) await wait(500);
-    await wait(5000); if(t0 === tour) cycle();
+    if(t0 !== tour) return; await fin698.joue(job, () => t0 === tour); if(t0 === tour) cycle();
   }
   const err = !job ? 'travail non reçu' : !okFmt356(+job.W, +job.H) ? `tôle ${job.W} × ${job.H} mm hors de la table` : setJob213(job);
   const go = n => { if(typeof pending !== 'undefined' && pending > 0 && n < 80) return setTimeout(() => go(n + 1), 250); ready();
     if(err){ hud.hidden = false; hudPh.textContent = 'Figure : ' + err + '.'; return; } cycle(); };
   setTimeout(() => go(0), 500);
-  window.__fig517 = {cycle, job: () => job};
+  window.__fig517 = {cycle, job: () => job, fin: fin698};
 })();
 
 window.__plasma345 = {etat: () => O345 && {st:O345.st, A:O345.A, B:O345.B, tm:O345.tm, buse:O345.buse, amp:O345.amp, src:O345.src, def:O345.def, ecr:O345.ecr, dry:DRY345}, pose: () => TR345 && Object.assign({}, TR345, coins345()),
@@ -1587,9 +1671,18 @@ function resize(){
 }
 new ResizeObserver(resize).observe(canvas.parentElement); resize();
 const v = new THREE.Vector3(), ray = new THREE.Raycaster(); let tick = 0, tPrev = 0;
+/* V698 : figure de la gamme, la caméra suit la torche */
+let main698 = false; canvas.addEventListener('pointerdown', () => { main698 = true; }); canvas.addEventListener('wheel', () => { main698 = true; }, {passive:true});
+function suivi698(dt){
+  if(!window.__fig517 || !O345 || window.__fin698 !== undefined) return; const cut = O345.st === 'cut'; if(cut && !simSteps) return;
+  if(!cut && O345.st === 'A' && !O345.A) main698 = false; if(main698) return;
+  const T = new THREE.Vector3(wX(pos[0]), SH.y, wZ(pos[1])), pt = camera.aspect < 0.9 ? 1.35 : 1, d = Math.max(0.62, Math.min(1.1, Math.max(SH.L, SH.W)*0.62))*pt, D = cut ? new THREE.Vector3(-0.35*d, 1.1*d, -0.75*d) : new THREE.Vector3(-0.03, 0.58*pt, -0.22*pt);
+  if(cut){ T.x = Math.max(SH.x0, Math.min(SH.x0 + SH.L, T.x)); T.z = Math.max(SH.z0, Math.min(SH.z0 + SH.W, T.z)); }
+  anim = null; const k = 1 - Math.exp(-dt/(cut ? 0.55 : 0.3)); controls.target.lerp(T, k); camera.position.lerp(T.clone().add(D), k); }
 function frame(now){
   const dt = tPrev ? Math.min(0.1, (now - tPrev) / 1000) : 0.016; tPrev = now;
   simUpdate(dt * (window.__simSpeed || 1));
+  suivi698(dt);
   if(anim){
     const k = Math.min(1, (now - anim.s) / (window.A11d ? A11d(900) : 900)), e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3)/2;
     camera.position.lerpVectors(anim.p0, anim.p1, e); controls.target.lerpVectors(anim.t0, anim.t1, e);

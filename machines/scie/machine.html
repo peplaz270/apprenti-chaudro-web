@@ -992,7 +992,7 @@ function verin(){ const P = S.P; root.updateMatrixWorld(true);   /* vérin (corp
 function frame(now){ const dt = Math.min(0.05, (now - (last || now))/1000); last = now;
   if(window.__off516){ requestAnimationFrame(frame); return; }   /* V516 : figure hors de l'écran : rien n'est calculé */
   if(anim){ const k = Math.min(1, (now - anim.s) / (window.A11d ? A11d(900) : 900)), e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3)/2; camera.position.lerpVectors(anim.p0, anim.p1, e); controls.target.lerpVectors(anim.t0, anim.t1, e); if(k >= 1) anim = null; }
-  if(A.on) stepA(dt*(window.__speed || 1)); if(CH.length) chipsMove(dt); verin();
+  if(A.on && !window.__ebav698) stepA(dt*(window.__speed || 1)); if(CH.length) chipsMove(dt); verin();
   tick++; controls.update(); renderer.render(scene, camera); if(window.__fig516) window.__fig516(dt);
   if(showTags){ const w = canvas.clientWidth, h = canvas.clientHeight;
     for(const t of tags){ v.copy(t.p).project(camera); let vis = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
@@ -1004,6 +1004,36 @@ catLoad(); matUI(); choose(/mk/.test(location.hash) ? 'mk' : 'fmb');
 document.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', linear));
 requestAnimationFrame(frame);
 if(/debit/.test(location.hash)) setTimeout(() => { panneau('deb'); debUI(); debit(0); }, 500);
+/* ---------- V698 : ébavurage à la meuleuse montré après la coupe (réponse de Pep, 26/12/2026) ----------
+   Un tronçon du profil de la page, serré dans l'étau de l'établi ; le disque passe à 45° sur l'arête de coupe (plan tangent : il ne peut pas
+   entrer dans la pièce). ebav698.pose(t) : t de 0 à 4 s ; pose(null) revient à la scie. */
+const ebav698 = (() => { let G = null, on = false; const D = 4, X0 = -3.2, Z0 = 2.6, YE = 0.9;
+  const met = (c, r = 0.5, m = 0.5) => new THREE.MeshStandardMaterial({color:new THREE.Color(c).convertSRGBToLinear(), roughness:r, metalness:m});
+  function monte(){ const g = new THREE.Group(); g.position.set(X0, 0, Z0); scene.add(g); const p = PROFS.job, w = p.w/1000, h = p.h/1000, yb = YE + 0.13, bl = met(0x2c5a86, 0.6, 0.3), ma = met(0x3a4046, 0.5);
+    box(1.0, 0.04, 0.6, 0, YE - 0.02, -0.2, met(0x9b7a50, 0.85, 0), g); [[-0.45, 0.05], [0.45, 0.05], [-0.45, -0.45], [0.45, -0.45]].forEach(([x, z]) => box(0.05, YE - 0.04, 0.05, x, (YE - 0.04)/2, z, bl, g));
+    box(0.13, 0.1, 0.12, 0, YE + 0.05, -0.12, ma, g); [-1, 1].forEach(i => box(0.045, 0.075, 0.13, i*(w/2 + 0.0225), yb + 0.0075, -0.12, ma, g)); box(0.012, 0.012, 0.2, w/2 + 0.1, YE + 0.09, -0.12, met(0xb9bec2, 0.3), g);
+    const pc = new THREE.Mesh(new THREE.ExtrudeGeometry(section(p), {depth:0.24, bevelEnabled:false, curveSegments:28}), M.barre); pc.position.set(0, yb, -0.24); pc.castShadow = pc.receiveShadow = true; g.add(pc);
+    let P = section(p).getPoints(28).map(q => [q.x, q.y]); P = P.filter((q, i) => { const r = P[(i + 1) % P.length]; return Math.hypot(q[0] - r[0], q[1] - r[1]) > 1e-6; });
+    let ar = 0; P.forEach((q, i) => { const r = P[(i + 1) % P.length]; ar += q[0]*r[1] - r[0]*q[1]; }); if(ar < 0) P.reverse();
+    const S = []; let per = 0; P.forEach((a, i) => { const b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1])/l, -(b[0] - a[0])/l], ext = P.every(q => (q[0] - a[0])*n[0] + (q[1] - a[1])*n[1] < 1e-5); if(ext) S.push({a, b, l, n, d0:per}); if(ext) per += l; });
+    const B = []; P.forEach((a, i) => { const b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.round(l/0.0022)); for(let j = 0; j < k; j++) B.push([a[0] + (b[0] - a[0])*j/k, a[1] + (b[1] - a[1])*j/k]); });
+    const bav = new THREE.InstancedMesh(new THREE.ConeGeometry(0.0005, 0.0026, 5), met(0xe2e5e7, 0.25, 0.8), B.length); bav.position.set(0, yb, 0); g.add(bav);
+    const m = new THREE.Group(), dq = cyl(0.0625, 0.004, 0, 0.002, 0, met(0x4a3a30, 0.9, 0.1), 'y', 36, m); cyl(0.026, 0.035, 0, 0.022, 0, met(0x9aa0a4, 0.35), 'y', 24, m); box(0.055, 0.05, 0.075, 0.02, 0.055, 0, met(0x9aa0a4, 0.4), m); cyl(0.032, 0.21, 0.155, 0.06, 0, met(0x1f7d86, 0.55, 0.1), 'x', 24, m); cyl(0.015, 0.12, 0.01, 0.06, 0.095, met(0x17191b, 0.7, 0), 'z', 20, m); g.add(m);
+    const N = 90, ep = new Float32Array(N*3), eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.BufferAttribute(ep, 3)); const et = new THREE.Points(eg, new THREE.PointsMaterial({color:0xffb050, size:0.004, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false})); et.frustumCulled = false; g.add(et);
+    const C = [0, yb + h/2, 0], d = Math.max(0.3, Math.max(w, h)*4.2)*(camera.aspect < 0.9 ? 1.5 : 1); return {g, S, per, B, bav, m, dq, et, ep, yb, C, d, k:`${p.w}|${p.h}`}; }
+  const O4 = new THREE.Object3D();
+  function pose(t){ if(t == null){ if(on){ on = false; window.__ebav698 = null; if(G) G.g.visible = false; } return; }
+    if(!G || G.k !== `${PROFS.job.w}|${PROFS.job.h}`){ if(G) scene.remove(G.g); G = monte(); } const s = G; s.g.visible = true;
+    if(!on){ on = true; anim = null; camera.position.set(X0 - 0.75*s.d, s.C[1] + 0.75*s.d, Z0 + 1.35*s.d); controls.target.set(X0, s.C[1], Z0 - 0.02); controls.update(); }
+    const u = Math.max(0, Math.min(1, (t - 0.5)/(D - 1))), q = u*s.per*0.9999, e = s.S.find(x => q >= x.d0 && q < x.d0 + x.l) || s.S[s.S.length - 1], f = (q - e.d0)/e.l, x = e.a[0] + (e.b[0] - e.a[0])*f, y = s.yb + e.a[1] + (e.b[1] - e.a[1])*f;
+    const n = new THREE.Vector3(e.n[0], e.n[1], 1).normalize(), c = new THREE.Vector3(-e.n[0], -e.n[1], 1).normalize(), X = new THREE.Vector3(0.75, 0.35, 0.55); X.addScaledVector(n, -X.dot(n)).normalize();
+    const deg = Math.max(0, 0.5 - t)*0.3 + Math.max(0, t - D + 0.5)*0.3; s.m.position.set(x, y, 0).addScaledVector(c, 0.045).addScaledVector(n, 0.0004 + deg); s.m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, n, new THREE.Vector3().crossVectors(X, n))); s.dq.rotation.y = t*60;
+    s.B.forEach((b, i) => { const v = i/s.B.length, la = v > u || t < 0.5; O4.position.set(b[0], b[1], 0.0008); O4.rotation.set(Math.PI/2 + Math.sin(i*7.1)*0.5, 0, Math.cos(i*3.3)*0.5); O4.scale.setScalar(la ? 0.6 + 0.6*Math.abs(Math.sin(i*12.9)) : 1e-6); O4.updateMatrix(); s.bav.setMatrixAt(i, O4.matrix); }); s.bav.instanceMatrix.needsUpdate = true;
+    s.et.visible = u > 0 && u < 1; for(let i = 0; i < s.ep.length/3; i++){ const a = Math.random(), l = 0.2*a; s.ep[3*i] = x + (e.a[0] - e.b[0])/e.l*l + (Math.random() - .5)*0.05*a; s.ep[3*i+1] = y + (e.a[1] - e.b[1])/e.l*l + (Math.random() - .5)*0.05*a - 0.1*a*a; s.ep[3*i+2] = 0.005 + 0.08*a*Math.random(); } s.et.geometry.attributes.position.needsUpdate = true;
+    window.__ebav698 = {t}; }
+  /* hors film : jouée une fois après la dernière coupe, en pause avec la figure */
+  function joue(fini){ let t = 0, a = 0; const pas = now => { const dt = a ? Math.min(0.1, (now - a)/1000) : 0; a = now; if(!window.__off516) t += dt; if(A.on || film){ if(!film) pose(null); return; } pose(Math.min(D, t)); if(t < D + 0.6) return requestAnimationFrame(pas); pose(null); fini(); }; requestAnimationFrame(pas); }
+  let film = false; return {D, pose, joue, film:t => { film = true; pose(t); }}; })();
 /* ---------- V516 : mode figure pour les cours (#fig516&bar=4000&p=3x1200&k=2&prof=SHS&h=60&b=60&t=3) ----------
    Interface masquée, débit lu dans l'adresse (même règle que barres97 de l'appli : une saignée par pièce), saignée réelle (KERF = k),
    caméra qui suit le cycle (vue d'ensemble, lame, palette), gros plan permanent sur la lame, texte d'état calculé, boucle.
@@ -1071,8 +1101,8 @@ html.fig516 #stage canvas{width:100%!important;height:100%!important;display:blo
     SEUIL = CHUTE; newBar(Math.min(12, (JOB ? JOB.bars[0].L : bar)/1000), false); palPlan(J); DEBN = 0; setVice(0); setTheta(thetaUp());
     let cuts = cuts378(J, 0); if(cuts[0] && cuts[0].chute && !(JOB && cuts[0].phi > 1e-6)) cuts = cuts.slice(1);   /* pas d'affranchissement dans la figure : même compte que le cours (V525 : une coupe de départ à l'angle reste) */
     const F = flips382(J, 0); let pi = 0; cuts.forEach(c => { c.job = true; if(!c.chute){ c.pi = pi; c.ret = F[pi++]; } }); cuts[cuts.length - 1].last = true; cuts[cuts.length - 1].restMm = rest;
-    run(cuts, () => { camFor('fin'); setTimeout(() => { if(!A.on) lancer(); }, 4500); }); }
-  window.__fig516 = () => { const ph = texte(); if(ph !== lastPh){ lastPh = ph; camFor(ph); }
+    run(cuts, () => { camFor('fin'); setTimeout(() => { if(!A.on) ebav698.joue(() => { if(!A.on) lancer(); }); }, 2200); }); }
+  window.__fig516 = () => { zm.style.display = window.__ebav698 ? 'none' : ''; if(window.__ebav698){ roB.textContent = 'Ébavurage des deux bouts à la meuleuse'; roS.textContent = 'pièce serrée à l\'étau, disque à 45° sur l\'arête de coupe'; lastPh = ''; return; } const ph = texte(); if(ph !== lastPh){ lastPh = ph; camFor(ph); }
     /* gros plan dans le coin bas gauche */
     const W = canvas.clientWidth, Hc = canvas.clientHeight, w = Math.round(W < 480 ? W*0.36 : Math.max(150, Math.min(340, W*0.34))), hz = Math.round(w*0.72);
     zm.style.width = w + 'px'; zm.style.height = hz + 'px'; aim2(); cam2.aspect = w/hz; cam2.updateProjectionMatrix();
@@ -1081,7 +1111,7 @@ html.fig516 #stage canvas{width:100%!important;height:100%!important;display:blo
   addEventListener('message', e => { const d = e.data; if(d && d.t === 'vis516') window.__off516 = !d.on; });
   canvas.addEventListener('dblclick', () => { stop(''); lancer(); });
   setTimeout(() => { clair(); lancer(); }, 400);
-  window.__fig516api = {lancer, texte, cam2};
+  window.__fig516api = {lancer, texte, cam2, ebav:ebav698};
 })();
 
 /* crochet de test (contrôles hors page) : pas(dt, n) fait avancer l'animation volet masqué */
