@@ -103,6 +103,7 @@ ol li em{font-style:normal;color:var(--muted);font-size:12px}
 <script src="../../lib/OrbitControls.js"></script><script>window.THREE&&THREE.OrbitControls||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>')</script>
 <script src="../../lib/RoomEnvironment.js"></script><script>window.THREE&&THREE.RoomEnvironment||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"><\/script>')</script>
 <script src="../../lib/GLTFExporter.js"></script><script>window.THREE&&THREE.GLTFExporter||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"><\/script>')</script>
+<script>/^#fig700rec/.test(location.hash)&&document.write('<script src="../../lib/outils3d.js"><\/script>')</script>
 <script src="../../fsp149.js" data-base="../../"></script>
 <script>
 (function(){
@@ -245,15 +246,15 @@ function galet(x, y, s){
   [0.0, 2.1, 4.2].forEach(a => cyl(0.006, 0.006, 0.05*Math.cos(a), 0.05*Math.sin(a), 0.106, M.noir, 'z', 10, g)); // trous de vis
   return g;
 }
-galet(0.034, 0.893, 1.0);
-galet(-0.114, 0.704, 0.93);
-galet(0.179, 0.704, 0.93);
+const GAL700 = [galet(0.034, 0.893, 1.0),
+  galet(-0.114, 0.704, 0.93),
+  galet(0.179, 0.704, 0.93)];
 // vérins hydrauliques orange sous les galets inférieurs
 [-0.12, 0.19].forEach(x => { cyl(0.042, 0.24, x, 0.43, 0.05, M.orange); cyl(0.02, 0.10, x, 0.60, 0.05, M.chrome); });
 cyl(0.017, 0.07, 0.03, 0.70, 0.04, M.jaune, 'z', 20);              // capteur central (jaune)
 // équerres en V au-dessus du galet supérieur
-box(0.04, 0.13, 0.05, -0.065, 1.005, 0.03, M.alu, {rot:[0, 0, -0.75]});
-box(0.04, 0.13, 0.05, 0.135, 1.005, 0.03, M.alu, {rot:[0, 0, 0.75]});
+const EQU700 = [box(0.04, 0.13, 0.05, -0.065, 1.005, 0.03, M.alu, {rot:[0, 0, -0.75]}),
+  box(0.04, 0.13, 0.05, 0.135, 1.005, 0.03, M.alu, {rot:[0, 0, 0.75]})];
 
 // ---------- galets de guidage latéraux ----------
 function guide(x, y, ang, side){
@@ -269,8 +270,8 @@ function guide(x, y, ang, side){
   for(let k = 0; k < 14; k++){ const t = new THREE.Mesh(new THREE.TorusGeometry(0.0115, 0.0025, 5, 16), M.acier); t.rotation.x = Math.PI/2; t.position.set(side*0.05, -0.17 - k*0.015, -0.01); g.add(t); }
   void rod; return g;
 }
-guide(-0.325, 0.873, -0.34, -1);
-guide(0.384, 0.919, 0.34, 1);
+const GUI700 = [guide(-0.325, 0.873, -0.34, -1),
+  guide(0.384, 0.919, 0.34, 1)];
 
 // ---------- carter de protection orange ----------
 {
@@ -346,9 +347,10 @@ const pup = new THREE.Group(); pup.position.set(-1.02, 0, 0.42); pup.rotation.y 
   col.position.copy(au).addScaledVector(nrm, 0.011); col.quaternion.copy(mush.quaternion); pup.add(col);
 }
 
+let SER700;
 // ---------- servante à rouleau (flanc droit) ----------
 {
-  const g = new THREE.Group(); g.position.set(0.95, 0, -0.35); g.rotation.y = 0.15; root.add(g);
+  const g = new THREE.Group(); g.position.set(0.95, 0, -0.35); g.rotation.y = 0.15; root.add(g); SER700 = g;
   box(0.42, 0.03, 0.10, 0, 0.015, 0, M.acier, {parent:g}); box(0.10, 0.03, 0.42, 0, 0.015, 0, M.acier, {parent:g});
   box(0.05, 0.78, 0.05, 0, 0.42, 0, M.acier, {parent:g});
   box(0.30, 0.03, 0.05, 0, 0.82, 0, M.acier, {parent:g});
@@ -449,6 +451,115 @@ function ready(){ document.getElementById('load').hidden = true; }
 setTimeout(ready, 8000);
 requestAnimationFrame(frame);
 
+/*FIG700*/
+/* ---------- V700 : cintreuse pilotée par la pièce ----------
+   #fig700&d=33.7&e=2&r=500&l=1400 : le tube passe trois fois entre les trois galets, le galet du haut descend un peu à chaque passe (fiche du Corps
+   de chauffe, point c-cin). Les deux galets du bas sont fixes. Galets à gorge à la forme du tube : dessinés, à confirmer sur la machine.
+   #fig700rec&… : recoupe à la disqueuse au-dessus du tracé à l'échelle 1 (point c-rec). La machine et le pupitre sont alors masqués.
+   Pilotage : window.__cintreuse {TT, apply(t), play, stop} ; messages vis516 (pause). */
+const H700 = location.hash, F700 = /^#fig700/.test(H700), R700 = /^#fig700rec/.test(H700);
+if(F700) (function(){
+  const q = new URLSearchParams(H700.slice(1)), n = (k, d) => { const v = parseFloat(q.get(k)); return isFinite(v) ? v : d; };
+  const DT = n('d', 33.7), EP = n('e', 2), RA = n('r', 500), LT = n('l', 1400), rt = DT/2000, R = RA/1000, L = LT/1000, V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI;
+  const cl = x => Math.max(0, Math.min(1, x)), es = x => { x = cl(x); return x*x*(3 - 2*x); }, fr = v => (Math.round(v*10)/10).toLocaleString('fr-FR');
+  document.documentElement.classList.add('fig700');
+  const st = document.createElement('style'); st.textContent = `html.fig700,html.fig700 body{margin:0;height:100%;overflow:hidden}html.fig700 header,html.fig700 aside,html.fig700 .views,html.fig700 #labels,html.fig700 .hint{display:none!important}
+html.fig700 main{display:block!important;position:fixed!important;inset:0!important}html.fig700 #stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important}
+#ro700{position:fixed;left:8px;top:8px;max-width:min(560px,calc(100vw - 16px));background:rgba(250,250,247,.93);padding:6px 9px;border-radius:7px;box-shadow:0 1px 3px rgba(0,0,0,.2);font:600 12.5px/1.35 system-ui,"Segoe UI",sans-serif;color:#15181b;pointer-events:none}
+#ro700 span{display:block;font-weight:500}@media (max-width:520px){#ro700{font-size:10.5px}}`; document.head.appendChild(st);
+  const ro = document.createElement('div'); ro.id = 'ro700'; ro.innerHTML = '<b></b><span></span>'; document.body.appendChild(ro);
+  const dire = (b, s) => { const [x, y] = ro.children; if(x.textContent !== b) x.textContent = b; if(y.textContent !== s) y.textContent = s; };
+  showTags = false; labels.hidden = true;
+  const lin = m => { if(m.color && !m.map) m.color.convertSRGBToLinear(); return m; };
+  const TUB = lin(new THREE.MeshStandardMaterial({color:0x8fa3b1, roughness:0.38, metalness:0.75, side:THREE.DoubleSide})), CHU = lin(new THREE.MeshStandardMaterial({color:0xc9b28c, roughness:0.5, metalness:0.5, side:THREE.DoubleSide})), TRA = lin(new THREE.MeshBasicMaterial({color:0xc0281c}));
+  const mesh = (g, m, P, o = {}) => { const x = new THREE.Mesh(g, m); x.castShadow = x.receiveShadow = true; Object.assign(x.userData, o); (P || scene).add(x); return x; };
+  let apply, TT, vue;
+
+  if(!R700){
+    /* galets à gorge : fond de gorge à 104, jante à 118, axe du tube dans la gorge */
+    const zG = 0.062, rF = 0.118 - 0.014, rA = rF + rt, sL = 0.93, prof = [];
+    prof.push([0.062, 0], [0.062, 0.012], [0.117, 0.014], [0.118, zG - rt - 0.001]);
+    for(let i = 0; i <= 14; i++){ const a = -PI/2 + PI*i/14, y = zG + (rt + 0.0004)*Math.sin(a), r = rA - (rt + 0.0004)*Math.cos(a); if(r < 0.118) prof.push([r, y]); }
+    prof.push([0.118, zG + rt + 0.001], [0.117, 0.108], [0.072, 0.110], [0.071, 0.130], [0.058, 0.132], [0.058, 0.200], [0.049, 0.202], [0.049, 0.258], [0.040, 0.262], [0, 0.262]);
+    const geo = new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[0], p[1])), 72);
+    GAL700.forEach(g => { g.children[0].geometry = geo; });
+    const GP = GAL700.slice(1).map(g => [g.position.x, g.position.y]), zT = 0.003 + zG, zL = 0.003 + zG*sL; GAL700.slice(1).forEach(g => { g.position.z += zT - zL; });
+    const oL = rF*sL + rt, oU = rA, xU = GAL700[0].position.x;
+    GUI700.forEach(g => { g.visible = false; }); pup.position.x -= 0.55; pup.position.z += 0.25;
+    SER700.position.set(xU + 0.95, 0, zT); SER700.rotation.y = 0; const ySer = GP[0][1] + oL - rt; SER700.scale.y = ySer/0.889;
+    const N = 130, E = 0.176, KP = [0.4, 0.7, 1];
+    const courbe = (ka, s0) => { const ds = L/N, go = sg => { let x = 0, y = 0, a = 0, s = s0; const o = []; while(sg > 0 ? s < L - 1e-6 : s > 1e-6){ const d = Math.min(ds, sg > 0 ? L - s : s), k = ka(s + sg*d/2), m = a + k*d/2; a += k*d; x += sg*Math.cos(m)*d; y += Math.sin(m)*d; s += sg*d; o.push([x, y]); } return o; }; return [...go(-1).reverse(), [0, 0], ...go(1)]; };
+    const dseg = (P, c) => { let b = 1e9; for(let i = 1; i < P.length; i++){ const ax = P[i-1][0], ay = P[i-1][1], ux = P[i][0] - ax, uy = P[i][1] - ay, w = cl(((c[0] - ax)*ux + (c[1] - ay)*uy)/(ux*ux + uy*uy || 1)), d = Math.hypot(ax + ux*w - c[0], ay + uy*w - c[1]); if(d < b) b = d; } return b; };
+    /* le tube repose sur les deux galets du bas : on cherche la hauteur et l'inclinaison qui donnent deux appuis */
+    const pose = P0 => { let y = GP[0][1] + oL, th = 0, P; for(let i = 0; i < 9; i++){ const c = Math.cos(th), s = Math.sin(th); P = P0.map(p => [xU + p[0]*c - p[1]*s, y + p[0]*s + p[1]*c]); const e = GP.map(g => dseg(P, g) - oL); y -= (e[0] + e[1])/2; th -= (e[1] - e[0])/(GP[1][0] - GP[0][0]); } return P; };
+    const hautU = P => { let y = -1; for(let i = 1; i < P.length; i++) for(let w = 0; w < 1; w += 0.25){ const x = P[i-1][0] + (P[i][0] - P[i-1][0])*w - xU, yy = P[i-1][1] + (P[i][1] - P[i-1][1])*w; if(Math.abs(x) < oU && P[i][1] < 1.05) { const h = yy + Math.sqrt(oU*oU - x*x); if(h > y && Math.abs(x) < 0.08) y = h; } } return y; };
+    const PH = [['app', 2.4], ['d0', 1.1], ['p0', 4], ['d1', 1], ['p1', 4], ['d2', 1], ['p2', 4], ['ouv', 0.9], ['sor', 1.8]]; let T = 0; const B = {}; PH.forEach(([k, d]) => { B[k] = [T, T + d]; T += d; }); TT = T;
+    const K = (k, t) => cl((t - B[k][0])/(B[k][1] - B[k][0]));
+    const G = new THREE.Group(); scene.add(G); const eq0 = EQU700.map(m => m.position.y), yU0 = GAL700[0].position.y; let tm = null, last = -1;
+    const etat = t => {
+      let i = 0; while(i < 2 && t >= B['d' + (i + 1)][0]) i++;
+      const w = es(K('p' + i, t)), des = es(K('d' + i, t)), k1 = KP[i], k0 = i ? KP[i-1] : 0, dir = i % 2, s0 = dir ? L - E - (L - 2*E)*w : E + (L - 2*E)*w, kc = k0 + (k1 - k0)*des;
+      const ka = s => s < E || s > L - E ? 0 : ((dir ? s > s0 : s < s0) ? k1 : Math.abs(s - s0) < 0.147 ? kc : k0)/R;
+      return {i, s0, ka, w, des};
+    };
+    apply = t => {
+      t = Math.max(0, Math.min(TT, t)); const S = etat(t), P = pose(courbe(S.ka, S.s0)), ouv = es(K('ouv', t)), h0 = 1 - es(K('d0', t)), z = 0.42*(1 - es(K('app', t)*1.15)) + 0.42*es(K('sor', t));
+      const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p => V(p[0], p[1], zT))), 110, rt, 18, false); if(tm){ G.remove(tm); tm.geometry.dispose(); } tm = mesh(g, TUB, G);
+      G.position.z = z; const yu = hautU(P) + 0.045*Math.max(h0, ouv); GAL700[0].position.y = yu; EQU700.forEach((m, i) => { m.position.y = eq0[i] + yu - yU0; });
+      GAL700[0].rotation.z = -S.s0/rF; GAL700.slice(1).forEach(o => { o.rotation.z = S.s0/(rF*sL); });
+      SIT.P = P; SIT.z = z; SIT.yu = yu;
+      const nm = ['1re', '2e', '3e'][S.i];
+      if(t < B.d0[0]) dire('Mise en place du tube', `Tube Ø ${fr(DT)} × ${fr(EP)}, longueur ${fr(LT)} mm, posé sur les deux galets du bas. Le bout libre porte sur la servante.`);
+      else if(t < B.ouv[0]){ const inD = t < B['p' + S.i][0]; dire(`${nm} passe sur 3`, inD ? (S.i ? 'Le galet du haut descend encore un peu. Le tube repart dans l\'autre sens.' : 'Le galet du haut descend jusqu\'au tube, puis un peu plus.') : S.i < 2 ? 'Les galets entraînent le tube : il se cintre un peu plus à chaque passe.' : `Dernière passe : rayon visé à l'axe du tube, ${fr(RA)} mm.`); }
+      else dire('Tube cintré', `Le galet du haut remonte, le tube sort par l'avant. Rayon ${fr(RA)} mm à l'axe ; il reste environ ${fr(E*1000)} mm droits à chaque bout : ils seront recoupés.`);
+    };
+    const SIT = {}; window.__sit700 = () => ({jeuBas:GP.map(g => +(1000*(dseg(SIT.P, g) - oL)).toFixed(2)), jeuHaut:+(1000*(dseg(SIT.P, [xU, SIT.yu]) - oU)).toFixed(2), bas:+(1000*Math.min(...SIT.P.map(p => p[1]))).toFixed(1), z:SIT.z, xm:Math.min(...SIT.P.map(p => p[0])), xM:Math.max(...SIT.P.map(p => p[0]))});
+    vue = a => { const k = a < 0.9 ? 1.45 : 1; return [[1.2*k, 1.4 + 0.25*k, 3.1*k], [0.05, 1.08, 0.05]]; };
+  } else {
+    /* recoupe : tracé à l'échelle 1 sur la table, tube sur cales de 40, deux serre-joints, disque à tronçonner */
+    root.visible = false; const Y = 0.922, G = new THREE.Group(); G.position.set(0, Y, 0); scene.add(G); const TW = 1.4, TD = 0.75;
+    const b = (w, h, d, x, y, z, m) => { const o = mesh(new THREE.BoxGeometry(w, h, d), m, G); o.position.set(x, y, z); return o; };
+    b(TW, 0.01, TD, 0, -0.005, 0, M.acier); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([x, z]) => b(0.06, Y - 0.01, 0.06, x*(TW/2 - 0.05), -(Y + 0.01)/2, z*(TD/2 - 0.05), M.sombre)); [-1, 1].forEach(z => b(TW - 0.1, 0.06, 0.04, 0, -0.04, z*(TD/2 - 0.05), M.sombre));
+    const zc = 0.33, y0 = 0.04 + rt, A = PI/3, pt = a => V(R*Math.sin(a), y0, zc - R*Math.cos(a)), arc = []; for(let i = 0; i <= 40; i++) arc.push(pt(-A + 2*A*i/40));
+    const cth = (pts, m, P) => mesh(new THREE.TubeGeometry(pts.length > 2 ? new THREE.CatmullRomCurve3(pts) : new THREE.LineCurve3(...pts), pts.length > 2 ? 90 : 1, rt, 24, false), m, P);
+    cth(arc, TUB, G); const LB = (L - 2*A*R)/2, CH = [-1, 1].map(s => { const g = new THREE.Group(), d = V(s*Math.cos(A), 0, Math.sin(A)), a = pt(s*A); cth([a, a.clone().addScaledVector(d, LB)], CHU, g); G.add(g); g.userData.d = d; return g; });
+    /* tracé */
+    const trait = pts => { const m = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, 0.0011, 4, false), TRA, G); m.castShadow = false; return m; }, ty = 0.0012;
+    [-rt, rt].forEach(d => trait([...Array(41)].map((_, i) => { const a = -A - 0.06 + (2*A + 0.12)*i/40; return V((R + d)*Math.sin(a), ty, zc - (R + d)*Math.cos(a)); })));
+    [-1, 1].forEach(s => trait([0.38, 0.62].map(r => V(s*r*Math.sin(A), ty, zc - r*Math.cos(A)))));
+    const bois = lin(new THREE.MeshStandardMaterial({color:0xc79a63, roughness:0.85}));
+    [-0.84, -0.3, 0.3, 0.84].forEach(a => { const p = pt(a), c = b(0.045, 0.04, 0.06, p.x, 0.02, p.z, bois); c.rotation.y = -a; });
+    const out = o => { o.scale.setScalar(0.001); o.traverse(m => { if(m.isMesh){ m.castShadow = true; if(!m.material.userData.l7){ m.material.userData.l7 = 1; if(m.material.color) m.material.color.convertSRGBToLinear(); } } }); G.add(o); return o; };
+    /* serre-joint : patin sur le tube, dos vers l'extérieur de la table (derrière), mors sous la table */
+    [-0.62, 0.62].forEach(a => { const p = pt(a), o = out(OUT3D.serreJoint(DT + 40 + 10, 260)); o.position.set(p.x, 0.04 + 2*rt, p.z); o.rotation.y = 0; });
+    const ME = out(OUT3D.meuleuse()), C0 = ME.children[0]; C0.children[0].visible = C0.children[1].visible = false;
+    const dq = new THREE.Mesh(new THREE.CylinderGeometry(62.5, 62.5, 1.2, 48), new THREE.MeshPhongMaterial({color:0x1d2023, shininess:20})); C0.add(dq);
+    const et = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({color:0xff9a2a, size:0.011, toneMapped:false})); et.frustumCulled = false; G.add(et);
+    const co = new THREE.Group(); G.add(co); { const xe = (R + rt)*Math.sin(A), z = zc - (R + rt)*Math.cos(A); const m = OUT3D.reglet(100, 20); void m; const r = mesh(new THREE.BoxGeometry(2*xe, 0.0015, 0.018), M.jaune, co); r.position.set(0, 0.04 + 2*rt + 0.002, z + 0.004); co.userData.c = 2*xe*1000; }
+    const corde = Math.round(co.userData.c); TT = 11; const CUT = [[1.6, 3.9], [5, 7.3]];
+    apply = t => {
+      t = Math.max(0, Math.min(TT, t)); let on = -1, f = 0;
+      CUT.forEach(([a, z], i) => { const g = CH[i], s = i ? 1 : -1, k = es((t - z)/0.9); g.position.copy(g.userData.d).multiplyScalar(0.05*k); g.position.y = -(0.04)*es((t - z)/0.35); g.visible = t < z + 1.6; if(t >= a - 0.9 && t < z + 0.7){ on = i; f = cl((t - a)/(z - a)); const p = pt(s*A), ap = 1 - es((t - a + 0.9)/0.9), re = es((t - z)/0.6);
+        const rad = V(-s*Math.sin(A), 0, Math.cos(A)), u = rad.clone().multiplyScalar(-Math.SQRT1_2).add(V(0, -Math.SQRT1_2, 0)), n = V(s*Math.cos(A), 0, Math.sin(A)).multiplyScalar(1);
+        const course = rt*1.0 + 0.0015, dep = -rt - 0.001 + (2*course)*f, q = p.clone().addScaledVector(u, dep - 0.16*ap - 0.16*re); ME.position.copy(q); const zz = u, yy = n, xx = new THREE.Vector3().crossVectors(yy, zz); ME.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xx, yy, zz));
+        dq.rotation.y = t*40; const act = t > a && t < z; et.visible = act; if(act){ const v = []; for(let j = 0; j < 46; j++){ const r = ((j*0.618 + t*3.1) % 1), sp = ((j*0.377) % 1) - 0.5, side = new THREE.Vector3().crossVectors(n, u); const w = q.clone().addScaledVector(side, 0.3*r).addScaledVector(n, 0.05*sp*r).add(V(0, -0.10*r*r + 0.02*r, 0)); w.y = Math.max(0.004, w.y); v.push(w.x, w.y, w.z); } et.geometry.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); } } });
+      ME.visible = on >= 0; if(on < 0) et.visible = false; co.visible = t > 8.9;
+      if(t < 0.7) dire('Recoupe à 120°', 'Le tracé est fait à l\'échelle 1. Le tube est posé dessus, sur des cales de 40 mm, et bridé par deux serre-joints.');
+      else if(t < 8.9) dire(on === 1 || t > 4.6 ? 'Deuxième coupe' : 'Première coupe', `Coupe à la disqueuse, sur le trait. Le bout droit d'environ ${Math.round(LB*1000)} mm tombe sur la table. Lunettes, gants, protection auditive.`);
+      else dire('Contrôle', `Corde mesurée à l'extérieur du tube, d'un bout à l'autre : ${fr(corde)} mm, à 3 mm près. Les deux bouts sont ensuite ébavurés.`);
+    };
+    window.__sit700 = () => ({corde, LB:LB*1000});
+    vue = a => { const k = a < 0.9 ? 1.5 : 1; return [[0.35*k, Y + 0.95*k, 1.45*k], [0, Y - 0.02, -0.04]]; };
+  }
+  const S7 = {t:0, play:true, off:false, h:performance.now()};
+  const cam = () => { anim = null; const r = canvas.parentElement.getBoundingClientRect(), [p, c] = vue(r.width/Math.max(1, r.height)); camera.position.set(...p); controls.target.set(...c); controls.minDistance = 0.3; controls.update(); };
+  cam(); apply(0); setTimeout(() => { resize(); cam(); }, 60);
+  const boucle = now => { requestAnimationFrame(boucle); const d = Math.min(0.08, (now - S7.h)/1000); S7.h = now; if(!S7.play || S7.off || document.hidden) return; S7.t += d; if(S7.t > TT + 2.5) S7.t = 0; apply(Math.min(TT, S7.t)); };
+  requestAnimationFrame(boucle); addEventListener('message', ev => { const d = ev.data; if(d && d.t === 'vis516') S7.off = !d.on; });
+  window.__cintreuse = {TT, S:S7, apply(t){ S7.play = false; apply(t); }, play(){ S7.play = true; }, stop(){ S7.play = false; }, camera, controls};
+})();
+
+/*FIN700*/
 window.__modeleGLB = () => new Promise(res => new THREE.GLTFExporter().parse(root, r => res(r), {binary:true, maxTextureSize:2048}));
 /* V386 : point d'accès de l'atelier 3D (atelier.html, liste machines/maquettes.js). objet(k) rend {root, skip} : la maquette
    telle qu'elle est dessinée ici (mètres, Y vers le haut, sol à y = 0) ; skip(o) écarte ce qui n'est pas la machine. */

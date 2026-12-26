@@ -179,11 +179,11 @@
   if (!tel) return;
   H.classList.add('tx668');
   /* [panneau, partie à toucher] ; le plasma (#hud) garde sa bascule de la V470 (classe hx469) */
-  var PAN = [['#ro521', '#ro521'], ['#ro522', '#ro522'], ['#ro596', '#ro596'], ['#ro657', '#ro657'], ['#step', '#step'], ['.anim', '#ph'], ['#cut', '#c-step,#c-cap'], ['#drill', '#d-step,#d-cap'], ['#vis617', '#v7n,#v7t']];
+  var PAN = [['#ro521', '#ro521'], ['#ro522', '#ro522'], ['#ro596', '#ro596'], ['#ro657', '#ro657'], ['#ro700', '#ro700'], ['#step', '#step'], ['.anim', '#ph'], ['#cut', '#c-step,#c-cap'], ['#drill', '#d-step,#d-cap'], ['#vis617', '#v7n,#v7t']];
   var one = '{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}', T = 'html.tx668 ', N = ':not(.ov668)';
   var css = [
-    T + ':is(#ro521,#ro522,#ro596,#ro657){pointer-events:auto!important;cursor:pointer;padding:8px 10px!important;z-index:6}',
-    T + ':is(#ro521,#ro522,#ro596,#ro657)' + N + ' b' + one, T + ':is(#ro521,#ro522,#ro596,#ro657)' + N + ' :is(span,i){display:none}',
+    T + ':is(#ro521,#ro522,#ro596,#ro657,#ro700){pointer-events:auto!important;cursor:pointer;padding:8px 10px!important;z-index:6}',
+    T + ':is(#ro521,#ro522,#ro596,#ro657,#ro700)' + N + ' b' + one, T + ':is(#ro521,#ro522,#ro596,#ro657,#ro700)' + N + ' :is(span,i){display:none}',
     T + '#step{pointer-events:auto;cursor:pointer;padding:8px 10px}', T + '#step' + N + ':not(.ko):not([hidden])' + one,
     T + '.anim #ph{cursor:pointer;padding:4px 0}', T + '.anim' + N + '{grid-template-columns:minmax(0,1fr)}', T + '.anim' + N + ' #ph' + one, T + '.anim' + N + ' #vals{display:none}',
     T + ':is(#cut,#drill){grid-template-columns:minmax(0,1fr)}', T + ':is(#c-step,#d-step){flex:1 1 100%;min-width:0;cursor:pointer;padding:4px 0}',
@@ -191,8 +191,8 @@
     'html.tx668.m469 :is(#cut,#drill){bottom:62px;max-height:calc(100% - 76px);overflow:auto}@media (max-height:520px){html.tx668.m469 :is(#cut,#drill){bottom:50px;max-height:calc(100% - 58px)}}',
     T + '#v7n{flex:1;min-width:0;cursor:pointer;padding:8px 0}', T + '#vis617' + N + ' #v7n' + one, T + '#vis617' + N + ' #v7t{display:none}', T + '#vis617' + N + '{padding-block:4px 8px}',
     T + '#hud:not(.hx469)>b{display:none}', T + '#hud:not(.hx469) #hud-ph{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:0;min-height:0}',
-    T + ':is(#ro521,#ro522,#ro596,#ro657)' + N + ' b::before,' + T + '#step' + N + ':not(.ko)::before,' + T + '.anim' + N + ' #ph::before,' + T + ':is(#c-step,#d-step,#v7n)::before,' + T + '#hud:not(.hx469) #hud-ph::before{content:"\\25B8  "}',
-    T + ':is(#ro521,#ro522,#ro596,#ro657).ov668 b::before,' + T + '#step.ov668:not(.ko)::before,' + T + '.anim.ov668 #ph::before,' + T + '.ov668 :is(#c-step,#d-step,#v7n)::before{content:"\\25BE  "}'
+    T + ':is(#ro521,#ro522,#ro596,#ro657,#ro700)' + N + ' b::before,' + T + '#step' + N + ':not(.ko)::before,' + T + '.anim' + N + ' #ph::before,' + T + ':is(#c-step,#d-step,#v7n)::before,' + T + '#hud:not(.hx469) #hud-ph::before{content:"\\25B8  "}',
+    T + ':is(#ro521,#ro522,#ro596,#ro657,#ro700).ov668 b::before,' + T + '#step.ov668:not(.ko)::before,' + T + '.anim.ov668 #ph::before,' + T + '.ov668 :is(#c-step,#d-step,#v7n)::before{content:"\\25BE  "}'
   ].join('');
   var st = document.createElement('style'); st.id = 'm668css'; st.textContent = css; (document.head || H).appendChild(st);
   function hit(t) { for (var i = 0; t && t.closest && i < PAN.length; i++) { var z = t.closest(PAN[i][1]), p = z && z.closest(PAN[i][0]); if (p) return [p, z, PAN[i][1]]; } return null; }

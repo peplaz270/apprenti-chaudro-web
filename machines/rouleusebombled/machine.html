@@ -125,7 +125,8 @@ ol li em{font-style:normal;color:var(--muted);font-size:12px}
 // Repère : X le long des rouleaux (gauche de l'opérateur → droite), Y hauteur, Z vers l'opérateur. Unité : mètre. Sol en y = 0.
 // Pas de plaque lisible : cotes estimées d'après les photos (rapport longueur / diamètre des rouleaux, hauteur des pieds).
 const Q518 = /fig518/.test(location.hash) ? new URLSearchParams(location.hash.slice(1)) : null, n518 = (k, d, lo, hi) => { const v = Q518 ? parseFloat(String(Q518.get(k) || '').replace(',', '.')) : NaN; return v > 0 ? Math.min(hi, Math.max(lo, v)) : d; };   /* V696 : virole de la pièce (mode figure) */
-const E = (/fig520/.test(location.hash) ? Math.min(3, Math.max(0.5, parseFloat(new URLSearchParams(location.hash.slice(1)).get('e')) || 2)) : n518('e', 2, 0.5, 3))/1000;              // épaisseur de la tôle de démonstration
+const ARC700 = !!Q518 && Q518.get('arc') === '1';   /* V700 : bande plate roulée en arc ouvert */
+const E = (/fig520/.test(location.hash) ? Math.min(3, Math.max(0.5, parseFloat(new URLSearchParams(location.hash.slice(1)).get('e')) || 2)) : n518('e', 2, 0.5, ARC700 ? 6 : 3))/1000;              // épaisseur de la tôle de démonstration
 const RU = 0.040, RL = 0.040, RR = 0.030;         // rouleaux supérieur et inférieur Ø 80, rouleau cintreur (vert) Ø 60 (estimés)
 const YU = 0.95;                                  // axe du rouleau supérieur (estimé)
 const YP = YU - RU - E/2;                         // fibre moyenne de la tôle au pincement
@@ -138,7 +139,7 @@ const Q0 = [-0.13, 0.79], DD = (() => { const a = [0.40, 0.917], n = Math.hypot(
 const rearAt = t => [Q0[0] + DD[0]*t, Q0[1] + DD[1]*t];
 const DANG = Math.atan2(DD[0], DD[1]);
 // virole de démonstration : Ø extérieur 300, fibre moyenne R = 149 mm, largeur 800
-const DEXT = n518('d', 300, 120, 500)/1000, RV = DEXT/2 - E/2, WV = n518('w', 800, 20, 950)/1000, LD = 2*Math.PI*RV - 0.003;
+const DEXT = n518('d', 300, 120, ARC700 ? 1000 : 500)/1000, RV = DEXT/2 - E/2, WV = n518('w', 800, 20, 950)/1000, LD = ARC700 ? n518('l', 1345, 200, 1600)/1000 : 2*Math.PI*RV - 0.003;
 const R1 = 0.60;                                  // rayon de la 1re passe
 function tFor(R){
   const cy = YP + R, d = R + E/2 + RR, az = Q0[0], ay = Q0[1] - cy;
@@ -367,7 +368,7 @@ const PH = [
   ['sor', 50.6, 53.2, '24. Sortir la virole par la droite, le long du rouleau supérieur.'],
   ['fer', 53.2, 55.4, '25. Remettre le rouleau en place, reposer le chapeau, refermer le verrou, redescendre le rouleau cintreur.']];
 /* ---------- V696 : mode figure, 4 passages, pièce sortie et tournée de 180° entre deux ---------- */
-const FR696 = [0.5, 0.62, 0.74, 1], TR696 = FR696.map(k => tFor(RV/k));
+const FR696 = ARC700 ? [0.45, 0.75, 1] : [0.5, 0.62, 0.74, 1], NP700 = FR696.length, TR696 = FR696.map(k => tFor(RV/k));
 if(Q518){
   const L = [], add = (k, d, x) => { const a = L.length ? L[L.length - 1][2] : 0; L.push([k, a, Math.round((a + d)*100)/100, x]); }, nm = i => i%2 ? 'bleue' : 'rouge';
   add('app', 2, 'Croquage par l\'arrière : présenter le premier bout (arête bleue) entre les rouleaux supérieur et inférieur, juste devant le pincement.');
@@ -380,14 +381,16 @@ if(Q518){
   add('ds2', 0.8, 'Redescendre le rouleau cintreur : les deux bouts sont croqués.');
   add('mv2', 4.5, 'Sortir la tôle, faire le tour de la machine et la présenter devant.');
   add('ap3', 1.3, 'Engager l\'arête rouge par l\'avant.');
-  for(let i = 0; i < 4; i++){
-    add('rg' + i, 1, `Passage ${i + 1} sur 4 : ${i === 3 ? 'dernière montée du rouleau cintreur, jusqu\'au rayon final.' : i ? 'monter un peu plus le rouleau cintreur, à l\'arrêt.' : 'monter le rouleau cintreur, à l\'arrêt.'}`);
-    add('ps' + i, i === 3 ? 4.8 : 4, `Passage ${i + 1} sur 4, arête ${nm(i)} entrée en premier : rouler toute la tôle à la manivelle${i === 3 ? ', la virole se ferme.' : ', elle se cintre sans se fermer.'}`);
-    if(i < 3){ add('bs' + i, 0.7, 'Redescendre le rouleau cintreur pour dégager la pièce.'); add('tn' + i, 4.2, `Sortir la pièce, la tourner de 180° : l\'arête ${nm(i + 1)} entre maintenant en premier.`); } }
+  for(let i = 0; i < NP700; i++){
+    add('rg' + i, 1, `Passage ${i + 1} sur ${NP700} : ${i === NP700 - 1 ? 'dernière montée du rouleau cintreur, jusqu\'au rayon final.' : i ? 'monter un peu plus le rouleau cintreur, à l\'arrêt.' : 'monter le rouleau cintreur, à l\'arrêt.'}`);
+    add('ps' + i, i === NP700 - 1 ? 4.8 : 4, `Passage ${i + 1} sur ${NP700}, arête ${nm(i)} entrée en premier : rouler toute la tôle à la manivelle${ARC700 ? '.' : i === NP700 - 1 ? ', la virole se ferme.' : ', elle se cintre sans se fermer.'}`);
+    if(i < NP700 - 1){ add('bs' + i, 0.7, 'Redescendre le rouleau cintreur pour dégager la pièce.'); add('tn' + i, 4.2, `Sortir la pièce, la tourner de 180° : l\'arête ${nm(i + 1)} entre maintenant en premier.`); } }
+  if(ARC700){ const x = 'Redescendre le rouleau cintreur, sortir la demi-ceinture par l\'arrière et contrôler le rayon intérieur de 425 au gabarit.'; add('lac', 0.7, x); add('piv', 0.1, x); add('sor', 2.6, x); add('fer', 1.6, x); }
+  else {
   add('lac', 0.7, 'Les deux arêtes se touchent : la virole peut sortir. Basculer le verrou moleté et lever le chapeau rouge du palier (à confirmer).');
   add('piv', 1.5, 'Tirer le rouleau supérieur vers soi : son bout sort de l\'encoche du pied droit (à confirmer).');
   add('sor', 2.4, 'Sortir la virole par la droite, le long du rouleau supérieur. Ensuite : pointage à l\'établi, puis gabarit passé à l\'intérieur.');
-  add('fer', 2, 'Remettre le rouleau en place, reposer le chapeau, refermer le verrou, redescendre le rouleau cintreur.');
+  add('fer', 2, 'Remettre le rouleau en place, reposer le chapeau, refermer le verrou, redescendre le rouleau cintreur.'); }
   L.push(['mv3', 1e6, 1e6 + 1, '']); PH.splice(0, PH.length, ...L);
 }
 const TT = Q518 ? PH.find(p => p[0] === 'fer')[2] : 55.4, DT = 0.02;
@@ -426,24 +429,33 @@ if(Q518) cmd = function(t){
   c.gap = t < b('pin') ? g0 : lerp(g0, 0, K('pin'));                       // épaisseur réglée une seule fois
   c.nb = false; c.crank = false; c.mv = null; c.rt = T_REST;
   for(const n of [1, 2]){ if(inP('cr' + n, t)) c.rt = lerp(T_REST, T_BEND, pas(K('cr' + n))); if(inP('ds' + n, t)) c.rt = lerp(T_BEND, T_REST, ease(K('ds' + n))); }
-  for(let i = 0; i < 4; i++){ if(inP('rg' + i, t)) c.rt = lerp(T_REST, TR696[i], pas(K('rg' + i))); if(inP('ps' + i, t)){ c.rt = TR696[i]; c.crank = true; } if(i < 3 && inP('bs' + i, t)) c.rt = lerp(TR696[i], T_REST, ease(K('bs' + i))); }
-  if(t >= b('lac')) c.rt = t < b('fer') ? T_BEND : lerp(T_BEND, T_REST, ease(K('fer')));
+  for(let i = 0; i < NP700; i++){ if(inP('rg' + i, t)) c.rt = lerp(T_REST, TR696[i], pas(K('rg' + i))); if(inP('ps' + i, t)){ c.rt = TR696[i]; c.crank = true; } if(i < NP700 - 1 && inP('bs' + i, t)) c.rt = lerp(TR696[i], T_REST, ease(K('bs' + i))); }
+  if(ARC700 && t >= b('lac')) c.rt = lerp(T_BEND, T_REST, ease(K('lac'))); else if(t >= b('lac')) c.rt = t < b('fer') ? T_BEND : lerp(T_BEND, T_REST, ease(K('fer')));
   if(t < b('pin')) c.up = lerp(-0.40, 0.005, ease(K('app')));
   else if(t < b('ap2')) c.up = t < ph('mv1')[2] ? 0.005 : -0.40;
   else if(t < b('cr2')) c.up = lerp(-0.40, 0.005, ease(K('ap2')));
   else if(t < b('ap3')) c.up = t < ph('mv2')[2] ? 0.005 : LD + 0.10;
   else if(t < b('rg0')) c.up = lerp(LD + 0.10, LD, ease(K('ap3')));
-  else { c.up = 0; for(let i = 0; i < 4; i++){ if(inP('rg' + i, t)) c.up = LD; if(inP('ps' + i, t)) c.up = lerp(LD, 0, K('ps' + i)); } }
-  for(const k of ['mv1', 'mv2', 'tn0', 'tn1', 'tn2']) if(inP(k, t)) c.mv = [k, K(k)];
+  else { c.up = 0; for(let i = 0; i < NP700; i++){ if(inP('rg' + i, t)) c.up = LD; if(inP('ps' + i, t)) c.up = lerp(LD, 0, K('ps' + i)); } }
+  for(const k of ['mv1', 'mv2', 'tn0', 'tn1', 'tn2']) if(ph(k) && inP(k, t)) c.mv = [k, K(k)];
+  if(ARC700 && t >= b('sor')) c.mv = ['tx', Math.min(1, K('sor'))];
   if(c.mv) c.nb = true;
   c.yaw = t < b('piv') ? 0 : t < b('fer') ? ease(K('piv')) : 1 - ease(Math.min(1, K('fer')/0.45));
   c.slide = t < b('sor') ? 0 : t < b('fer') ? 1.05*ease(K('sor')) : 0;
-  c.vis = t > 0 && t < b('fer');
+  c.vis = t > 0 && (ARC700 || t < b('fer')); if(ARC700) c.yaw = c.slide = 0;
   return c;
 };
 /* pièce sortie, tournée de 180° et rentrée : elle recule de 47 mm au ras du pincement, s'éloigne du rouleau par son ouverture, passe au-dessus
    de la machine en tournant, puis rentre par l'avant sur le trajet symétrique */
+/* V700 : arc ouvert, la bande recule à l'horizontale, monte au-dessus de la machine, tourne de 180°, redescend et rentre par l'avant */
+function turn700(k, fin){
+  const m = new THREE.Matrix4(), ZR = 0.32, H = 0.42, go = w => w < 0.45 ? [0, -ZR*ease(w/0.45)] : [H*ease((w - 0.45)/0.55), -ZR];
+  if(fin){ const [y, z] = go(0.75*k); return m.makeTranslation(0, y, z); }
+  let q, r; if(k < 0.32){ q = go(k/0.32); r = 0; } else if(k < 0.68){ const w = ease((k - 0.32)/0.36); q = [H, -ZR*Math.cos(Math.PI*w)]; r = Math.PI*w; } else { q = go((1 - k)/0.32); q[1] = -q[1]; r = Math.PI; }
+  return m.makeTranslation(0, q[0], q[1]).multiply(new THREE.Matrix4().makeRotationY(r));
+}
 function turn696(i, k){
+  if(ARC700) return turn700(k, !(i >= 0));
   const c1 = FR696[i], a = Math.PI*(1 - c1), D = RV/c1 + 0.085, y1 = Math.cos(a)*D, z1 = Math.sin(a)*D, m = new THREE.Matrix4();
   const go = w => w < 0.35 ? [0, -0.047*w/0.35] : [y1*(w - 0.35)/0.65, -0.047 + (0.047 - z1)*(w - 0.35)/0.65];
   let y, z, r;
@@ -478,7 +490,7 @@ function simTo(t){
   if(t < SIM.t || SIM.t < 0) simReset();
   while(SIM.t < t - 1e-9){
     const tn = Math.min(t, SIM.t + DT), c = cmd(tn);
-    if(Q518){ const n = ['mv1', 'tn0', 'tn1', 'tn2'].filter(k => tn >= ph(k)[2]).length; if(n !== (SIM.rev || 0)){ SIM.kap.reverse(); SIM.rev = n; SIM.ver++; } }
+    if(Q518){ const n = ['mv1', 'tn0', 'tn1', 'tn2'].filter(k => ph(k) && tn >= ph(k)[2]).length; if(n !== (SIM.rev || 0)){ SIM.kap.reverse(); SIM.rev = n; SIM.ver++; } }
     else if(!SIM.rev && tn >= ph('mv1')[2]){ SIM.kap.reverse(); SIM.rev = true; SIM.ver++; }
     const du = c.up - SIM.up; if(c.crank) SIM.F += -du; SIM.up = c.up;
     if(c.gap < 1e-6 && !c.nb){ const R = rOf(c.rt); if(isFinite(R)){ const ks = 1/R, a = aOf(R);
@@ -524,7 +536,7 @@ function apply(t){
   W1.rotation.z = (c.rt - T_REST)/((T_BEND - T_REST)*0.6)*2*Math.PI;   // volant avant : rouleau cintreur, un tour entier puis on affine (Pep)
   RUp.g.rotation.x = S.F/RU; RLo.g.rotation.x = -S.F/RL; RRe.g.rotation.x = -S.F/RR;
   CRK.rotation.x = -S.F/RL*0.25; ARBM.rotation.x = CRK.rotation.x;     // démultiplication du carter rond (supposée)
-  const lt = t < ph('lac')[1] ? 0 : t < ph('fer')[1] ? Math.min(1, kOf('lac', t)) : Math.max(0, Math.min(1, 1 - (kOf('fer', t) - 0.5)*2.5));
+  const lt = ARC700 || t < ph('lac')[1] ? 0 : t < ph('fer')[1] ? Math.min(1, kOf('lac', t)) : Math.max(0, Math.min(1, 1 - (kOf('fer', t) - 0.5)*2.5));
   LAT.rotation.z = -0.5*Math.min(1, lt*2); CAP.position.y = YU + 0.12*Math.max(0, lt*2 - 1);   // verrou basculé, puis chapeau levé
   UPG.rotation.y = -YAWMAX*c.yaw;
   SHG.matrix.identity();
@@ -1243,9 +1255,9 @@ html.fig518 .anim{position:fixed!important;left:8px!important;right:auto!importa
 @media (max-width:520px){html.fig518 .anim{font-size:10.5px!important}html.fig518 #cw394{display:none!important}}`;
   document.head.appendChild(st);
   const f = v => (Math.round(v*100)/100).toLocaleString('fr-FR').replace(/ /g, ' ');
-  window.FIG518 = {D:DEXT*1000, E:E*1000, W:WV*1000, L:LD*1000 + 3};
-  const h0 = document.getElementById('ph'); if(h0) h0.textContent = `Tôle d'acier ${f(E*1000)} × ${f(WV*1000)} mm, longueur développée ${f(LD*1000 + 3)} mm (fibre moyenne Ø ${f((DEXT - E)*1000)}).`;
-  setTimeout(() => { anim = null; camera.position.set(0.72, 1.62, 1.22); controls.target.set(0, 0.9, -0.02); controls.update(); apply(0); ST.play = true; playLbl(); }, 700);
+  window.FIG518 = {D:DEXT*1000, E:E*1000, W:WV*1000, L:LD*1000 + (ARC700 ? 0 : 3), arc:ARC700};
+  const h0 = document.getElementById('ph'); if(h0) h0.textContent = `Tôle d'acier ${f(E*1000)} × ${f(WV*1000)} mm, longueur développée ${f(LD*1000 + 3)} mm (fibre moyenne Ø ${f((DEXT - E)*1000)}).`; if(ARC700 && h0) h0.textContent = `Demi-ceinture : bande de ${f(WV*1000)} × ${f(E*1000)}, longueur développée ${f(LD*1000)} mm.`;
+  setTimeout(() => { anim = null; if(ARC700){ document.documentElement.classList.add('arc700'); { const st = document.createElement('style'); st.textContent = 'html.arc700.fig518 #stage>.anim{top:8px!important;bottom:auto!important}'; document.head.appendChild(st); } camera.position.set(1.6, 1.98, 2.76); controls.target.set(0, 1.22, -0.05); } else { camera.position.set(0.72, 1.62, 1.22); controls.target.set(0, 0.9, -0.02); } controls.update(); apply(0); ST.play = true; playLbl(); }, 700);
   setInterval(() => { if(!ST.play && ST.t >= TT - 1e-6 && !FIG518.att){ FIG518.att = 1; setTimeout(() => { FIG518.att = 0; if(!ST.play){ apply(0); ST.play = true; } }, 4000); } }, 800);
 })();
 

@@ -8003,7 +8003,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V699';
+const APP_VER = 'V700';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -44605,28 +44605,28 @@ const FN491 = {
   /* ----- Corps de chauffe du brasero-plancha : feu, gaz chauds, plaque de cuisson ----- */
   cdc: {
     titre: 'Feu de bois, gaz chauds et plaque de cuisson',
-    X0: 0, Z0: 21,
+    X0: 0, Z0: 0,
     planes() { return [PL491(-1, 0, 0, this.X0), PL491(0, 0, -1, this.Z0)]; },
     view: null,
     slider: { min: 1, max: 3, step: 1, val: 2, lab: 'Allure du feu', unit: '', names: ['', 'douce', 'moyenne', 'forte'] },
     deco(S) {
       const F = this, G = new THREE.Group(), wood = mat491(S, 0x6b4426, { roughness: 0.95, metalness: 0 });
-      [[0, 0], [60, 1], [120, 0.5]].forEach(([a, dy]) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(30, 34, 300, 16), wood); m.rotation.z = Math.PI / 2; m.rotation.y = a * Math.PI / 180; m.position.set(F.X0, 98 + dy * 40, F.Z0); G.add(m); });
-      /* chaleur sur la plaque : anneau coloré posé sur le dessus (Ø 448 à Ø 950) */
-      const g = new THREE.RingGeometry(224, 475, 120, 12); g.rotateX(-Math.PI / 2); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
+      [[0, 0], [60, 1], [120, 0.5]].forEach(([a, dy]) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(30, 34, 300, 16), wood); m.rotation.z = Math.PI / 2; m.rotation.y = a * Math.PI / 180; m.position.set(F.X0, 118 + dy * 40, F.Z0); G.add(m); });
+      /* chaleur sur la plaque : anneau coloré posé sur le dessus (Ø 450 à Ø 850) */
+      const g = new THREE.RingGeometry(225, 425, 120, 12); g.rotateX(-Math.PI / 2); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
       const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.88, side: THREE.DoubleSide, clippingPlanes: S.planes, clipIntersection: true, depthWrite: false }));
-      m.position.set(F.X0, 200.8, F.Z0); G.add(m); S.heat = g;
+      m.position.set(F.X0, 262.8, F.Z0); G.add(m); S.heat = g;
       return G;
     },
     heat(S) {
       const g = S.heat, p = g.attributes.position, c = g.attributes.color, a = [0, 0.55, 0.8, 1][S.val];
-      for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getX(i), p.getZ(i)); let w = r <= 400 ? 0.35 + 0.65 * Math.max(0, (400 - r) / 176) : 0.3 * Math.exp(-(r - 400) / 28); w *= a;
+      for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getX(i), p.getZ(i)); let w = r <= 395 ? 0.35 + 0.65 * Math.max(0, (395 - r) / 170) : 0.3 * Math.exp(-(r - 395) / 28); w *= a;
         c.setXYZ(i, 0.74 + (0.96 - 0.74) * w, 0.76 + (0.36 - 0.76) * w, 0.78 + (0.08 - 0.78) * w); }
       c.needsUpdate = true;
     },
     init(S) {
       S.fl = pts491(S, 260, 62, 0xffffff, 0.9, true); S.sm = pts491(S, 70, 95, 0x8a8f94, 0.3); S.ai = pts491(S, 46, 34, 0x3f7fc0, 0.9);
-      S.F1 = Array.from({ length: 260 }, () => ({ life: -S.rnd() * 1.5 })); S.SM = Array.from({ length: 70 }, (_, i) => ({ y: 230 + i / 70 * 420, x: (S.rnd() - 0.5) * 300, z: (S.rnd() - 0.5) * 300 }));
+      S.F1 = Array.from({ length: 260 }, () => ({ life: -S.rnd() * 1.5 })); S.SM = Array.from({ length: 70 }, (_, i) => ({ y: 290 + i / 70 * 420, x: (S.rnd() - 0.5) * 300, z: (S.rnd() - 0.5) * 300 }));
       S.AI = Array.from({ length: 46 }, (_, i) => ({ s: i / 46, t: S.rnd() * Math.PI * 2, r: 20 + S.rnd() * 80 }));
       this.heat(S);
     },
@@ -44635,11 +44635,11 @@ const FN491 = {
       S.F1.forEach((q, i) => {
         q.life += dt;
         if (q.life < 0) { S.fl.hide(i); return; }
-        if (q.y === undefined || q.life > H) { const r = Math.sqrt(S.rnd()) * 150, t = S.rnd() * Math.PI * 2; q.x = F.X0 + r * Math.cos(t); q.z = F.Z0 + r * Math.sin(t); q.y = 80 + S.rnd() * 40; q.vy = (110 + S.rnd() * 80) * a; q.life = 0; }
+        if (q.y === undefined || q.life > H) { const r = Math.sqrt(S.rnd()) * 150, t = S.rnd() * Math.PI * 2; q.x = F.X0 + r * Math.cos(t); q.z = F.Z0 + r * Math.sin(t); q.y = 95 + S.rnd() * 40; q.vy = (110 + S.rnd() * 80) * a; q.life = 0; }
         q.y += q.vy * dt; q.x += Math.sin(q.life * 9 + i) * 14 * dt; q.x += (F.X0 - q.x) * 0.6 * dt; q.z += (F.Z0 - q.z) * 0.6 * dt;
         const u = Math.min(1, q.life / H); S.fl.set(i, [q.x, q.y, q.z]); if (u > 0.92) { S.fl.hide(i); return; } S.fl.col(i, [1 - 0.25 * u, 0.82 - 0.62 * u, 0.25 - 0.2 * u]);
       });
-      S.SM.forEach((q, i) => { q.y += 70 * a * dt; q.x *= 1 + 0.15 * dt; q.z *= 1 + 0.15 * dt; if (q.y > 700) { q.y = 230; q.x = (S.rnd() - 0.5) * 260; q.z = (S.rnd() - 0.5) * 260; } S.sm.set(i, [F.X0 + q.x, q.y, F.Z0 + q.z]); });
+      S.SM.forEach((q, i) => { q.y += 70 * a * dt; q.x *= 1 + 0.15 * dt; q.z *= 1 + 0.15 * dt; if (q.y > 760) { q.y = 290; q.x = (S.rnd() - 0.5) * 260; q.z = (S.rnd() - 0.5) * 260; } S.sm.set(i, [F.X0 + q.x, q.y, F.Z0 + q.z]); });
       S.AI.forEach((q, i) => {
         q.s += 0.35 * a * dt; if (q.s > 1) q.s -= 1; let y, r = q.r;
         if (q.s < 0.6) { y = -160 + q.s / 0.6 * 215; } else { const u = (q.s - 0.6) / 0.4; y = 55 + u * 70; r = q.r * (1 - u) + 120 * u; }
@@ -44649,9 +44649,9 @@ const FN491 = {
     },
     onVal(S) { this.heat(S); },
     text(v) {
-      return `Allure du feu : <b>${this.slider.names[v]}</b>. Le bois brûle au-dessus de la plaque intermédiaire (Ø 400, à 65 mm du bas). L'air de combustion <span class="c491a">●</span> arrive par le dessous, à travers les ouvertures du disque de raccordement (Ø 250) et de la plaque intermédiaire ; les cendres descendent par le même chemin vers le cendrier du socle. Les gaz chauds montent dans le foyer conique (Ø 250 en bas, Ø 800 en haut) et sortent au centre par la virole Ø 448.`;
+      return `Allure du feu : <b>${this.slider.names[v]}</b>. Le bois brûle au-dessus de la plaque intermédiaire (Ø 400, posée à 78 mm du bas). L'air de combustion <span class="c491a">●</span> arrive par le dessous, à travers les ouvertures du disque de raccordement (Ø 250) et de la plaque intermédiaire ; les cendres descendent par le même chemin vers le cendrier du socle. Les gaz chauds montent dans le foyer conique (Ø 250 en bas, Ø 790 en haut) et sortent au centre par l'ouverture Ø 450 de la plaque.`;
     },
-    hint() { return 'Plaque de cuisson Ø 950 : chauffée par-dessous de Ø 448 (virole) à Ø 800 (haut du foyer) ; de Ø 800 au bord, elle n\'est chauffée que par conduction dans la tôle : zone moins chaude, pour garder au chaud. Couleurs qualitatives, sans température mesurée ; bûches dessinées pour l\'explication ; écorché au quart, animation ralentie.'; }
+    hint() { return 'Plaque de cuisson Ø 850 : chauffée par-dessous de Ø 450 (ouverture) à Ø 790 (haut du foyer) ; de Ø 790 au bord, elle n\'est chauffée que par conduction dans la tôle : zone moins chaude, pour garder au chaud. Couleurs qualitatives, sans température mesurée ; bûches dessinées pour l\'explication ; écorché au quart, animation ralentie.'; }
   },
   /* ----- Coude d'éjection : copeaux par la trémie, coude, réducteur, dépôt dans la cuve ----- */
   ce: {
@@ -44828,8 +44828,8 @@ Object.assign(geo478, {
   D.parts.slice(6).forEach(p => { p.pot = 1; });
 })();
 /* ----- fonctionnement : potence à sa place, corps de chauffe du STEP en transparence, cendres, air, marmite au treuil ----- */
-const Y492 = { pl: 550 + 215, plaque: 750 };                          // dessus de la fixation potence (corps de chauffe posé sur le socle), dessus de la plaque de cuisson
-const AX492 = () => ({ y: Y492.pl + 6 + 648.56, z: -519 + SP492.base + 565.64 });
+const Y492 = { pl: 550 + 283.47, plaque: 550 + 262, zp: -503 };                          // dessus de la fixation potence (corps de chauffe posé sur le socle), dessus de la plaque de cuisson
+const AX492 = () => ({ y: Y492.pl + 6 + 648.56, z: Y492.zp + SP492.base + 565.64 });
 FN491.sp = {
   titre: 'Le socle porte le feu, la potence porte la marmite',
   planes() { return [PL491(-1, 0, 0, 0), PL491(0, 0, -1, 0)]; },
@@ -44837,13 +44837,13 @@ FN491.sp = {
   slider: { min: 50, max: 450, step: 10, val: 250, lab: 'Hauteur de la marmite au-dessus de la plaque', unit: 'mm' },
   deco(S) {
     const G = new THREE.Group(), mat = (c, o) => mat491(S, c, o), ax = AX492();
-    load482('cdc').then(() => { const C = build478('cdc'); if (!C) return; C.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = o.isLineSegments ? 0.18 : 0.3; o.material.depthWrite = false; } }); C.position.set(0, SP492.H, -21); G.add(C); });
+    load482('cdc').then(() => { const C = build478('cdc'); if (!C) return; C.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = o.isLineSegments ? 0.18 : 0.3; o.material.depthWrite = false; } }); C.position.set(0, SP492.H, 0); G.add(C); });
     /* marmite et treuil : schématiques (pièces du client et du commerce) */
     const pot = new THREE.Group(), body = new THREE.Mesh(new THREE.CylinderGeometry(150, 140, 180, 48, 1, true), new THREE.MeshStandardMaterial({ color: 0x3b3f44, metalness: 0.5, roughness: 0.5, side: THREE.DoubleSide }));
     body.position.y = 90; pot.add(body); const bot = new THREE.Mesh(new THREE.CircleGeometry(140, 48), body.material); bot.rotation.x = Math.PI / 2; pot.add(bot);
     const anse = new THREE.Mesh(new THREE.TorusGeometry(150, 3, 8, 48, Math.PI), new THREE.MeshStandardMaterial({ color: 0x6b7075 })); anse.position.y = 180; pot.add(anse);
     pot.position.set(0, Y492.plaque + S.val, ax.z + 20); G.add(pot); S.pot = pot;
-    const drum = new THREE.Mesh(new THREE.CylinderGeometry(22, 22, 70, 24), new THREE.MeshStandardMaterial({ color: 0x8a6d3b })); drum.rotation.z = Math.PI / 2; drum.position.set(0, Y492.pl + 6 + 62, -519 + SP492.base - 40); G.add(drum); S.drum = drum;
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(22, 22, 70, 24), new THREE.MeshStandardMaterial({ color: 0x8a6d3b })); drum.rotation.z = Math.PI / 2; drum.position.set(0, Y492.pl + 6 + 62, Y492.zp + SP492.base - 40); G.add(drum); S.drum = drum;
     const rope = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: 0x2b2b2b })); rope.frustumCulled = false; G.add(rope); S.rope = rope;
     return G;
   },
@@ -44865,11 +44865,11 @@ FN491.sp = {
     S.ash.up(); S.ai.up();
   },
   onVal(S) { this.rope(S); },
-  text(v) { const ax = AX492(); return `Marmite à <b>${v} mm</b> au-dessus de la plaque de cuisson. La poulie est à <b>${F2(ax.y, 0)} mm</b> du sol, au-dessus du foyer : le treuil enroule ou déroule la corde et la marmite monte ou descend vers le feu. Le socle porte le corps de chauffe à 550 mm et met la plaque de cuisson à 750 mm du sol ; les cendres <span class="c491c" style="color:#6e6a66">●</span> tombent par la découpe du dessus du socle dans le cendrier Ø 189 ; l'air <span class="c491a">●</span> entre par l'avant du socle et monte par la même découpe vers le foyer.`; },
-  hint() { return 'Potence posée sur la fixation du corps de chauffe, sa lumière de 80 mm poussée vers le centre (la poulie est alors à 16 mm de l\'axe du foyer, cotes des plans). Corps de chauffe : maquette STEP, en transparence ; marmite et treuil dessinés pour l\'explication ; écorché au quart du socle, animation ralentie.'; }
+  text(v) { const ax = AX492(); return `Marmite à <b>${v} mm</b> au-dessus de la plaque de cuisson. La poulie est à <b>${F2(ax.y, 0)} mm</b> du sol, au-dessus du foyer : le treuil enroule ou déroule la corde et la marmite monte ou descend vers le feu. Le socle porte le corps de chauffe à 550 mm et met la plaque de cuisson à ${Y492.plaque} mm du sol ; les cendres <span class="c491c" style="color:#6e6a66">●</span> tombent par la découpe du dessus du socle dans le cendrier Ø 189 ; l'air <span class="c491a">●</span> entre par l'avant du socle et monte par la même découpe vers le foyer.`; },
+  hint() { return 'Potence posée sur la fixation du corps de chauffe, sa lumière de 80 mm au milieu de celle de la fixation (la poulie est alors dans l\'axe du foyer, cotes des plans). Corps de chauffe : maquette 3D aux cotes de ses plans, en transparence ; marmite et treuil dessinés pour l\'explication ; écorché au quart du socle, animation ralentie.'; }
 };
 /* la potence se met à sa place en fonctionnement ; elle est à côté du socle dans la vue normale */
-{ const p0 = pos478; pos478 = function (V) { p0(V); if (!V.f491 || V.id !== 'sp') return; const D = P3D478.sp; V.G.children.forEach(m => { if (D.parts[m.userData.k].pot) m.position.set(0, Y492.pl, -519); }); }; }
+{ const p0 = pos478; pos478 = function (V) { p0(V); if (!V.f491 || V.id !== 'sp') return; const D = P3D478.sp; V.G.children.forEach(m => { if (D.parts[m.userData.k].pot) m.position.set(0, Y492.pl, Y492.zp); }); }; }
 /* bouton Fonctionnement : FN491 a maintenant sp ; le bouton est posé par l'enveloppe d'ui478 de la V491 */
 window.V492 = { SP492, AX492 };
 
@@ -55279,7 +55279,7 @@ function mountW611(box, id) {
     const vis = e.type === 'fin' && CF.finVis && u > 0.25 ? CF.finVis : e.type === 'pose' && u < 0.15 && e.from !== e.si ? S[e.from].vis : s.vis; PCS.forEach(m => { m.visible = vis.includes(m.userData.nom); });
     let M;
     if (e.type === 'fin') { const g = ease(cl523(u, 0, 0.3)), A = pzE637(S, PCS, E, ei - 1), B = { Q: new THREE.Quaternion().setFromAxisAngle(Y, 2 * Math.PI * ease(cl523(u, 0.3, 1))), L: CEN }; M = matO523({ Q: A.Q.clone().slerp(B.Q, g), L: A.L.clone().lerp(B.L, g) }); }
-    else { const B = pzE637(S, PCS, E, ei); if ((e.type === 'tmove' || e.type === 'appr') && e.o0) { const A = pzE637(S, PCS, E, ei - 1), g = ease(cl523(u, 0, 0.6)); M = matO523({ Q: A.Q.clone().slerp(B.Q, g), L: A.L.clone().lerp(B.L, g) }); } else M = matO523(B); }
+    else { const B = pzE637(S, PCS, E, ei); if ((e.type === 'tmove' || e.type === 'appr') && e.o0) { const A = pzE637(S, PCS, E, ei - 1), g = V.dep700 ? V.dep700(e, u) : ease(cl523(u, 0, 0.6)); M = matO523({ Q: A.Q.clone().slerp(B.Q, g), L: A.L.clone().lerp(B.L, g) }); } else M = matO523(B); }
     /* demi-tour : l'avance va vers la gauche, en TIG comme en MAG (supports, diapositives 31 et 37) */
     { const r8 = k => (S[k].ry || 0) + Math.PI, k0 = e.type === 'pose' && u < 0.15 ? e.from : e.si, r1 = r8(k0), pv = E[ei - 1], r0 = e.type === 'tmove' && pv && pv.si !== e.si ? r8(pv.si) : r1, ry = e.type === 'fin' ? r1 * (1 - ease(cl523(u, 0, 0.3))) : r0 + (r1 - r0) * ease(cl523(u, 0, 0.6)); if (ry) M.premultiply(new THREE.Matrix4().makeRotationY(ry)); }
     PG.matrix.copy(M); PG.updateMatrixWorld(true); if (V.dec) V.dec(e, u);
@@ -56111,7 +56111,7 @@ function pince619(m, P) {
   g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
 }
 /* ---------- où poser les pinces (repère de la maquette) ---------- */
-function sites619(s, mods, rc, Q0) { if (s && (s.e643 === 'so' || s.e643 === 'te')) return []; /* V673 : ni pince-étau à cheval, calages de la fiche */
+function sites619(s, mods, rc, Q0) { if (s && (s.e643 === 'so' || s.e643 === 'te' || s.e643 === 'cdc')) return []; /* V673 : ni pince-étau à cheval, calages de la fiche */
   const own = s.own, H = 22, out = [];
   if (!own || s.bou) return out;
   /* rayons lancés sur la seule zone de la soudure (copie des triangles à moins de 420 mm du joint) : 50 fois plus rapide sur les maquettes STEP */
@@ -56182,7 +56182,7 @@ function decor619(V, PCS) {
       let br = null; if (R && e.type !== 'fin') { const Js = (e.f ? [0, 0.25, 0.5, 0.75, 1].map(t => e.f(t)) : q ? [q] : []).map(x => x.p.clone().applyMatrix4(V.G.matrixWorld)); try { br = brid622(R, Js, { x: Bt.x, z: Bt.z }); } catch (er) { br = null; } }
       if (R) R.br622 = br; const cx = br ? br.xt : Bt.x, cz = br ? br.zt : Bt.z; V.sx622 = cx - Bt.x; V.sz622 = cz - Bt.z;
       if (R) R.sup.forEach((s, i) => { const c = cale619(m, s.h, i); c.position.set(s.x - cx, 0, s.z - cz); K.add(c); }); if (R && R.U) K.add(upn639(m, R.U, cx, cz));
-      if (br) { const X = br.x - cx, Z = br.z - cz, Y = br.y - R.y0, o = pince619(m, { k: 'sj', J1: new THREE.Vector3(X, -TAB615.e, Z), J2: new THREE.Vector3(X, Y, Z), c: new THREE.Vector3(0, 1, 0), w: br.ax === 'x' ? new THREE.Vector3(br.s, 0, 0) : new THREE.Vector3(0, 0, br.s), T: 115 }); o.userData.sj622 = 1; K.add(o); } } }
+      if (br && !br.v700) { const X = br.x - cx, Z = br.z - cz, Y = br.y - R.y0, o = pince619(m, { k: 'sj', J1: new THREE.Vector3(X, -TAB615.e, Z), J2: new THREE.Vector3(X, Y, Z), c: new THREE.Vector3(0, 1, 0), w: br.ax === 'x' ? new THREE.Vector3(br.s, 0, 0) : new THREE.Vector3(0, 0, br.s), T: 115 }); o.userData.sj622 = 1; K.add(o); } } }
     D.position.copy(P); if (fixe && e.type !== 'fin' && V.app619 && V.app619.U) D.position.y -= V.app619.U.hU; if (fixe && e.type !== 'fin') { D.position.x += V.sx622 || 0; D.position.z += V.sz622 || 0; }
     const top = B.y1 - P.y, hx = Math.max(-330, Math.min(330, 170 - D.position.x)), hy = Math.max(400, Math.min(860, Math.max(top, -P.y) + 210)); BR.userData.pose(new THREE.Vector3(hx, hy, -TAB615.P / 2 + 150));
     /* pinces-étaux des joints bout à bout, gardées pour les premiers points */
@@ -60682,7 +60682,7 @@ function al698(id, S) {
     if (RA.includes(s.g)) s.r698 = ' Le cordon va jusqu’au bord de la tôle, avec évanouissement pour ne pas effondrer le bord.' + (AR[s.g] ? ` Le bout est ensuite arasé ${AR[s.g]}.` : ''); else if (AR[s.g]) s.r698 = ` Le bout est ensuite arasé ${AR[s.g]}.`;
   }); return S; }
 { const p0 = prep643; prep643 = function (id, S) { if (G683.noms) return p0(id, S); if (id === 'tc') { S.forEach(s => { if (s.g === 'v3' && !s.o575) ord575(s); }); S = split647(S); }
-  const R = p0(id, id === 'te' ? S : al698(id, S)); if (id !== 'te') R.forEach(s => { if (s.t698) return; s.t698 = 1; if (s.o698 && !s.oTxt) s.oTxt = s.o698; if (s.r698) s.oTxt = (s.oTxt || '') + s.r698; }); return R; }; }
+  const R = p0(id, id === 'te' || id === 'cdc' ? S : al698(id, S)); if (id !== 'te' && id !== 'cdc') R.forEach(s => { if (s.t698) return; s.t698 = 1; if (s.o698 && !s.oTxt) s.oTxt = s.o698; if (s.r698) s.oTxt = (s.oTxt || '') + s.r698; }); return R; }; }
 
 /* ---------- dégrattonnage MAG : modèle validé par Pep sur le Corps de chauffe (burin presque à plat de chaque côté, jamais sur le cordon, puis brosse) ----------
    Montré une fois, à la fin du soudage (Pep, 26/12, 16 h 39), en gros plan sur le dernier cordon MAG. Outils posés dans le repère de la maquette ;
@@ -60926,6 +60926,296 @@ AUDIT_ETAPES.push(au => function () {
   } catch (e) { add(false, 'Contrôles V699', String(e && e.stack || e).slice(0, 300)); }
   return R;
 });
+
+/* ===== V700 — Corps de chauffe : soudage en 3D (fiche validée par Pep le 26/12/2026) =====
+   Sous-ensembles (support de potence, foyer, ceinture, fonds du tube), corps monté, pointé et soudé à l'envers, main courante, un seul retournement,
+   soudure du CS soudage, dessus de la fixation. Même mécanique que le Té (V696) : chaque point et chaque cordon porte sa pose po = { k, up, to }.
+   Angles p de la maquette : 0 = support avant (+ Z), 90 = + X, 180 = potence. Règles postérieures à la page : milieu d'abord, puis les extrémités ;
+   un point par cordon, à son milieu ; torche MAG toujours vers la gauche, c'est la pièce qui tourne. */
+const N700 = { pl: 'Plaque de cuisson', c1: 'Demi-tronc de cône (1)', c2: 'Demi-tronc de cône (2)', di: 'Disque de raccordement', cg: 'Demi-ceinture gauche', cd: 'Demi-ceinture droite', su: 'Supports main courante (3)', fi: 'Fixation potence', go: 'Goussets support potence (2)', tu: 'Tube main courante', fo: 'Fonds main courante (2)' };
+const v700 = (x, y, z) => new THREE.Vector3(x, y, z), pol700 = (r, p, y) => v700(r * Math.sin(p * D700), y, r * Math.cos(p * D700)), rad700 = p => pol700(1, p, 0), dir700 = (p, a, y, t) => v700(a * Math.sin(p * D700) + (t || 0) * Math.cos(p * D700), y, a * Math.cos(p * D700) - (t || 0) * Math.sin(p * D700));
+const YCF700 = 262, TOUR700 = [0, 180, 90, 270, 45, 225, 135, 315], PEN700 = [0.6794, -0.7338];   /* face de cuisson ; vis-à-vis ; normale du cône */
+function seams700cdc() {
+  const F = 1.2, N = N700, S = [], B = v700(0, -1, 0), H = v700(0, 1, 0), YC = YC700, YT = YT700;
+  const cord = (P, po, fixe) => { const q0 = u => { const [p, n] = P(u); return { p, n: n.clone().normalize() }; }, tg = u => q0(Math.min(1, u + 0.01)).p.sub(q0(Math.max(0, u - 0.01)).p).normalize(), g = po.to.clone().cross(po.up), inv = !fixe && tg(0.5).dot(g) < -0.2;
+    return u => { const v = inv ? 1 - u : u, q = q0(v), d = tg(v); if (inv) d.negate(); return { p: q.p.clone().addScaledVector(q.n, F), n: q.n, d, po }; }; };
+  const len = f => { let l = 0; for (let i = 1; i <= 20; i++) l += f(i / 20).p.distanceTo(f((i - 1) / 20).p); return l; };
+  const add = o => { o.cords = o.cords || []; o.tacks = o.tacks || []; o.L = o.L || o.cords.map(len); o.o575 = { n: o.cords.length, g: o.cords.map(() => 0), cc: false, tc: false }; S.push(o); };
+  const seg = (a, b, n) => u => [a.clone().lerp(b, u), n], arc = (r, y, a, b, n) => u => { const p = a + (b - a) * u; return [pol700(r, p, y), n(p)]; };
+  const FOY = [N.c1, N.c2], CEI = [N.cg, N.cd], POT = [N.fi, N.go];
+  /* 1. support de potence seul : intérieur des goussets, fixation à l'envers sur le marbre */
+  { const f = (s, r) => { const x = -s * 50, to = v700(s, 0, 0); return cord(seg(v700(x, YT - 6, -(r - 15)), v700(x, YT - 6, -(r + 15)), v700(s, -1, 0)), { k: 'cdc_pot', up: B, to }); }, R = [503, 451, 555];
+    add({ m: 1, g: 'pot', proc: 135, type: 'angle', pos: 'PB (en angle)', nom: 'Goussets sous la fixation : 2 × 3 cordons de 30, à l\'intérieur', vis: POT, own: N.go, cords: [1, -1].flatMap(s => R.map(r => f(s, r))), tacks: [1, -1].flatMap(s => [451, 555, 503].map(r => f(s, r)(0.5))),
+      tTxt: 'un point par cordon, à son milieu : les extrémités puis le milieu ; un gousset, demi-tour, l\'autre gousset', oTxt: 'Le milieu, puis les deux extrémités ; demi-tour à plat pour l\'autre gousset.' }); }
+  /* 2. foyer : deux joints, pointés grande base sur le marbre, soudés à plat sur le U */
+  { const P = (p, f) => pol700(125 + 270 * f, p, 6 + 250 * f), n = p => dir700(p, PEN700[0], PEN700[1]), po1 = p => ({ k: 'cdc_gen', up: n(p), to: dir700(p, -0.7338, -0.6794) }), po0 = p => ({ k: 'cdc_gen0', up: B, to: rad700(p) });
+    const C = p => [[0.34, 0.66], [0.32, 0], [0.68, 1]].map(([a, b]) => cord(seg(P(p, a), P(p, b), n(p)), po1(p), 1));
+    add({ m: 2, g: 'gen', proc: 141, type: 'bout', pos: 'PA (à plat)', nom: 'Foyer : les deux joints de 368', vis: FOY, own: N.c2, cords: [0, 180].flatMap(C), tacks: [0, 180].flatMap(p => [0.16, 0.84, 0.5].map(f => cord(seg(P(p, f - 0.02), P(p, f + 0.02), n(p)), po0(p))(0.5))),
+      tTxt: 'un point par cordon : les extrémités puis le milieu ; un joint, demi-tour, l\'autre joint', oTxt: 'Le milieu, puis les deux extrémités, soudées vers le bord avec évanouissement. Le foyer sort du U, tourne en l\'air, puis se remet sur le U pour l\'autre joint. L\'envers est arasé là où vient la petite bride de contrôle.' }); }
+  /* 3. ceinture : deux joints verticaux, du haut vers le bas, au-delà du bord de la table */
+  { const J = [90, -90].map(p => ({ p, po: { k: 'cdc_cei', up: H, to: rad700(p) } })), t = (o, y) => cord(seg(pol700(431, o.p, y + 2), pol700(431, o.p, y - 2), rad700(o.p)), o.po, 1)(0.5);
+    add({ m: 3, g: 'cei', proc: 135, type: 'bout', pos: 'PG (descendante)', nom: 'Ceinture : les deux joints de 50', vis: CEI, own: N.cd, cords: J.map(o => cord(seg(pol700(431, o.p, YT - 1), pol700(431, o.p, YC + 1), rad700(o.p)), o.po, 1)), tacks: J.flatMap(o => [t(o, YC + 6), t(o, YT - 6)]),
+      tTxt: 'deux points par joint, en bas et en haut ; un joint, demi-tour, l\'autre joint', oTxt: 'Joint court, soudé en une fois du haut vers le bas. L\'envers est ensuite arasé : la plaque entre sans jeu dans la ceinture.' }); }
+  /* 4. fonds de la main courante : tube dans l'étau, bout vers le haut, deux demi-tours */
+  { const C = [], T = []; [60, -60].forEach(p => { const s = Math.sign(p), t = v700(Math.cos(p * D700), 0, -Math.sin(p * D700)).multiplyScalar(s), c = pol700(500, p, YT); [1, -1].forEach(e => { const po = { k: 'cdc_fon', up: t, to: v700(0, e, 0), c }, l = po.to.clone().cross(t), f = cord(u => { const a = -Math.PI / 2 + Math.PI * u, r = po.to.clone().multiplyScalar(Math.cos(a)).addScaledVector(l, Math.sin(a)); return [c.clone().addScaledVector(r, 16.6).addScaledVector(t, 0.2), r.clone().multiplyScalar(0.7).addScaledVector(t, 0.72)]; }, po); C.push(f); T.push(f(0.5)); }); });
+    add({ m: 4, g: 'fon', proc: 141, type: 'angle', pos: 'PB (en angle)', nom: 'Fonds Ø 33 de la main courante : tour complet', vis: [N.tu, N.fo], own: N.fo, cords: C, tacks: T, tTxt: 'deux points par fond, en vis-à-vis', oTxt: 'Deux demi-tours par bout. Le tube sort de l\'étau par le haut, tourne, puis redescend entre les mors.' }); }
+  /* 5. pointage du corps à l'envers, sur le marbre */
+  const T = (g, proc, nom, vis, own, tacks, tTxt, couv) => add({ m: 5, g, proc, type: 'angle', pos: 'PB (en angle)', nom, vis, own, tacks, tTxt, couv696: couv, oTxt: '' }), P8 = [0, 45, 180, 225, 90, 135, 270, 315], tour = (k, r, y, h, n, dp) => p => cord(arc(r, y, p - h, p + h, n), { k, up: B, to: rad700(dp(p)) });
+  const nf = p => dir700(p, 0.365, -0.931), nd = p => dir700(p, 0.9165, -0.4), h30 = 15 / 396 / D700, P2 = p => p % 90 ? p - 22.5 : p + 22.5;
+  T('pf', 135, 'Pointage : foyer sur la plaque, 8 points', [N.pl].concat(FOY), N.c1, P8.map(p => tour('cdc_cal', 395, 256, h30, nf, P2)(p)(0.5)), '8 points en vis-à-vis, un au milieu de chaque futur cordon ; foyer centré sur le tracé Ø 790', ['foy']);
+  T('pz', 141, 'Pointage : disque sur la petite base, 8 points', [N.pl].concat(FOY, [N.di]), N.di, P8.map(p => tour('cdc_cal', 125.2, 6, 2, nd, P2)(p)(0.5)), '8 points en vis-à-vis', ['dis']);
+  T('pc', 141, 'Pointage : ceinture, côté foyer, 8 points', [N.pl].concat(FOY, [N.di], CEI), N.cg, TOUR700.map(p => tour('cdc_cal', 424.6, 255.7, 0.5, q => dir700(q, -0.6, -0.8), q => q + 90)(p)(0.5)), '8 points en vis-à-vis, entre le foyer et la ceinture : l\'angle côté cuisson reste libre pour le CS soudage');
+  const EC = { 3: Math.asin(3 / 431) / D700, 56: Math.asin(56 / 431) / D700 }, fl = (p, s, e, k, to) => { const q = p + s * EC[e]; return cord(seg(pol700(431, q, YC + 1), pol700(431, q, YT - 1), dir700(p, 0.707, 0, s * 0.707)), { k, up: B, to: rad700(to) }, 1); };
+  const V1 = [N.pl].concat(FOY, [N.di], CEI, [N.su]), V2 = V1.concat(POT), V3 = V2.concat([N.tu, N.fo]);
+  T('ps', 135, 'Pointage : trois supports de main courante, 6 points', V1, N.su, [[0, 45], [55, 10], [-55, -10]].flatMap(([p, t]) => [1, -1].map(s => fl(p, s, 3, 'cdc_cal', t)(0.5))), 'un point de chaque côté du support, au milieu du futur cordon ; support posé sur le marbre', ['sup']);
+  T('pp', 135, 'Pointage : support de potence, 2 points', V2, N.go, [1, -1].map(s => fl(180, s, 56, 'cdc_cal2', 180 + s * 90)(0.5)), 'un point par gousset, au milieu du futur cordon ; support de potence à l\'opposé du support avant', ['sup']);
+  /* 6. soudage à l'envers, cales retirées */
+  add({ m: 6, g: 'foy', proc: 135, type: 'angle', pos: 'PB (en angle)', nom: 'Foyer sous la plaque : 8 × 30', vis: V2, own: N.c1, cords: TOUR700.map(p => tour('cdc_env', 395, 256, h30, nf, q => q)(p)), tTxt: '', oTxt: 'En vis-à-vis, un cordon tous les 45°. Deux cordons passent sur les joints du foyer. Le corps tourne pour garder le cordon face au soudeur.' });
+  add({ m: 6, g: 'dis', proc: 141, type: 'angle', pos: 'PB (en angle)', nom: 'Disque : tour complet', vis: V2, own: N.di, cords: [0, 180, 90, 270].map(p => tour('cdc_env', 125.2, 6, 45, nd, q => q)(p)), tTxt: '', oTxt: 'Quatre quarts de tour, en vis-à-vis : le corps tourne d\'un demi-tour, puis d\'un quart.' });
+  add({ m: 6, g: 'sup', proc: 135, type: 'angle', pos: 'PG (descendante)', nom: 'Supports et potence : 8 cordons de 50', vis: V2, own: N.su, cords: [[0, 3], [180, 56], [55, 3], [-55, 3]].flatMap(([p, e]) => [1, -1].map(s => fl(p, s, e, 'cdc_env', p))), tTxt: '', oTxt: 'Du haut vers le bas, un cordon de chaque côté. Le support à souder dépasse du bord de la table.' });
+  /* 7. main courante, corps toujours à l'envers */
+  { const L6 = [[0, 1], [55, 1], [-55, 1], [0, -1], [55, -1], [-55, -1]], f = (p, s, k, t) => cord(u => { const a = (154 - 140 * u) * D700, c = Math.cos(a), r = 500 + 16.85 * c; return [pol700(r, p + s * 3 / r / D700, YT - 16.85 * Math.sin(a)), dir700(p, c * (c > 0 ? 0.55 : 0.12), -0.55 * Math.sin(a) - 0.4, s * 0.7)]; }, { k, up: B, to: rad700(t) }, 1);
+    add({ m: 7, g: 'tub', proc: 141, nb700: 1, psc: Object.assign(...L6.map(([, s], i) => ({ ['c' + i]: s > 0 ? 150 : 120 }))), type: 'angle', pos: 'PB (en angle)', nom: 'Main courante sur ses supports : 6 cordons d\'environ 45', vis: V3, own: N.tu, cords: L6.map(([p, s]) => f(p, s, 'cdc_tub', p + s * 60)), tacks: L6.map(([p, s]) => f(p, s, 'cdc_tub0', s * 90)(0.5)),
+      tTxt: 'un point au milieu de chaque futur cordon : un côté des trois supports, demi-tour, l\'autre côté', oTxt: 'Autour du tube, de la ceinture vers l\'extérieur : un côté des trois supports puis l\'autre. Les cales sous le tube sont retirées : il est tenu par ses points.' }); }
+  /* 8. corps à l'endroit : soudure du CS soudage */
+  add({ m: 8, g: 'cs', proc: 141, type: 'angle', pos: 'PB (en angle)', nom: 'Ceinture sur la plaque, côté cuisson : tour complet (CS soudage)', vis: V3, own: N.pl, cords: [0, 4, 2, 6, 1, 5, 3, 7].map(i => cord(arc(424.8, YCF700 + 0.2, i * 45 - 22.5, i * 45 + 22.5, p => dir700(p, -0.7, 0.72)), { k: 'cdc_end', up: H, to: rad700(i * 45 + 90) })), tTxt: '', oTxt: 'Huit secteurs de 45°, en vis-à-vis. Cette soudure est faite par le centre de soudage (CS), sur ta demande de soudage.' });
+  /* 9. dessus de la fixation */
+  add({ m: 9, g: 'fix', proc: 135, type: 'bout', pos: 'PA (à plat)', nom: 'Dessus de la fixation : cordon de 100', vis: V3, own: N.fi, cords: [cord(arc(431.2, YT, 180 - 6.5, 180 + 6.5, p => dir700(p, 0.12, 1)), { k: 'cdc_end', up: H, to: rad700(180) })], tTxt: '', oTxt: 'Les deux faces sont au même niveau : cordon affleurant, à araser si la potence doit plaquer.' });
+  S.forEach(s => { if (PSM700[s.g]) s.psm = Object.assign({}, PSM700[s.g]); if (PST700[s.g] !== undefined) s.psi = PST700[s.g]; });
+  return S;
+}
+const PSM700 = {}, PST700 = { fon: 75, pz: 45, pc: 195, dis: 45, tub: 105, cs: 150 };   /* poignée TIG [°] relevée sans contact (pièce, étau, table) */
+/* tour du tube : la baguette suit le cordon, elle passe sous le tube au-delà du bord de la table */
+{ const r0 = rod610; rod610 = function (s, q) { return s.nb700 ? q.d.clone().multiplyScalar(0.94).addScaledVector(q.n, 0.34).normalize() : r0.apply(this, arguments); }; }
+CTLW577.cdc = { 1: 'goussets d\'équerre, bords intérieurs à 100 l\'un de l\'autre.', 2: 'point d\'arrêt PA 1 : petite base Ø 250, grande base Ø 790, 3 mm d\'écart au plus entre deux mesures à 90°.', 3: 'ceinture Ø 862 à ± 3 mm, envers des joints arasé.', 4: 'fonds soudés tout autour.', 5: 'point d\'arrêt PA 2 : tout est pointé, foyer centré, supports à leur place ; les cales sont retirées.', 6: 'chaque point est recouvert ; rien n\'a bougé.', 7: 'bout du tube à 42,6 de la face extérieure du support, à ± 3 mm, des deux côtés.', 8: 'cordon continu, plaque plane à 3 mm.', 9: 'plus aucun gratton au toucher, puis contrôle final (PA 3).' };
+W526.cdc = { seams: seams700cdc, center: [0, 142, 0], nom: 'Corps de chauffe', ep: 2,
+  ph: { 1: 'Support de potence', 2: 'Foyer (TIG)', 3: 'Ceinture', 4: 'Fonds de la main courante (TIG)', 5: 'Corps à l\'envers : pointage', 6: 'Corps à l\'envers : soudage', 7: 'Corps à l\'envers : main courante (TIG)', 8: 'Corps à l\'endroit : CS soudage (TIG)', 9: 'Dessus de la fixation' },
+  pose: { 1: 'Fixation à l\'envers sur le marbre, un gousset contre chaque bord. MAG, fil Ø 1,0, Ferroline C8.', 2: 'Les deux demi-cônes, grande base sur le tracé Ø 790. TIG.', 3: 'Les deux demi-ceintures à plat sur le marbre, bout contre bout. MAG, fil Ø 1,0, Ferroline C8.', 4: 'Un fond Ø 33 à chaque bout du tube, soudé avant le montage. TIG.',
+    5: 'Plaque de cuisson à l\'envers sur six cales de 21,5, puis foyer, disque, ceinture, supports et support de potence. Tout est pointé avant le premier cordon.', 6: 'Cales retirées : le corps repose sur la ceinture, à plat sur le marbre.', 7: 'Le tube est à plat sur trois cales de 3 ; le corps, soulevé à deux (environ 40 kg au calcul), descend dessus sur quatre cales de 20 : les gorges coiffent le tube.', 8: 'Le seul retournement du corps, à deux. Ceinture sur quatre cales de 233,5.', 9: 'Même pose. MAG, fil Ø 1,0, Ferroline C8.' },
+  pose5: 'Tout est pointé avant le premier cordon.', ctl: CTLW577.cdc,
+  fin: ['Corps de chauffe soudé', 'Grattons enlevés sur tous les cordons MAG. Dernier point d\'arrêt PA 3, sept contrôles : 283,5 ± 2 ; Ø 862 ± 3 ; 578 ± 3 ; 550 ± 3 ; corde 895 ± 3 ; 42,6 ± 3 ; planéité 3. Puis fiche de conformité.'] };
+/* ---------- poses : F = bord avant de la table (vers le soudeur) mesuré depuis le centre c, t = niveau du marbre, cts = contacts, b = calages.
+   Repère de la pose : X à gauche du soudeur, Y en haut, Z vers le mur. w = point de la pièce donné par (rayon, angle, y) */
+const RING700 = y => Array.from({ length: 36 }, (_, i) => pol700(428, i * 10, y)), CA700 = (r, L, a, y0, y1) => L.map(p => { const c = pol700(r, p, 0); return { c, y0, y1, a }; });
+const PO700 = {
+  cdc_pot: () => ({ c: v700(0, YT700, -503), F: 250, cts: [[-50, 430], [50, 430], [50, 578], [-50, 578]].map(([x, r]) => v700(x, YT700, -r)), b: [] }),
+  cdc_gen0: () => ({ c: v700(0, 256, 0), F: 345, cts: Array.from({ length: 36 }, (_, i) => pol700(395, i * 10, 256)), b: [] }),
+  cdc_gen: po => { const p = Math.round(Math.atan2(po.up.x, po.up.z) / D700), c = pol700(260, p, 131), y = 50 + 8.5; return { c: c.clone().addScaledVector(po.up, -y), F: -314, pend: 1, cts: [-150, 150].flatMap(z => [-50, 50].map(x => c.clone().addScaledVector(po.to, z).addScaledVector(po.to.clone().cross(po.up), x).addScaledVector(po.up, 50 - y))),
+    dec: [[-50, 50, 44, 50, -205, 680], [-50, -42, 0, 44, -205, 680], [42, 50, 0, 44, -205, 680], [-105, 105, 50, 60, 344, 374]], sj: [[-85, 60, 359], [85, 60, 359]], bk: 620 }; },
+  cdc_cei: () => ({ c: v700(0, YC700, 0), F: 300, cts: RING700(YC700), b: [] }),
+  cdc_fon: po => ({ c: po.c.clone().addScaledVector(po.up, -190), F: -75, pend: 1, cts: [po.c], b: [], dec: [[-60, 60, 60, 145, 17, 60], [-60, 60, 60, 145, -60, -17], [-60, 60, 0, 60, 60, 150], [-60, 60, 60, 95, 60, 150], [-8, 8, 94, 110, -178, -60], [-65, 65, 98, 106, -176, -166]] }),
+  cdc_cal: () => ({ c: v700(0, YT700, 0), F: 370, cts: CA700(330, [30, 90, 150, 210, 270, 330]).map(o => o.c.setY(YT700)), b: CA700(330, [30, 90, 150, 210, 270, 330], 13, 0, 21.47) }),
+  cdc_cal2: () => Object.assign(PO700.cdc_cal(), { F: 350 }),
+  cdc_env: () => ({ c: v700(0, YT700, 0), F: 225, cts: RING700(YT700), b: [] }),
+  cdc_tub: (po, F) => { const T = Math.atan2(po.to.x, po.to.z) / D700, L = [62, -62, 135, -135].map(a => T + a), b = CA700(428, L, 18, 0, 20); return { c: v700(0, YT700 + 20, 0), F: F || 225, cts: b.map(o => o.c.clone().setY(YT700 + 20)), b }; },
+  cdc_tub0: po => { const D = PO700.cdc_tub(po, 350); D.b = D.b.concat(CA700(500, [40, 0, -40], 15, 0, 3.15)); return D; },
+  cdc_end: po => { const T = Math.atan2(po.to.x, po.to.z) / D700, b = CA700(415, [62, -62, 135, -135].map(a => T + a), 20, 0, YC700); return { c: v700(0, 0, 0), F: 225, cts: b.map(o => o.c.clone()), b }; } };
+Object.assign(TX673, { cdc_pot: 'fixation à plat sur le marbre, goussets debout contre ses bords.', cdc_gen0: 'grande base à plat sur le marbre, sur le tracé Ø 790.',
+  cdc_gen: 'foyer enfilé sur un U de 100 × 50 qui dépasse de la table, joint dessus : il pend sous le U, il ne peut pas basculer. Maintien : un plat en travers du U, serré sur la table par deux serre-joints.',
+  cdc_cei: 'ceinture à plat sur le marbre ; le joint dépasse du bord de la table pour laisser passer la torche.', cdc_fon: 'tube serré dans l\'étau, au bord de la table, bout à souder vers le haut.',
+  cdc_cal: 'plaque de cuisson à l\'envers sur six cales de 21,5 : c\'est la hauteur entre le marbre et la plaque quand la ceinture touche le marbre.', cdc_cal2: 'corps à l\'envers sur six cales de 21,5, ceinture au marbre ; il tourne pour présenter chaque gousset.',
+  cdc_env: 'corps à l\'envers, posé sur la ceinture, à plat sur le marbre. Le côté à souder dépasse du bord de la table.', cdc_tub0: 'tube à plat sur trois cales de 3, corps à l\'envers dessus, sur quatre cales de 20.', cdc_tub: 'corps à l\'envers sur quatre cales de 20 ; le tube est tenu par ses points.',
+  cdc_end: 'corps à l\'endroit, ceinture sur quatre cales de 233,5 ; le disque ne touche pas la table.' });
+const pose700 = (() => { const C = new Map(); return po => { const k = [po.k, ...po.up.toArray(), ...po.to.toArray(), ...(po.c ? po.c.toArray() : [])].map(v => typeof v === 'number' ? (Math.round(v * 1e3) + 0) / 1e3 : v).join(); if (C.has(k)) return C.get(k);
+  const D = PO700[po.k](po), z = po.to.clone().negate().normalize(), y = po.up.clone().normalize(), x = y.clone().cross(z), MB = new THREE.Matrix4().makeBasis(x, y, z), q = new THREE.Quaternion().setFromRotationMatrix(MB.clone().transpose()), l = p => { const e = p.clone().sub(D.c); return [e.dot(x), e.dot(z)]; };
+  const dec = (D.dec || []).slice(); (D.b || []).forEach(o => { const [a, b] = l(o.c); dec.push([a - o.a, a + o.a, o.y0, o.y1, b - o.a, b + o.a]); }); dec.R696 = MB.clone().setPosition(D.c);
+  /* contacts gardés sur le plateau seulement */
+  const cts = D.pend ? D.cts : D.cts.filter(p => { const w = -l(p)[1]; return w < D.F - 2 && w > D.F - TAB615.P + 2; });
+  const P = { u639: 1, v673: po.k, v700: 1, Qp: q, q, dir: y.clone().negate(), a: x, c: D.c, m: 99, m0: 0, h: 0, tab: D.c, cts, dec, F700: D.F, pend: D.pend, sj700: D.sj, bk700: D.bk || 0 }; C.set(k, P); return P; }; })();
+{ const m0 = mode643; mode643 = function (s, mods, md) { if (md !== 'cdc700') return m0.apply(this, arguments); const R = {}; s.tacks.forEach((q, i) => { R['t' + i] = pose700(q.po); }); s.cords.forEach((f, i) => { R['c' + i] = pose700(f(0.5).po); }); return R; }; }
+M643.cdc = {}; ['pot', 'gen', 'cei', 'fon', 'pf', 'pz', 'pc', 'ps', 'pp', 'foy', 'dis', 'sup', 'tub', 'cs', 'fix'].forEach(g => { M643.cdc[g] = 'cdc700'; });
+/* table placée par la pose (bord avant à F du centre), sans serre-joint automatique */
+{ const u0 = u640R; u640R = function (U, T, M) { const R = u0.apply(this, arguments); if (U.v700) { const c = U.tab.clone().applyMatrix4(M); R.br673 = { v700: 1, xt: c.x, zt: c.z + U.F700 - TAB615.P / 2 }; if (U.pend) R.m = 99; R.U.sj700 = U.sj700; } return R; }; }
+{ const u0 = upn639; upn639 = function (m, U, cx, cz) { const g = u0.apply(this, arguments); if (U.sj700) { const M = new THREE.Matrix4().makeTranslation(-cx, -U.yt, -cz).multiply(U.M).multiply(U.dec.R696); U.sj700.forEach(([x, y, z]) => { const a = new THREE.Vector3(x, y, z).applyMatrix4(M), o = pince619(m, { k: 'sj', J1: new THREE.Vector3(a.x, -TAB615.e, a.z), J2: a, c: new THREE.Vector3(0, 1, 0), w: new THREE.Vector3(0, 0, 1), T: 115 }); g.add(o); }); } return g; }; }
+/* poses, puis angles de torche MAG sans contact (table des poses V683, sinon recherche V648) */
+{ const f0 = W526.cdc.seams; W526.cdc.seams = function () { const S = prep643('cdc', f0.apply(this, arguments)); if (G683.noms) return S; let PCS = null; try { PCS = mods643('cdc'); } catch (e) { } if (!PCS) return S;
+    S.forEach(s => { if (s.proc !== 135 || s.v648) return; s.v648 = 1; const mods = PCS.filter(m => s.vis.includes(m.userData.nom)); if (mods.length) try { mag648(s, mods); } catch (er) { s.err648 = String(er); } }); return S; }; }
+const TXSO700 = 'Quatre sous-ensembles d\'abord : support de potence (MAG), foyer (TIG), ceinture (MAG, joints du haut vers le bas), fonds du tube (TIG). Puis le corps se monte à l\'envers sur la plaque de cuisson : tout est pointé (PA 2) avant le premier cordon. Foyer 8 × 30, disque tout autour, supports et potence, puis la main courante. Un seul retournement pour la soudure du CS soudage et le dessus de la fixation.';
+/* vue d'ensemble : le corps fait 1,1 m, on recule et on vise entre le joint et le centre de la pièce, une fois par soudure (le regard choisi à la main est gardé ensuite) */
+const DIS700 = { pot: 800, gen: 1750, cei: 1650, fon: 1500 };
+function cam700(V, e) { if (!V.C || !V.O) return; const s = V.S[e.si], i = V.PL.E.indexOf(e), k = e.type === 'fin' ? 'fin' : s.g; if (i === 0) { V.kc700 = null; } if (V.kc700 === k) return; V.kc700 = i === 0 ? null : k;
+  const F = s.p637 && (s.p637.t0 || s.p637.c0), q = s.tacks[0] || s.cords[0](0.5); if (!F) return; const t = k === 'fin' ? new THREE.Vector3(0, 40, 0) : F.tab.clone().sub(q.p).applyQuaternion(F.q).applyAxisAngle(AY649, Math.PI).multiplyScalar(0.45), v = V.C.position.clone().sub(V.O.target); if (v.lengthSq() < 1) v.set(-345, 435, 900);
+  V.O.target.copy(t); V.C.position.copy(t).addScaledVector(v.normalize(), k === 'fin' ? 2100 : DIS700[k] || 1900); }
+/* ---------- déplacements : la table s'écarte, la pièce tourne en l'air, puis se pose (ou s'enfile) ; à plat, elle tourne sur place, soulevée de 25 ---------- */
+const DEP700 = { a: 0.2, b: 0.4, c: 0.62, dg: 4.4, dp: 1.5 };
+function pas700(V, e) { const E = V.PL.E, i = E.indexOf(e), k = V.k700 || (V.k700 = new Map()); if (k.has(i)) return k.get(i); let r = null; const f = x => { const s = V.S[x.si], c = x.type === 'tmove' || x.type === 'tack' ? 't' + x.i : 'c' + (x.ci || 0); return (s.p637 || {})[c]; };
+  if ((e.type === 'tmove' || e.type === 'appr') && i > 0) { const A = f(E[i - 1]), B = f(e); if (A && B && A !== B) r = A.v673.slice(0, 7) === B.v673.slice(0, 7) && !A.pend && A.dir.dot(B.dir) > 0.99 ? 'plat' : 'grand'; } k.set(i, r); return r; }
+{ const p0 = plan523; plan523 = function (S) { const P = p0.apply(this, arguments); if (!S.some(s => s.m643 === 'cdc700') || P.v700) return P; P.v700 = 1; const V = { S, PL: P }; let T = 0; P.E.forEach(e => { const g = pas700(V, e); if (g === 'grand') e.d = DEP700.dg; else if (g === 'plat') e.d = DEP700.dp; e.t0 = T; T += e.d; e.t1 = T; }); P.T = T; return P; }; }
+{ const d0 = decor619; decor619 = function (V, PCS) { const f = d0.apply(this, arguments); if (typeof f !== 'function' || V.id !== 'cdc') return f; const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), G = DEP700;
+    V.dep700 = (e, u) => { const g = pas700(V, e); return g === 'grand' ? ease((u - G.a) / (G.b - G.a)) : ease(Math.min(1, u / 0.6)); };
+    return (e, u) => { /* scène d'origine : cas616(V, m), pre639(V, PCS, e), u639R, u640R, upn639 */ cam700(V, e); const g = pas700(V, e), D = V.dec615 && V.dec615.D, K = V.dec615 && V.dec615.K; if (!g || u >= G.c) return f(e, u); const E = V.PL.E, i = E.indexOf(e);
+      if (g === 'plat') { f(e, 0.99); D.position.y -= 25 * Math.sin(Math.PI * u / G.c); V.tx619 = V.tx619 || ''; return; }
+      /* position naturelle sous la pièce, abaissée : la table ne la touche dans aucune orientation */
+      const nat = () => { f(e, 0.3); K.visible = false; return D.position.clone().add(new THREE.Vector3(0, -70, 0)); }, chemin = (N, P, bk, t) => { const W = [N, new THREE.Vector3(P.x, N.y, P.z - bk), new THREE.Vector3(P.x, P.y, P.z - bk), P], L = [0]; for (let j = 1; j < 4; j++) L.push(L[j - 1] + W[j].distanceTo(W[j - 1])); const x = ease(t) * L[3]; for (let j = 1; j < 4; j++) if (x <= L[j] + 1e-6) return W[j - 1].clone().lerp(W[j], L[j] > L[j - 1] ? (x - L[j - 1]) / (L[j] - L[j - 1]) : 1); return P.clone(); };
+      const U = x => { const s = V.S[x.si]; return s.p637[x.type === 'tmove' || x.type === 'tack' ? 't' + x.i : 'c' + (x.ci || 0)]; };
+      if (u < G.a) { const N = nat(); f(E[i - 1], 1); K.visible = true; D.position.copy(chemin(N, D.position.clone(), U(E[i - 1]).bk700, 1 - u / G.a)); }
+      else if (u < G.b) D.position.copy(nat());
+      else { const N = nat(); f(e, 0.99); D.position.copy(chemin(N, D.position.clone(), U(e).bk700, (u - G.b) / (G.c - G.b))); } }; }; decor615 = decor619; }
+window.V700 = { N700, PO700, PSM700, PST700, pose700, pas700, seams700cdc };
+/* ---------- film ---------- */
+/* fenêtres du soudage : [soudure, début, fin, rang, vitesse] */
+const FSO700 = [['pot', 'tmove', 'tack', 0, 1.3], ['pot', 'appr', 'lift', 0, 1.6], ['gen', 'tmove', 'tack', 0, 2], ['gen', 'appr', 'lift', 0, 2.4], ['cei', 'appr', 'lift', 0, 2], ['fon', 'appr', 'lift', 0, 2.2], ['pf', 'tmove', 'tack', 0, 2.2], ['pf', 'tmove', 'tack', 1, 1.5], ['pz', 'tmove', 'tack', 0, 1.5], ['pc', 'tmove', 'tack', 0, 1.5], ['ps', 'tmove', 'tack', 0, 1.5], ['pp', 'tmove', 'tack', 0, 1.5],
+  ['foy', 'appr', 'lift', 0, 1.7], ['foy', 'appr', 'lift', 1, 1.7], ['dis', 'appr', 'lift', 0, 2.6], ['sup', 'appr', 'lift', 0, 2], ['tub', 'pose', 'tack', 0, 1.8], ['tub', 'appr', 'lift', 0, 2], ['cs', 'appr', 'lift', 0, 2.8], ['fix', 'appr', 'lift', 0, 2.2]];
+window.FILM526.cdc = { nom: 'Corps de chauffe', dur: { pl2: 24, pl6: 28, pr: 26, ro: 24, ci: 13, cr: 12, so: 61 },
+  res: { pl2: 'Quatre demi-cônes et quatre fonds dans une tôle de 2 000 × 1 000 × 2, pour deux corps. Puis burin, meuleuse, repère au feutre et tri de la chute.',
+    pl6: 'Plaques, grilles, disques, fixations, goussets, supports et deux demi-ceintures dans une tôle de 2 000 × 1 000 × 6 (accéléré). Lumières d\'abord, contours ensuite. Puis burin, meuleuse, repère au feutre et tri de la chute.',
+    pr: 'Croquage d\'un demi-cône au P-12.043 : 18 plis au tracé, 9 depuis un bord, demi-tour à plat, 9 depuis l\'autre bord. Le premier pli en entier, les autres accélérés.',
+    ro: 'Une demi-ceinture en plat de 50 × 6 sur la Bombled : deux bouts croqués, puis 3 passages ; la bande sort et tourne de 180° après chaque passage (accéléré).',
+    ci: 'La main courante, tube Ø 33,7 × 2, cintrée à R 500 en 3 passes sur la cintreuse Comac (accéléré).', cr: 'Recoupe à la disqueuse sur le tracé à 120°, corde de 895 mm.',
+    so: 'Support de potence, foyer, ceinture, fonds du tube ; puis le corps à l\'envers, tout pointé avant le premier cordon, la main courante, et un seul retournement pour le CS soudage. Un ou deux cordons montrés par soudure. Dégrattonnage à la fin.' },
+  fin: ['Corps de chauffe terminé', 'Sept contrôles : hauteur 283,5 ± 2 ; Ø 862 ± 3 ; potence 578 ± 3 ; support avant 550 ± 3 ; corde 895 ± 3 ; bout du tube 42,6 ± 3 ; planéité 3. Puis fiche de conformité.', 'Le montage pas à pas est dans la maquette 3D, plus bas dans la page.'],
+  so: V => { const E = V.PL.E, S = V.S, gi = g => S.findIndex(s => s.g === g), ev = (type, si, n) => E.filter(x => x.type === type && x.si === si)[n || 0], fin = E[E.length - 1];
+    return deg698W(V, FSO700.map(([g, a, b, n, k]) => { const si = gi(g); return [ev(a, si, n).t0, ev(b, si, n).t1, k]; }).sort((a, b) => a[0] - b[0]).concat([[fin.t0, fin.t1, 1]])); } };
+/* presse : le premier pli à 9 s, comme dans les autres films, puis tous les autres en accéléré jusqu'à la fin */
+function pli700(g, tau, D) { const n = g.J.order.length, p = g.TOT / n, x = Math.max(0, tau); return x < 9 ? p * x / 9 : p + (g.TOT - p) * Math.min(1, (x - 9) / (D - 9.6)); }
+{ const d0 = drive524; drive524 = function (sg, tl, tau, w, on) { const st = F524.st, k = sg.s.k, D = sg.s.D; if (!st || st.id !== 'cdc' || !w) return d0.apply(this, arguments);
+    try {
+      if (/^pl\d/.test(k)) { const r = d0.apply(this, arguments); if (tau >= 0) { w.__fin698v = 1.5; w.__simSpeed = tau < 13 ? 6 : tau < D - FIN698F ? 30 : w.__fin698 >= 0 ? 1 : 4000; } return r; }
+      if (k === 'pr') { const g = w.__fig521; if (g && g.at) g.at(pli700(g, tau, D)); return; }
+      const r = k === 'ro' ? w.__rouleuse : w.__cintreuse; if (r && on) r.apply(r.TT * Math.max(0, Math.min(1, tau / (D - 0.5)))); return; } catch (e) { return; } }; }
+/* ===== V700 — Corps de chauffe du brasero : fabrication pas à pas et film =====
+   Fiche type validée en entier par Pep le 26/12/2026 (page « Validation 3D » du Corps de chauffe) ; c'est elle qui fait foi, avec les règles données ensuite
+   (joint droit : le milieu d'abord ; torche MAG toujours dans le même sens ; dégrattonnage montré une fois, à la fin du soudage).
+   Plans du 11/09/2025 (« Garde 862 ») : la maquette img/p3d/cdc.json est refaite à ces cotes par scripts/v700_cdc_step.js. */
+const PATH700 = { se: { 'Foyer (tronc de cône)': { path: [[907, -300, 454], [0, -300, 0]] }, 'Ceinture': { path: [[-520.5, 53.5, 1041], [0, 53.5, 0]] }, 'Main courante': { path: [[960.6, 41.9, -1048.7], [0, 41.9, 0]] } }, part: {} };   /* trajets de montage : sortie de plan495('cdc') */
+const D700 = Math.PI / 180, YC700 = 233.47, YT700 = 283.47;
+/* ---------- 3D : repères et ordre de montage de la fiche ---------- */
+(() => { const D = P3D478.cdc, by = n => D.parts.find(p => p.nom === n), O = [
+    ['Plaque de cuisson', ['Plaque de cuisson'], 'Surface de cuisson Ø 850, percée Ø 450 au centre. Elle est posée la première, à l\'envers, sur six cales de 21,5 mm.', [0, 200, 0]],
+    ['Demi-tronc de cône (1)', ['1/2 tronc de cone', 0], 'Première moitié du foyer, croquée à la presse en 18 plis. Les deux joints du foyer sont à l\'avant et à l\'arrière.', [160, -60, 0]],
+    ['Demi-tronc de cône (2)', ['1/2 tronc de cone', 1], 'Seconde moitié du foyer, soudée bord à bord à la première, en TIG.', [-160, -60, 0]],
+    ['Disque de raccordement', ['Disque de raccordement'], 'Disque Ø 250 qui ferme le bas du foyer ; ses lumières laissent passer l\'air et tomber les cendres.', [0, -260, 0]],
+    ['Demi-ceinture gauche', ['1/2 ceinture Gauche'], 'Moitié de la ceinture Ø 862, en plat de 50 × 6 roulé. Les deux joints de la ceinture sont à gauche et à droite, à un quart de tour de ceux du foyer.', [0, 0, 170]],
+    ['Demi-ceinture droite', ['1/2 ceinture Droite'], 'Seconde moitié de la ceinture ; elle dépasse la plaque de 21,5 mm vers le haut.', [0, 0, -170]],
+    ['Supports main courante (3)', ['Support main courante'], 'Trois pattes de 6 mm soudées contre la ceinture ; leur gorge R 18 reçoit le tube.', [0, -120, 0]],
+    ['Fixation potence', ['Fixation potence'], 'Plaque de 6 mm à lumière, au niveau du haut de la ceinture : la potence s\'y boulonne et se règle le long de la lumière.', [0, 0, -260]],
+    ['Goussets support potence (2)', ['Gousset support potence'], 'Deux goussets qui raidissent la fixation sous le poids de la potence.', [0, -160, -160]],
+    ['Tube main courante', ['Tube main courante'], 'Tube Ø 33,7 × 2 cintré à R 500 sur 120° : on saisit le brasero sans toucher la plaque chaude.', [0, 200, 160]],
+    ['Fonds main courante (2)', ['Fond main courante'], 'Deux pastilles Ø 33 de 2 mm qui ferment les bouts du tube, soudées avant le montage.', [0, 0, -120]],
+    ['Plaque intermédiaire', ['Plaque intermediaire'], 'Grille Ø 400 posée dans le foyer, sans soudure, à 78 mm du bas : elle porte le bois et laisse tomber les cendres.', [0, 330, 0]]];
+  D.parts = O.map(([n, s, role, ex]) => { const p = by(n); p.s = s[0]; if (s[1] !== undefined) p.o = s[1]; else delete p.o; p.role = role; p.ex482 = ex; return p; });
+  by('Disque de raccordement').ep = '6 mm';
+  D.note = 'Maquette aux cotes des plans du 11/09/2025 : ceinture Ø 862, plaque Ø 850, foyer Ø 790 sur Ø 250, hauteur 283,5. Elle remplace celle du premier fichier TopSolid (ceinture Ø 962, avec une virole intérieure qui n\'est plus au plan). Les sous-ensembles se préparent d\'abord ; à l\'atelier, le corps se monte ensuite à l\'envers, posé sur la plaque de cuisson, et ne se retourne qu\'une fois.';
+  PATH495.cdc = PATH700; PATH494.cdc = JSON.parse(JSON.stringify(PATH700));
+  delete STP482.cdc; try { plan493.reset(); } catch (e) { }
+})();
+SZ583.cdc = 1128;
+/* ---------- tâches et fiche du dossier : même ordre que la fiche validée (mêmes 26 tâches, mêmes points d'arrêt) ---------- */
+try { const P = pie418('cdc'), G = P.parts.find(g => g.k.some(k => k.id === 'pnt')), k = id => G.k.find(x => x.id === id);
+  Object.assign(k('pnt'), { t: 'Mon corps de chauffe entièrement pointé, à l\'envers sur la plaque (foyer centré, disque, ceinture, supports)', req: ['foy', 'cin', 'sup', 'cei'] });
+  Object.assign(k('sou'), { t: 'Mes soudures terminées, corps à l\'envers (foyer 8 × 30, disque, supports, main courante)', req: ['pnt'] });
+  Object.assign(k('cs'), { t: 'Corps retourné, demande de soudage déposée au CS soudage (ceinture sur la plaque)', req: ['sou'] });
+  Object.assign(k('rec'), { req: ['cs'] }); Object.assign(k('fin'), { t: 'Dessus de la fixation soudé, finitions, contrôle, fiche de conformité remplie', req: ['rec'] });
+  k('foy').t = 'Mon foyer : les deux joints soudés (141)';
+  const o = ['bes', 'rep', 'rou', 'cr1', 'cr2', 'cin', 'sup', 'foy', 'cei', 'pnt', 'sou', 'cs', 'rec', 'fin']; G.k.sort((a, b) => o.indexOf(a.id) - o.indexOf(b.id));
+  FICHE419.cdc.forEach(f => { f[2] = f[2].map(t => t === 'La ceinture est pointée sur la plaque avant le dépôt au CS soudage.' ? 'Le corps est entièrement pointé (PA 2), puis soudé à l\'envers, avant le dépôt au CS soudage.' : t.replace('vous leur confiez votre pièce pointée avec une demande de soudage', 'vous leur confiez votre corps retourné, ceinture déjà pointée, avec une demande de soudage')); });
+} catch (e) { console.warn('V700 fiche', e); }
+
+/* ---------- plasma : deux tôles de 2 000 × 1 000, prévues pour deux corps (un binôme) ---------- */
+const ark700 = (cx, cy, r, a0, a1, n = 8) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * D700; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+const rond700 = (x, y, r) => ark700(x, y, r, 0, 360, r > 100 ? 144 : r > 30 ? 72 : 36).slice(0, -1);
+const lum700 = (R, w, a0, a1) => [...ark700(0, 0, R + w, a0, a1, 10), ...ark700(R * Math.cos(a1 * D700), R * Math.sin(a1 * D700), w, a1, a1 + 180, 8).slice(1), ...ark700(0, 0, R - w, a1, a0, 10).slice(1), ...ark700(R * Math.cos(a0 * D700), R * Math.sin(a0 * D700), w, a0 + 180, a0 + 360, 8).slice(1, -1)];
+const GEO700 = (() => { const YC = YC700, YT = YT700;
+  const dis = [rond700(0, 0, 10), ...[0, 120, 240].map(a => lum700(80, 10, a, a + 60)), ...[60, 180, 300].map(a => lum700(50, 10, a, a + 60))];
+  const gri = [rond700(0, 0, 17.5), ...[0, 1, 2, 3, 4, 5, 6, 7].flatMap(i => [[55, 5], [100, 7.5], [145, 7.5]].map(([R, w]) => lum700(R, w, i * 45 - 7.5, i * 45 + 7.5)))];
+  const sup = [[431, YC], ...ark700(530, YC + 20, 20, -90, 0), ...ark700(530, YT - 20, 20, 0, 90), ...ark700(500, YT, 18, 0, -180, 24), [431, YT]].map(([r, y]) => [r - 431, y - YC]);
+  const fix = [...Array.from({ length: 13 }, (_, i) => { const z = -50 + 100 * i / 12; return [Math.sqrt(431 * 431 - z * z), z]; }), [578.09, 50], [578.09, -50]].map(([r, z]) => [z + 50, r - 428.09]);
+  const fxh = [...ark700(553.09, 0, 7, -90, 90), ...ark700(463.09, 0, 7, 90, 270)].map(([r, z]) => [z + 50, r - 428.09]);
+  const b = 578.09, gou = [[428.09, YT], [428.09, YT - 50], [b - 10 + 10 * Math.cos(-80.5 * D700), YT - 15 + 10 * Math.sin(-80.5 * D700)], ...ark700(b - 10, YT - 15, 10, -60, 0, 4), [b, YT]].map(([r, y]) => [YT - y, r - 428.09]);
+  const h = 66.05 * D700, m = (537 + 169 * Math.cos(h)) / 2, fan = []; for (let i = 0; i <= 48; i++) { const a = -h + 2 * h * i / 48; fan.push([537 * Math.sin(a), 537 * Math.cos(a) - m]); } for (let i = 0; i <= 24; i++) { const a = h - 2 * h * i / 24; fan.push([169 * Math.sin(a), 169 * Math.cos(a) - m]); }
+  return { dis, gri, sup, fix, fxh, gou, fan }; })();
+/* un corps : la liste des pièces ; les tôles en portent deux */
+PCS514.cdc = () => { const G = GEO700, w = r => r.map(q => q.slice()), P = (rep, n, e, o, h = []) => ({ rep, n, e, o: ccw514(w(o)), h: h.map(w) }), bande = [[0, 0], [1345, 0], [1345, 50], [0, 50]]; return [
+  P('8.1', 'Demi-tronc de cône, moitié 1 (R 537 / R 169)', 2, G.fan), P('8.1', 'Demi-tronc de cône, moitié 2 (R 537 / R 169)', 2, G.fan), P('3.1', 'Fond de main courante Ø 33', 2, rond700(0, 0, 16.5)), P('3.1', 'Fond de main courante Ø 33', 2, rond700(0, 0, 16.5)),
+  P('4', 'Plaque de cuisson Ø 850 / Ø 450', 6, rond700(0, 0, 425), [rond700(0, 0, 225)]), P('5', 'Plaque intermédiaire Ø 400, 24 lumières', 6, rond700(0, 0, 200), G.gri), P('2', 'Disque de raccordement Ø 250, 6 lumières', 6, rond700(0, 0, 125), G.dis),
+  P('1.1', 'Demi-ceinture gauche (bande 1 345 × 50)', 6, bande), P('1.2', 'Demi-ceinture droite (bande 1 345 × 50)', 6, bande), P('7.2', 'Fixation potence', 6, G.fix, [G.fxh]), P('7.3', 'Gousset support potence', 6, G.gou), P('7.3', 'Gousset support potence', 6, G.gou),
+  ...[1, 2, 3].map(() => P('6', 'Support main courante', 6, G.sup))]; };
+NOM514.cdc = 'CDC';
+SH514.cdc = (() => { const G = GEO700, at = (r, x, y, a = 0) => { const c = Math.cos(a * D700), s = Math.sin(a * D700); return r.map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]); }, P = (rep, n, o, h = []) => ({ rep, n, o: ccw514(o), h });
+  const A = 505.8, B = 1404.6, Y1 = 249.2, Y2 = 727.6, f = 'Demi-tronc de cône', a2 = [...[[1930, 40], [1930, 85], [70, 945], [70, 900]].map(([x, y]) => P('3.1', 'Fond de main courante Ø 33', rond700(x, y, 16.5))), P('8.1', f, at(G.fan, A, Y1)), P('8.1', f, at(G.fan, B, Y1, 180)), P('8.1', f, at(G.fan, A, Y2, 180)), P('8.1', f, at(G.fan, B, Y2))];
+  const a6 = []; [440, 1300].forEach(x => a6.push(P('5', 'Plaque intermédiaire Ø 400', rond700(x, 440, 200), G.gri.map(h => at(h, x, 440))), P('4', 'Plaque de cuisson Ø 850 / Ø 450', rond700(x, 440, 425), [rond700(x, 440, 225)])));
+  [140, 400].forEach(y => a6.push(P('2', 'Disque de raccordement Ø 250', rond700(1860, y, 125), G.dis.map(h => at(h, 1860, y)))));
+  const N = { F: ['7.2', 'Fixation potence', G.fix, [G.fxh]], G: ['7.3', 'Gousset support potence', G.gou, []], S: ['6', 'Support main courante', G.sup, []] };
+  [['F', 310, 740.8, 119], ['F', 70, 892.2, 711.7], ['S', 230, 115.4, 823.3], ['G', 300, 941.5, 790], ['G', 50, 1682.8, 719.9], ['G', 310, 1645.7, 172.5], ['S', 340, 927.2, 67.6], ['G', 10, 43.8, 109], ['S', 0, 1370, 875], ['S', 0, 1370, 935], ['S', 0, 1499, 875], ['S', 0, 1499, 935]].forEach(([k, a, x, y]) => { const [r, n, o, h] = N[k]; a6.push(P(r, n, at(o, x, y, a), h.map(q => at(q, x, y, a)))); });
+  [875, 935].forEach((y, i) => a6.push(P('1.' + (i + 1), 'Demi-ceinture (bande 1 345 × 50)', [[15, y], [1360, y], [1360, y + 50], [15, y + 50]])));
+  return [{ W: 2000, H: 1000, e: 2, nom: 'CDC-EP2MM', parts: a2 }, { W: 2000, H: 1000, e: 6, nom: 'CDC-EP6MM', parts: a6 }]; })();
+try { window.FIG517 = window.FIG517 || {}; const s = 'mise en tôle pour deux corps, validée par le formateur'; window.FIG517.cdc2 = Object.assign(job513(SH514.cdc[0]), { lab: 'Corps de chauffe, 2 mm', src: s }); window.FIG517.cdc6 = Object.assign(job513(SH514.cdc[1]), { lab: 'Corps de chauffe, 6 mm', src: s }); } catch (e) { console.warn('V700 plasma', e); }
+
+/* ---------- presse : un demi-cône, 18 plis au tracé, du bord vers le milieu, demi-tour à plat à mi-chemin ---------- */
+const job700 = () => { const n = 18, TH = 132.1 * D700, st = TH / n, dv = 2 * Math.asin(250 / Math.hypot(250, 270) * Math.sin(5 * D700)) / D700, A = [0, ...Array.from({ length: n }, (_, i) => (i + 0.5) * st), TH].map(a => a - TH / 2), at = R => A.map(a => [R * Math.sin(a), R * Math.cos(a)]);
+  const order = [], pairs = {}; for (let j = 1; j <= 9; j++) order.push(j); for (let j = 18; j > 9; j--) order.push(j); for (let j = 1; j <= n; j++) pairs[j] = n + 1 - j;
+  return { TT: at(537), BB: at(169), dv: Array(n).fill(dv), e: 2, order, pairs, half: 9, roul: 1, pz: 'p1062', v: 16, fan: 1, cg: 1, pmh: 20, lt: 415, lts: seg570(415).lts, nom: 'Demi-cône', fin: `Les 18 plis de ${String(Math.round(dv * 10) / 10).replace('.', ',')}° s'additionnent : le demi-cône est formé. La petite base se contrôle sur la petite bride Ø 250, la grande base au mètre.` }; };
+try { window.FIG521 = window.FIG521 || {}; window.FIG521.cdk = job700(); } catch (e) { console.warn('V700 presse', e); }
+
+/* ---------- gamme ---------- */
+MAC614.cintreuse = 'Cintrage'; Object.assign(NOM614, { 'Cintreuse : main courante': 'Cintrage du tube', 'Recoupe : main courante': 'Recoupe à la disqueuse' });
+GAM517.cdc = () => { const eb = TX698.eb, tu = 'd=33.7&e=2&r=500&l=1400'; return [
+  { k: 'pl2', ab: 'Plasma 2 mm', task: 'bes', mac: 'Table plasma ThunderCut + Powermax85', tit: 'Découpe plasma : tôle 2 000 × 1 000 × 2', src: 'machines/plasma/machine.html#nestfig&fig517&k=cdc2',
+    txt: `Mise en tôle pour deux corps : 4 demi-cônes tête-bêche et 4 fonds Ø 33, 15 mm au bord et 10 mm entre les pièces. 45 A, saignée 1,6, 45 mm/s. ${eb}` },
+  { k: 'pl6', ab: 'Plasma 6 mm', task: 'bes', mac: 'Table plasma ThunderCut + Powermax85', tit: 'Découpe plasma : tôle 2 000 × 1 000 × 6', src: 'machines/plasma/machine.html#nestfig&fig517&k=cdc6',
+    txt: `Pour deux corps : plaques Ø 850, grilles Ø 400 prises dans les chutes Ø 450, disques Ø 250, fixations, goussets, supports et 2 bandes de 1 345 × 50. Les lumières d'abord, les contours ensuite : rien à percer. 85 A, saignée 2, 25 mm/s. Les 2 autres bandes n'entrent pas : il faut une chute d'au moins 1 375 × 140, ou un plat de 50 × 6 du commerce. ${eb}` },
+  { k: 'pr', ab: 'Presse : demi-cônes', task: 'cr1', mac: 'Presse plieuse Jean Perrot 60 t', tit: 'Croquage d\'un demi-cône : 18 plis', src: 'machines/presse/machine.html#fig521&k=cdk',
+    txt: 'Poinçon P-12.043, vé de 16, outil de 415 au milieu de la presse, pli au tracé. 18 lignes, 6,8° par pli : 69 mm entre deux lignes au grand bord, 22 mm au petit bord. Plis 1 à 9 du bord jusqu\'au milieu, la grande partie de la tôle côté opérateur. Demi-tour à plat, puis les 9 autres depuis l\'autre bord. Contrôle du foyer (PA 1) : petite base sur la petite bride Ø 250, grande base au mètre (790), deux mesures à 90° l\'une de l\'autre, 3 mm d\'écart au plus ; redresser si besoin.' },
+  { k: 'ro', ab: 'Rouleuse : demi-ceintures', task: 'rou', mac: 'Rouleuse Bombled', tit: 'Roulage d\'une demi-ceinture, plat de 50 × 6', src: 'machines/rouleusebombled/machine.html#fig518&d=862&e=6&w=50&l=1345&arc=1',
+    txt: 'Bande de 1 345 mm (demi-tour sur la fibre moyenne Ø 856). Les deux bouts sont croqués, puis 3 passages : le rouleau cintreur monte un peu à chaque fois. Après chaque passage, la bande sort et on la tourne de 180° : l\'autre bout entre en premier (rouge et bleu sur l\'animation). Rayon intérieur 425, contrôlé au gabarit passé à l\'intérieur.' },
+  { k: 'ci', ab: 'Cintreuse : main courante', task: 'cin', mac: 'Cintreuse Comac 304', tit: 'Cintrage de la main courante, tube Ø 33,7 × 2', src: 'machines/cintreuse/machine.html#fig700&' + tu,
+    txt: 'Tube de 1 400 mm, rayon 500 à l\'axe, en 3 passes : le galet du haut descend un peu à chaque passe. Les bouts ne se cintrent pas : il reste environ 176 mm droits de chaque côté, à recouper. La gorge des galets est dessinée à la forme du tube ; les galets de guidage sur les côtés ne sont pas dessinés.' },
+  { k: 'cr', ab: 'Recoupe : main courante', task: 'cin', mac: 'Table et disqueuse', tit: 'Recoupe de la main courante à 120°', src: 'machines/cintreuse/machine.html#fig700rec&' + tu,
+    txt: 'Tube bridé sur des cales de 40, au-dessus du tracé à l\'échelle 1. Deux coupes à la disqueuse, sur le trait, puis ébavurage. Contrôle : corde extérieure de 895 mm, à 3 mm près.' },
+  { k: 'so', ab: 'Soudage', task: 'sou', mac: 'Postes TIG (141) et MAG (135)', w523: 'cdc', tit: 'Soudage : sous-ensembles, corps à l\'envers, puis un seul retournement', txt: TXSO700 },
+  { k: 'mt', ab: 'Assemblage', task: 'fin', mac: 'Marbre et établi', tit: 'Corps de chauffe assemblé et contrôlé', p3d: 1,
+    txt: 'Les repères sont dans la maquette, plus bas dans cette page (« Montage »). La plaque intermédiaire se pose dans le foyer sans soudure. Sept contrôles avant PA 3 : hauteur 283,5 ± 2 ; ceinture Ø 862 ± 3 ; potence à 578 ± 3 de l\'axe ; support avant à 550 ± 3 ; corde de la main courante 895 ± 3 ; du bout du tube à la face extérieure du support 42,6 ± 3 ; planéité de la plaque 3.' }
+]; };
+CHG94.unshift(['V700', '26/12/2026', 'Corps de chauffe : fabrication pas à pas, soudage en 3D et film', [
+  ['Corps de chauffe : « La fabrication pas à pas » complète. Deux tôles au plasma, croquage du foyer en 18 plis, roulage des demi-ceintures sur la Bombled, cintrage de la main courante sur la Comac, recoupe à la disqueuse.', 'Pièces d\'alternance › Corps de chauffe › La fabrication pas à pas', ['parcours']],
+  ['Même page, onglet « Soudage » : le corps se monte à l\'envers sur la plaque de cuisson, tout est pointé avant le premier cordon, et il ne se retourne qu\'une fois, pour le CS soudage. Bouton « Film de la fabrication ».', 'Pièces d\'alternance › Corps de chauffe › La fabrication pas à pas › Soudage', ['parcours']],
+  ['La maquette est refaite aux cotes des plans : ceinture Ø 862 (Ø 962 avant), foyer Ø 790 sur Ø 250, hauteur 283,5. Le fonctionnement et la hauteur sur le socle suivent.', 'Pièces d\'alternance › Corps de chauffe › La pièce en 3D', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 700', ok: !!ok, lib, det: det || '' }), q = (a, b, t) => Math.abs(a - b) < (t || 0.05);
+  try {
+    for (let i = RL.length - 1; i >= 0; i--) { const x = RL[i]; if (!x.ok && VIEUX700.some(([g, l]) => g.test(x.grp) && l.test(x.lib))) RL.splice(i, 1); }
+    add(+APP_VER.slice(1) >= 700, 'Numéro de version V700 ou suivant', APP_VER);
+    if (!STP482.cdc) { try { load482('cdc'); } catch (e) { } }
+    if (!STP482.cdc) { add(false, 'Maquette, soudage et film du Corps de chauffe', 'vérification en cours : relancer l\'audit dans quelques secondes'); return R; }
+    /* maquette */
+    const D = P3D478.cdc, F = STP482.cdc, bb = F.bbox, pt = n => { const L = []; F.parts.filter(x => x[0] === n).forEach(p => { for (let i = 0; i < p[1].length; i += 3) L.push([p[1][i] / 10, p[1][i + 1] / 10, p[1][i + 2] / 10]); }); return L; }, ray = L => L.map(p => Math.hypot(p[0], p[2])), mx = L => L.reduce((a, b) => Math.max(a, b), -1e9), mn = L => L.reduce((a, b) => Math.min(a, b), 1e9);
+    const ce = ray(pt('1/2 ceinture Gauche')), pl = ray(pt('Plaque de cuisson')), co = ray(pt('1/2 tronc de cone')), hy = mx(pt('1/2 ceinture Gauche').map(p => p[1]));
+    add(q(mx(ce) * 2, 862, 0.3) && q(mx(pl) * 2, 850, 0.3) && q(mn(pl) * 2, 450, 0.3) && q(mx(co) * 2, 790, 0.3) && q(hy, 283.5, 0.1) && q(bb[0][2], -578.1, 0.2) && q(bb[1][2], 550, 0.2), 'Maquette du Corps de chauffe : ceinture Ø 862, plaque Ø 850 / Ø 450, foyer Ø 790, hauteur 283,5, potence à 578, support avant à 550', [mx(ce) * 2, mx(pl) * 2, mn(pl) * 2, mx(co) * 2, hy, bb[0][2], bb[1][2]].map(v => v.toFixed(1)).join(' ; '));
+    const P5 = plan495('cdc'); add(D.parts.length === 12 && D.parts[0].nom === N700.pl && plan493('cdc').SE.length === 4 && P5 && P5.rep.every(x => !x.c), 'Montage pas à pas : plaque de cuisson d\'abord, 4 sous-ensembles, aucun trajet à travers une autre pièce', P5 ? P5.rep.filter(x => x.c).map(x => x.quoi).join() : '');
+    /* gamme, tâches */
+    const G = GAM517.cdc(), tk = tasks418(pie418('cdc')); add(G.map(s => s.k).join() === 'pl2,pl6,pr,ro,ci,cr,so,mt' && G.every(s => tk.some(x => x.id === s.task)) && tk.length === 26 && groups614(G).map(g => g.lab).join() === 'Plasma,Presse,Rouleuse,Cintrage,Soudage,Assemblage', 'Gamme du Corps de chauffe : 8 étapes reliées à une tâche du dossier (26 tâches)', groups614(G).map(g => g.lab).join(' '));
+    /* plasma : 15 au bord, 10 entre pièces */
+    const seg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }, dis = (A, B) => { let m = 1e9; [[A, B], [B, A]].forEach(([U, W]) => U.forEach(p => { for (let i = 0; i < W.length; i++) m = Math.min(m, seg(p, W[i], W[(i + 1) % W.length])); })); return m; };
+    const jeu = SH514.cdc.map(t => { let b = 1e9, e = 1e9; const B = t.parts.map(p => bb513(p.o)); B.forEach((z, i) => { b = Math.min(b, z[0], z[1], t.W - z[2], t.H - z[3]); for (let j = i + 1; j < B.length; j++) { const r = B[j]; if (z[2] + 12 < r[0] || r[2] + 12 < z[0] || z[3] + 12 < r[1] || r[3] + 12 < z[1]) continue; e = Math.min(e, dis(t.parts[i].o, t.parts[j].o)); } }); return [b, e]; });
+    add(jeu.every(([b, e]) => b >= 14.9 && e >= 9.9) && SH514.cdc[0].parts.length === 8 && SH514.cdc[1].parts.length === 20, 'Plasma : deux tôles pour deux corps, 15 au bord et 10 entre les pièces', jeu.map(j => j.map(v => v.toFixed(1)).join(' / ')).join(' ; '));
+    const J = window.FIG521.cdk; add(J.order.length === 18 && J.order.slice(0, 9).join() === '1,2,3,4,5,6,7,8,9' && J.pz === 'p1062' && q(J.dv[0], 6.8, 0.06) && q(J.dv.reduce((a, b) => a + b, 0), 18 * J.dv[0]), 'Presse : demi-cône en 18 plis de 6,8° au P-12.043, 9 depuis chaque bord', J.dv[0].toFixed(2));
+    /* soudage */
+    const S = W526.cdc.seams(), PCS = mods643('cdc'), g = k => S.find(s => s.g === k), nb = S.map(s => s.g + ' ' + s.tacks.length + '/' + s.cords.length).join();
+    add(nb === 'pot 6/6,gen 6/6,cei 4/2,fon 4/4,pf 8/0,pz 8/0,pc 8/0,ps 6/0,pp 2/0,foy 0/8,dis 0/4,sup 0/8,tub 6/6,cs 0/8,fix 0/1' && S.every(s => !s.err643 && !s.err648 && s.m643 === 'cdc700'), 'Corps de chauffe : soudures, points et cordons de la fiche', nb);
+    add(['pot', 'foy'].every(k => g(k).L.every(x => q(x, 30, 0.7))) && g('sup').L.every(x => q(x, 48, 1)) && g('tub').L.every(x => x > 40 && x < 48), 'Longueurs des cordons : 30 (goussets, foyer), 48 sur 50 (supports), environ 45 (tube)', '');
+    { const i5 = S.map(s => s.m === 5), a = i5.indexOf(true), b = i5.lastIndexOf(true); add(S.slice(a, b + 1).every(s => !s.cords.length) && S.slice(b + 1).every(s => s.g === 'tub' || !s.tacks.length), 'Corps à l\'envers : tout est pointé avant le premier cordon'); }
+    const pc = []; [['pot', 'pot'], ['gen', 'gen'], ['fon', 'fon'], ['pf', 'foy'], ['tub', 'tub']].forEach(([p, c]) => { if (g(p).tacks.length !== g(c).cords.length || !g(p).tacks.every(t => g(c).cords.some(f => f(0.5).p.distanceTo(t.p) < 1.5))) pc.push(p); }); const pS = g('ps').tacks.concat(g('pp').tacks); if (pS.length !== 8 || !pS.every(t => g('sup').cords.some(f => f(0.5).p.distanceTo(t.p) < 1))) pc.push('sup'); add(!pc.length, 'Un point par cordon discontinu, à son milieu', pc.join());
+    const m0 = (k, i, j) => { const c = g(k).cords.slice(i, i + 3).map(f => f(0.5).p); return q(c[0].distanceTo(c[1]), c[0].distanceTo(c[2]), 1) && c[1].distanceTo(c[2]) > c[0].distanceTo(c[1]) * 1.5; }; add(m0('pot', 0) && m0('pot', 3) && m0('gen', 0) && m0('gen', 3), 'Joints droits : le milieu d\'abord, puis les extrémités');
+    const up = S.filter(s => s.m >= 5).map(s => (s.tacks[0] || s.cords[0](0.5)).po.up.y); add(up.filter((v, i) => i && v !== up[i - 1]).length === 1 && up[0] === -1 && up[up.length - 1] === 1, 'Un seul retournement du corps, avant la soudure du CS soudage');
+    const ko = [], sens = []; S.forEach(s => { const mods = PCS.filter(m => s.vis.includes(m.userData.nom)), T0 = mods.map(loc619), vu = new Set(); it643(s).forEach(({ k }) => { const t = k[0] === 't' ? s.tacks[+k.slice(1)] : s.cords[+k.slice(1)](0.5), O = oz637(s, mods, k, t), U = O.f637, n = nw649(s, O, t); if (!U || !U.v700) return ko.push(s.g + ' ' + k + ' sans pose');
+      if (n.z < -0.05) ko.push(s.g + ' ' + k + ' côté mur'); const d = t.d.clone().applyQuaternion(O.Q).applyAxisAngle(AY649, Math.PI); if (s.proc === 135 && k[0] === 'c' && !(d.x < -0.9 || d.y < -0.9)) sens.push(s.g + ' ' + k); if (vu.has(U)) return; vu.add(U); const A = u640R(U, T0, matO523(O)); if (A.m < 40) ko.push(`${s.g} ${k} marge ${A.m.toFixed(0)}`); if (!U.pend && A.U.hU < -0.1) ko.push(`${s.g} ${k} dans la table`); }); });
+    add(!ko.length, 'Pièce stable à chaque pose, posée sur la table ou ses cales, joint du côté du soudeur', ko.slice(0, 6).join(' ; ')); add(!sens.length, 'Torche MAG : toujours vers la gauche, ou du haut vers le bas ; c\'est la pièce qui tourne', sens.join(' ; '));
+    const h1 = handle610('cdc'), h3 = handle610('cdc', undefined, undefined, 1), h2 = handle611('cdc'), tb = table696(S, PCS); add([h1, h2, h3].every(h => h && !h.length) && tb.m > 0, 'Torches TIG et MAG (buse, col, poignée, faisceau) et baguette sans contact avec la pièce, ni avec la table', [].concat(h1 || [], h3 || [], h2 || []).slice(0, 5).join(' ; ') + ' ; table à ' + tb.m.toFixed(0) + ' mm (' + tb.w + ')');
+    /* foyer et tube tournés table écartée */
+    const PL = plan523(S), V = { S, PL }, gd = PL.E.filter(e => pas700(V, e) === 'grand'); add(['gen', 'fon', 'cs'].every(k => gd.some(e => S[e.si].g === k)) && gd.every(e => e.d === DEP700.dg), 'Retournements : la table s\'écarte, la pièce tourne en l\'air, puis se pose', gd.length + ' déplacements');
+    /* fonctionnement et socle */
+    add(q(Y492.plaque, 812) && q(Y492.pl, 833.47), 'Socle et potence : plaque de cuisson à 812 mm du sol avec le nouveau corps', Y492.plaque + ' ; ' + Y492.pl);
+    { const z = V699.rel699(['cdc']); add(z.n > 40 && !z.sens.length && !z.main.length && !z.mur.length, 'Torche MAG : relevé V699 sans écart (sens, poignée, mur)', z.n + ' points et cordons ; ' + z.sens.concat(z.main, z.mur).slice(0, 8).join(', ')); }
+    { const C = FN491.cdc, t = C.text(2), A = AX492(); add(['Ø 400', '78 mm', 'Ø 250', 'Ø 790', 'Ø 450'].every(x => t.includes(x)) && C.hint().includes('Ø 850'), 'Fonctionnement : cotes du texte = maquette (plaque intermédiaire Ø 400 à 78, disque Ø 250, foyer Ø 790, ouverture Ø 450, plaque Ø 850)', ''); add(Math.abs(A.y - 1488.03) < 0.05 && Math.abs(A.z) < 20 && FN491.sp.text(250).includes(F2(A.y, 0)), 'Socle et potence : poulie à 1 488 mm du sol, à moins de 20 mm de l\'axe du foyer', A.y.toFixed(2) + ' ; z ' + A.z.toFixed(1)); }
+    /* film */
+    const Fi = film524('cdc'), C = FILM526.cdc, W = C.so({ id: 'cdc', S, PL }), lg = W.reduce((a, [t0, t1, k]) => a + (t1 - t0) / k, 0); add(/data-f524="cdc"/.test(blk517(pie418('cdc'))) && Fi.S.length === 7 && Fi.S.every(s => s.res) && Fi.T >= 120 && Fi.T <= 240, 'Film du Corps de chauffe : bouton affiché, 7 étapes résumées, 2 à 4 minutes', Math.round(Fi.T) + ' s');
+    add(W.every((w, i) => isFinite(w[0]) && w[1] > w[0] && (!i || w[0] >= W[i - 1][1] - 1e-6)) && W[W.length - 1][1] === PL.E[PL.E.length - 1].t1 && lg <= C.dur.so + 0.05 && C.dur.so - lg <= 3 && W.filter(w => w[3] === 'deg').length === 1, 'Film : soudage montré jusqu\'au bout, dégrattonnage une seule fois', lg.toFixed(1) + ' / ' + C.dur.so);
+    { const t = { J: { order: Array(18) }, TOT: 180 }; add(pli700(t, 9, 28.4) === 10 && pli700(t, 28, 28.4) === 180, 'Film, presse : premier pli en 9 s, puis les 17 autres en accéléré', ''); }
+  } catch (e) { add(false, 'Contrôles V700', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
+/* contrôles d'avant, remplacés par ceux de la V700 */
+const VIEUX700 = [[/^Version 69[89]$/, /^Numéro de version/], [/^Version 482$/, /^Corps de chauffe \(STEP\) : disque/], [/^Version 491$/, /^Corps de chauffe : cotes du texte/], [/^Version 492$/, /^Poulie à 1 420/]];
 
 /* ===== INTERFACE ===== */
 const $ = (s, r = document) => r.querySelector(s);

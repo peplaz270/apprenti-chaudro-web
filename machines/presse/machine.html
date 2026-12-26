@@ -830,6 +830,15 @@ html.fig521 #stage canvas{width:100%!important;height:100%!important;display:blo
     const [a, b] = win614(); if(!CH595 && clk >= b + (SEL == null ? 0 : 0.6)) clk = a;
     frame(CH595 ? clk % TOT : Math.min(clk, b - 0.001));
   }
+  /* V700 : sortie du demi-cône avant le demi-tour. Tirée droit, la partie courbée touche le poinçon : elle glisse sur le vé en suivant sa courbe (lignes déjà pliées, de la dernière à la première). */
+  function sortie700(T, al, s, A, B, r, cl){
+    const K = [{p: A.p, q: A.q}]; for(let j = s - 2; j >= 0; j--) K.push(decompose(poseFor(T, order[j], al).W));
+    const L = K[K.length - 1], O = new THREE.Vector3(0, 0.03, J.tz || 0.25), UP = new THREE.Vector3(0, 0.006, 0);
+    if(r < 0.38){ const v = ease(cl(r/0.38))*(K.length - 1), i = Math.min(K.length - 2, Math.floor(v)), g = v - i; return {q: K[i].q.clone().slerp(K[i + 1].q, g), p: K[i].p.clone().lerp(K[i + 1].p, g).add(UP.clone().multiplyScalar(cl(r/0.04)))}; }
+    if(r < 0.5){ const g = ease((r - 0.38)/0.12); return {q: L.q, p: L.p.clone().add(UP.clone().lerp(O, g))}; }
+    if(r < 0.8){ const g = ease((r - 0.5)/0.3); return {q: L.q.clone().slerp(B.q, g), p: L.p.clone().lerp(B.p, g).add(O)}; }
+    const g = ease(cl((r - 0.8)/0.16)), h = ease(cl((r - 0.92)/0.08)); return {q: B.q, p: B.p.clone().add(new THREE.Vector3(0, O.y*(1 - h), O.z*(1 - g)))};
+  }
   function frame(t){
     const S2 = state(t), k = S2.s < order.length ? order[S2.s] : order[order.length - 1];
     /* V525 : butée réglée pli par pli (J.X, mm) ; sinon reculée */
@@ -844,7 +853,8 @@ html.fig521 #stage canvas{width:100%!important;height:100%!important;display:blo
                   pliées ne passent plus à travers le poinçon resté en haut */
           const kp = order[S2.s - 1], P0 = poseFor(T, kp, al), A = decompose(P0.W), B = decompose(P1.W), r = u/D.tr, OFF = pm570(S2.s) < PMH - 1e-6 ? new THREE.Vector3(0, 0.004, 0) : new THREE.Vector3(0, 0.03, J.tz || 0.25);   /* V593 : J.tz */   /* V570 : PMH de 20 : la tôle glisse et tourne sur la matrice, sans sortir */
           const cl = v => Math.max(0, Math.min(1, v)), up = (a, b) => ease(cl((r - a)/(b - a)));   /* soulever d'abord (sortir du vé), puis tirer ; à l'aller, l'inverse */
-          let q, p; if(r < 0.3){ q = A.q; p = A.p.clone().add(new THREE.Vector3(0, OFF.y*up(0, 0.1), OFF.z*up(0.06, 0.3))); }
+          let q, p; const ro7 = J.roul && J.half && S2.s === J.half ? sortie700(T, al, S2.s, A, B, r, cl) : null; if(ro7){ q = ro7.q; p = ro7.p; } /* V700 */
+          else if(r < 0.3){ q = A.q; p = A.p.clone().add(new THREE.Vector3(0, OFF.y*up(0, 0.1), OFF.z*up(0.06, 0.3))); }
           else if(r < 0.7){ const g = ease((r - 0.3)/0.4); q = A.q.clone().slerp(B.q, g); p = A.p.clone().lerp(B.p, g).add(OFF); }
           else { q = B.q; p = B.p.clone().add(new THREE.Vector3(0, OFF.y*(1 - up(0.9, 1)), OFF.z*(1 - up(0.7, 0.94)))); }
           draw(new THREE.Matrix4().compose(p, q, new THREE.Vector3(1, 1, 1)), T); }
