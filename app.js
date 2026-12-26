@@ -8003,7 +8003,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V698';
+const APP_VER = 'V699';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -55289,7 +55289,7 @@ function mountW611(box, id) {
       if (sa.bou) sa.bou[c.ci].cale.visible = c.si === e.si && e.ci === c.ci && (e.type === 'weld' || (e.type === 'appr' && u > 0.3) || (e.type === 'lift' && u < 0.6));
       c.lb.visible = cur && c.si === e.si && e.type !== 'tmove' && e.type !== 'tack' && !(t > ev.t0 && t < ev.t1); c.lb.material.opacity = t >= ev.t1 ? 0.4 : 1; });
     let tip, a, arc = 0, pool = null, ob = null, gst = { f: -1, r: 1, lat: 0, i: 1, form: 1 }; const proc = s.proc;
-    const kI = e.type === 'tmove' || e.type === 'tack' ? ['t', e.i] : e.ci !== undefined ? ['c', e.ci] : ['c', 0]; psiB = { psi: psi611(s, ...kI), d: s.coin ? (e.q || (e.f || s.cords[0])(0)).d.clone().transformDirection(G.matrixWorld) : null }; const ecB = ecart611(s, ...kI);
+    const kI = e.type === 'tmove' || e.type === 'tack' ? ['t', e.i] : e.ci !== undefined ? ['c', e.ci] : ['c', 0]; psiB = { psi: psi611(s, ...kI), d: s.coin ? (e.q || (e.f || s.cords[0])(0)).d.clone().transformDirection(G.matrixWorld) : dir699(s, kI, e, G.matrixWorld) }; const ecB = ecart611(s, ...kI);
     const ho = main611(t), hov = q => { const w = Wq(q), ax = axis523(w.n, w.d).applyAxisAngle(w.n.clone().cross(w.d).normalize(), -ecB.inc * Math.PI / 180).applyAxisAngle(w.d, ecB.wk * Math.PI / 180); return { tip: w.p.clone().addScaledVector(ax, 55), a: ax, w }; }, so = proc === 135 ? 0 : 1.5;
     const tenue = (w, g) => { const b = w.n.clone().cross(w.d).normalize(), ax = axis523(w.n, w.d).applyAxisAngle(b, (ho.a - (g.inc || 0) - ecB.inc) * Math.PI / 180).applyAxisAngle(w.d, (ho.b + ecB.wk) * Math.PI / 180); return { tip: w.p.clone().addScaledVector(b, g.lat + ho.x).addScaledVector(ax, so), a: ax }; };
     if (e.type === 'tmove' || e.type === 'appr') { const q = e.type === 'tmove' ? e.q : e.f(0), H = hov(q), from = { tip: REST.p, a: REST.a };
@@ -60858,6 +60858,72 @@ AUDIT_ETAPES.push(au => function () {
       if (lg > D + 0.05 || D - lg > 3 || W.some((w, i) => i && w[0] < W[i - 1][1] - 1e-6) || W.filter(w => w[3] === 'deg').length !== (mag ? 1 : 0) || F.T < 120 || F.T > 330 || F.seg.some(g => Math.abs(g.tc - g.t0 - CARD524 - ATT698) > 1e-6 || Math.abs(g.t1 - g.tc - g.s.D) > 1e-6) || F.seg.some(g => /^pl\d/.test(g.s.k) && g.s.D < 11 + FIN698F)) fi.push(`${id} ${lg.toFixed(1)} / ${D}, film ${Math.round(F.T)} s`); });
     add(!fi.length, 'Films de 2 à 5 min 30, machine à l\'arrêt tant que le carton est affiché : soudage montré jusqu\'au bout, un dégrattonnage par film MAG, gestes après la découpe', fi.join(' ; '));
   } catch (e) { add(false, 'Contrôles V698', String(e && e.stack || e).slice(0, 300)); }
+  return R;
+});
+
+/* ===== V699 — pièces déjà faites : la torche MAG garde toujours le même sens, c'est la pièce qui tourne (Pep, 26/12/2026 : « Oui, toutes les pièces MAG ») =====
+   Relevé V698 (6 pièces, Té à part) : hors du U, la pose amenait déjà l'avance vers la gauche du soudeur. Dans le U, elle restait dans l'axe de la cabine :
+   la torche partait à droite, vers le mur ou vers le soudeur (Réducteur pv et a2, Raccordement rv, Conduit pk). Le U et la pièce sont maintenant tournés
+   ensemble sur la table à chaque point et à chaque cordon ; si le joint regarde alors le mur, face649 prend le cordon par l'autre bout et la pièce fait un demi-tour. */
+{ const o0 = oz637; oz637 = function (s, mods, k, q) { /* pose d'origine (face, cales, ou dans le U : oz639), puis le U tourne avec la pièce */ const O = o0.apply(this, arguments), U = O && O.f637; if (!U || !U.u639 || U.v666 || U.v673 || s.proc !== 135 || !q || !q.d || !k) return O;
+    const d = dw649(s, O, q); if (Math.hypot(d.x, d.z) <= 0.3) return O;
+    /* même rotation pour tout le cordon : prise au milieu */
+    const q0 = k[0] === 'c' && s.cords[+k.slice(1)] ? s.cords[+k.slice(1)](0.5) : q, d0 = dw649(s, o0.call(this, s, mods, k, q0), q0), e = Math.hypot(d0.x, d0.z) > 0.3 ? d0 : d;
+    return Object.assign({}, O, { Q: new THREE.Quaternion().setFromAxisAngle(AY649, Math.atan2(e.z, e.x) + Math.PI).multiply(O.Q), y699: 1 }); }; }
+/* Évacuation, bride sur le cadre (bb) : cordons 1 et 3 encore tournés vers le mur.
+   Cordon 1 : pris par l'autre bout, la pièce fait un demi-tour. Cordon 3 : autre pose sur la table, joint face au soudeur.
+   Laissés comme Pep les a acceptés le 20/12 (torche dans le bon sens, joint côté mur, buse sans autre passage) : Conduit c2 (cordons 5 et 7) et b3 (cordon 1). */
+function bb699(s, mods) {
+  const M = i => s.cords[i](0.5), rev = f => { const g = u => { const r = f(1 - u); return Object.assign({}, r, { d: r.d.clone().negate() }); }; g.r699 = 1; return g; }, T = (faces637(s, mods).g || {}).T || [], L = cand643(s, mods), it = it643(s), ouv = k => { [s.y649, s.y650].forEach(C => { if (C) delete C[k]; }); };
+  const vu = (k, q) => { const O = oz637(s, mods, k, q); return { n: nw649(s, O, q), d: dw649(s, O, q), O }; }, mur = v => v.n.y <= 0.8 && v.n.z < -0.25;
+  s.cords.map((f, i) => ['c' + i, M(i)]).concat(s.tacks.map((q, i) => ['t' + i, q])).forEach(([k, q]) => { if (!mur(vu(k, q))) return; const i = +k.slice(1), c = k[0] === 'c', q0 = Object.assign({}, q, { d: q.d.clone().negate() }), F0 = s.p637[k];
+    ouv(k); const f0 = c ? s.cords[i] : s.tacks[i]; if (c) s.cords[i] = rev(f0); else s.tacks[i] = q0; let v = vu(k, q0); if (!mur(v) && tient649(mods, v.O) && v.d.x < -0.6) return;
+    if (c) s.cords[i] = f0; else s.tacks[i] = f0; const x = it.find(y => y.k === k); let b = null; L.forEach(f => { if (!f.cal) return; ouv(k); s.p637[k] = f; const w = vu(k, q); if (w.n.z < 0.3 || w.n.y < -0.05 || w.d.x > -0.6) return; const z = sc643(f, x, T); if (z > 0 && (!b || z > b.z) && tient643(s, mods, f, x)) b = { z, f }; });
+    ouv(k); s.p637[k] = b ? b.f : F0; if (!b) (s.ko699 || (s.ko699 = [])).push(k); });
+}
+/* pièce dans le U, joint presque dessus mais caché derrière la pièce (piquage du Réducteur, virole du Raccordement) : cordon pris par l'autre bout, U et pièce
+   font un demi-tour ; si la torche touche alors la pièce sans angle possible, le cordon garde sa place */
+/* poignée : la scène la place d'après la verticale ; sur un joint qui descend vers la gauche, elle basculait à gauche, devant le bain (déjà le cas avant la V699 sur
+   des joints en pente). Dans ce cas on la place d'après la normale du joint, comme le contrôle de contact magHit611 : elle reste à droite, derrière le bain.
+   man699 : direction de la poignée dans la scène ; dir699 : normale à utiliser, ou null (appelé par la scène, place()). */
+function man699(s, k, n, d, ref) { const ec = ecart611(s, k[0], +k.slice(1)), a = axis523(n, d).applyAxisAngle(n.clone().cross(d).normalize(), -(ec.inc || 0) * Math.PI / 180).applyAxisAngle(d, (ec.wk || 0) * Math.PI / 180), z = ref.clone().addScaledVector(a, -ref.dot(a)); if (z.lengthSq() < 1e-4) z.set(0, 0, 1); z.normalize();
+  return a.clone().multiplyScalar(Math.cos(50 * Math.PI / 180)).addScaledVector(poig610(a, z, { psi: psi611(s, k[0], +k.slice(1)) }), Math.sin(50 * Math.PI / 180)); }
+function dir699(s, kI, e, M) { if (!s.v699 || s.proc !== 135 || s.coin) return null; const q = e.q || (e.f || s.cords[0])(0.5), n = q.n.clone().transformDirection(M), d = q.d.clone().transformDirection(M); if (Math.abs(d.y) >= 0.7) return null; const k = kI[0] + kI[1]; return man699(s, k, n, d, AY649).x < -0.2 && man699(s, k, n, d, n).x > 0 ? n : null; }
+function u699(s, mods) {
+  const mur = (k, q) => { const O = oz637(s, mods, k, q); return O && O.y699 && nw649(s, O, q).z < -0.1; }, C0 = s.cords.slice(), T0 = s.tacks.slice(), P0 = s.psm, ch = [];
+  s.cords.forEach((f, i) => { if (mur('c' + i, f(0.5))) { s.cords[i] = u => { const r = f(1 - u); return Object.assign({}, r, { d: r.d.clone().negate() }); }; ch.push('c' + i); } });
+  s.tacks.forEach((q, i) => { if (mur('t' + i, q)) { s.tacks[i] = Object.assign({}, q, { d: q.d.clone().negate() }); ch.push('t' + i); } }); if (!ch.length) return;
+  mag648(s, mods); const ko = ch.filter(k => (s.ko648 || []).includes(k)); if (ko.length) { ko.forEach(k => { const i = +k.slice(1); if (k[0] === 'c') s.cords[i] = C0[i]; else s.tacks[i] = T0[i]; }); s.psm = P0; mag648(s, mods); } s.f699 = ch.filter(k => !ko.includes(k)); s.g699 = ko;
+}
+{ const p0 = prep643; prep643 = function (id, S) { const R = p0(id, S); if (!['rb', 'rt', 'tc', 'et'].includes(id) || G683.noms) return R; let PCS = null; try { PCS = mods643(id); } catch (e) { } if (!PCS) return R;
+    R.forEach(s => { if (s.proc !== 135 || s.v699) return; s.v699 = 1; const mods = PCS.filter(m => s.vis.includes(m.userData.nom)); if (!mods.length) return; try { if (id !== 'et') { if (!s.coin) u699(s, mods); return; } if (s.g !== 'bb' || !s.p637) return; s.p637 = Object.assign({}, s.p637); bb699(s, mods); mag648(s, mods); } catch (er) { s.err699 = String(er && er.stack || er).slice(0, 200); } }); return R; }; }
+/* texte de la scène : le U tourne avec la pièce */
+{ const d0 = decor619; decor619 = function (V, PCS) { const f = d0.apply(this, arguments); if (typeof f !== 'function') return f;
+    return function (e, u) { /* scène d'origine : cas616(V, m), pre639(V, PCS, e), u639R, u640R, upn639 */ const r = f.apply(this, arguments), U = V.u639, s = e && V.S[e.si]; if (U && !U.v666 && !U.v673 && s && s.proc === 135 && V.tx619 && !/torche garde le même sens/.test(V.tx619)) V.tx619 += TX699; return r; }; }; decor615 = decor619; }
+const TX699 = ' À chaque cordon, on tourne le U et la pièce ensemble : la torche garde le même sens.';
+/* relevé : [points et cordons MAG lus, avance pas vers la gauche, joint côté mur] ; joints verticaux exclus (montante ou descendante) */
+const MUR699 = { tc: { c2: ['c4', 'c6'], b3: ['c0'] } };
+function rel699(ids) {
+  const sens = [], mur = [], main = []; let n = 0; ids.forEach(id => { const PCS = mods643(id); W526[id].seams().forEach(s => { if (s.proc !== 135) return; if (s.err699) sens.push(`${id} ${s.g} ${s.err699}`); const mods = PCS.filter(m => s.vis.includes(m.userData.nom));
+    s.tacks.map((q, i) => ['t' + i, q]).concat(s.cords.map((f, i) => ['c' + i, f(0.5)])).forEach(([k, q]) => { const O = oz637(s, mods, k, q), d = dw649(s, O, q), w = nw649(s, O, q); n++;
+      if (Math.abs(d.y) < 0.7 && !s.coin) { let h = man699(s, k, w, d, AY649).x; if (h < -0.2) h = man699(s, k, w, d, w).x; if (h < -0.2) main.push(`${id} ${s.g} ${k}`); } if (Math.abs(d.y) < 0.7 && d.x > -0.7) sens.push(`${id} ${s.g} ${k}`); if (w.y <= 0.8 && w.z < -0.25 && !((MUR699[id] || {})[s.g] || []).includes(k)) mur.push(`${id} ${s.g} ${k}`); }); }); });
+  return { n, sens, mur, main };
+}
+window.V699 = { rel699, man699, dir699 };
+CHG94.unshift(['V699', '26/12/2026', 'Soudage MAG des pièces déjà faites : la torche garde le même sens, la pièce tourne', [
+  ['Soudage du Réducteur, du Raccordement et du Conduit : quand la pièce est couchée dans le U, le U et la pièce sont tournés ensemble à chaque cordon MAG. La torche avance toujours vers la gauche du soudeur.', 'Pièces d\'alternance › Première › Réducteur sur bride › La fabrication pas à pas › Soudage', ['parcours']],
+  ['Évacuation transformée, bride sur le cadre : deux cordons étaient encore tournés vers le mur, la pièce est posée autrement pour les amener face au soudeur.', 'Pièces d\'alternance › Première › Évacuation transformée › La fabrication pas à pas › Soudage', ['parcours']]]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 699', ok: !!ok, lib, det: det || '' });
+  try {
+    add(+APP_VER.slice(1) >= 699, 'Numéro de version V699 ou suivant', APP_VER);
+    const ids = ['rb', 'rt', 'tc', 'et'], need = ids.filter(id => !STP482[id] && P3D478[id] && P3D478[id].step); if (need.length) { need.forEach(id => { try { load482(id); } catch (e) { } }); add(false, 'Torche MAG toujours dans le même sens', 'vérification en cours : relancer l\'audit dans quelques secondes'); return R; }
+    const z = rel699(ids);
+    add(z.n > 300 && !z.sens.length, 'Réducteur, Raccordement, Conduit, Évacuation : torche MAG toujours vers la gauche du soudeur, c\'est la pièce qui tourne', z.n + ' points et cordons ; ' + z.sens.slice(0, 8).join(', '));
+    add(!z.main.length && /dir699\(s, kI, e, G\.matrixWorld\)/.test(String(mountW611)), 'Mêmes pièces : poignée jamais devant le bain, joints en pente compris', z.main.slice(0, 8).join(', '));
+    add(!z.mur.length, 'Mêmes pièces : joint MAG jamais côté mur, sauf les 3 cordons du Conduit acceptés par Pep le 20/12', z.mur.slice(0, 8).join(', '));
+    const bb = W526.et.seams().find(s => s.g === 'bb'); add(bb && !bb.err699 && !bb.ko699 && !(bb.ko648 || []).length, 'Évacuation, bride sur le cadre : pièce stable, cales de 50 au plus, torche sans contact', (bb.ko699 || []).concat(bb.ko648 || [], bb.err699 || []).join(', '));
+  } catch (e) { add(false, 'Contrôles V699', String(e && e.stack || e).slice(0, 300)); }
   return R;
 });
 
