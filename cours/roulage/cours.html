@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Cours, roulage</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* V809 : hauteur du cadre mesurée par la page qui le contient ; Safari iPhone peut donner celle de l'écran entier, au cadre comme à la page */(()=>{let f=null;try{f=frameElement}catch(e){}if(!f)return;const m=()=>{let h=f.clientHeight;if(f.closest('#pl785'))h=Math.min(h,Math.floor(parent.innerHeight-f.getBoundingClientRect().top));if(h>50)document.documentElement.style.setProperty('--hc',h+'px')};m();addEventListener('resize',m);try{parent.addEventListener('resize',m)}catch(e){}if(window.ResizeObserver)new ResizeObserver(m).observe(f)})()</script>
 <link rel="stylesheet" href="../../img/f/fonts72.css">
 <style>
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -14,7 +15,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 button:disabled{opacity:.45;cursor:default}
 .go{background:var(--or);border-color:var(--or);color:#1a0d00;width:100%;text-align:center!important;font-size:19px;min-height:54px;margin-top:14px}
 .ok{background:var(--ok)!important;border-color:var(--ok)!important;color:#fff!important}.ko{background:var(--ko)!important;border-color:var(--ko)!important;color:#fff!important}.on{background:#fff!important;border-color:#fff;color:#111}
-#app{position:relative;height:100%;display:flex;flex-direction:column}
+#app{position:relative;height:var(--hc,100%);display:flex;flex-direction:column}
 #haut{position:relative;z-index:2;background:#10161c;display:flex;align-items:center;gap:10px;padding:8px 12px;flex:none}
 body.cr #haut{background:none}body.cr #mn{display:none}#haut button{background:none;color:#fff;border:0;text-decoration:underline;padding:6px 8px;min-height:44px}#haut b{flex:1;font:600 17px/1.15 "IBM Plex Sans",Arial}
 #et{display:flex;gap:4px;padding:0 12px 8px;background:#10161c;flex:none}#et i{flex:1;font:600 12px/1.2 "IBM Plex Sans",Arial;color:var(--gr);border-top:4px solid var(--li);padding-top:3px;text-align:center}#et i.f{border-color:var(--or)}#et i.a{border-color:#fff;color:#fff;font-weight:700}
@@ -52,7 +53,7 @@ body.cr #vue{height:100%}body.cr #vue::before{background:linear-gradient(90deg,#
 .im{left:42%;height:100%}.ph3{padding:2vw 2.6vw}.ph3 img{border-radius:4px}
 .tb table{font-size:clamp(17px,1.35vw,28px)}.tb td,.tb th{padding:.75vw .7vw}#dn{padding:10px 18px}#dp{gap:10px}#dp span{display:block;margin-bottom:5px;font-size:16px}#dp .a span{font-weight:700}
 body.pf .tx{padding:18px}body.pf .fr{font-size:18px;margin-top:10px}body.pf .tx h2{font-size:28px}body.pf .tx h1{font-size:38px}body.pf #dp span{display:none}
-body.pf{display:grid;grid-template-columns:minmax(0,1fr) 350px}body.pf #prof{display:block;background:#0d1217;color:#fff;height:100%;overflow:auto;padding:18px}body.pf{font-size:17px}body.pf h2{font-size:27px}body.pf #pan{padding:16px}
+body.pf{display:grid;grid-template-columns:minmax(0,1fr) 350px}body.pf #prof{display:block;background:#0d1217;color:#fff;height:var(--hc,100%);overflow:auto;padding:18px}body.pf{font-size:17px}body.pf h2{font-size:27px}body.pf #pan{padding:16px}
 #prof h3{font:600 15px "IBM Plex Sans";color:#bbb;margin:16px 0 2px}#prof p{margin:0;font-size:17px}#prof h2{font-size:25px}.vo{display:grid;grid-template-columns:1fr 44px 34px 44px;gap:6px;align-items:center;font-size:16px;margin-top:6px}.vo button{padding:0;min-height:44px}.vo b{text-align:center;font-size:20px}#avis{background:#fff;color:#111;border-radius:2px;padding:10px;margin-top:10px;font-weight:600}}
 @media print{#haut,#et,#vue,.go,.li,.np,#prof{display:none!important}#app{height:auto;display:block}#pan{overflow:visible}body{background:#fff;color:#000}}
 .rv{position:absolute;right:10px;top:calc(44dvh - 98px);border:0;background:#10161ccc;color:#dfe6eb;font-size:13px;padding:6px 10px;min-height:34px;font-weight:600;z-index:1}.rv i{font-style:normal}.rv .pc{display:none}.vuq .rv{font-size:0}.vuq .rv::after{content:'Vue de départ';font-size:14px}.im:has(.ph3)+.rv{display:none}
@@ -96,7 +97,7 @@ body.exo .cu2 button{background:#fff;color:#121212;border-color:#fff}
 body.app:not(.prf) #bp{display:none!important}body.app #haut b{padding-left:4px}
 body.sansimp [data-a^=print]{display:none!important}
 #memo.vu{display:block!important;position:fixed;inset:0;z-index:60;overflow:auto;background:#fff;color:#000;padding:18px 18px 40px;font-size:16px;color-scheme:light}#memo.vu>*{max-width:900px;margin-left:auto;margin-right:auto}#memo.vu table{display:block;overflow-x:auto}#memo.vu td,#memo.vu th{color:#000;border:1px solid #888}#memo.vu .fm{position:sticky;top:0;display:block;background:#121212;color:#fff;border-color:#121212}
-</style><script src="../../confort.js"></script></head><body>
+</style><script src="../../confort.js?v=780112c907"></script></head><body>
 <div id="app">
  <div id="haut"><button id="mn">Retour au cours</button><b id="ti"></b><span id="fo" style="font-size:15px"></span><button id="bp">Vue formateur</button></div>
  <div id="et"></div>
@@ -104,5 +105,5 @@ body.sansimp [data-a^=print]{display:none!important}
  <div id="corps"><div id="vue"></div><div id="pan"></div></div>
 </div>
 <aside id="prof"></aside>
-<script src="../../lib/three.min.js"></script><script src="../../lib/RoomEnvironment.js"></script><script src="../commun/pieces.js"></script><script src="machine.js"></script><script src="sim.js"></script><script src="moteur.js"></script><script src="diapos.js"></script><script src="cours.js"></script>
+<script src="../../lib/three.min.js"></script><script src="../../lib/RoomEnvironment.js"></script><script src="../commun/pieces.js?v=3b8b32eaa8"></script><script src="machine.js?v=edeb035045"></script><script src="sim.js?v=a41aa2cecb"></script><script src="moteur.js?v=e4de901d09"></script><script src="diapos.js?v=62c6ef7319"></script><script src="cours.js?v=6e1127a9e3"></script>
 </body></html>

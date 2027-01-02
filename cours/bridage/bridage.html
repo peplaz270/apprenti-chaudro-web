@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="icon" href="data:,"><script>/* V799 : même bloc que confort.js (V798) */
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="icon" href="data:,"><script>/* V809 : hauteur du cadre mesurée par la page qui le contient ; Safari iPhone peut donner celle de l'écran entier, au cadre comme à la page */(()=>{let f=null;try{f=frameElement}catch(e){}if(!f)return;const m=()=>{let h=f.clientHeight;if(f.closest('#pl785'))h=Math.min(h,Math.floor(parent.innerHeight-f.getBoundingClientRect().top));if(h>50)document.documentElement.style.setProperty('--hc',h+'px')};m();addEventListener('resize',m);try{parent.addEventListener('resize',m)}catch(e){}if(window.ResizeObserver)new ResizeObserver(m).observe(f)})()</script><script>/* V799 : même bloc que confort.js (V798) */
 (function () {
   var w = window, h = w, d = document, u = navigator.userAgent; if (w.__raf798 || !/AppleWebKit/.test(u) || /Chrome\/|Android/.test(u)) return;
   try { while (h.parent !== h && h.parent.document) h = h.parent; } catch (e) { }
@@ -123,7 +123,7 @@ details{border-top:1px solid var(--line)}summary{min-height:44px;display:flex;al
 #screen-lock{white-space:nowrap}#screen-lock[aria-pressed="true"]{background:var(--signal);border-color:var(--signal);color:var(--signal-ink)}
 #scene{touch-action:none;overscroll-behavior:contain}
 html.play-locked{overflow:hidden;overscroll-behavior:none}
-body.play-locked{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;display:flex;flex-direction:column;padding-bottom:0}
+body.play-locked{position:fixed;inset:0;width:100%;min-height:0;height:var(--hc,100%);overflow:hidden;display:flex;flex-direction:column;padding-bottom:0}
 body.play-locked header{flex:none}
 body.play-locked main{flex:1;min-height:0;overflow:hidden}
 body.play-locked .panel{min-height:0;overflow-y:auto;overscroll-behavior:contain}
@@ -315,5 +315,5 @@ header strong{flex:1}
   
  </div>
 </section>
-<script src="../../lib/three.min.js"></script><script src="../../lib/OrbitControls.js"></script><script src="outils.js"></script><script src="jeu.js"></script></body></html>
+<script src="../../lib/three.min.js"></script><script src="../../lib/OrbitControls.js"></script><script src="outils.js?v=68459d9a1c"></script><script src="jeu.js?v=be36d70881"></script></body></html>
 

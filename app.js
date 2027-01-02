@@ -8009,7 +8009,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V808';
+const APP_VER = 'V809';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -65833,13 +65833,13 @@ COURS_ETAPES.push(vc => function () {
   t.content.querySelector('#o-cours').insertAdjacentHTML('afterbegin', carte785(c.id)); S5.forEach(e => e.remove()); return t.innerHTML; });
 function ferme785() { if (!G785.f) return; const id = G785.id; G785.f.remove(); G785.f = null; document.documentElement.classList.remove('pl785'); const k = document.querySelector('.cv785[data-c785="' + id + '"]'); if (k) { k.outerHTML = carte785(id); const b = document.querySelector('.cv785 .go785'); if (b) b.focus({ preventScroll: true }); } }
 function ouvre785(id, p) { const C = C785[id]; if (!C) return; ferme785(); const d = document.createElement('div'); d.id = 'pl785'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Cours : ' + C.t);
-  d.innerHTML = `<div class="ba785"><button type="button" data-a785="ferme">← Fermer le cours</button></div><iframe src="cours/${C.d}/cours.html#app${isProf173() ? '-prof' : ''}${p ? '.p' + p : ''}" title="Cours : ${esc(C.t)}" allow="fullscreen"></iframe>`;
+  d.innerHTML = `<div class="ba785"><button type="button" data-a785="ferme">← Fermer le cours</button></div><iframe src="cours/${C.d}/cours.html?v=${APP_VER}#app${isProf173() ? '-prof' : ''}${p ? '.p' + p : ''}" title="Cours : ${esc(C.t)}" allow="fullscreen"></iframe>`;
   document.body.appendChild(d); G785.f = d; G785.id = id; document.documentElement.classList.add('pl785'); d.querySelector('button').focus({ preventScroll: true }); }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a785]'); if (!b) return; const v = b.dataset.a785, k = b.closest('.cv785'); if (v === 'ferme') ferme785(); else if (k) ouvre785(k.dataset.c785, v === 'ouvre' ? 0 : +v); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && G785.f) ferme785(); });
 /* Réviser : un seul cadre, la page donne sa hauteur ; plein écran pendant une séance ou une partie */
 const lvl785 = () => { const xp = xpTotal(), lv = levelOf(xp); return `<b>${esc(lv.lib)}</b> <span>${xp} point${xp > 1 ? 's' : ''}</span> <span>${JEU.streak} jour${JEU.streak > 1 ? 's' : ''} de suite</span>`; };
-viewJeux = function () { return `<div class="rv785"><iframe src="cours/classe.html#app" title="Réviser" allow="fullscreen"></iframe></div><p class="lvl lvl785">${lvl785()}</p>`; };
+viewJeux = function () { return `<div class="rv785"><iframe src="cours/classe.html?v=${APP_VER}#app" title="Réviser" allow="fullscreen"></iframe></div><p class="lvl lvl785">${lvl785()}</p>`; };
 MAIN_ETAPES.push(rm => function () { if (S.view === 'jeux' && document.querySelector('#main .rv785 iframe')) { const l = document.querySelector('#main .lvl785'); if (l) l.innerHTML = lvl785(); return; } document.documentElement.classList.remove('rp785'); return rm.apply(this, arguments); });
 function rep785(ok) { /* 10 points par réponse juste du premier coup ; 5 réponses = la séance du jour (série de jours, bonus de 20 si tout est juste) */
   const d = today(), j = JEU.j785 && JEU.j785.d === d ? JEU.j785 : (JEU.j785 = { d, n: 0, k: 0 }); j.n++; if (ok) { JEU.xp += 10; if (j.n <= 5) j.k++; }
@@ -65857,7 +65857,7 @@ window.addEventListener('message', e => { const m = e.data; if (!m || typeof m !
 .cv785 .pa785{grid-column:1/-1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid #cfccc4;background:#ffc53d}.cv785 .pa785 li{margin:0;padding:0;border-left:1px solid #c9961e}.cv785 .pa785 li:first-child{border-left:0}.cv785 .pa785 li::before{content:none}
 .cv785 .pa785 button{width:100%;height:100%;min-height:78px;border:0;background:none;color:#121212;font-family:inherit;font-weight:600;font-size:15px;line-height:1.25;text-align:left;padding:12px 14px;cursor:pointer;display:grid;gap:3px;align-content:start}.cv785 .pa785 button b{font-size:22px;line-height:1}.cv785 .pa785 button:hover{background:#ffd878}
 .cv785 button:focus-visible,#pl785 button:focus-visible{outline:4px solid #0a63c9;outline-offset:-4px}
-#pl785{position:fixed;inset:0;z-index:100000;background:#f4f2ec;display:grid;grid-template-rows:auto minmax(0,1fr);padding-top:env(safe-area-inset-top)}#pl785 iframe{width:100%;height:100%;border:0;display:block}
+#pl785{position:fixed;inset:0;z-index:100000;background:#f4f2ec;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}#pl785 iframe{width:100%;flex:1 1 0;height:0;min-height:0;border:0;display:block}#pl785 .ba785{flex:none}
 #pl785 .ba785{display:flex;align-items:center;gap:14px;background:#121212;color:#fff;padding:0 14px 0 0;font-size:15px}#pl785 .ba785 button{font-family:inherit;font-weight:700;font-size:16px;line-height:1.2;min-height:44px;padding:0 18px;border:0;background:#ffc53d;color:#121212;cursor:pointer}
 html.pl785,html.pl785 body,html.rp785,html.rp785 body{overflow:hidden}
 .rv785{margin:0 calc(-1*var(--mx785,0px));background:#fff;border-radius:6px;overflow:hidden;color-scheme:light}.rv785 iframe{width:100%;height:1500px;border:0;display:block}
@@ -65881,7 +65881,7 @@ AUDIT_ETAPES.push(au => function () {
     add(K.length && Object.values(C785).every(C => { const m = (T['cours/' + C.d + '/diapos.js'] || '').match(/const PA=\[([^\]]*)\]/); return m && C.P.every(p => m[1].includes('\'' + p.replace(/'/g, '\\\'') + '\'')); }), 'Cours : les six parties de la carte sont celles du cours', d || 'noms différents');
     const L = []; K.filter(k => /cours\.js$|diapos\.js$/.test(k)).forEach(k => (T[k].match(/['"`](?:#)?((?:outil|machine|piece|cours|onglet)-[a-z0-9-]+)['"`]/g) || []).forEach(x => L.push('#' + x.replace(/['"`#]/g, ''))));
     const M = [...new Set(L)].filter(x => !lire678(x)); add(K.length && L.length > 5 && !M.length, 'Cours : chaque lien vers l\'application ouvre un écran', d || M.join(', ') || String(L.length));
-    const h = viewJeux(); add(/cours\/classe\.html#app/.test(h) && !/data-act="jeu"/.test(h), 'Réviser : la nouvelle page, sans les anciens onglets', 'ancien contenu');
+    const h = viewJeux(); add(/cours\/classe\.html\?v=V\d+#app/.test(h) && !/data-act="jeu"/.test(h), 'Réviser : la nouvelle page, sans les anciens onglets', 'ancien contenu');
     const mod = CV.mod; try { const pb = Object.keys(C785).filter(id => coursOrd().some(c => c.id === id) && !lock417(id)).filter(id => { CV.mod = id; const x = viewCours(); return !(x.includes('data-c785="' + id + '"') && !/<section class="r467/.test(x) && x.includes('class="pedago"')); }); add(!pb.length, 'Pages Pliage et Roulage : la carte du cours remplace les anciennes parties', pb.join(', ')); } finally { CV.mod = mod; }
   } catch (e) { add(false, 'Contrôles V785 sans erreur', String(e && e.stack || e).slice(0, 300)); }
   return R; });
@@ -66027,7 +66027,7 @@ AUDIT_ETAPES.push(au => function () {
 const et793 = () => { try { const g = JSON.parse(localStorage.getItem('bac_jeu_bridage') || '{}') || {}; return Object.values(g.missionRecords || {}).reduce((a, x) => a + Math.max(0, Math.min(3, +(x && typeof x === 'object' ? x.best : x) || 0)), 0); } catch (e) { return 0; } };
 const carte793 = () => { const n = et793(); return `<section class="jb793" aria-label="Mini-jeu de bridage"><div class="im793"></div><div class="tx793"><h3>Brider une pièce</h3><p>Posez les butées et les serre-joints sur la table, pointez, puis sortez l'ensemble sans tout démonter. 8 niveaux.</p><div class="row"><button type="button" class="go793" data-a793="ouvre">Jouer</button>${n ? `<span>${n} étoile${n > 1 ? 's' : ''}</span>` : ''}</div></div></section>`; };
 function ouvre793() { ferme785(); const d = document.createElement('div'); d.id = 'pl785'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Mini-jeu de bridage');
-  d.innerHTML = '<div class="ba785"><button type="button" data-a793="ferme">← Fermer le jeu</button></div><iframe src="cours/bridage/bridage.html" title="Mini-jeu de bridage" allow="fullscreen"></iframe>';
+  d.innerHTML = '<div class="ba785"><button type="button" data-a793="ferme">← Fermer le jeu</button></div><iframe src="cours/bridage/bridage.html?v=' + APP_VER + '" title="Mini-jeu de bridage" allow="fullscreen"></iframe>';
   document.body.appendChild(d); G785.f = d; G785.id = 'jeu-bridage'; document.documentElement.classList.add('pl785'); d.querySelector('button').focus({ preventScroll: true }); }
 { const f0 = ferme785; ferme785 = function () { const j = G785.f && G785.id === 'jeu-bridage'; f0.apply(this, arguments); const k = j && document.querySelector('#main .jb793'); if (k) { k.outerHTML = carte793(); const b = document.querySelector('#main .go793'); if (b) b.focus({ preventScroll: true }); } }; if (window.V785) window.V785.ferme = ferme785; }
 { const v0 = viewJeux; viewJeux = function () { return carte793() + v0.apply(this, arguments); }; }
@@ -66171,7 +66171,7 @@ AUDIT_ETAPES.push(au => function () {
    Pep, 01/01/2027, 19 h 06 : « je veux que tu passes en règle ferme le fait de tester toi même l'application sur mon iphone » ; 19 h 21, carte : « Oui, avec les deux boutons ».
    Lien de l'application suivi de #controle (dernière modification) ou de #controle-<repère> (ex. #controle-piece-rb-pe). Code dans controle.js, chargé seulement par ce lien.
    La dernière nouveauté (CHG94) doit citer ses liens directs (« lien direct : #… ») : le bouton « la modification » les lit. Essais : scripts/v796_essais.js. */
-function ctrl796(s) { if (window.CTRL) return window.CTRL.ouvre(s); const e = document.createElement('script'); e.src = 'controle.js'; e.onload = () => window.CTRL.ouvre(s); e.onerror = () => toast('Page de contrôle non chargée : recharger la page.'); document.head.appendChild(e); }
+function ctrl796(s) { if (window.CTRL) return window.CTRL.ouvre(s); const e = document.createElement('script'); e.src = 'controle.js?v=' + APP_VER; e.onload = () => window.CTRL.ouvre(s); e.onerror = () => toast('Page de contrôle non chargée : recharger la page.'); document.head.appendChild(e); }
 window.V796 = { v: 'V796', ouvre: ctrl796 };
 CHG94.unshift(['V796', '01/01/2027', 'Contrôle de l\'application sur le téléphone', [
   ['Un lien fait jouer l\'application toute seule sur le téléphone : trois essais au doigt, puis tous les écrans et les vues 3D, puis un bilan à capturer. Rien n\'est enregistré. Les apprentis ne voient aucun bouton en plus.', 'Ajouter #controle à la fin du lien de l\'application', null]]]);
@@ -66476,6 +66476,24 @@ AUDIT_ETAPES.push(au => function () {
   } catch (e) { add(false, 'Contrôles V808 sans erreur', String(e && e.stack || e).slice(0, 300)); }
   return R; });
 /* fin V808 */
+
+/* ===== V809 — Cours sur iPhone : hauteur mesurée sur le cadre, jamais d'ancien fichier =====
+   Pep, 02/01/2027, 10 h 37, bilan V807 : « boutons du bas coupés de 44 px » malgré la V805. Trois causes possibles, les trois traitées : cadre en height:100% dans une grille, compté sans la barre de 44 px (colonne flex à la place) ; ancien fichier gardé par Safari
+   (adresse du cadre avec ?v=APP_VER, scripts avec leur empreinte : scripts/empreintes_cours.py), ou hauteur donnée par Safari pour l'écran entier (--hc, mesurée par la page de l'appli). */
+window.V809 = { v: 'V809' };
+CHG94.unshift(['V809', '02/01/2027', 'Cours sur iPhone : boutons du bas, suite', [
+  ['La hauteur du cours est maintenant mesurée par l\'appli, et le téléphone recharge les cours à chaque nouvelle version.', 'Cours › Technologie métier › Pliage ou Roulage (lien direct : #cours-b1-roulage)', ['cours', 'b1_roulage']]]]);
+const G809 = {};
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 809', ok: !!ok, lib, det: ok ? '' : det || '' });
+  try {
+    add(+APP_VER.slice(1) >= 809 && CHG94.some(c => c[0] === 'V809'), 'Version V809 dans les nouveautés', APP_VER);
+    if (!G809.go) { G809.go = 1; (async () => { const pb = [], sb = []; for (const p of [...Object.values(C785).map(C => 'cours/' + C.d + '/cours.html'), 'cours/bridage/bridage.html', 'cours/classe.html']) { const t = await (await fetch(p, { cache: 'no-store' })).text(); if (!/classe/.test(p) && !/height:var\(--hc,100%\)/.test(t)) sb.push(p); const L = [...t.matchAll(/<script src="([^"?]+)(?:\?v=([0-9a-f]+))?"/g)].filter(x => !/lib\//.test(x[1])); if (!L.length) pb.push(p); for (const x of L) { const u = new URL(x[1], new URL(p, location.href)), h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await (await fetch(u, { cache: 'no-store' })).arrayBuffer()))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 10); if (h !== x[2]) pb.push(p + ' ' + x[1]); } } G809.pb = pb; G809.sb = sb; })().catch(e => { G809.pb = G809.sb = [String(e)]; }); }
+    const d = 'lecture en cours, relancer l\'audit';
+    add(G809.pb && !G809.pb.length, 'Cours : chaque script porte l\'empreinte de son contenu (sinon : python3 scripts/empreintes_cours.py)', G809.pb ? G809.pb.join(', ') : d);
+    add(G809.sb && !G809.sb.length, 'Cours et jeu : hauteur mesurée sur le cadre', G809.sb ? G809.sb.join(', ') : d);
+  } catch (e) { add(false, 'Contrôles V809 sans erreur', String(e && e.stack || e).slice(0, 300)); }
+  return R; });
 
 function hh() { const h = document.querySelector('.top'); if (h) document.documentElement.style.setProperty('--hh', h.offsetHeight + 'px'); }
 window.addEventListener('resize', hh);
