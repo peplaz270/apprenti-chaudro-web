@@ -8009,7 +8009,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V814';
+const APP_VER = 'V815';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -66415,7 +66415,7 @@ if (SEAL806) {
   { const e = e2pdf279; e2pdf279 = function (S, cor) { if (cor && S && ferme806('e2c_' + S.id)) { toast(isProf173() ? 'Corrigé chiffré : repassez en mode Formateur avec le mot de passe.' : 'Le corrigé s\'affiche quand le formateur l\'ouvre.'); return; } return e.apply(this, arguments); }; }
   { const d = dn280; dn280 = function (S) { if (S && isProf173() && ferme806('e2c_' + S.id)) { toast('Corrigé chiffré : repassez en mode Formateur avec le mot de passe.'); return; } return d.apply(this, arguments); }; }
   COURS.forEach(c => { if (!c || c._v806 || typeof c.html !== 'function') return; const h = c.html; c._v806 = 1; c.html = function () { return aff806(h.apply(this, arguments)); }; });
-  { const p = prDoc; prDoc = function () { return aff806(p.apply(this, arguments)); }; }
+  { const p = prDoc; prDoc = function () { return num815(aff806(p.apply(this, arguments))); }; }
   { const u = unlock173; unlock173 = function () { return Promise.resolve(u.apply(this, arguments)).then(r => { plan806(); return r; }); }; }
   { const l = lock173; lock173 = function () { const r = l.apply(this, arguments); G806.keys = null; G806.mig = 0; plan806(); return r; }; }
   { const t = tog174; tog174 = function (k) { if (!isProf173() || !SEAL806.c[k] || PRIVE806.includes(k)) return t.apply(this, arguments);
@@ -66653,7 +66653,7 @@ async function peint814(v) { if (v.b814) { v.r814 = 1; return; } v.b814 = 1;
     for (const x of L.filter(x => x.d < c.height * 1.2).sort((a, b) => a.d - b.d)) { const s = Math.min(Math.min(3, devicePixelRatio || 1), Math.sqrt(4e6 / (x.w * x.h))), W = Math.round(x.w * s), i = +x.p.dataset.i; if (x.p.dataset.s === String(W)) continue;
       const g = await v.d814.getPage(i); if (!v.isConnected) return; const k = document.createElement('canvas'), q = g.getViewport({ scale: W / x.p.dataset.w }); k.width = W; k.height = Math.round(q.height); await g.render({ canvasContext: k.getContext('2d'), viewport: q }).promise; if (!v.isConnected) return;
       const o = x.p.firstChild; x.p.replaceChildren(k); if (o) o.width = o.height = 0; x.p.dataset.s = W; g.cleanup(); if (v.r814) break; }
-  } while (v.r814 && v.isConnected); if (v.isConnected) v.dataset.fini = '1'; } finally { v.b814 = 0; } }
+  } while (v.r814 && v.isConnected); if (v.isConnected) v.dataset.fini = '1'; } catch (e) { if (v.isConnected) throw e; /* V815 : document fermé pendant le dessin d'une page */ } finally { v.b814 = 0; } }
 async function voirPdf814(tit, name, faire, garder) {
   const v = cadre812(tit, ''), f = v.querySelector('[data-v812="pdf"]'), a = v.querySelector('.v812a'); v.dataset.pdf = '1'; f.disabled = true; a.setAttribute('role', 'status'); a.textContent = 'Préparation du document…';
   let b; try { b = await faire(); } catch (e) { if (v.isConnected) ferme812(); throw e; } if (!v.isConnected) return;
@@ -66678,6 +66678,21 @@ AUDIT_ETAPES.push(au => function () {
     if (!G814.go) { G814.go = 1; fetch('lib/pdfjs.js', { method: 'HEAD' }).then(r => { G814.l = r.ok ? 'ok' : 'absent'; }, () => { G814.l = 'absent'; }); }
     add(G814.l === 'ok', 'Lecteur de PDF présent', G814.l || 'lecture en cours, relancer l\'audit');
   } catch (e) { add(false, 'Contrôles V814 sans erreur', String(e && e.stack || e).slice(0, 300)); }
+  return R; });
+/* ===== V815 — Documents de cours : numéro de partie séparé du titre =====
+   Pep, 02/01/2027, 16 h 42 (« 2. Oui excellent ») : « 1La pièce du jour » devient « 1. La pièce du jour ». À l'écran, le numéro est une pastille (.h467 > span) ; un document n'a pas ce style.
+   num815 est appelé par prDoc : impression, PDF et affichage à l'écran, tous les cours. */
+function num815(h) { return String(h).replace(/(<h3 class="h467">)<span>(\d+)<\/span>\s*/g, '$1$2. '); }
+window.V815 = { v: 'V815', num: num815 };
+CHG94.unshift(['V815', '02/01/2027', 'Documents de cours : les titres des parties se lisent mieux', [
+  ['Dans les cours affichés ou imprimés, le numéro n\'est plus collé au titre : « 1. La pièce du jour » au lieu de « 1La pièce du jour ».', 'Un cours › « Afficher le cours » ; lien direct : #cours-b1-pliage', null, '#cours-b1-pliage']]]);
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 815', ok: !!ok, lib, det: ok ? '' : det || '' });
+  try {
+    add(+APP_VER.slice(1) >= 815 && CHG94.some(c => c[0] === 'V815'), 'Version V815 dans les nouveautés', APP_VER);
+    let n = 0; const ko = COURS.filter(c => { const h = prDoc([c.id], 'tout', false, false), t = [...h.matchAll(/<h3 class="h467">(.*?)<\/h3>/g)]; n += t.length; return t.some(x => !/^\d+\. \S/.test(x[1])); }).map(c => c.id);
+    add(n > 100 && !ko.length, 'Documents de cours : numéro séparé du titre, tous les cours', n + ' titres ; ' + ko.join(', '));
+  } catch (e) { add(false, 'Contrôles V815 sans erreur', String(e && e.stack || e).slice(0, 300)); }
   return R; });
 function hh() { const h = document.querySelector('.top'); if (h) document.documentElement.style.setProperty('--hh', h.offsetHeight + 'px'); }
 window.addEventListener('resize', hh);
