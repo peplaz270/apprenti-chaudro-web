@@ -59,7 +59,7 @@
       if (r.k === 'piece') { const P = pie418(r.id), t = pie3(P), k = t.findIndex(x => r.s && x.h.endsWith('-' + r.s)); o.push(...vois(pieces(), r.id, pie)); if (k > 0) o.push(t.splice(k, 1)[0]); o.push(...t); }
       else if (r.k === 'projet') { const P = PRJ562.find(x => x.id === r.id); o.push(...vois(PRJ562, r.id, prj), ...prj3(P)); }
       else if (r.k === 'outil') { o.push(...vois(TOOLS, r.id, outil)); if (r.id === 'atelier3d') o.push(ate3()); if (r.id === 'acierie') o.push(aci3()); if (r.id === 'machines3d') o.push(...MACH148.map(mac3)); }
-      else if (r.k === 'jeu') o.push(jeu3()); else if (r.k === 'cours') o.push(...vois(COURS, r.id, crs)); else if (r.k === 'machine') o.push(mac3(MACH148.find(m => m[0] === r.id)), outil(TOOLS.find(t => t.id === 'machines3d')));
+      else if (r.k === 'jeu') o.push(jeu3()); else if (r.k === 'cours') { o.push(...vois(COURS, r.id, crs)); const c = crs(COURS.find(c => c.id === r.id)); o.push({ ...c, n: c.n + ', document à l\'écran', h: c.h + ' ', pdf: 1 }); } else if (r.k === 'machine') o.push(mac3(MACH148.find(m => m[0] === r.id)), outil(TOOLS.find(t => t.id === 'machines3d')));
     }
     const L = o.length || vises(s).length ? [...o, ...ongl()] : []; return L.filter((x, i) => L.findIndex(y => y.h === x.h && y.g === x.g) === i);
   }
@@ -90,6 +90,14 @@
     await vis(); let i = 0; const a = performance.now(); await new Promise(r => { const f = () => { i++; try { if (x.clic) c[1].__atelier.LT638.dirty = 1; } catch (e) { } performance.now() - a < 1200 ? c[1].requestAnimationFrame(f) : r(); }; c[1].requestAnimationFrame(f); setTimeout(r, 5000); });
     C.R.flu.push([x.n, Math.round(i * 1000 / (performance.now() - a)), Math.round(s * 10) / 10]); return C.err.length > n ? C.err[C.err.length - 1] : '';
   }
+  /* ---- le document du cours à l'écran (V814) : il s'ouvre, toutes ses pages sont là, la première et la dernière ne sont pas blanches ---- */
+  async function docu(x) {
+    const n = C.err.length, t0 = performance.now(); if (!va678(x.h.trim())) return 'écran introuvable'; await att(400); if (ferme(x)) return null; const b = q(`#main [data-act="pdf48"][data-id="${x.id}"]`); if (!b) return 'bouton « Afficher le cours » absent'; b.click();
+    const encre = () => { const k = [...document.querySelectorAll('#v812 .p814 canvas')], c = q('#v812 .v812c'), r = c.getBoundingClientRect(), v = k.find(e => { const s = e.getBoundingClientRect(); return s.bottom > r.top + 40 && s.top < r.bottom - 40; }); if (!v || !v.width) return 0; const p = document.createElement('canvas'); p.width = p.height = 80; const g = p.getContext('2d', { willReadFrequently: true }); g.drawImage(v, 0, 0, 80, 80); return [...g.getImageData(0, 0, 80, 80).data].filter((a, i) => i % 4 !== 3 && a < 225).length; };
+    const voit = async () => { for (let k = 0; k < 75; k++) { await vis(); const v = q('#v812'); if (!v) return 0; if (v.dataset.fini && encre() > 60) return 1; await att(200); } return 0; };
+    try { let k = 0; while (!(q('#v812') && q('#v812').dataset.fini) && k++ < 200) { if (k > 3 && !q('#v812')) return 'document refermé'; await att(200); } if (!await voit()) return 'première page blanche';
+      const c = q('#v812 .v812c'), N = document.querySelectorAll('#v812 .p814').length; C.R.docu = N + ' pages en ' + Math.round((performance.now() - t0) / 100) / 10 + ' s'; c.scrollTop = c.scrollHeight; await att(300); if (!await voit()) return 'dernière page blanche'; if (c.scrollWidth > c.clientWidth + 2) return 'document trop large'; return C.err.length > n ? C.err[C.err.length - 1] : ''; } finally { ferme812(); }
+  }
   const libere = async () => { try { ferme785(); } catch (e) { } document.querySelectorAll('#main iframe').forEach(f => f.remove()); q('#main').innerHTML = ''; soigne(); await att(250); };
   /* ---- au doigt ---- */
   async function doigts(s) {
@@ -109,7 +117,7 @@
     if (!R.doigt && !sansDoigt && !anc) { try { await doigts(s); } catch (e) { note('au doigt : ' + e.message); R.doigt = R.doigt || [0, 3, ['essais interrompus']]; } }
     for (; R.i < L.length; R.i++) {
       const x = L[R.i], g = R.g[x.g]; await vis(); bar(`Contrôle en cours, ${Math.round(R.i / L.length * 100)} %. ${e0(x.n)}.<br>Ne touchez à rien, gardez l'écran allumé.`, 1); R.t += performance.now() - t0; t0 = performance.now(); sauve(1);
-      let e; try { e = await Promise.race([x.g === 4 ? vue3(x) : ecran(x), att(60000).then(() => 'écran figé plus de 60 s')]); } catch (z) { e = z && z.message || String(z); }
+      let e; try { e = await Promise.race([x.g === 4 ? vue3(x) : x.pdf ? docu(x) : ecran(x), att(60000).then(() => 'écran figé plus de 60 s')]); } catch (z) { e = z && z.message || String(z); }
       if (e === null) R.clos++; else { g[1]++; if (e) g[2].push(x.n + ' : ' + e); else g[0]++; } if (x.g === 4) await libere(); else soigne();
     }
     R.t += performance.now() - t0; bar(); brut.ecrit(null); await att(900); rend(); bilan();
@@ -121,7 +129,7 @@
     const R = C.R, F = R.flu.slice().sort((a, b) => a[1] - b[1]), mi = F.length ? F[0][1] : null, cf = mi === null ? '' : mi >= 28 ? 'v' : mi >= 18 ? 'j' : 'r', lent = R.flu.slice().sort((a, b) => b[2] - a[2])[0], X = [['Au doigt', R.doigt], ...GR.map((n, i) => [n, R.g[i]])].filter(x => x[1] && x[1][1]), hors = C.err.filter(e => !X.some(x => x[1][2].some(y => y.includes(e))));
     const bad = X.reduce((a, x) => a + x[1][1] - x[1][0], 0) + (cf === 'r' ? 1 : 0) + hors.length + (X.length ? 0 : 1), quoi = R.mode === 'tout' ? 'toute l\'application' : 'la modification'; C.bad = bad; C.fini = 1;
     const li = (c, n, v, d) => `<div class="l"><b class="${c}">${c === 'v' ? '✓' : c === 'j' ? '!' : '✕'}</b><b>${n}</b><b class="${c}">${v}</b>${d ? `<small>${d}</small>` : ''}</div>`, max = (L, n) => L.slice(0, n).map(e0).join('<br>') + (L.length > n ? `<br>et ${L.length - n} autre${L.length - n > 1 ? 's' : ''}` : '');
-    C.tx = [`Contrôle de ${quoi}, ${R.v}, ${duree(R.t)}`, app(), ...X.map(([n, x]) => `${n} ${x[0]}/${x[1]}${x[2].length ? ' (' + x[2].join(' ; ') + ')' : ''}`), 'images par seconde, les plus basses : ' + F.slice(0, 6).map(f => f[0] + ' ' + f[1]).join(' ; '), 'vues 3D les plus longues : ' + R.flu.slice().sort((a, b) => b[2] - a[2]).slice(0, 6).map(f => f[0] + ' ' + f[2] + ' s').join(' ; '), 'coupures ' + (R.coupe.join(' ; ') || 'aucune'), 'fermés pour ce compte ' + R.clos, 'autres erreurs ' + (hors.join(' ; ') || 'aucune')].join('\n');
+    C.tx = [`Contrôle de ${quoi}, ${R.v}, ${duree(R.t)}`, app(), ...X.map(([n, x]) => `${n} ${x[0]}/${x[1]}${x[2].length ? ' (' + x[2].join(' ; ') + ')' : ''}`), ...(R.docu ? ['document à l\'écran : ' + R.docu] : []), 'images par seconde, les plus basses : ' + F.slice(0, 6).map(f => f[0] + ' ' + f[1]).join(' ; '), 'vues 3D les plus longues : ' + R.flu.slice().sort((a, b) => b[2] - a[2]).slice(0, 6).map(f => f[0] + ' ' + f[2] + ' s').join(' ; '), 'coupures ' + (R.coupe.join(' ; ') || 'aucune'), 'fermés pour ce compte ' + R.clos, 'autres erreurs ' + (hors.join(' ; ') || 'aucune')].join('\n');
     const e = pan(`<h1 class="${bad ? 'r' : 'v'}">${bad ? `${bad} point${bad > 1 ? 's' : ''} à corriger` : 'Tout passe'}</h1><p class="pt">${R.v}, ${quoi}. ${e0(app())}. Joué en ${duree(R.t)}.</p>${X.map(([n, x]) => li(x[0] === x[1] ? 'v' : 'r', n, `${x[0]} sur ${x[1]}`, max(x[2], 3))).join('')}
 ${mi === null ? '' : li(cf, 'Fluidité', cf === 'v' ? 'fluide' : cf === 'j' ? 'moyenne' : 'saccadée', `La plus basse : ${e0(F[0][0])}, ${mi} images par seconde.<br>La plus longue à ouvrir : ${e0(lent[0])}, ${String(lent[2]).replace('.', ',')} s.`)}${R.coupe.length ? li('j', 'Coupures', R.coupe.length, max(R.coupe, 2)) : ''}${li(hors.length ? 'r' : 'v', 'Autres erreurs', hors.length || 'aucune', max(hors, 3))}
 <p class="pt">${R.clos ? `${R.clos} écran${R.clos > 1 ? 's' : ''} fermé${R.clos > 1 ? 's' : ''} pour ce compte, pas joué${R.clos > 1 ? 's' : ''}. ` : ''}Rien n'a été enregistré.</p><p>Faites une <b>capture d'écran</b> de ce bilan et envoyez-la dans le fil.</p><button type="button" class="g">Copier le bilan en texte</button><button type="button" class="g s">Revenir à l'application</button>`), [b1, b2] = e.querySelectorAll('button');
