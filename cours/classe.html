@@ -52,7 +52,7 @@ html.app:not(.pl_),html.app:not(.pl_) body{height:auto;overflow:hidden}html.app 
 </head><body>
 <div id="ac"></div>
 <div id="se" hidden><div id="hb"><button id="fin">Arrêter</button><div id="ti"></div><span id="pt"></span></div><div id="pr"></div><div id="mi"><div id="ca"><div id="at">Chargement de la machine…</div></div><aside id="dp"></aside></div><div id="bb"><div id="ms" role="status"></div><button id="no" class="sec">Revoir la notion</button><button id="su" class="go">Suivant</button></div></div>
-<script src="fams.js?v=fb0dc0c09f"></script><script src="qrcode.js?v=18ae399f81"></script><script src="direct.js?v=4a79d2b4f0"></script><script>
+<script src="fams.js?v=9836072bd6"></script><script src="qrcode.js?v=18ae399f81"></script><script src="direct.js?v=4a79d2b4f0"></script><script>
 const APPLI=/^#app/.test(location.hash)&&parent!==window,$=s=>document.querySelector(s),CLE='bac_reviser',J=864e5,DEL=[1,3,7,15,30];
 let M={f:{},nv:3,s:0,p:0,q:[],v:{}};try{M=Object.assign(M,JSON.parse(localStorage.getItem(CLE))||{})}catch(e){}
 const garde=()=>{try{localStorage.setItem(CLE,JSON.stringify(M))}catch(e){}};
@@ -68,7 +68,7 @@ function choix(n){const L=vus(),a=mele(L.filter(du)).sort((x,y)=>et(x).b-et(y).b
  const Q=[];R=R.slice(0,n);while(R.length){let j=R.findIndex(f=>!Q.length||f.c!==Q[Q.length-1].c);if(j<0)j=0;Q.push(R.splice(j,1)[0])}return Q}
 const vign=(f)=>{const i=COURS[f.c].f.findIndex(x=>x.id===f.id),n=COURS[f.c].f.length,l=Math.ceil(n/5);return`--u:url(v-${f.c}.webp);background-position:${i%5*25}% ${l>1?Math.floor(i/5)/(l-1)*100:0}%`};
 /* thèmes = les six parties de chaque cours ; O = thème ouvert, M.c = cours choisi */
-const THEMES={pliage:['La presse','Le flanc','Le vé et l\'effort','Les réglages','L\'ordre des plis','Le contrôle'],roulage:['La rouleuse','Le flanc','Le croquage','Les passes','Contrôler, rattraper','Cintrer, dresser']};let O=0;
+const THEMES={pliage:['La presse','Le flanc','Le vé et l\'effort','Les réglages','L\'ordre des plis','Le contrôle'],roulage:['La rouleuse','Le flanc','Le croquage','Les passes','Contrôler, rattraper','Cintrer, dresser'],acier:['La fonte','L\'acier','La ferraille','La nuance','La brame','La tôle']};let O=0;
 const tuile=f=>{const n=nivo(f);return`<button data-a="f:${f.k}"><span class="vi" style="${vign(f)}">${n?`<span class="et ${n===1?'r':n===4?'o':''}">${PH[n]}</span>`:''}</span><span>${f.n}${f.ma?'<br><small>À manipuler</small>':''}</span></button>`};
 function themes(L){const c=COURS[M.c]?M.c:'pliage',X=L.filter(f=>f.c===c),T=THEMES[c],de=p=>X.filter(f=>f.p===p);if(!de(O).length)O=0;
  if(O){const D=de(O);return`<div class="tit" id="th"><div><button class="ret" data-a="h:0">← Tous les thèmes</button><h2>${COURS[c].n} : ${T[O-1].replace(/^./,x=>x.toLowerCase())}</h2></div><button class="noir" data-a="ht:${O}">S'exercer sur tout le thème</button></div><div class="su">${D.map(tuile).join('')}</div>`}
