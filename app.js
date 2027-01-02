@@ -8009,7 +8009,7 @@ AUDIT_ETAPES.push(aud190('V47'));
    vrai fichier PDF (texte sélectionnable, figures vectorielles, « Page x sur y »). */
 /* V106 (PB46) : numéro de version de l'application, UN SEUL endroit. À chaque nouvelle version, changer cette ligne seulement :
    cartouche des cours imprimés (cart48), cartouche et propriétés du PDF (def48) et ver95 le lisent. Plus de surcharge de def48 pour le numéro. */
-const APP_VER = 'V809';
+const APP_VER = 'V810';
 const V48N = APP_VER;
 try { const s = document.createElement('style'); s.textContent = 'html body button.gl{border-bottom:0!important;text-decoration-line:underline!important;text-decoration-style:dotted!important;text-decoration-color:var(--blue)!important;text-decoration-thickness:1.5px!important;text-underline-offset:3px!important;line-height:1!important;vertical-align:baseline!important;white-space:normal}.voc48{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--hair);border-left:4px solid var(--blue);border-radius:8px;background:var(--paper)}.voc48 h4{margin:0 0 8px}.voc48 p{margin:0 0 6px}.voc48 p:last-child{margin-bottom:0}.src48{margin:18px 0 6px;padding:10px 14px;border:1px dashed var(--hair);border-radius:8px}.src48 h4{margin:0 0 6px}.src48 ul{margin:0;padding-left:18px}.out48{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}.out48 b{font-size:13.5px}.dp48{margin:0 0 16px;padding:8px 12px;border:1px solid var(--hair);border-radius:8px;font-size:13.5px;line-height:1.5}.dp48 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}.dp48 small{display:block;color:var(--mute)}.plan48{font-size:13.5px;color:var(--mute);margin:0 0 12px}@media(max-width:700px){body.c48 .top{position:static}}'; document.head.appendChild(s); } catch (e) { }
 
@@ -66493,6 +66493,24 @@ AUDIT_ETAPES.push(au => function () {
     add(G809.pb && !G809.pb.length, 'Cours : chaque script porte l\'empreinte de son contenu (sinon : python3 scripts/empreintes_cours.py)', G809.pb ? G809.pb.join(', ') : d);
     add(G809.sb && !G809.sb.length, 'Cours et jeu : hauteur mesurée sur le cadre', G809.sb ? G809.sb.join(', ') : d);
   } catch (e) { add(false, 'Contrôles V809 sans erreur', String(e && e.stack || e).slice(0, 300)); }
+  return R; });
+
+/* ===== V810 — Cours Pliage : plieuse à tablier d'atelier en 3D =====
+   Pep, 02/01/2027 : « Ajoute une vraie plieuse à tablier avec la même qualité de rendu » ; 1re machine refusée (« trop high tech »), celle-ci acceptée (carte, 13 h 15). Machine : cours/pliage/tablier.js (PVX), d'après la notice d'un modèle à contrepoids. */
+window.V810 = { v: 'V810' };
+CHG94.unshift(['V810', '02/01/2027', 'Cours Pliage : une vraie plieuse à tablier', [
+  ['Une plieuse à tablier manuelle, à contrepoids, à tourner et à faire marcher : ses organes, ses réglages, et quand la choisir à la place de la presse. Trois nouveaux exercices dans Réviser.', 'Cours › Technologie métier › Pliage, page 3 et suivantes (lien direct : #cours-b1-pliage)', ['cours', 'b1_pliage']]]]);
+const G810 = {};
+AUDIT_ETAPES.push(au => function () {
+  const R = au(), RL = Array.isArray(R) ? R : R.res || [], add = (ok, lib, det) => RL.push({ grp: 'Version 810', ok: !!ok, lib, det: ok ? '' : det || '' });
+  try {
+    add(+APP_VER.slice(1) >= 810 && CHG94.some(c => c[0] === 'V810'), 'Version V810 dans les nouveautés', APP_VER);
+    if (!G810.go) { G810.go = 1; Promise.all(['cours/pliage/cours.html', 'cours/pliage/tablier.js', 'cours/pliage/diapos.js', 'cours/fams.js'].map(u => fetch(u, { cache: 'no-store' }).then(q => q.ok ? q.text() : ''))).then(t => { G810.t = t; }, () => { G810.t = ['', '', '', '']; }); }
+    const t = G810.t, d = 'lecture en cours, relancer l\'audit';
+    add(t && /tablier\.js\?v=/.test(t[0]) && /const PVX=/.test(t[1]), 'Cours Pliage : la plieuse à tablier est chargée', t ? 'tablier.js absent' : d);
+    add(t && ['La plieuse à tablier', 'Régler la plieuse à tablier', 'Tablier ou presse ?'].every(x => t[2].includes(x)), 'Cours Pliage : les pages de la plieuse à tablier sont là', t ? 'page absente' : d);
+    add(t && ['tabc', 'tabb', 'tabr'].every(x => t[3].includes(x)), 'Réviser : les 3 exercices de la plieuse à tablier sont là', t ? 'exercice absent' : d);
+  } catch (e) { add(false, 'Contrôles V810 sans erreur', String(e && e.stack || e).slice(0, 300)); }
   return R; });
 
 function hh() { const h = document.querySelector('.top'); if (h) document.documentElement.style.setProperty('--hh', h.offsetHeight + 'px'); }
