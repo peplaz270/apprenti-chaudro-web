@@ -1,0 +1,703 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Cintreuse Comac 304</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="../../img/f/fonts72.css"><script src="../../confort.js"></script>
+<style>
+/* Mise en page : visionneuse plein écran, cartouche de plan en bandeau haut, nomenclature repliable à droite */
+:root{
+  --bg:#e9ebec; --panel:#f7f8f8; --ink:#16191c; --muted:#5b636b; --line:#c3c8cc;
+  --signal:#e3b505; --signal-ink:#1a1600; --stage:#cfd3d6;
+  --f-head:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14171a; --panel:#1c2024; --ink:#e7eaec; --muted:#9aa3ab; --line:#353b41;
+  --signal:#f0c419; --signal-ink:#1a1600; --stage:#23272b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14171a; --panel:#1c2024; --ink:#e7eaec; --muted:#9aa3ab; --line:#353b41;
+  --signal:#f0c419; --signal-ink:#1a1600; --stage:#23272b; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--f-body);display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none!important}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:end;
+  padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  border-bottom:1px solid var(--line);background:var(--panel)}
+h1{margin:0;font:600 clamp(18px,2.4vw,24px)/1.1 var(--f-head);letter-spacing:.01em;text-wrap:balance}
+.sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+.cartouche{display:grid;grid-template-columns:repeat(4,auto);border:1px solid var(--ink);font-family:var(--f-mono);font-size:11.5px;font-variant-numeric:tabular-nums}
+.cartouche div{padding:3px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);white-space:nowrap}
+.cartouche div:nth-child(4n){border-right:0}
+.cartouche div:nth-last-child(-n+4){border-bottom:0}
+.cartouche b{display:block;font:500 9.5px/1.2 var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+main{flex:1;display:flex;min-height:0;position:relative}
+#stage{flex:1;position:relative;min-width:0;background:var(--stage)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.views{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
+button{font:500 12.5px var(--f-body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--signal);color:var(--signal-ink);border-color:var(--signal)}
+.tag{position:absolute;left:0;top:0;pointer-events:auto;cursor:default;
+  width:22px;height:22px;border-radius:50%;background:var(--signal);color:var(--signal-ink);border:1.5px solid #16191c;
+  font:600 11px/19px var(--f-mono);text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.tag.on{outline:3px solid var(--panel)}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+aside{width:290px;border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:14px 16px 18px;padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+aside h2{margin:0;font:600 13px var(--f-head);text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+ol li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:baseline;padding:4px 6px;border-radius:3px;cursor:pointer}
+ol li:hover,ol li.on{background:color-mix(in srgb,var(--signal) 22%,transparent)}
+ol li span{font:500 11.5px var(--f-mono);color:var(--muted)}
+ol li em{font-style:normal;color:var(--muted);font-size:12px}
+.note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:0}
+.hint{position:absolute;right:12px;bottom:10px;font-size:11.5px;color:var(--muted);background:color-mix(in srgb,var(--panel) 80%,transparent);padding:3px 8px;border-radius:3px}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font:500 13px var(--f-mono)}
+@media (max-width:760px){
+  header{grid-template-columns:1fr}
+  .cartouche{grid-template-columns:repeat(2,auto);justify-self:start}
+  .cartouche div:nth-child(4n){border-right:1px solid var(--line)}
+  .cartouche div:nth-child(2n){border-right:0}
+  .cartouche div:nth-last-child(-n+4){border-bottom:1px solid var(--line)}
+  .cartouche div:nth-last-child(-n+2){border-bottom:0}
+  main{flex-direction:column}
+  aside{width:auto;max-height:34%;border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px))}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header>
+  <div>
+    <h1>Cintreuse à profilés Comac 304</h1>
+    <div class="sub">Atelier chaudronnerie — Pôle Formation Alsace, Mulhouse · modèle 3D aux cotes d'encombrement, textures tirées de photos de la machine</div>
+  </div>
+  <div class="cartouche" aria-label="Caractéristiques">
+    <div><b>Marque</b>Comac</div><div><b>Type</b>304 CNT 1V</div><div><b>Masse</b>1 280 kg</div><div><b>Échelle</b>1:1 (m)</div>
+    <div><b>Longueur</b>950 mm</div><div><b>Largeur</b>1 120 mm</div><div><b>Hauteur</b>1 120 mm</div><div><b>Pupitre</b>séparé</div>
+  </div>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="c" aria-label="Vue 3D de la cintreuse"></canvas>
+    <div id="labels"></div>
+    <div class="views" role="group" aria-label="Vues">
+      <button id="v-34" data-v="34" aria-pressed="true">3/4 avant</button>
+      <button id="v-face" data-v="face">Face</button>
+      <button id="v-galets" data-v="galets">Galets</button>
+      <button id="v-gauche" data-v="gauche">Gauche</button>
+      <button id="v-droite" data-v="droite">Droite</button>
+      <button id="v-arriere" data-v="arriere">Arrière</button>
+      <button id="t-rep" aria-pressed="true">Repères</button>
+    </div>
+    <div class="hint">Glisser : tourner · Molette / pincer : zoom · Clic droit : déplacer</div>
+    <div id="load">Chargement du modèle…</div>
+  </div>
+  <aside>
+    <h2>Nomenclature</h2>
+    <ol id="nom"></ol>
+    <p class="note">Encombrement et masse : données relevées sur la machine. Galets, bras, vérins, coffret, pupitre et servante : cotes relevées sur 12 photos de la machine de l'atelier, à ±5 % près. Les repères marqués « à confirmer » sont à valider par le formateur. La sculpture inox posée sur le bâti n'est pas modélisée.</p>
+  </aside>
+</main>
+
+<script src="../../lib/three.min.js"></script><script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script src="../../lib/OrbitControls.js"></script><script>window.THREE&&THREE.OrbitControls||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>')</script>
+<script src="../../lib/RoomEnvironment.js"></script><script>window.THREE&&THREE.RoomEnvironment||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"><\/script>')</script>
+<script src="../../lib/GLTFExporter.js"></script><script>window.THREE&&THREE.GLTFExporter||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"><\/script>')</script>
+<script>/^#fig700rec/.test(location.hash)&&document.write('<script src="../../lib/outils3d.js"><\/script>')</script>
+<script src="../../fsp149.js" data-base="../../"></script>
+<script>
+(function(){
+'use strict';
+// Repère : X = largeur (gauche opérateur → droite), Y = hauteur, Z = vers l'opérateur. Unité : mètre.
+// Bâti : 0,80 × 0,88 m, face porte-galets en z = 0 ; coffret électrique sur le flanc droit ; galets en saillie vers +z.
+const BW = 0.80, BD = 0.88, BH = 1.10, HT = 1.025;   // largeur, profondeur, haut du caisson arrière, haut de la tête (relevé photo)
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.85;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xb9bcbd);
+scene.fog = new THREE.Fog(0xb9bcbd, 8, 20);
+const pm = new THREE.PMREMGenerator(renderer);
+scene.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(36, 1, 0.03, 50);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 0.6; controls.maxDistance = 9;
+
+scene.add(new THREE.HemisphereLight(0xe4e9ee, 0x6d675d, 0.22));
+const sun = new THREE.DirectionalLight(0xfff3e2, 1.25);
+sun.position.set(2.2, 4.5, 3.2); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left:-2.2, right:2.2, top:2.2, bottom:-2.2, near:0.5, far:12});
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.015;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xdfe8f2, 0.25); fill.position.set(-3, 2.5, -2); scene.add(fill);
+
+// ---------- textures ----------
+const loader = new THREE.TextureLoader();
+let pending = 0;
+function tex(url, srgb = true, rep){
+  pending++;
+  const t = loader.load(url, () => { if(--pending === 0) ready(); }, undefined, () => { if(--pending === 0) ready(); });
+  if(srgb) t.encoding = THREE.sRGBEncoding;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  if(rep){ t.wrapS = t.wrapT = THREE.RepeatWrapping; }
+  return t;
+}
+const T = {
+  plaques: tex('tex/plaques.webp'), warning: tex('tex/warning.jpg'),
+  grise: tex('tex/peinture_grise.jpg', true, true), claire: tex('tex/peinture_claire.jpg', true, true),
+  rug: tex('tex/rugosite.jpg', false, true), sol: tex('tex/sol.jpg', true, true),
+};
+T.sol.repeat.set(7, 7);
+
+// ---------- matériaux ----------
+const photo = (map, o = {}) => new THREE.MeshStandardMaterial(Object.assign({map, roughness:0.75, metalness:0}, o));
+const M = {
+  grise: new THREE.MeshStandardMaterial({map:T.grise, color:0xc3c9d6, roughnessMap:T.rug, roughness:0.8, metalness:0.15}),
+  claire: new THREE.MeshStandardMaterial({map:T.claire, roughnessMap:T.rug, roughness:0.75, metalness:0}),
+  galet: new THREE.MeshStandardMaterial({color:0x5c5f63, roughness:0.27, metalness:1.0}),
+  galetSombre: new THREE.MeshStandardMaterial({color:0x4a4e52, roughness:0.38, metalness:0.95}),
+  alu: new THREE.MeshStandardMaterial({color:0xb9bcbd, roughness:0.45, metalness:0.85}),
+  acier: new THREE.MeshStandardMaterial({color:0x3b3f43, roughness:0.45, metalness:0.75}),
+  chrome: new THREE.MeshStandardMaterial({color:0xd8dadc, roughness:0.12, metalness:1.0}),
+  orange: new THREE.MeshStandardMaterial({color:0xdb5614, roughness:0.5, metalness:0.1, side:THREE.DoubleSide}),
+  noir: new THREE.MeshStandardMaterial({color:0x151617, roughness:0.45, metalness:0.1}),
+  sombre: new THREE.MeshStandardMaterial({color:0x202224, roughness:0.75, metalness:0.2}),
+  jaune: new THREE.MeshStandardMaterial({color:0xe9c21a, roughness:0.45, metalness:0.05}),
+  blanc: new THREE.MeshStandardMaterial({color:0xeeeeea, roughness:0.35, metalness:0}),
+  vert: new THREE.MeshStandardMaterial({color:0x2bd04a, roughness:0.2, emissive:0x22aa33, emissiveIntensity:0.6}),
+  rouge: new THREE.MeshStandardMaterial({color:0xc4151c, roughness:0.35}),
+  sol: new THREE.MeshStandardMaterial({map:T.sol, color:0x8f8d88, roughness:0.92, metalness:0}),
+};
+Object.assign(M, {
+  plaques: new THREE.MeshStandardMaterial({map:T.plaques, roughness:0.45, metalness:0, transparent:true, alphaTest:0.4}),
+  zinc: new THREE.MeshStandardMaterial({color:0xc9cdc7, roughness:0.42, metalness:0.35}),
+  bruni: new THREE.MeshStandardMaterial({color:0x26282b, roughness:0.28, metalness:0.85}),
+  laiton: new THREE.MeshStandardMaterial({color:0xb89a63, roughness:0.35, metalness:0.9}),
+  turquoise: new THREE.MeshStandardMaterial({color:0x2fb6a2, roughness:0.4}),
+  vertb: new THREE.MeshStandardMaterial({color:0x139a55, roughness:0.4}),
+  rougeb: new THREE.MeshStandardMaterial({color:0xe2402c, roughness:0.4}),
+  bleunoir: new THREE.MeshStandardMaterial({color:0x2c3b46, roughness:0.35}),
+  verre: new THREE.MeshStandardMaterial({color:0x08090a, roughness:0.12, metalness:0.2}),
+  brut: new THREE.MeshStandardMaterial({color:0x4c4744, roughness:0.6, metalness:0.65}),
+});
+const tresse = (fond, clair, trait) => {                                 // gaine tressée, avec le liseré de repérage
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = fond; g.fillRect(0, 0, 64, 64); g.lineWidth = 3;
+  for(let k = -64; k < 128; k += 8){ g.strokeStyle = clair; g.beginPath(); g.moveTo(k, 0); g.lineTo(k + 64, 64); g.stroke(); g.globalAlpha = 0.55; g.beginPath(); g.moveTo(k + 64, 0); g.lineTo(k, 64); g.stroke(); g.globalAlpha = 1; }
+  if(trait){ g.fillStyle = trait; g.fillRect(4, 26, 30, 7); } const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(42, 2); return t; };
+M.gaine = new THREE.MeshStandardMaterial({map:tresse('#8b9095', '#d9dde0', '#23283a'), roughness:0.35, metalness:0.55});
+M.gainenoire = new THREE.MeshStandardMaterial({map:tresse('#1c1d1f', '#3a3c3f'), roughness:0.6, metalness:0.2});
+
+function boxUV(geo, w, h, d, tile = 0.8){
+  const uv = geo.attributes.uv, dims = [[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+  for(let f = 0; f < 6; f++) for(let i = 0; i < 4; i++){ const k = f*4+i; uv.setXY(k, uv.getX(k)*dims[f][0]/tile, uv.getY(k)*dims[f][1]/tile); }
+  return geo;
+}
+const root = new THREE.Group(); scene.add(root);
+function box(w, h, d, x, y, z, mat, o = {}){
+  const g = new THREE.BoxGeometry(w, h, d);
+  if(!Array.isArray(mat) && mat.map && mat.map.wrapS === THREE.RepeatWrapping) boxUV(g, w, h, d);
+  const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.castShadow = o.cast !== false; m.receiveShadow = true;
+  if(o.rot) m.rotation.set(...o.rot); (o.parent || root).add(m); return m;
+}
+function cyl(r, l, x, y, z, mat, axis = 'y', seg = 28, parent, r2){
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r2 === undefined ? r : r2, r, l, seg), mat);
+  if(axis === 'x') m.rotation.z = Math.PI/2; if(axis === 'z') m.rotation.x = Math.PI/2;
+  m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; (parent || root).add(m); return m;
+}
+function plane(w, h, mat, x, y, z, ry = 0, rx = 0, parent){
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0, 'YXZ');
+  m.receiveShadow = true; (parent || root).add(m); return m;
+}
+function tube(pts, r, mat, parent){
+  const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), 90, r, 10), mat);
+  m.castShadow = true; (parent || root).add(m); return m;
+}
+
+// ---------- sol ----------
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), M.sol);
+floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+
+// ---------- V719 : machine redessinée d'après les 12 photos de l'atelier (novembre 2026) ----------
+// Cotes relevées par recalage de 5 photos (IMG_2126, 2129, 2130, 2133, 2134) sur la largeur du bâti, écart moyen 3 pixels :
+// galets Ø 210, bout d'arbre Ø 58, bas à 143 mm de l'axe et 197 mm sous l'arbre du haut, coffret 228 × 500 × 810.
+function plaque(k, w, h, x, y, z, ry = 0, parent){                     // autocollants et plaques redressés d'après les photos (tex/plaques.webp)
+  const [a, b, c, d] = {logo:[0,0,420,360], pic1:[428,0,350,166], pic2:[786,0,170,172], ce:[428,180,336,166], rouge:[786,180,192,84], tri:[0,370,187,215], v400:[200,366,192,210]}[k];
+  const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv;
+  for(let i = 0; i < 4; i++) uv.setXY(i, (a + uv.getX(i)*c)/1024, 1 - (b + (1 - uv.getY(i))*d)/600);
+  const m = new THREE.Mesh(g, M.plaques); m.position.set(x, y, z); m.rotation.y = ry; (parent || root).add(m); return m;
+}
+function extr(pts, ep, mat, x, y, z, o = {}){                           // tôle découpée : contour en x, y ; épaisseur vers +z ; trous [[x, y, r]]
+  const s = new THREE.Shape(); pts.forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])); s.closePath();
+  (o.trous || []).forEach(([a, b, r]) => { const h = new THREE.Path(); h.absarc(a, b, r, 0, Math.PI*2, true); s.holes.push(h); });
+  const g = new THREE.ExtrudeGeometry(s, {depth:ep, bevelEnabled:!!o.ch, bevelThickness:o.ch, bevelSize:o.ch, bevelSegments:2, curveSegments:28});
+  if(mat.map){ const uv = g.attributes.uv; for(let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i)/0.8, uv.getY(i)/0.8); }
+  const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; if(o.rot) m.rotation.set(...o.rot); (o.parent || root).add(m); return m;
+}
+const tour = (pts, seg) => {                                           // pièce tournée : points doublés aux angles vifs, pour des arêtes nettes
+  const P = []; pts.forEach((q, i) => { P.push(new THREE.Vector2(q[0], q[1])); if(!i || i === pts.length - 1) return; const a = pts[i-1], b = pts[i+1], d = Math.abs(Math.atan2(q[1] - a[1], q[0] - a[0]) - Math.atan2(b[1] - q[1], b[0] - q[0])); if(Math.min(d, 2*Math.PI - d) > 0.35) P.push(new THREE.Vector2(q[0], q[1])); });
+  return new THREE.LatheGeometry(P, seg); };
+const vis = (x, y, z, axis, r = 0.006, parent) => cyl(r, 0.005, x, y, z, M.chrome, axis, 12, parent);
+const hexa = (r, l, x, y, z, axis, mat, parent) => cyl(r, l, x, y, z, mat, axis, 6, parent);
+const grilleVentil = (x, y, z, rx, ry, parent) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(rx, ry, 0, 'YXZ'); (parent || root).add(g);
+  box(0.105, 0.105, 0.012, 0, 0, 0.006, M.noir, {parent:g}); [0.012, 0.022, 0.032, 0.042].forEach(r => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0022, 6, 32), M.sombre); t.position.z = 0.013; g.add(t); }); };
+
+// ---------- bâti : caisson arrière, tête avant plus basse, fenêtres latérales ----------
+{
+  const zM = -0.277, yF = 0.51, yL = 0.96;
+  box(BW, BH - 0.02, BD + zM, 0, (BH + 0.02)/2, (zM - BD)/2, M.grise);                                   // caisson arrière, le plus haut
+  box(BW, HT - yL, -zM, 0, (HT + yL)/2, zM/2, M.grise);                                                  // dessus de la tête
+  [-1, 1].forEach(s => { box(0.10, yF - 0.02, -zM, s*(BW/2 - 0.05), (yF + 0.02)/2, zM/2, M.grise);       // montants sous les fenêtres
+    box(0.15, 0.012, -zM - 0.03, s*(BW/2 - 0.075), yF - 0.005, (zM - 0.03)/2, M.grise); });              // fond de fenêtre
+  box(0.50, yL - yF, 0.012, 0, (yL + yF)/2, -0.10, M.sombre);                                             // fond noir derrière les bras
+  [-1, 1].forEach(s => box(0.012, yL - yF, -zM - 0.03, s*0.25, (yL + yF)/2, (zM - 0.03)/2, M.grise));
+  // plaque avant de 30, découpée autour des bras, ouverte en bas sur les vérins
+  extr([[-0.4, 0.51], [-0.4, yL + 0.004], [0.4, yL + 0.004], [0.4, 0.51], [0.30, 0.51], [0.30, 0.60], [-0.30, 0.60], [-0.30, 0.51]], 0.03, M.grise, 0, 0, -0.03, {trous:[[-0.135, 0.735, 0.1], [0.135, 0.735, 0.1]]});
+  box(0.60, 0.58, 0.01, 0, 0.30, -0.13, M.sombre);                                                        // fond du logement des vérins
+  cyl(0.066, 0.022, 0, 0.765, 0.011, M.grise, 'z', 40);                                                   // flasque central, 6 vis
+  for(let k = 0; k < 6; k++) vis(0.05*Math.cos(k*Math.PI/3 + 0.5), 0.765 + 0.05*Math.sin(k*Math.PI/3 + 0.5), 0.024, 'z', 0.005);
+  [[-0.32, -0.08], [0.32, -0.08]].forEach(([x, z]) => box(0.09, 0.02, 0.09, x, 0.01, z, M.acier));
+  // pattes d'ancrage au sol
+  [[-1, -0.085], [1, -0.075], [-1, -0.80], [1, -0.80]].forEach(([s, z]) => { box(0.10, 0.008, 0.15, s*(BW/2 + 0.05), 0.006, z, M.grise); box(0.008, 0.07, 0.15, s*(BW/2 + 0.004), 0.035, z, M.grise); cyl(0.008, 0.002, s*(BW/2 + 0.07), 0.0105, z, M.noir, 'y', 14); });
+}
+// anneaux de levage
+[-0.13, 0.13].forEach(x => {
+  const t = new THREE.Mesh(new THREE.TorusGeometry(0.027, 0.0075, 14, 32), M.zinc); t.position.set(x, HT + 0.047, -0.211); t.rotation.y = 0.5; t.castShadow = true; root.add(t);
+  cyl(0.016, 0.014, x, HT + 0.007, -0.211, M.zinc, 'y', 20);
+});
+plaque('tri', 0.11, 0.1265, -0.167, 0.9315, 0.0012); plaque('tri', 0.11, 0.1265, 0.167, 0.9315, 0.0012);
+
+// ---------- galets de cintrage : pile relevée sur IMG_2134 ----------
+// gorge arrière au rayon du tube (35 mm d'ouverture mesurés, la largeur d'un Ø 33,7), deux disques, petit disque, écrou noir à encoches, bout d'arbre fileté
+const ZG = 0.139, RJ = 0.105, PGO = 0.014, RT0 = 0.01685;
+function profil(rt){
+  const rA = RJ - PGO + rt, h = rt + 0.0004, p = [[0.030, 0.1155], [RJ - 0.002, 0.1155], [RJ, 0.1175], [RJ, ZG - Math.min(rt + 0.0005, 0.0205)]];
+  for(let i = 0; i <= 20; i++){ const a = -Math.PI/2 + Math.PI*i/20, r = rA - h*Math.cos(a); if(r < RJ) p.push([r, ZG + h*Math.sin(a)]); }
+  p.push([RJ, ZG + rt + 0.0006], [0.106, 0.160], [0.106, 0.1735], [0.1035, 0.1745], [0.1035, 0.1765], [0.107, 0.1775], [0.107, 0.1905], [0.1055, 0.192], [0.091, 0.1925], [0.091, 0.2075], [0.0895, 0.209], [0.060, 0.2095], [0.060, 0.216], [0.030, 0.2165]);
+  return tour(p, 96);
+}
+function galet(x, y){
+  const g = new THREE.Group(); g.position.set(x, y, 0); root.add(g);
+  const m = new THREE.Mesh(profil(RT0), M.galet); m.rotation.x = Math.PI/2; m.castShadow = m.receiveShadow = true; g.add(m);
+  const ec = new THREE.Mesh(tour([[0.030, 0.2165], [0.053, 0.2165], [0.053, 0.270], [0.040, 0.2885], [0.030, 0.2885]], 64), M.bruni); ec.rotation.x = Math.PI/2; ec.castShadow = true; g.add(ec);
+  for(let k = 0; k < 4; k++){ const a = k*Math.PI/2 + 0.6, e = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.04, 12), M.noir); e.rotation.x = Math.PI/2; e.position.set(0.0495*Math.cos(a), 0.0495*Math.sin(a), 0.262); g.add(e); }
+  const f = [[0, 0.2885], [0.029, 0.2885]]; for(let k = 0; k < 7; k++) f.push([0.029, 0.2895 + k*0.0036], [0.0262, 0.2913 + k*0.0036]); f.push([0.029, 0.3146], [0.026, 0.318], [0, 0.318]);
+  const fi = new THREE.Mesh(tour(f, 48), M.chrome); fi.rotation.x = Math.PI/2; g.add(fi);
+  cyl(0.0035, 0.002, 0, 0, 0.3182, M.noir, 'z', 14, g);
+  for(let k = 0; k < 3; k++){ const a = k*2.094 + 0.9; cyl(0.0042, 0.002, 0.076*Math.cos(a), 0.076*Math.sin(a), 0.2085, M.noir, 'z', 12, g); }
+  return g;
+}
+const YH = 0.911, XB = 0.143, YB = 0.714;
+const GAL700 = [galet(0, YH), galet(-XB, YB), galet(XB, YB)];
+// palier du galet du haut, soudé à la plaque avant, avec ses deux oreilles percées ; bague noire derrière chaque galet
+cyl(0.072, 0.095, 0, YH, 0.0475, M.grise, 'z', 48); cyl(0.078, 0.008, 0, YH, 0.004, M.grise, 'z', 48); cyl(0.088, 0.021, 0, YH, 0.1045, M.noir, 'z', 48);
+[-1, 1].forEach(s => { const g = new THREE.Group(); g.position.set(0, YH, 0.012); g.rotation.z = -s*0.80; root.add(g);
+  extr([[0, 0.066], [0, 0.135], [0.012, 0.147], [0.062, 0.147], [0.074, 0.135], [0.074, 0.066]], 0.012, M.grise, 0.006, 0, 0, {trous:[[0.037, 0.115, 0.013]], rot:[0, -Math.PI/2, 0], parent:g}); });
+
+// ---------- bras orange, chapes noires et vérins hydrauliques des deux galets du bas ----------
+const yVer = 0.455, xVer = 0.247, zVer = 0.055;
+const BRA719 = [-1, 1].map(s => { const g = new THREE.Group(); g.position.set(s*XB, YB, 0); root.add(g);
+  cyl(0.072, 0.205, 0, 0, -0.01, M.orange, 'z', 48, g); cyl(0.088, 0.021, 0, 0, 0.1045, M.noir, 'z', 48, g);
+  const L = [[-0.045*s, -0.052], [0.055*s, 0.046], [0.128*s, -0.050], [0.128*s, -0.098], [0.080*s, -0.106]]; extr(s > 0 ? L : L.slice().reverse(), 0.045, M.orange, 0, 0, 0.032, {parent:g, ch:0.004});
+  [0.012, 0.09].forEach(z => box(0.052, 0.085, 0.013, s*(xVer - XB), -0.095, z, M.noir, {parent:g}));     // chape
+  box(0.052, 0.018, 0.09, s*(xVer - XB), -0.140, 0.051, M.noir, {parent:g}); cyl(0.013, 0.10, s*(xVer - XB), -0.078, 0.051, M.chrome, 'z', 20, g);
+  cyl(0.006, 0.02, -s*0.03, 0.074, 0.075, M.zinc, 'y', 10, g);                                            // graisseur
+  return g; });
+const VER715 = [-1, 1].map(s => {
+  const c = cyl(0.046, 0.40, s*xVer, yVer - 0.20, zVer, M.orange, 'y', 40); cyl(0.041, 0.014, s*xVer, yVer + 0.007, zVer, M.orange, 'y', 40);
+  for(let k = 0; k < 4; k++) cyl(0.0045, 0.004, s*xVer + 0.031*Math.cos(k*1.571 + 0.78), yVer + 0.015, zVer + 0.031*Math.sin(k*1.571 + 0.78), M.noir, 'y', 10);
+  const r = cyl(0.0165, 0.16, s*xVer, yVer + 0.06, zVer, M.chrome, 'y', 28);
+  tube([[s*(xVer + 0.05), yVer - 0.02, zVer + 0.02], [s*(xVer + 0.075), yVer - 0.01, zVer + 0.03], [s*(xVer + 0.078), yVer - 0.10, zVer + 0.03], [s*(xVer + 0.06), 0.10, zVer]], 0.008, M.noir);
+  return [c, r]; });
+const majVerin = (i, dy) => { const r = VER715[i][1], bas = yVer - 0.02, haut = YB + dy - 0.145; r.scale.y = (haut - bas)/0.16; r.position.y = (haut + bas)/2; };   // tige : du corps jusqu'à la chape
+majVerin(0, 0); majVerin(1, 0);
+// capteurs de position des bras (tige fine et corps turquoise)
+const CAP719 = [-1, 1].map(s => { cyl(0.011, 0.10, s*0.187, 0.39, 0.10, M.zinc, 'y', 16); cyl(0.0125, 0.022, s*0.187, 0.447, 0.10, M.turquoise, 'y', 16); return cyl(0.003, 0.17, s*0.187, 0.54, 0.10, M.chrome, 'y', 10); });
+// palpeur central jaune et son montant
+box(0.036, 0.30, 0.03, 0, 0.45, 0.075, M.alu); [0.33, 0.42, 0.56].forEach(y => cyl(0.004, 0.003, 0, y, 0.091, M.noir, 'z', 10));
+cyl(0.021, 0.045, 0, 0.690, 0.045, M.chrome, 'z', 28); box(0.036, 0.045, 0.04, 0, 0.677, 0.088, M.noir); cyl(0.0205, 0.075, 0, 0.675, 0.146, M.jaune, 'z', 32); cyl(0.009, 0.003, 0, 0.675, 0.1845, M.noir, 'z', 18);
+tube([[-0.035, 0.66, 0.06], [-0.045, 0.55, 0.08], [-0.05, 0.45, 0.06], [-0.07, 0.30, 0.03]], 0.007, M.gaine);
+
+// ---------- galets de guidage latéraux : bloc du haut en C, galet, bloc du bas, vis de réglage ----------
+function guide(s){                                                        // repère local : v le long du galet, u vers le galet du haut ; s = -1 à gauche, 1 à droite
+  const g = new THREE.Group(); g.position.set(s*0.345, 0.855, 0); g.rotation.z = s*0.412; root.add(g); const X = u => -s*u;
+  const m = new THREE.Group(); g.add(m); g.userData.bloc = m;                // V722 : g avance vers le tube (z), m coulisse le long du galet (vis du bas)
+  const poly = P => { const Q = P.map(([u, v]) => [X(u), v]); return s < 0 ? Q : Q.reverse(); }, T0 = 0.018, EP = 0.092;
+  extr(poly([[-0.075, 0.015], [-0.075, 0.137], [0.070, 0.137], [0.070, 0.084], [-0.028, 0.084], [-0.028, 0.015]]), EP, M.zinc, 0, 0, T0, {parent:m, ch:0.0015});
+  extr(poly([[-0.073, -0.080], [0.070, -0.080], [0.070, -0.104], [0.049, -0.126], [-0.052, -0.126], [-0.073, -0.108]]), EP, M.zinc, 0, 0, T0, {parent:m, ch:0.0015});
+  box(0.146, 0.262, 0.018, X(-0.002), 0.006, 0.010, M.zinc, {parent:m});                                      // plaque dorsale
+  [[-0.055, 0.112], [-0.055, 0.043], [0.045, 0.108]].forEach(([u, v]) => cyl(0.0125, 0.003, X(u), v, T0 + EP + 0.0012, M.noir, 'z', 24, m));
+  cyl(0.031, 0.164, X(0.006), 0.002, 0.068, M.galetSombre, 'y', 40, m); [0.078, -0.074].forEach(v => cyl(0.0335, 0.008, X(0.006), v, 0.068, M.chrome, 'y', 40, m));
+  cyl(0.028, 0.006, X(0.006), 0.141, 0.066, M.blanc, 'y', 32, m); box(0.085, 0.024, 0.03, X(0.012), 0.150, 0.018, M.noir, {parent:m});   // capuchon, barre noire
+  const f = []; for(let k = 0; k < 54; k++) f.push([0.0105, k*0.0048], [0.0088, k*0.0048 + 0.0024]);
+  const vi = new THREE.Mesh(tour(f, 24), M.chrome); vi.position.set(X(0.002), -0.240, 0.052); vi.castShadow = true; g.add(vi);
+  cyl(0.017, 0.012, X(0.002), -0.234, 0.052, M.acier, 'y', 24, g);
+  box(0.075, 0.036, 0.060, X(0.002), -0.258, 0.046, M.noir, {parent:g}); hexa(0.017, 0.062, X(0.002), -0.307, 0.052, 'y', M.acier, g);       // écrou fixe, carré de manœuvre
+  box(0.062, 0.370, 0.014, X(-0.004), -0.095, 0.008, M.noir, {parent:g}); { const c = Math.cos(0.412), n = Math.sin(0.412); cyl(0.034, 0.062, s*(-0.010*c + 0.050*n), 0.010*n + 0.050*c, -0.030, M.acier, 'z', 32, g); }                                     // glissière
+  box(0.010, 0.10, 0.0015, X(-0.026), -0.180, 0.0158, M.alu, {parent:g});                                     // réglet gravé
+  return g;
+}
+const GUI700 = [guide(-1), guide(1)];
+
+// ---------- carter orange, plaque Comac ----------
+{
+  const zf = 0.16, zb = 0.035, xg = -0.395, xd = 0.403, hg = 0.405, hd = 0.432, e = 0.003;
+  extr([[xg, 0.006], [xd, 0.006], [xd, hd], [xg, hg]], e, M.orange, 0, 0, zf - e);
+  [[xg, hg], [xd, hd]].forEach(([x, h]) => { extr([[-zf, 0.006], [-zb + 0.035, 0.006], [-zb + 0.035, h + 0.004], [-zf, h]], e, M.orange, x - (x > 0 ? e : 0), 0, 0, {rot:[0, Math.PI/2, 0]}); [0.09, 0.30].forEach(y => vis(x + Math.sign(x)*0.003, y, 0.045, 'x', 0.0055)); });
+  plaque('logo', 0.246, 0.211, -0.012, 0.255, zf + 0.0012);
+}
+
+// ---------- fenêtres latérales : commande des galets de guidage ----------
+[-1, 1].forEach(s => { const x = s*BW/2;
+  cyl(0.052, 0.020, x + s*0.010, 0.969, -0.127, M.acier, 'x', 48); for(let k = 0; k < 6; k++) vis(x + s*0.021, 0.969 + 0.040*Math.sin(k*1.047 + 0.52), -0.127 + 0.040*Math.cos(k*1.047 + 0.52), 'x', 0.0058);
+  hexa(0.023, 0.075, x + s*0.055, 0.969, -0.127, 'x', M.acier);
+  cyl(0.034, 0.075, s*0.335, 0.905, -0.070, M.acier, 'z', 32); cyl(0.034, 0.050, s*0.335, 0.905, -0.134, M.galet, 'z', 32); cyl(0.042, 0.030, s*0.335, 0.905, -0.180, M.bruni, 'z', 32); cyl(0.024, 0.06, s*0.335, 0.905, -0.225, M.acier, 'z', 24);
+});
+
+// ---------- flanc droit : pictogrammes, coffret électrique 400 V ----------
+plaque('pic1', 0.202, 0.096, BW/2 + 0.0015, 1.050, -0.388, Math.PI/2); plaque('pic2', 0.099, 0.099, BW/2 + 0.0015, 1.049, -0.545, Math.PI/2); plaque('ce', 0.197, 0.098, BW/2 + 0.0015, 1.052, -0.765, Math.PI/2);
+{ const c = extr([[0, 0], [0.012, 0.018], [0.10, 0.06], [0.155, 0.10], [0.175, 0.135], [0.163, 0.139], [0.135, 0.12], [0.09, 0.085], [-0.004, 0.022], [-0.012, 0.004]], 0.006, M.acier, BW/2 + 0.001, 0.50, -0.02, {rot:[0, Math.PI/2, 0]}); void c; }   // clé à ergot
+{
+  const x0 = BW/2, x1 = 0.628, y0 = 0.138, y1 = 0.948, z0 = -0.780, z1 = -0.279, xm = (x0 + x1)/2, zm = (z0 + z1)/2;
+  box(x1 - x0 - 0.022, y1 - y0, z1 - z0, (x0 + x1 - 0.022)/2, (y0 + y1)/2, zm, M.claire); box(0.018, y1 - y0 - 0.006, z1 - z0 - 0.004, x1 - 0.009, (y0 + y1)/2, zm, M.claire);   // caisse, porte
+  box(0.112, 0.003, 0.31, x0 + 0.066, y1 + 0.0015, -0.52, M.claire); for(let k = 0; k < 4; k++) [0.018, 0.112].forEach(d => vis(x0 + d, y1 + 0.004, -0.38 - k*0.093, 'y', 0.004));
+  grilleVentil(x0 + 0.150, y1, -0.535, -Math.PI/2, 0);
+  box(0.030, 0.080, 0.080, x1 + 0.015, 0.765, -0.452, M.jaune); cyl(0.036, 0.016, x1 + 0.038, 0.763, -0.452, M.rouge, 'x', 40); box(0.022, 0.022, 0.062, x1 + 0.055, 0.763, -0.452, M.rouge, {rot:[0.35, 0, 0]});   // sectionneur
+  plaque('v400', 0.158, 0.172, x1 + 0.0012, 0.507, -0.545, Math.PI/2); box(0.008, 0.042, 0.032, x1 + 0.004, 0.535, -0.333, M.noir); cyl(0.010, 0.004, x1 + 0.009, 0.535, -0.333, M.acier, 'x', 20);
+  // connecteur métallique et départ de la gaine
+  box(0.066, 0.12, 0.012, xm - 0.02, 0.40, z1 + 0.006, M.noir); box(0.056, 0.10, 0.070, xm - 0.02, 0.395, z1 + 0.045, M.alu); [-1, 1].forEach(s => cyl(0.013, 0.010, xm - 0.02 + s*0.033, 0.385, z1 + 0.030, M.zinc, 'x', 20)); cyl(0.019, 0.026, xm - 0.02, 0.335, z1 + 0.055, M.laiton, 'y', 6);
+  grilleVentil(xm + 0.035, 0.225, z1, 0, 0);
+  box(0.20, 0.10, 0.30, xm, 0.05, -0.55, M.sombre); box(0.10, 0.04, 0.20, xm, 0.119, -0.55, M.acier);       // cales sous le coffret
+}
+
+// ---------- flanc gauche : trappe, consigne, filtre-régulateur, plaque d'avertissement ----------
+{
+  const xs = -BW/2;
+  box(0.003, 0.355, 0.235, xs - 0.0015, 0.2525, -0.2175, M.grise); [[0.418, -0.325], [0.418, -0.11], [0.087, -0.325], [0.087, -0.11]].forEach(([y, z]) => vis(xs - 0.004, y, z, 'x', 0.005));
+  plaque('rouge', 0.108, 0.047, xs - 0.0015, 0.473, -0.172, -Math.PI/2); [[0.478, -0.09], [0.478, -0.055]].forEach(([y, z]) => cyl(0.008, 0.002, xs - 0.001, y, z, M.noir, 'x', 16));
+  plane(0.213, 0.124, photo(T.warning, {roughness:0.4}), xs - 0.0015, 1.016, -0.695, -Math.PI/2);
+  const f = new THREE.Group(); f.position.set(xs - 0.045, 0.985, -0.535); root.add(f);                       // filtre-régulateur
+  box(0.052, 0.056, 0.052, 0, 0.012, 0, M.acier, {parent:f}); box(0.05, 0.010, 0.056, 0, 0.042, 0, M.orange, {parent:f}); cyl(0.020, 0.045, 0, 0.068, 0, M.bleunoir, 'y', 24, f); cyl(0.022, 0.085, 0, -0.056, 0, M.bleunoir, 'y', 24, f); cyl(0.010, 0.018, 0, -0.107, 0, M.zinc, 'y', 16, f);
+  box(0.045, 0.045, 0.006, 0.025, 0.05, 0.03, M.zinc, {parent:f}); cyl(0.021, 0.014, -0.030, 0.012, 0, M.zinc, 'x', 28, f); cyl(0.018, 0.003, -0.038, 0.012, 0, M.blanc, 'x', 28, f);
+  if(!/^#fig700/.test(location.hash)) tube([[xs - 0.045, 1.0, -0.565], [xs - 0.05, 1.03, -0.66], [xs - 0.06, 1.25, -0.80], [xs - 0.03, 2.0, -0.93], [xs, 3.4, -0.95]], 0.004, M.blanc, scene);   // tuyau d'air vers le plafond, hors de la maquette reprise par l'atelier 3D
+}
+
+// ---------- bras de mesure à gauche ----------
+{
+  box(0.075, 0.075, 0.014, -0.362, 0.585, 0.007, M.noir); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => vis(-0.362 + a*0.028, 0.585 + b*0.028, 0.016, 'z', 0.0045));
+  box(0.025, 0.025, 0.41, -0.375, 0.555, 0.215, M.noir); box(0.055, 0.055, 0.045, -0.382, 0.545, 0.325, M.noir);
+  box(0.026, 0.46, 0.022, -0.388, 0.36, 0.335, M.noir); cyl(0.006, 0.44, -0.388, 0.37, 0.358, M.zinc, 'y', 14); box(0.04, 0.03, 0.04, -0.388, 0.135, 0.342, M.noir);
+  box(0.034, 0.006, 0.05, -0.388, 0.592, 0.345, M.zinc); box(0.022, 0.06, 0.014, -0.388, 0.625, 0.325, M.zinc);
+  cyl(0.027, 0.095, -0.385, 0.690, 0.305, M.blanc, 'z', 36); cyl(0.0285, 0.026, -0.385, 0.690, 0.300, M.zinc, 'z', 36); cyl(0.019, 0.002, -0.385, 0.690, 0.3532, M.sombre, 'z', 28); cyl(0.006, 0.004, -0.387, 0.694, 0.355, M.vert, 'z', 14);
+  cyl(0.006, 0.09, -0.435, 0.545, 0.315, M.noir, 'x', 12); { const b = new THREE.Mesh(new THREE.SphereGeometry(0.013, 18, 12), M.noir); b.position.set(-0.482, 0.545, 0.315); b.castShadow = true; root.add(b); }
+  tube([[-0.36, 0.40, 0.09], [-0.385, 0.44, 0.17], [-0.405, 0.36, 0.25], [-0.41, 0.22, 0.31], [-0.392, 0.125, 0.335]], 0.0095, M.gainenoire);
+}
+
+// ---------- pupitre de commande sur roulettes, à gauche ----------
+// place des photos : dos vers la machine ; l'opérateur regarde les galets par-dessus le pupitre
+const pup = new THREE.Group(); pup.position.set(-1.01, 0, -0.59); pup.rotation.y = -Math.PI/2; root.add(pup);
+const ECR719 = (() => {
+  const W = 0.63, zr = -0.21, zp = 0.20, zf = 0.375, hr = 1.05, hf = 0.90, hl = 0.835, y0 = 0.055;
+  extr([[-zr, y0], [-zr, hr - 0.02], [-zf + 0.012, hf - 0.02], [-zf + 0.012, hl], [-zp, 0.765], [-zp, y0]], W, M.claire, -W/2, 0, 0, {rot:[0, Math.PI/2, 0], parent:pup});
+  const pente = Math.atan2(hr - hf, zf - zr), lg = Math.hypot(hr - hf, zf - zr), Lt = W + 0.012;
+  const cap = new THREE.Group(); cap.position.set(0, (hr + hf)/2, (zr + zf)/2); cap.rotation.x = pente; pup.add(cap);     // capot : x à droite, z vers l'opérateur, y sortant
+  box(Lt, 0.018, lg, 0, -0.009, 0, M.claire, {parent:cap}); box(Lt, hf - hl, 0.012, 0, (hf + hl)/2, zf - 0.004, M.claire, {parent:pup});
+  // poignée et deux serrures du bandeau
+  [-0.05, 0.05].forEach(x => box(0.016, 0.022, 0.035, x, 0.866, zf + 0.018, M.noir, {parent:pup})); box(0.125, 0.022, 0.014, 0, 0.866, zf + 0.040, M.noir, {parent:pup}); [-0.245, 0.245].forEach(x => cyl(0.009, 0.006, x, 0.866, zf + 0.004, M.noir, 'z', 20, pup));
+  // porte, charnières, serrure triangle, 24 V
+  box(W - 0.02, 0.665, 0.016, 0, 0.415, zp + 0.010, M.claire, {parent:pup}); [0.68, 0.14].forEach(y => box(0.018, 0.045, 0.012, -W/2 + 0.004, y, zp + 0.018, M.acier, {parent:pup})); cyl(0.018, 0.006, W/2 - 0.055, 0.42, zp + 0.020, M.zinc, 'z', 3, pup); cyl(0.006, 0.008, W/2 - 0.055, 0.42, zp + 0.022, M.noir, 'z', 12, pup);
+  { const g = new THREE.Group(); g.position.set(W/2, 0.655, 0.045); g.rotation.y = Math.PI/2; pup.add(g); grilleVentil(0, 0, 0, 0, 0, g); }
+  [[-1, zr + 0.05], [1, zr + 0.05], [-1, zp - 0.05], [1, zp - 0.05]].forEach(([s, z]) => { cyl(0.025, 0.022, s*(W/2 - 0.05), 0.025, z, M.noir, 'x', 24, pup); box(0.034, 0.018, 0.04, s*(W/2 - 0.05), 0.050, z, M.zinc, {parent:pup}); });
+  cyl(0.020, 0.018, W/2 + 0.009, 0.115, zr + 0.055, M.laiton, 'x', 6, pup);                                      // presse-étoupe de la gaine
+  // écran tactile Esaware (éteint, comme sur les photos)
+  box(0.372, 0.008, 0.248, 0.002, 0.004, -0.076, M.alu, {parent:cap}); box(0.364, 0.004, 0.240, 0.002, 0.009, -0.076, M.verre, {parent:cap});
+  const ec = document.createElement('canvas'); ec.width = 1024; ec.height = 640; const c = ec.getContext('2d'); const et = new THREE.CanvasTexture(ec); et.encoding = THREE.sRGBEncoding; et.anisotropy = 8;
+  c.fillStyle = '#0c0d0f'; c.fillRect(0, 0, 1024, 640); c.fillStyle = '#3a3f46'; c.fillRect(92, 74, 848, 470); c.fillStyle = '#e8eaec'; c.font = 'italic 600 34px "IBM Plex Sans",sans-serif'; c.fillText('ew', 92, 592); c.font = '500 26px "IBM Plex Sans",sans-serif'; c.fillText('esaware', 92, 618);
+  const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.360, 0.236), new THREE.MeshStandardMaterial({map:et, roughness:0.18, metalness:0.1})); sc.rotation.x = -Math.PI/2; sc.position.set(0.002, 0.0115, -0.076); cap.add(sc);
+  // étiquettes et boutons, mêmes places que sur la photo du dessus (IMG_2125)
+  const bt = document.createElement('canvas'); bt.width = 1024; bt.height = 512; const b = bt.getContext('2d'), btx = new THREE.CanvasTexture(bt); btx.encoding = THREE.sRGBEncoding; btx.anisotropy = 8; const mE = new THREE.MeshStandardMaterial({map:btx, roughness:0.5}); let n = 0;
+  const trois = (x, y, q) => { [[0, -16], [-19, 14], [19, 14]].forEach(([a, d], i) => { b.beginPath(); b.arc(x + a, y + d, 8, 0, 7); i === q ? b.fill() : b.stroke(); if(i !== q){ b.beginPath(); b.moveTo(x + a - 8, y + d); b.lineTo(x + a + 8, y + d); b.moveTo(x + a, y + d - 8); b.lineTo(x + a, y + d + 8); b.stroke(); } }); };
+  const etiq = (x, z, f) => { const i = n++, X = (i % 8)*128, Y = (i >> 3)*88; b.fillStyle = '#f4f4f0'; b.fillRect(X, Y, 124, 84); b.fillStyle = b.strokeStyle = '#15181b'; b.lineWidth = 3; b.textAlign = 'center'; b.save(); b.translate(X + 62, Y + 42); f(b); b.restore();
+    box(0.0285, 0.003, 0.047, x, 0.0015, z + 0.012, M.noir, {parent:cap}); const g = new THREE.PlaneGeometry(0.025, 0.017), uv = g.attributes.uv; for(let k = 0; k < 4; k++) uv.setXY(k, (X + uv.getX(k)*124)/1024, 1 - (Y + (1 - uv.getY(k))*84)/512); const m = new THREE.Mesh(g, mE); m.rotation.x = -Math.PI/2; m.position.set(x, 0.0035, z - 0.0025); cap.add(m); };
+  const mot = (...L) => k => L.forEach((t, i) => { k.font = `600 ${t.length > 7 ? 19 : 24}px "IBM Plex Sans Condensed",Arial`; k.fillText(t, 0, -8 + i*26 - (L.length > 1 ? 6 : -14)); }), gros = t => k => { k.font = '700 58px Arial'; k.fillText(t, 0, 20); };
+  const fl = (x, s) => { b.beginPath(); b.moveTo(x, -s*30); b.lineTo(x + 11, -s*10); b.lineTo(x + 5, -s*10); b.lineTo(x + 5, s*22); b.lineTo(x - 5, s*22); b.lineTo(x - 5, -s*10); b.lineTo(x - 11, -s*10); b.closePath(); b.stroke(); };
+  const bouton = (x, z, mat, f) => { etiq(x, z, f); cyl(0.0148, 0.012, x, 0.009, z + 0.019, M.chrome, 'y', 28, cap); cyl(0.0125, 0.010, x, 0.013, z + 0.019, mat, 'y', 28, cap); };
+  const select = (x, z, a, f) => { etiq(x, z, f); cyl(0.0148, 0.010, x, 0.008, z + 0.019, M.noir, 'y', 28, cap); const k = box(0.009, 0.014, 0.030, x, 0.018, z + 0.019, M.noir, {parent:cap, rot:[0, -a, 0]}); box(0.0025, 0.001, 0.014, 0, 0.0075, -0.007, M.blanc, {parent:k, cast:false}); };
+  const zh = -lg/2 + 0.040, bouchon = (x, z) => cyl(0.0125, 0.005, x, 0.0025, z, M.noir, 'y', 28, cap);
+  bouton(-0.258, zh, M.rouge, mot('EMERGENCY', 'RESTORE')); bouton(-0.212, zh, M.vertb, gros('I')); bouton(-0.169, zh, M.rougeb, gros('O')); select(-0.126, zh, 0, () => { fl(-34, -1); fl(34, 1); b.beginPath(); b.arc(0, 0, 9, 0, 7); b.fill(); }); bouton(-0.082, zh, M.jaune, () => { b.beginPath(); b.arc(-14, 0, 15, 0, 7); b.moveTo(-36, 18); b.lineTo(10, 18); b.stroke(); b.beginPath(); b.moveTo(14, -18); b.lineTo(44, 0); b.lineTo(14, 18); b.fill(); });
+  bouchon(-0.041, zh + 0.019); bouchon(0.041, zh + 0.019);
+  cyl(0.030, 0.004, 0, 0.002, zh + 0.017, M.jaune, 'y', 40, cap); cyl(0.013, 0.020, 0, 0.012, zh + 0.017, M.jaune, 'y', 24, cap); cyl(0.0205, 0.014, 0, 0.029, zh + 0.017, M.rouge, 'y', 36, cap, 0.0185);   // arrêt d'urgence
+  bouton(0.083, zh, M.rougeb, () => { b.font = '700 40px Arial'; b.fillText('X', -22, 15); b.beginPath(); b.moveTo(8, -18); b.lineTo(38, 0); b.lineTo(8, 18); b.fill(); }); select(0.127, zh, -0.7, () => { b.strokeRect(-12, -26, 24, 12); fl(-34, 1); fl(34, 1); }); select(0.170, zh, 0.15, () => { b.font = '600 30px Arial'; b.fillText('1', -32, 26); b.fillText('2', 0, -8); }); select(0.212, zh, 0.7, mot('PROX', 'OFF    ON')); bouton(0.255, zh, M.vertb, mot('START', 'CYCLE'));
+  const L = [-0.197, -0.125, -0.052, 0.033];
+  bouton(-0.262, L[0], M.noir, () => { trois(12, 6, 1); fl(-44, 1); }); bouton(-0.264, L[1], M.noir, () => { trois(12, 6, 1); fl(-44, -1); }); bouton(-0.266, L[2], M.noir, mot('SLOW', 'Z      Y')); const arc = s => () => { trois(0, 12, -1); b.beginPath(); b.arc(0, -6, 26, 0.15*Math.PI, 0.85*Math.PI); b.stroke(); b.beginPath(); b.moveTo(s*30, -10); b.lineTo(s*14, 4); b.lineTo(s*36, 8); b.fill(); }; bouton(-0.268, L[3], M.noir, arc(-1));
+  bouton(0.262, L[0], M.noir, () => { trois(-12, 6, 2); fl(44, 1); }); bouton(0.264, L[1], M.noir, () => { trois(-12, 6, 2); fl(44, -1); }); bouchon(0.266, L[2] + 0.019); bouton(0.268, L[3], M.noir, arc(1));
+  return {ec, et, cap}; })();
+
+// ---------- gaine tressée : du connecteur du coffret au presse-étoupe du pupitre, au sol devant le carter ----------
+const GAI719 = tube([[0.494, 0.325, -0.224], [0.496, 0.20, -0.215], [0.52, 0.06, -0.12], [0.575, 0.0185, 0.04], [0.535, 0.0185, 0.22], [0.36, 0.0185, 0.31], [0.05, 0.0185, 0.335], [-0.25, 0.0185, 0.375], [-0.52, 0.0185, 0.33], [-0.72, 0.0185, 0.16], [-0.80, 0.030, -0.06], [-0.853, 0.085, -0.19], [-0.855, 0.115, -0.262]], 0.0165, M.gaine);
+
+// ---------- servante à rouleau, réglable en hauteur ----------
+// photo IMG_2132 : pied, fourreau carré, vis de serrage rouge en T, montant coulissant, étrier et rouleau
+const SER700 = new THREE.Group(), SER719 = new THREE.Group(); root.add(SER700); SER700.add(SER719);
+{
+  const g = SER700, h = SER719; SER700.position.set(0.98, 0, -0.52); SER700.rotation.y = Math.PI/2 + 0.15;
+  box(0.05, 0.03, 0.44, 0, 0.015, 0, M.brut, {parent:g}); box(0.44, 0.03, 0.05, 0, 0.0155, 0, M.brut, {parent:g});
+  box(0.056, 0.40, 0.056, 0, 0.23, 0, M.brut, {parent:g}); box(0.062, 0.020, 0.062, 0, 0.425, 0, M.brut, {parent:g});
+  cyl(0.007, 0.05, 0.05, 0.385, 0, M.zinc, 'x', 16, g); cyl(0.0065, 0.13, 0.078, 0.385, 0, M.rouge, 'z', 16, g);
+  // partie coulissante : y = 0 au dessus du rouleau
+  box(0.046, 0.52, 0.046, 0, -0.325, 0, M.brut, {parent:h}); extr([[-0.085, 0], [0.085, 0], [0.024, -0.13], [-0.024, -0.13]], 0.010, M.brut, -0.005, -0.066, 0, {rot:[0, Math.PI/2, 0], parent:h});
+  box(0.044, 0.010, 0.30, 0, -0.061, 0, M.brut, {parent:h}); [-0.146, 0.146].forEach(z => box(0.044, 0.075, 0.010, 0, -0.026, z, M.brut, {parent:h}));
+  cyl(0.0165, 0.278, 0, -0.0165, 0, M.galet, 'z', 32, h); cyl(0.0125, 0.35, 0, -0.0165, 0, M.galet, 'z', 24, h);
+}
+const servante = y => { SER719.position.y = y; }; servante(0.93);
+
+// ---------- repères de nomenclature ----------
+const REP = [
+  ['Galet supérieur, fixe', [0, 0.911, 0.325]],
+  ['Galets inférieurs, réglables indépendamment', [0.143, 0.714, 0.325]],
+  ['Galets de guidage latéraux, au contact du tube', [-0.345, 0.93, 0.13]],
+  ['Vérins de montée des galets inférieurs', [-0.247, 0.50, 0.08]],
+  ['Carter de protection', [0.25, 0.25, 0.17]],
+  ['Bâti', [-0.20, 1.11, -0.60]],
+  ['Anneaux de levage', [0.13, 1.105, -0.211]],
+  ['Coffret électrique 400 V et sectionneur', [0.69, 0.763, -0.452]],
+  ['Pupitre de commande à écran tactile', [-1.12, 1.02, -0.62]],
+  ['Arrêt d\'urgence', [-0.88, 1.09, -0.59]],
+  ['Roue de mesure', [-0.385, 0.69, 0.36]],
+  ['Filtre-régulateur pneumatique', [-0.49, 1.0, -0.535]],
+  ['Servante à rouleau, réglable en hauteur', [0.98, 0.95, -0.52]],
+  ['Gaine électrique, du coffret au pupitre', [0.05, 0.04, 0.345]],
+  ['Palpeur central', [0, 0.675, 0.19]],
+  ['Fiche de sécurité FSP 017', [-0.415, 0.72, -0.42], 'emplacement à confirmer'],
+];
+const labels = document.getElementById('labels'), nom = document.getElementById('nom');
+const tags = REP.map(([name, p, conf], i) => {
+  const t = document.createElement('div'); t.className = 'tag'; t.textContent = i + 1; t.title = name; labels.appendChild(t);
+  const li = document.createElement('li'); li.innerHTML = `<span>${String(i+1).padStart(2,'0')}</span><div>${name}${conf ? ` <em>(${conf})</em>` : ''}</div>`;
+  const on = v => { t.classList.toggle('on', v); li.classList.toggle('on', v); };
+  li.addEventListener('mouseenter', () => on(true)); li.addEventListener('mouseleave', () => on(false));
+  t.addEventListener('mouseenter', () => on(true)); t.addEventListener('mouseleave', () => on(false));
+  li.addEventListener('click', () => { const P = new THREE.Vector3(...p); flyTo(P.clone().add(P.clone().setY(0).normalize().multiplyScalar(1.3)).add(new THREE.Vector3(0, 0.35, 0.4)), P); });
+  nom.appendChild(li);
+  if(name.startsWith('Fiche de sécurité FSP')){ const f149 = () => window.FSP149 && FSP149.open(name.slice(-3)); li.addEventListener('click', f149); t.addEventListener('click', f149); }
+  return {el:t, p:new THREE.Vector3(...p)};
+});
+let showTags = true;
+const btnRep = document.getElementById('t-rep');
+btnRep.addEventListener('click', () => { showTags = !showTags; btnRep.setAttribute('aria-pressed', showTags); labels.hidden = !showTags; });
+
+// ---------- vues ----------
+const C = new THREE.Vector3(-0.20, 0.62, -0.05);
+const VIEWS = {
+  '34':    [[ 2.2, 1.55, 2.7], C],
+  face:    [[-0.15, 0.95, 3.6], C],
+  galets:  [[ 0.35, 1.05, 1.35], new THREE.Vector3(0.03, 0.78, 0.1)],
+  gauche:  [[-3.0, 1.2, -1.7], C],
+  droite:  [[ 3.2, 1.0, -0.25], C],
+  arriere: [[-1.4, 1.5, -3.0], C],
+};
+let anim = null;
+function flyTo(pos, tgt){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ camera.position.copy(pos); controls.target.copy(tgt); return; }
+  anim = {p0:camera.position.clone(), t0:controls.target.clone(), p1:pos, t1:tgt, s:performance.now()};
+}
+document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-v]').forEach(o => o.setAttribute('aria-pressed', o === b));
+  const [p, t] = VIEWS[b.dataset.v]; flyTo(new THREE.Vector3(...p), t.clone());
+}));
+camera.position.set(...VIEWS['34'][0]); controls.target.copy(C);
+
+const seen = new Set();
+root.traverse(o => { if(o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.envMapIntensity = 0.6; if(!seen.has(m)){ seen.add(m); if(!m.map && m.color) m.color.convertSRGBToLinear(); if(m.emissive && !m.map) m.emissive.convertSRGBToLinear(); } }); });
+M.galet.envMapIntensity = 1.0; M.chrome.envMapIntensity = 1.0; floor.material.envMapIntensity = 0.3;
+
+// ---------- rendu ----------
+function resize(){
+  const r = canvas.parentElement.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(canvas.parentElement); resize();
+const v = new THREE.Vector3(), ray = new THREE.Raycaster(); let tick = 0;
+function frame(now){
+  if(anim){
+    const k = Math.min(1, (now - anim.s) / (window.A11d ? A11d(900) : 900)), e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3)/2;
+    camera.position.lerpVectors(anim.p0, anim.p1, e); controls.target.lerpVectors(anim.t0, anim.t1, e);
+    if(k >= 1) anim = null;
+  }
+  tick++; controls.update(); renderer.render(scene, camera);
+  if(showTags){
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    for(const t of tags){
+      v.copy(t.p).project(camera);
+      let vis = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
+      if(vis && tick % 6 === 0){
+        const dir = t.p.clone().sub(camera.position), dist = dir.length();
+        ray.set(camera.position, dir.normalize()); ray.far = dist - 0.04;
+        t.hid = ray.intersectObject(root, true).length > 0;
+      }
+      if(t.hid) vis = false;
+      t.el.style.display = vis ? '' : 'none';
+      if(vis) t.el.style.transform = `translate(${(v.x*.5+.5)*w - 11}px,${(-v.y*.5+.5)*h - 11}px)`;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+function ready(){ document.getElementById('load').hidden = true; }
+setTimeout(ready, 8000);
+requestAnimationFrame(frame);
+
+/*FIG700*/
+/* ---------- V700 : cintreuse pilotée par la pièce ----------
+   #fig700&d=33.7&e=2&r=500&l=1400 : le tube passe trois fois entre les trois galets (fiche du Corps de chauffe, point c-cin).
+   V719, Pep, 27/12/2026 : « Le tube doit s'enfiler dans le gabarit », « Les rouleaux ne doivent pas descendre et monter à chaque étape. monter progressivement ».
+   Le galet du haut est fixe (V715). Une hauteur des galets du bas par passe, toujours croissante ; ils ne redescendent qu'à la fin.
+   #fig700rec&… : recoupe à la disqueuse au-dessus du tracé à l'échelle 1 (point c-rec). La machine et le pupitre sont alors masqués.
+   Pilotage : window.__cintreuse {TT, apply(t), play, stop} ; messages vis516 (pause). */
+const H700 = location.hash, F700 = /^#fig700/.test(H700), R700 = /^#fig700rec/.test(H700);
+if(F700) (function(){
+  const q = new URLSearchParams(H700.slice(1)), n = (k, d) => { const v = parseFloat(q.get(k)); return isFinite(v) ? v : d; };
+  const DT = n('d', 33.7), EP = n('e', 2), RA = n('r', 500), LT = n('l', 1400), rt = DT/2000, R = RA/1000, L = LT/1000, V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI;
+  const cl = x => Math.max(0, Math.min(1, x)), es = x => { x = cl(x); return x*x*(3 - 2*x); }, fr = v => (Math.round(v*10)/10).toLocaleString('fr-FR');
+  document.documentElement.classList.add('fig700');
+  const st = document.createElement('style'); st.textContent = `html.fig700,html.fig700 body{margin:0;height:100%;overflow:hidden}html.fig700 header,html.fig700 aside,html.fig700 .views,html.fig700 #labels,html.fig700 .hint{display:none!important}
+html.fig700 main{display:block!important;position:fixed!important;inset:0!important}html.fig700 #stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important}
+#ro700{position:fixed;left:8px;top:8px;max-width:min(560px,calc(100vw - 16px));background:rgba(250,250,247,.93);padding:6px 9px;border-radius:7px;box-shadow:0 1px 3px rgba(0,0,0,.2);font:600 12.5px/1.35 system-ui,"Segoe UI",sans-serif;color:#15181b;pointer-events:none}
+#ro700 span{display:block;font-weight:500}@media (max-width:520px){#ro700{font-size:10.5px}}`; document.head.appendChild(st);
+  const ro = document.createElement('div'); ro.id = 'ro700'; ro.innerHTML = '<b></b><span></span>'; document.body.appendChild(ro);
+  const dire = (b, s) => { const [x, y] = ro.children; if(x.textContent !== b) x.textContent = b; if(y.textContent !== s) y.textContent = s; };
+  showTags = false; labels.hidden = true;
+  const lin = m => { if(m.color && !m.map) m.color.convertSRGBToLinear(); return m; };
+  const TUB = lin(new THREE.MeshStandardMaterial({color:0x8fa3b1, roughness:0.38, metalness:0.75, side:THREE.DoubleSide})), CHU = lin(new THREE.MeshStandardMaterial({color:0xc9b28c, roughness:0.5, metalness:0.5, side:THREE.DoubleSide})), TRA = lin(new THREE.MeshBasicMaterial({color:0xc0281c}));
+  const mesh = (g, m, P, o = {}) => { const x = new THREE.Mesh(g, m); x.castShadow = x.receiveShadow = true; Object.assign(x.userData, o); (P || scene).add(x); return x; };
+  let apply, TT, vue;
+
+  if(!R700){
+    /* V719 : gorge au rayon du tube (profil), cotes des photos ; le galet du haut est fixe, les deux du bas ne font que monter jusqu'à la dernière passe */
+    const zT = ZG, oL = RJ - PGO + rt, oU = oL, xU = 0, yU0 = YH, GP = [[-XB, YB], [XB, YB]];
+    if(Math.abs(rt - RT0) > 1e-6) GAL700.forEach(g => { g.children[0].geometry = profil(rt); });
+    const xS = 0.95; SER700.position.set(xS, 0, zT); SER700.rotation.y = 0;
+    const N = 130, E = 0.176, KP = [0.4, 0.7, 1], ZF = 0.1;
+    const courbe = (ka, s0) => { const ds = L/N, go = sg => { let x = 0, y = 0, a = 0, s = s0; const o = []; while(sg > 0 ? s < L - 1e-6 : s > 1e-6){ const d = Math.min(ds, sg > 0 ? L - s : s), k = ka(s + sg*d/2), m = a + k*d/2; a += k*d; x += sg*Math.cos(m)*d; y += Math.sin(m)*d; s += sg*d; o.push([x, y]); } return o; }; return [...go(-1).reverse(), [0, 0], ...go(1)]; };
+    const dseg = (P, c) => { let b = 1e9; for(let i = 1; i < P.length; i++){ const ax = P[i-1][0], ay = P[i-1][1], ux = P[i][0] - ax, uy = P[i][1] - ay, w = cl(((c[0] - ax)*ux + (c[1] - ay)*uy)/(ux*ux + uy*uy || 1)), d = Math.hypot(ax + ux*w - c[0], ay + uy*w - c[1]); if(d < b) b = d; } return b; };
+    /* le tube repose sur les deux galets du bas : on cherche la hauteur et l'inclinaison qui donnent deux appuis */
+    const pose = P0 => { let y = GP[0][1] + oL, th = 0, P; for(let i = 0; i < 9; i++){ const c = Math.cos(th), s = Math.sin(th); P = P0.map(p => [xU + p[0]*c - p[1]*s, y + p[0]*s + p[1]*c]); const e = GP.map(g => dseg(P, g) - oL); y -= (e[0] + e[1])/2; th -= (e[1] - e[0])/(GP[1][0] - GP[0][0]); } return P; };
+    const hautU = P => { let y = -1; for(let i = 1; i < P.length; i++) if(P[i][1] < 1.05 && Math.abs(P[i][0] - xU) < 0.1) for(let w = 0; w < 1; w += 0.25){ const x = P[i-1][0] + (P[i][0] - P[i-1][0])*w - xU, yy = P[i-1][1] + (P[i][1] - P[i-1][1])*w; if(Math.abs(x) < 0.08) y = Math.max(y, yy + Math.sqrt(oU*oU - x*x)); } return y; };
+    const PH = [['app', 1.2], ['enf', 3.4], ['d0', 1.6], ['p0', 4], ['d1', 1.2], ['p1', 4], ['d2', 1.2], ['p2', 4], ['ouv', 1.2], ['sor', 2.6]]; let T = 0; const B = {}; PH.forEach(([k, d]) => { B[k] = [T, T + d]; T += d; }); TT = T;
+    const K = (k, t) => cl((t - B[k][0])/(B[k][1] - B[k][0]));
+    /* hauteur des galets du bas (décalage dy) : ouverts, au contact du tube droit, puis une hauteur fixe par passe, prise au milieu de la passe */
+    const forme = (i, dir, s0, kx) => { const k1 = KP[i], k0 = i ? KP[i-1] : 0; return pose(courbe(s => (s < E || s > L - E ? 0 : (dir ? s > s0 : s < s0) ? k1 : k0)/R + (Math.abs(s - s0) < ZF ? kx : 0), s0)); };
+    const haut = P => yU0 - hautU(P), OUV = 0.030, dyC = yU0 - (YB + oL + oU), dyO = dyC - OUV, DY = KP.map((k, i) => haut(forme(i, i % 2, L/2, 0)));
+    /* pour une hauteur imposée, le tube fléchit entre les trois galets : on cherche cette flexion */
+    const flechi = (i, dir, s0, dy) => { let a = -0.4/R, b = 3/R, P; for(let n = 0; n < 13; n++){ const m = (a + b)/2; P = forme(i, dir, s0, m); if(haut(P) < dy) a = m; else b = m; } return P; };
+    /* V722 : galets de guidage. Le galet passe derrière le tube et avance jusqu'à le toucher ; le bloc est réglé à chaque passe pour que le tube traverse l'ouverture du C */
+    const ZGU = zT - rt - 0.099, C21 = Math.cos(0.412), S21 = Math.sin(0.412), REC = [[-0.075, 0.070, 0.084, 0.137], [-0.075, -0.028, 0.015, 0.137], [-0.073, 0.070, -0.126, -0.080]];
+    const vers = (p, c) => { const s = c ? 1 : -1, dx = p[0] - s*0.345, y = p[1] - 0.855; return [-s*(dx*C21 + s*y*S21), y*C21 - s*dx*S21]; };
+    const pres = (P, c) => { const o = []; for(let i = 1; i < P.length; i++) for(let w = 0; w < 1; w += 0.5){ const q = vers([P[i-1][0] + (P[i][0] - P[i-1][0])*w, P[i-1][1] + (P[i][1] - P[i-1][1])*w], c); if(q[0] > -0.12 && q[0] < 0.12 && Math.abs(q[1]) < 0.4) o.push(q); } return o; };
+    const libre = (o, dv) => { let b = 1; o.forEach(([u, v]) => REC.forEach(([a, e, f, h]) => { b = Math.min(b, Math.hypot(Math.max(a - u, 0, u - e), Math.max(f - v + dv, 0, v - dv - h))); })); return b - rt; };
+    const DVG = [[], []];
+    KP.forEach((_, i) => { const o = [[], []]; for(let w = 0; w <= 1.001; w += 0.05){ const P = flechi(i, i % 2, i % 2 ? L - E - (L - 2*E)*w : E + (L - 2*E)*w, DY[i]).map(q => [q[0], q[1] + DY[i]]); [0, 1].forEach(c => { if(i < 2 || c || w > 0.24) o[c].push(...pres(P, c)); }); }
+      [0, 1].forEach(c => { let b = -1, m = 0; for(let d = -0.09; d <= 0.1401; d += 0.001){ const l = Math.min(libre(o[c], d), 0.012); if(l > b + 1e-6){ b = l; m = d; } } DVG[c].push(m); }); });
+    /* dernière passe, galet de gauche : reculé tant que le bout du tube n'est pas passé, puis avancé au contact */
+    const guides = (av, i, w, t) => GUI700.forEach((g, c) => { const a = DVG[c][Math.max(0, i - 1)]; g.position.z = ZGU*av*(c || i < 2 ? 1 : 1 - es(cl(K('d2', t)/0.4)) + es(cl((K('p2', t) - 0.33)/0.12))); g.userData.bloc.position.y = a + (DVG[c][i] - a)*w; });
+    const G = new THREE.Group(); scene.add(G); let tm = null;
+    const droit = (x0, y) => { const P = []; for(let i = 0; i <= N; i++) P.push([x0 + L*i/N, y]); return P; };
+    const yEnt = YB + dyO + oL, xDep = 0.46, sousT = (P, x) => { for(let i = 1; i < P.length; i++) if((P[i-1][0] - x)*(P[i][0] - x) <= 0 && P[i][0] !== P[i-1][0]){ const w = (x - P[i-1][0])/(P[i][0] - P[i-1][0]), a = Math.atan2(P[i][1] - P[i-1][1], P[i][0] - P[i-1][0]); return P[i-1][1] + (P[i][1] - P[i-1][1])*w - (rt + 0.0165)/Math.cos(a) + 0.0165; } return null; };
+    const ySer1 = sousT(flechi(0, 0, 0.42, DY[0]), xS), Pfin = flechi(2, 0, L - E, DY[2]);
+    /* sortie : le tube cintré file dans le sens de sa longueur ; il tourne donc autour du centre de son arc */
+    const CC = (() => { const a = Pfin[24], b = Pfin[60], c = Pfin[94], d = 2*(a[0]*(b[1] - c[1]) + b[0]*(c[1] - a[1]) + c[0]*(a[1] - b[1])), q = p => p[0]*p[0] + p[1]*p[1]; return [(q(a)*(b[1] - c[1]) + q(b)*(c[1] - a[1]) + q(c)*(a[1] - b[1]))/d, (q(a)*(c[0] - b[0]) + q(b)*(a[0] - c[0]) + q(c)*(b[0] - a[0]))/d]; })();
+    const jg = document.createElement('div'); jg.id = 'jg719'; jg.innerHTML = '<b>Montée des galets du bas</b><i><u></u></i>'; document.body.appendChild(jg);
+    st.textContent += '#jg719{position:fixed;left:8px;bottom:10px;background:rgba(250,250,247,.93);padding:5px 9px 7px;border-radius:7px;box-shadow:0 1px 3px rgba(0,0,0,.2);font:600 11.5px/1.3 system-ui,"Segoe UI",sans-serif;color:#15181b;pointer-events:none}#jg719 i{display:block;width:170px;height:7px;margin-top:4px;border-radius:4px;background:linear-gradient(90deg,transparent calc(33.3% - 1px),#15181b 33.3%,transparent calc(33.3% + 1px),transparent calc(66.6% - 1px),#15181b 66.6%,transparent calc(66.6% + 1px)),#d3d6d8}#jg719 u{display:block;height:7px;border-radius:4px;background:#e4621c;opacity:.85;width:0}@media (max-width:520px){#jg719{padding:6px 8px}#jg719 b{display:none}#jg719 i{width:92px;margin:0}}';
+    const SIT = {};
+    apply = t => {
+      t = Math.max(0, Math.min(TT, t)); let i = 0, dy, P, s0 = E, yS, dz = 0;
+      if(t < B.d0[0]){ dy = dyO; const w = es(K('enf', t)); P = droit(xDep + (-E - xDep)*w, yEnt); s0 = E - (xDep + E)*(1 - w); yS = yEnt - rt; }
+      else if(t < B.p0[0]){ const w = es(K('d0', t)), a = 0.35; if(w < a){ dy = dyO + (dyC - dyO)*w/a; P = droit(-E, YB + dy + oL); } else { dy = dyC + (DY[0] - dyC)*(w - a)/(1 - a); P = flechi(0, 0, E, dy).map(p => [p[0], p[1] + dy]); } yS = Math.min(ySer1 + DY[0], sousT(P, xS) || 9); }
+      else if(t < B.ouv[0]){ while(i < 2 && t >= B['d' + (i + 1)][0]) i++;
+        const w = es(K('p' + i, t)), dir = i % 2; dy = i ? DY[i-1] + (DY[i] - DY[i-1])*es(K('d' + i, t)) : DY[0]; s0 = dir ? L - E - (L - 2*E)*w : E + (L - 2*E)*w; P = flechi(i, dir, s0, dy).map(p => [p[0], p[1] + dy]); yS = ySer1 + DY[0]; }
+      else { const o = es(K('ouv', t)), w = es(K('sor', t)), a = -1.12*w; i = 2; dy = DY[2] + (dyO - DY[2])*o; s0 = L - E + 0.56*w; const c = Math.cos(a), s = Math.sin(a), yb = DY[2] - 0.016*o; P = Pfin.map(p => { const x = p[0] - CC[0], y = p[1] - CC[1]; return [CC[0] + x*c - y*s, CC[1] + x*s + y*c + yb]; }); yS = ySer1 + DY[0]; }
+      const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p => V(p[0], p[1], zT + dz))), 120, rt, 20, false); if(tm){ G.remove(tm); tm.geometry.dispose(); } tm = mesh(g, TUB, G);
+      GAL700.slice(1).forEach(o => { o.position.y = YB + dy; }); BRA719.forEach((o, j) => { o.position.y = YB + dy; majVerin(j, dy); }); CAP719.forEach(o => { o.position.y = 0.54 + dy; }); servante(yS);
+      const av = t < B.ouv[0] ? es(cl((K('d0', t) - 0.45)/0.55)) : 1 - es(cl(K('ouv', t)/0.45)), wg = i ? es(K('d' + i, t)) : 1; guides(av, i, wg, t);
+      const tourne = t < B.d0[0] ? 0 : s0 - E; GAL700[0].rotation.z = -tourne/(RJ - PGO); GAL700.slice(1).forEach(o => { o.rotation.z = tourne/(RJ - PGO); });
+      jg.querySelector('u').style.width = (100*cl(t < B.ouv[0] ? (dy <= DY[0] ? (dy - dyO)/(DY[0] - dyO)/3 : dy <= DY[1] ? (1 + (dy - DY[0])/(DY[1] - DY[0]))/3 : (2 + (dy - DY[1])/(DY[2] - DY[1]))/3) : 1 - es(K('ouv', t)))).toFixed(1) + '%';
+      SIT.P = P; SIT.dy = dy; SIT.yS = yS; SIT.t = t; suivre(t);
+      const nm = ['1re', '2e', '3e'][i];
+      if(t < B.enf[0]) dire('Réglage de la servante', 'La servante est réglée à la hauteur de la gorge des galets du bas. Elle porte le tube avant la machine.');
+      else if(t < B.d0[0]) dire('Le tube est enfilé', `Tube Ø ${fr(DT)} × ${fr(EP)}, longueur ${fr(LT)} mm. Il glisse dans le sens de sa longueur, sur la servante, puis entre les galets, dans la gorge à la forme du tube.`);
+      else if(t < B.ouv[0]){ const inD = t < B['p' + i][0]; dire(`${nm} passe sur 3`, inD ? (i ? 'Les deux galets du bas montent encore un peu, sans jamais redescendre. Les galets de guidage sont réglés à la nouvelle hauteur du tube.' : 'Les deux galets du bas montent ensemble et serrent le tube contre le galet du haut, qui reste fixe. Puis les galets de guidage avancent au contact du tube.') : i < 2 ? 'Les galets restent à cette hauteur pendant toute la passe. Ils entraînent le tube, qui se cintre. Les galets de guidage le touchent sur le côté et le gardent dans l\'axe.' : `Dernière passe : rayon visé à l'axe du tube, ${fr(RA)} mm.`); }
+      else dire('Sortie du tube', `Les galets de guidage reculent, puis les galets du bas redescendent une seule fois, à la fin. Le tube sort dans le sens de sa longueur. Rayon ${fr(RA)} mm à l'axe ; environ ${fr(E*1000)} mm restent droits à chaque bout : ils seront recoupés.`);
+    };
+    const minD = (P, c) => dseg(P, c); window.__sit700 = () => ({guide:GUI700.map((g, c) => { const o = pres(SIT.P, c), dv = g.userData.bloc.position.y, r = o.filter(q => Math.abs(q[0] - 0.006) < 0.012); return {contact:r.length ? +(1000*(zT - rt - g.position.z - 0.099)).toFixed(2) : null, surGalet:r.every(q => q[1] - dv > -0.070 && q[1] - dv < 0.074), libre:o.length ? +(1000*Math.max(libre(o, dv), zT - rt - g.position.z - 0.1115)).toFixed(1) : null, dv:+(1000*dv).toFixed(1)}; }), dy:+(1000*SIT.dy).toFixed(2), DY:[dyO, dyC, ...DY].map(v => +(1000*v).toFixed(2)), jeuBas:GP.map(g => +(1000*(minD(SIT.P, [g[0], g[1] + SIT.dy]) - oL)).toFixed(2)), jeuHaut:+(1000*(minD(SIT.P, [xU, yU0]) - oU)).toFixed(2), serv:(y => y === null ? null : +(1000*(y - SIT.yS)).toFixed(2))(sousT(SIT.P, xS)), yS:+(1000*SIT.yS).toFixed(1), xm:+Math.min(...SIT.P.map(p => p[0])).toFixed(3), xM:+Math.max(...SIT.P.map(p => p[0])).toFixed(3), yM:+Math.max(...SIT.P.map(p => p[1])).toFixed(3), B, L:+(1000*SIT.P.reduce((a, p, j) => j ? a + Math.hypot(p[0] - SIT.P[j-1][0], p[1] - SIT.P[j-1][1]) : 0, 0)).toFixed(1), R:+(1000*Math.hypot(Pfin[60][0] - CC[0], Pfin[60][1] - CC[1])).toFixed(1)});
+    /* caméra : vue large pendant l'enfilage, plus proche pendant les passes, tant que personne n'a tourné la vue */
+    let main = false; controls.addEventListener('start', () => { main = true; });
+    const VA = [[1.25, 1.60, 2.75], [0.42, 0.72, 0.0]], VB = [[0.85, 1.45, 2.75], [0.06, 1.02, 0.0]];
+    const vueT = t => { const a = camera.aspect, k = Math.max(1, 1.5/a), w = es(K('d0', t)), m = (p, q) => p.map((v, j) => v + (q[j] - v)*w), c = m(VA[1], VB[1]), p = m(VA[0], VB[0]), kk = a < 1 ? 1 + (k - 1)*0.86 : k; return [p.map((v, j) => c[j] + (v - c[j])*kk), c]; };
+    const suivre = t => { if(main) return; const [p, c] = vueT(t); camera.position.set(...p); controls.target.set(...c); };
+    vue = () => vueT(SIT.t || 0);
+  } else {
+    /* recoupe : tracé à l'échelle 1 sur la table, tube sur cales de 40, deux serre-joints, disque à tronçonner */
+    root.visible = false; const Y = 0.922, G = new THREE.Group(); G.position.set(0, Y, 0); scene.add(G); const TW = 1.4, TD = 0.75;
+    const b = (w, h, d, x, y, z, m) => { const o = mesh(new THREE.BoxGeometry(w, h, d), m, G); o.position.set(x, y, z); return o; };
+    b(TW, 0.01, TD, 0, -0.005, 0, M.acier); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([x, z]) => b(0.06, Y - 0.01, 0.06, x*(TW/2 - 0.05), -(Y + 0.01)/2, z*(TD/2 - 0.05), M.sombre)); [-1, 1].forEach(z => b(TW - 0.1, 0.06, 0.04, 0, -0.04, z*(TD/2 - 0.05), M.sombre));
+    const zc = 0.33, y0 = 0.04 + rt, A = PI/3, pt = a => V(R*Math.sin(a), y0, zc - R*Math.cos(a)), arc = []; for(let i = 0; i <= 40; i++) arc.push(pt(-A + 2*A*i/40));
+    const cth = (pts, m, P) => mesh(new THREE.TubeGeometry(pts.length > 2 ? new THREE.CatmullRomCurve3(pts) : new THREE.LineCurve3(...pts), pts.length > 2 ? 90 : 1, rt, 24, false), m, P);
+    cth(arc, TUB, G); const LB = (L - 2*A*R)/2, CH = [-1, 1].map(s => { const g = new THREE.Group(), d = V(s*Math.cos(A), 0, Math.sin(A)), a = pt(s*A); cth([a, a.clone().addScaledVector(d, LB)], CHU, g); G.add(g); g.userData.d = d; return g; });
+    /* tracé */
+    const trait = pts => { const m = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, 0.0011, 4, false), TRA, G); m.castShadow = false; return m; }, ty = 0.0012;
+    [-rt, rt].forEach(d => trait([...Array(41)].map((_, i) => { const a = -A - 0.06 + (2*A + 0.12)*i/40; return V((R + d)*Math.sin(a), ty, zc - (R + d)*Math.cos(a)); })));
+    [-1, 1].forEach(s => trait([0.38, 0.62].map(r => V(s*r*Math.sin(A), ty, zc - r*Math.cos(A)))));
+    const bois = lin(new THREE.MeshStandardMaterial({color:0xc79a63, roughness:0.85}));
+    [-0.84, -0.3, 0.3, 0.84].forEach(a => { const p = pt(a), c = b(0.045, 0.04, 0.06, p.x, 0.02, p.z, bois); c.rotation.y = -a; });
+    const out = o => { o.scale.setScalar(0.001); o.traverse(m => { if(m.isMesh){ m.castShadow = true; if(!m.material.userData.l7){ m.material.userData.l7 = 1; if(m.material.color) m.material.color.convertSRGBToLinear(); } } }); G.add(o); return o; };
+    /* serre-joint : patin sur le tube, dos vers l'extérieur de la table (derrière), mors sous la table */
+    [-0.62, 0.62].forEach(a => { const p = pt(a), o = out(OUT3D.serreJoint(DT + 40 + 10, 260)); o.position.set(p.x, 0.04 + 2*rt, p.z); o.rotation.y = 0; });
+    const ME = out(OUT3D.meuleuse()), C0 = ME.children[0]; C0.children[0].visible = C0.children[1].visible = false;
+    const dq = new THREE.Mesh(new THREE.CylinderGeometry(62.5, 62.5, 1.2, 48), new THREE.MeshPhongMaterial({color:0x1d2023, shininess:20})); C0.add(dq);
+    const et = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({color:0xff9a2a, size:0.011, toneMapped:false})); et.frustumCulled = false; G.add(et);
+    const co = new THREE.Group(); G.add(co); { const xe = (R + rt)*Math.sin(A), z = zc - (R + rt)*Math.cos(A); const r = mesh(new THREE.BoxGeometry(2*xe, 0.0015, 0.018), M.jaune, co); r.position.set(0, 0.04 + 2*rt + 0.002, z + 0.004); co.userData.c = 2*xe*1000; const gr = OUT3D.gradue(2*xe*1000, 18, 'met'); gr.scale.setScalar(0.001); gr.position.set(-xe, 0.04 + 2*rt + 0.0029, z + 0.004); co.add(gr); }
+    const corde = Math.round(co.userData.c); TT = 11; const CUT = [[1.6, 3.9], [5, 7.3]];
+    apply = t => {
+      t = Math.max(0, Math.min(TT, t)); let on = -1, f = 0;
+      CUT.forEach(([a, z], i) => { const g = CH[i], s = i ? 1 : -1, k = es((t - z)/0.9); g.position.copy(g.userData.d).multiplyScalar(0.05*k); g.position.y = -(0.04)*es((t - z)/0.35); g.visible = t < z + 1.6; if(t >= a - 0.9 && t < z + 0.7){ on = i; f = cl((t - a)/(z - a)); const p = pt(s*A), ap = 1 - es((t - a + 0.9)/0.9), re = es((t - z)/0.6);
+        const rad = V(-s*Math.sin(A), 0, Math.cos(A)), u = rad.clone().multiplyScalar(-Math.SQRT1_2).add(V(0, -Math.SQRT1_2, 0)), n = V(s*Math.cos(A), 0, Math.sin(A)).multiplyScalar(1);
+        const course = rt*1.0 + 0.0015, dep = -rt - 0.001 + (2*course)*f, q = p.clone().addScaledVector(u, dep - 0.16*ap - 0.16*re); ME.position.copy(q); const zz = u, yy = n, xx = new THREE.Vector3().crossVectors(yy, zz); ME.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xx, yy, zz));
+        dq.rotation.y = t*40; const act = t > a && t < z; et.visible = act; if(act){ const v = []; for(let j = 0; j < 46; j++){ const r = ((j*0.618 + t*3.1) % 1), sp = ((j*0.377) % 1) - 0.5, side = new THREE.Vector3().crossVectors(n, u); const w = q.clone().addScaledVector(side, 0.3*r).addScaledVector(n, 0.05*sp*r).add(V(0, -0.10*r*r + 0.02*r, 0)); w.y = Math.max(0.004, w.y); v.push(w.x, w.y, w.z); } et.geometry.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); } } });
+      ME.visible = on >= 0; if(on < 0) et.visible = false; co.visible = t > 8.9;
+      if(t < 0.7) dire('Recoupe à 120°', 'Le tracé est fait à l\'échelle 1. Le tube est posé dessus, sur des cales de 40 mm, et bridé par deux serre-joints.');
+      else if(t < 8.9) dire(on === 1 || t > 4.6 ? 'Deuxième coupe' : 'Première coupe', `Coupe à la disqueuse, sur le trait. Le bout droit d'environ ${Math.round(LB*1000)} mm tombe sur la table. Lunettes, gants, protection auditive.`);
+      else dire('Contrôle', `Corde mesurée à l'extérieur du tube, d'un bout à l'autre : ${fr(corde)} mm, à 3 mm près. Les deux bouts sont ensuite ébavurés.`);
+    };
+    window.__sit700 = () => ({corde, LB:LB*1000});
+    vue = a => { const k = a < 0.9 ? 1.5 : 1; return [[0.35*k, Y + 0.95*k, 1.45*k], [0, Y - 0.02, -0.04]]; };
+  }
+  const S7 = {t:0, play:true, off:false, h:performance.now()};
+  const cam = () => { anim = null; const r = canvas.parentElement.getBoundingClientRect(), [p, c] = vue(r.width/Math.max(1, r.height)); camera.position.set(...p); controls.target.set(...c); controls.minDistance = 0.3; controls.update(); };
+  cam(); apply(0); setTimeout(() => { resize(); cam(); }, 60);
+  const boucle = now => { requestAnimationFrame(boucle); const d = Math.min(0.08, (now - S7.h)/1000); S7.h = now; if(!S7.play || S7.off || document.hidden) return; S7.t += d; if(S7.t > TT + 2.5) S7.t = 0; apply(Math.min(TT, S7.t)); };
+  requestAnimationFrame(boucle); addEventListener('message', ev => { const d = ev.data; if(d && d.t === 'vis516') S7.off = !d.on; });
+  window.__cintreuse = {TT, S:S7, apply(t){ S7.play = false; apply(t); }, play(){ S7.play = true; }, stop(){ S7.play = false; }, camera, controls};
+  window.__lec = {D:TT, get t(){ return Math.min(TT, S7.t); }, va(x){ S7.t = Math.max(0, Math.min(TT - 0.05, x)); apply(S7.t); }};   /* barre de l'étape : durée, instant courant, aller à un instant (s) */
+})();
+
+/*FIN700*/
+window.__modeleGLB = () => new Promise(res => new THREE.GLTFExporter().parse(root, r => res(r), {binary:true, maxTextureSize:2048}));
+/* V386 : point d'accès de l'atelier 3D (atelier.html, liste machines/maquettes.js). objet(k) rend {root, skip} : la maquette
+   telle qu'elle est dessinée ici (mètres, Y vers le haut, sol à y = 0) ; skip(o) écarte ce qui n'est pas la machine. */
+window.__maq3d = {v:1, modeles:{cintreuse:'Cintreuse à galets Comac 304'}, objet(k){ return Promise.resolve({root, skip:o => o.isSprite}); }};
+
+/* V149 : fiche de sécurité au poste FSP 017 (lecteur de l'application, QR net) */
+FSP149.ctx = {camera, controls, canvas};
+FSP149.plaque({n:'017', THREE, root, camera, canvas, renderer, pos:[-0.403, 0.72, -0.42], rot:[0, -Math.PI/2, 0]});
+})();
+</script>
+
+</body></html>

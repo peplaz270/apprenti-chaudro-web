@@ -1,0 +1,909 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Presses plieuses Jean Perrot</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="../../img/f/fonts72.css"><script src="../../confort.js"></script>
+<style>
+/* Même présentation que les autres maquettes (cintreuse, cisaille, perceuse) : visionneuse, cartouche, nomenclature repliable */
+:root{
+  --bg:#e9ebec; --panel:#f7f8f8; --ink:#16191c; --muted:#5b636b; --line:#c3c8cc;
+  --signal:#e3b505; --signal-ink:#1a1600; --stage:#cfd3d6;
+  --f-head:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14171a; --panel:#1c2024; --ink:#e7eaec; --muted:#9aa3ab; --line:#353b41;
+  --signal:#f0c419; --signal-ink:#1a1600; --stage:#23272b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14171a; --panel:#1c2024; --ink:#e7eaec; --muted:#9aa3ab; --line:#353b41;
+  --signal:#f0c419; --signal-ink:#1a1600; --stage:#23272b; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--f-body);display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none!important}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:end;
+  padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  border-bottom:1px solid var(--line);background:var(--panel)}
+h1{margin:0;font:600 clamp(18px,2.4vw,24px)/1.1 var(--f-head);letter-spacing:.01em;text-wrap:balance}
+.sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+.cartouche{display:grid;grid-template-columns:repeat(4,auto);border:1px solid var(--ink);font-family:var(--f-mono);font-size:11.5px;font-variant-numeric:tabular-nums}
+.cartouche div{padding:3px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);white-space:nowrap}
+.cartouche div:nth-child(4n){border-right:0}
+.cartouche div:nth-last-child(-n+4){border-bottom:0}
+.cartouche b{display:block;font:500 9.5px/1.2 var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+main{flex:1;display:flex;min-height:0;position:relative}
+#stage{flex:1;position:relative;min-width:0;background:var(--stage)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.views{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
+button{font:500 12.5px var(--f-body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--signal);color:var(--signal-ink);border-color:var(--signal)}
+.sep{width:1px;background:var(--line);margin:0 2px}
+.pan{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:12px;width:min(260px,calc(100% - 24px));display:grid;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:10px 12px;font-size:12.5px}
+.pan label{display:grid;grid-template-columns:1fr auto;gap:2px 8px}.pan label span{font:500 12px var(--f-mono);color:var(--muted)}.pan input,.pan select{grid-column:1/-1;width:100%}.pan select{font:inherit;padding:3px}.pan p{margin:0;font-size:12px;color:var(--muted)}.pan p.ko{color:#b3261e}
+canvas.cn{cursor:pointer}
+.tag{position:absolute;left:0;top:0;pointer-events:auto;cursor:default;
+  width:22px;height:22px;border-radius:50%;background:var(--signal);color:var(--signal-ink);border:1.5px solid #16191c;
+  font:600 11px/19px var(--f-mono);text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.tag.on{outline:3px solid var(--panel)}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#step{position:absolute;left:max(12px,env(safe-area-inset-left,0px));bottom:10px;max-width:min(520px,calc(100% - 24px));font:500 12.5px/1.35 var(--f-body);background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:3px;padding:6px 10px}
+aside{width:300px;border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:14px 16px 18px;padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+aside h2{margin:0;font:600 13px var(--f-head);text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+ol li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:baseline;padding:4px 6px;border-radius:3px;cursor:pointer}
+ol li:hover,ol li.on{background:color-mix(in srgb,var(--signal) 22%,transparent)}
+ol li span{font:500 11.5px var(--f-mono);color:var(--muted)}
+ol li em{font-style:normal;color:var(--muted);font-size:12px}
+.note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:0}
+.hint{position:absolute;right:12px;bottom:10px;font-size:11.5px;color:var(--muted);background:color-mix(in srgb,var(--panel) 80%,transparent);padding:3px 8px;border-radius:3px}
+@media (max-width:760px){
+  header{grid-template-columns:1fr}
+  .cartouche{grid-template-columns:repeat(2,auto);justify-self:start}
+  .cartouche div:nth-child(4n){border-right:1px solid var(--line)}
+  .cartouche div:nth-child(2n){border-right:0}
+  .cartouche div:nth-last-child(-n+4){border-bottom:1px solid var(--line)}
+  .cartouche div:nth-last-child(-n+2){border-bottom:0}
+  main{flex-direction:column}
+  aside{width:auto;max-height:34%;border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px))}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header>
+  <div>
+    <h1 id="titre">Presse plieuse Jean Perrot APHS 2104 × 60 Compact</h1>
+    <div class="sub">Atelier chaudronnerie — Pôle Formation Alsace, Mulhouse · maquette 3D aux cotes des plaques constructeur, dessinée d'après les photos des machines</div>
+  </div>
+  <div class="cartouche" id="cart" aria-label="Caractéristiques"></div>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="c" aria-label="Vue 3D de la presse plieuse"></canvas>
+    <div id="labels"></div>
+    <div class="views" role="group" aria-label="Machine, vues et animation">
+      <button data-m="60" aria-pressed="true">60 t</button>
+      <button data-m="40" aria-pressed="false">40 t</button>
+      <span class="sep"></span>
+      <button data-v="34" aria-pressed="true">3/4 avant</button>
+      <button data-v="face">Face</button>
+      <button data-v="outils">Outillage</button>
+      <button data-v="cote">Côté</button>
+      <button data-v="arriere">Arrière</button>
+      <span class="sep"></span>
+      <button id="t-anim" aria-pressed="false">▶ Pliage</button>
+      <button id="t-out" aria-pressed="false" aria-controls="outl">Poinçon / matrice</button>
+      <button id="t-but" aria-pressed="false" aria-controls="but">Butée</button>
+      <button id="t-sup" aria-pressed="false" aria-controls="sup">Supports</button>
+      <button id="t-por" aria-pressed="false">Portes</button>
+      <button data-v="cotep">Pliage de côté</button>
+      <button id="t-cn">Programmer (CN)</button>
+      <button id="t-rep" aria-pressed="true">Repères</button>
+    </div>
+    <div id="outl" class="pan" hidden role="group" aria-label="Choix du poinçon et de la matrice">
+      <b>Outillage de l'atelier</b>
+      <label>Poinçon<select id="s-pz"></select></label>
+      <label>Matrice (vé ouvert à 60°)<select id="s-ve"></select></label>
+      <p id="o-out"></p><p id="o-col"></p>
+    </div>
+    <div id="but" class="pan" hidden role="group" aria-label="Réglage de la butée arrière">
+      <b>Butée arrière</b>
+      <label>X : axe du vé → face des doigts <span id="o-x"></span><input type="range" id="r-x" min="35" max="500" step="1"></label>
+      <label>R : hauteur des doigts <span id="o-r"></span><input type="range" id="r-r" min="0" max="100" step="0.5"></label>
+      <label>Doigt gauche (Z1) <span id="o-z1"></span><input type="range" id="r-z1" step="5"></label>
+      <label>Doigt droit (Z2) <span id="o-z2"></span><input type="range" id="r-z2" step="5"></label>
+      <button id="but0" type="button">Position d'origine</button>
+      <p>Courses X et R de la machine (confirmées par Pep). Pendant l'animation « Pliage », la butée prend les cotes X du programme ; tes réglages reviennent à l'arrêt.</p>
+    </div>
+    <div id="sup" class="pan" hidden role="group" aria-label="Réglage des bras supports de tôle">
+      <b>Bras supports de tôle</b>
+      <label>Bras gauche <span id="o-g"></span><input type="range" id="r-g" step="5"></label>
+      <label>Bras droit <span id="o-d"></span><input type="range" id="r-d" step="5"></label>
+      <label>Sortie des barres <span id="o-s"></span><input type="range" id="r-s" min="0" max="200" step="5"></label>
+      <label>Hauteur (réglage fin) <span id="o-h"></span><input type="range" id="r-h" min="-15" max="5" step="0.5"></label>
+      <button id="sup0" type="button">Position d'origine</button>
+    </div>
+    <div id="step" hidden></div>
+    <div class="hint">Glisser : tourner · Molette / pincer : zoom · Clic droit : déplacer</div>
+  </div>
+  <aside>
+    <h2>Nomenclature</h2>
+    <ol id="nom"></ol>
+    <p class="note" id="note"></p>
+  </aside>
+</main>
+
+<script src="../../lib/three.min.js"></script><script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script src="../../lib/OrbitControls.js"></script><script src="../../lib/gestes3d.js"></script><script>window.THREE&&THREE.OrbitControls||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>')</script>
+<script src="../../lib/RoomEnvironment.js"></script><script>window.THREE&&THREE.RoomEnvironment||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"><\/script>')</script>
+<script src="../../lib/GLTFExporter.js"></script><script>window.THREE&&THREE.GLTFExporter||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"><\/script>')</script>
+<script src="../../fsp149.js" data-base="../../"></script>
+<script>
+(function(){
+'use strict';
+/* Repère : X = le long du pli (gauche opérateur → droite), Y = hauteur, Z = vers l'opérateur ; unité : mètre ; z = 0 = axe du vé.
+   Cotes hors tout, course, masse, longueur de pliage : plaques constructeur relevées à l'atelier (Baykal / Jean Perrot, 2012 et 2019).
+   Hauteur de travail, outillage (P1027 H 67 mm, vé 16), bâti, butée, bras : relevés sur photos, à ±10 % près. */
+const MODELS = {
+  '60': {nom:'Presse plieuse Jean Perrot APHS 2104 × 60 Compact', type:'APHS 2104×60', an:'2012', serie:'19138', F:'600 kN (60 t)', Lp:2.10, L:2.53, D:1.75, H:2.40, course:210, masse:'5 500 kg', kw:'5,5 kW', bar:'265 bar', cn:'S530', pup:0xc4251f, laser:false, logo:['APHS 2104 x 60','COMPACT']},
+  '40': {nom:'Presse plieuse Jean Perrot APHS 125040 Compact', type:'APHS 125040', an:'2019', serie:'26056', F:'400 kN (40 t)', Lp:1.25, L:1.90, D:1.70, H:2.40, course:215, masse:'3 600 kg', kw:'7,7 kW', bar:'255 bar', cn:'S630', pup:0x26292c, laser:true, logo:['APHS 125040','COMPACT']},
+};
+const DIE_TOP = 1.02, OPEN = 0.20, CLAMP = 0.165, E = 0.003; let PUNCH = 0.067, V = 0.016; /* PUNCH, V : poinçon et vé choisis (V340) */
+/* outillage de l'atelier (V340) : mêmes profils que l'appli (POINC : DXF de Pep, pointe en 0,0, mm, x < 0 côté du col de cygne,
+   H = hauteur sous l'épaulement ; VES131 : vés ouverts à 60°, matrices à tenon 3022, 3023, 3025 et bloc 2034 à 4 vés) */
+const POI = {
+  p1027:{lib:'P1027 col de cygne 60°', ref:'P1027', H:67, poly:[[-0.5, 0], [-1.6, 0.7], [-6, 8.4], [-5.9, 10.1], [-6.7, 12.6], [-15, 27], [-15.1, 55.5], [-15.3, 56.4], [-16.2, 58], [-20, 62], [-20, 67], [5.5, 67], [6, 66.5], [6, 60.8], [2.6, 53.8], [0.2, 46.4], [-0.9, 38.7], [-0.9, 30.9], [0.2, 23.2], [2.6, 15.8], [6, 8.8], [6, 8.4], [1.6, 0.7], [0.8, 0.1]]},
+  p1062:{lib:'P1062 col de cygne 88° (P-12.043 sur la presse)', ref:'P1062', H:119, poly:[[0.5, 0], [-0.5, 0], [-1.4, 0.3], [-2.2, 0.9], [-6.5, 5.4], [-7.1, 6.9], [-8, 8.1], [-49.5, 51.1], [-49.5, 109], [-39.5, 119], [6, 119], [6.5, 118.5], [6.5, 111.1], [-20.1, 95.5], [-24.1, 91.1], [-25.6, 88.5], [-26.7, 85.7], [-27.4, 82.8], [-27.6, 79.8], [-27.6, 63.9], [-27.4, 61.1], [-26.8, 58.3], [-24.4, 53.1], [6.5, 5.4], [1.4, 0.3]]},
+  p1162:{lib:'P1162 col de cygne 60°', ref:'P1162', H:85, fig:1, poly:[[0.4, 0], [-0.4, 0], [-4, 6], [-4.5, 9.6], [-9.9, 20], [-19.7, 36.4], [-29.8, 53], [-29.8, 80], [-25.5, 85], [6.1, 85], [6.1, 79.1], [-1.2, 72.2], [-7, 67.1], [-9.6, 63.5], [-11, 59.9], [-11.6, 54.1], [-11.25, 51.2], [-9.6, 45], [-5.6, 34.5], [0, 20], [4.2, 6.3]]},   /* relevé sur la capture Eurostamp de Pep, à 0,3 mm près ; fig : pièces en vraie tôle seulement, pas contrôlé avec le chéneau de l'animation */
+  plat:{lib:'poinçon plat', ref:'poinçon plat', H:120, fig:1, xq:-7, poly:[[15, 0], [-4.5, 0], [1.6, 14], [2.4, 18], [0.6, 25], [-20.4, 49], [-20, 120], [15, 120]]},   /* V767 : va avec l'outil plat (Pep, 30/12/2026, 13 h 54 : « Les deux outils plats sont à côté ») ; relevé sur sa photo de l'armoire, à ± 5 mm près, échelle : semelle du T de 60 ; xq = axe de la queue, comme les autres poinçons */
+  p1084:{lib:'P1084 droit 88°', ref:'P1084', H:94.4, or:1, poly:[[0.3, 0], [-0.3, 0], [-3, 2.8], [-3.1, 64.3], [-3.3, 65.2], [-4.2, 66.9], [-5.5, 68.2], [-7.2, 69.1], [-9, 69.4], [-15, 69.4], [-20, 78], [-20, 94.4], [6, 94.4], [7, 93.4], [7, 69.4], [5.4, 68.5], [4.1, 67.2], [3.3, 65.6], [3, 63.7], [3, 2.8]]}};
+const VES = [{V:10, ref:'bloc 2034 (4 vés)', W:60, H:60, t:false}, {V:12, ref:'matrice à tenon 3022', W:18, H:80, t:true}, {V:16, ref:'matrice à tenon 3023', W:24, H:80, t:true},
+  {V:22, ref:'bloc 2034 (4 vés)', W:60, H:60, t:false}, {V:25, ref:'matrice à tenon 3025', W:35, H:80, t:true}, {V:35, ref:'bloc 2034 (4 vés)', W:60, H:60, t:false}];
+const PLAT767 = {V:'plat', ref:'outil plat', W:30, H:80, t:true, plat:1}; /* T au dessus plat de l'armoire (photo de Pep) : cotes supposées ; pièces en vraie tôle seulement, pas dans la liste des matrices */
+const OUT = {pz:'p1027', v:16}, OR = -1; /* V342 (Pep) : le col de cygne (gorge creuse, x > 0 du profil) va toujours vers l'intérieur de la machine, le côté plat (x < 0) vers l'opérateur */
+const dpV = v => v/2/Math.tan(Math.PI/6); /* profondeur d'un vé ouvert à 60° */
+function matPts(o){ /* contour de la matrice en (z, y) monde, mm → m, dessus à DIE_TOP */
+  const m = ([x, y]) => [x/1000, DIE_TOP + y/1000], v = o.V, d = dpV(v);
+  if(o.plat) return [[-o.W/2, -62], [-30, -62], [-30, -80], [30, -80], [30, -62], [o.W/2, -62], [o.W/2, 0], [-o.W/2, 0]].map(m);
+  if(o.t) return [[-o.W/2, -62], [-30, -62], [-30, -80], [30, -80], [30, -62], [o.W/2, -62], [o.W/2, 0], [v/2, 0], [0, -d], [-v/2, 0], [-o.W/2, 0]].map(m);
+  const opp = {10:35, 35:10, 22:16, 16:22}, sides = v === 22 ? [35, 10] : [22, 16], b = opp[v], s1 = sides[0], s2 = sides[1], a = 30;
+  return [[-a, 0], [-v/2, 0], [0, -d], [v/2, 0], [a, 0], [a, -a + s1/2], [a - dpV(s1), -a], [a, -a - s1/2], [a, -2*a], [b/2, -2*a], [0, -2*a + dpV(b)], [-b/2, -2*a], [-a, -2*a], [-a, -a - s2/2], [-a + dpV(s2), -a], [-a, -a + s2/2]].map(m); }
+/* collision du chéneau de l'animation avec chaque outillage (contrôle 3D hors page, pas 0,04 s) : pli touché, ou 0 */
+const COL340 = {'60|p1027|10':0, '60|p1027|12':0, '60|p1027|16':0, '60|p1027|22':0, '60|p1027|25':0, '60|p1027|35':0, '60|p1062|10':0, '60|p1062|12':0, '60|p1062|16':0, '60|p1062|22':0, '60|p1062|25':0, '60|p1062|35':0, '60|p1084|10':0, '60|p1084|12':0, '60|p1084|16':0, '60|p1084|22':0, '60|p1084|25':0, '60|p1084|35':0, '40|p1027|10':0, '40|p1027|12':0, '40|p1027|16':0, '40|p1027|22':0, '40|p1027|25':0, '40|p1027|35':0, '40|p1062|10':0, '40|p1062|12':0, '40|p1062|16':0, '40|p1062|22':0, '40|p1062|25':0, '40|p1062|35':0, '40|p1084|10':0, '40|p1084|12':0, '40|p1084|16':0, '40|p1084|22':0, '40|p1084|25':0, '40|p1084|35':0}; /* 0 : aucun contact sur les 736 positions, gorge vers l'intérieur et côté plat vers l'opérateur (contrôle du 27/11/2026, V340, V342 ; refait en V343 avec la mâchoire centrée et les nouvelles portes ; P1084 retourné refait en V344) */
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.85;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xb9bcbd); scene.fog = new THREE.Fog(0xb9bcbd, 9, 22);
+const pm = new THREE.PMREMGenerator(renderer);
+scene.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(36, 1, 0.03, 60);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 0.5; controls.maxDistance = 10;
+scene.add(new THREE.HemisphereLight(0xe4e9ee, 0x6d675d, 0.25));
+const sun = new THREE.DirectionalLight(0xfff3e2, 1.2); sun.position.set(2.6, 5.0, 3.6); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, {left:-3, right:3, top:3, bottom:-3, near:0.5, far:14});
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.015; scene.add(sun);
+const fill = new THREE.DirectionalLight(0xdfe8f2, 0.3); fill.position.set(-3, 2.5, -2); scene.add(fill);
+
+/* ---------- textures dessinées (aucune image à charger) ---------- */
+function cvTex(w, h, draw, srgb = true){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if(srgb) t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; }
+const grilleTex = cvTex(256, 512, (g, w, h) => { g.fillStyle = '#4a5157'; g.fillRect(0, 0, w, h); g.clearRect(0, 0, 0, 0); for(let y = 10; y < h - 6; y += 14) for(let x = 10 + ((y/14)%2)*6; x < w - 10; x += 22) g.clearRect(x, y, 13, 7); });
+const solTex = cvTex(256, 256, (g, w, h) => { g.fillStyle = '#9b9893'; g.fillRect(0, 0, w, h); for(let i = 0; i < 900; i++){ g.fillStyle = `rgba(${60 + Math.random()*90|0},${60 + Math.random()*80|0},${55 + Math.random()*70|0},.08)`; g.fillRect(Math.random()*w, Math.random()*h, 2 + Math.random()*6, 2 + Math.random()*6); } g.strokeStyle = 'rgba(70,70,70,.25)'; g.strokeRect(0, 0, w, h); });
+solTex.wrapS = solTex.wrapT = THREE.RepeatWrapping; solTex.repeat.set(8, 8);
+function logoTex(m){ return cvTex(1024, 512, (g, w, h) => {
+  g.fillStyle = '#e4e2d6'; g.fillRect(0, 0, w, h); g.setTransform(0.78, 0, 0, 1, 150, 0); /* marge : les carters Y1 / Y2 cachent les bords du coulisseau */
+  g.fillStyle = '#3d4247'; g.beginPath(); g.moveTo(40, 70); g.lineTo(820, 70); g.lineTo(790, 92); g.lineTo(40, 92); g.fill(); g.beginPath(); g.moveTo(40, 112); g.lineTo(760, 112); g.lineTo(735, 130); g.lineTo(40, 130); g.fill();
+  g.fillStyle = '#d2202f'; g.font = 'bold 62px Arial'; g.fillText(m.logo[0], 52, 205);
+  g.fillRect(50, 222, 470, 70); g.fillStyle = '#e4e2d6'; g.font = 'bold 54px Arial'; g.fillText(m.logo[1], 78, 278);
+  g.strokeStyle = '#d2202f'; g.lineWidth = 6; [90, 190, 290].forEach(x => { g.beginPath(); g.arc(x, 392, 48, 0, 2*Math.PI); g.stroke(); });
+  g.fillStyle = '#1c1f22'; g.font = 'bold 54px Arial'; g.fillText('JEAN PERROT', 380, 380); g.fillText('INDUSTRIES', 520, 438);
+  g.font = '30px Arial'; g.fillText('Sheet metal machinery systems', 380, 488);
+  g.fillStyle = '#fff'; g.fillRect(860, 300, 130, 180); g.strokeStyle = '#555'; g.lineWidth = 2; g.strokeRect(860, 300, 130, 180);
+  g.fillStyle = '#777'; for(let y = 316; y < 470; y += 9) g.fillRect(870, y, 110, 3);
+}); }
+function picto(up){ return cvTex(64, 48, (g, w, h) => { g.fillStyle = '#c9cccd'; g.fillRect(0, 0, w, h); g.strokeStyle = '#111'; g.fillStyle = '#111'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(12, 8); g.lineTo(12, 38); g.stroke(); g.beginPath(); if(up){ g.moveTo(5, 16); g.lineTo(12, 6); g.lineTo(19, 16); } else { g.moveTo(5, 30); g.lineTo(12, 40); g.lineTo(19, 30); } g.fill();
+  g.lineWidth = 2.5; g.beginPath(); g.moveTo(34, 6); g.lineTo(34, 16); g.lineTo(44, 22); g.lineTo(40, 28); g.stroke();      /* poinçon */
+  g.beginPath(); g.moveTo(28, 30); g.lineTo(28, 42); g.lineTo(58, 42); g.lineTo(58, 30); g.lineTo(50, 30); g.lineTo(43, 38); g.lineTo(36, 30); g.closePath(); g.stroke(); }); } /* vé */
+function etiquette(txt){ return cvTex(128, 64, (g, w, h) => { g.fillStyle = '#f2f2ee'; g.fillRect(0, 0, w, h); g.strokeStyle = '#222'; g.lineWidth = 3; g.strokeRect(2, 2, w - 4, h - 4); g.fillStyle = '#111'; g.font = 'bold 38px Arial'; g.textAlign = 'center'; g.fillText(txt, w/2, 46); }); }
+function danger(){ return cvTex(128, 112, (g) => { g.fillStyle = '#f2c20f'; g.strokeStyle = '#111'; g.lineWidth = 7; g.beginPath(); g.moveTo(64, 8); g.lineTo(122, 106); g.lineTo(6, 106); g.closePath(); g.fill(); g.stroke(); /* V449 : forme et couleur seules, aucun pictogramme dessiné à la main (NF EN ISO 7010) */ }); }
+function ecran(cn){ return cvTex(512, 340, (g, w, h) => {
+  g.fillStyle = cn === 'S630' ? '#2a2d31' : '#cfd3d4'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#8fc4f2'; g.fillRect(40, 40, w - 80, 190); g.fillStyle = '#e8f3fd'; for(let y = 60; y < 220; y += 22) g.fillRect(60, y, w - 120, 12);
+  g.fillStyle = '#1a3d6b'; g.font = 'bold 22px Arial'; g.fillText('Automatique', 60, 56);
+  g.fillStyle = '#1a3d6b'; g.fillRect(60, 160, w - 120, 52); g.fillStyle = '#fff'; g.font = 'bold 24px Arial'; g.fillText('Programmer une pièce pliée  ▸', 76, 194);
+  g.fillStyle = cn === 'S630' ? '#eee' : '#9a1b1b'; g.font = 'bold 30px Arial'; g.fillText('esa ' + cn, 40, h - 50);
+  if(cn === 'S530'){ g.fillStyle = '#8e9396'; for(let i = 0; i < 4; i++) for(let j = 0; j < 3; j++) g.fillRect(300 + j*52, 250 + i*20, 40, 14); }
+}); }
+
+/* ---------- matériaux ---------- */
+const std = (o) => new THREE.MeshStandardMaterial(o);
+const M = {
+  creme: std({color:0xe2e0d4, roughness:0.62, metalness:0.05}), gris: std({color:0x4a5157, roughness:0.6, metalness:0.2}), grisClair: std({color:0x8b9196, roughness:0.55, metalness:0.2}),
+  acier: std({color:0x5e6366, roughness:0.38, metalness:0.85}), outil: std({color:0x9ea2a5, roughness:0.28, metalness:0.95}), noir: std({color:0x18191b, roughness:0.55, metalness:0.2}),
+  chrome: std({color:0xd8dadc, roughness:0.12, metalness:1.0}), rouge: std({color:0xc4151c, roughness:0.35}), jaune: std({color:0xe9c21a, roughness:0.45}), vert: std({color:0x2bd04a, roughness:0.2, emissive:0x22aa33, emissiveIntensity:0.5}),
+  tole: std({color:0xb8bcbf, roughness:0.35, metalness:0.9, side:THREE.DoubleSide}), sol: std({map:solTex, roughness:0.92}),
+  grille: std({map:grilleTex, alphaTest:0.5, transparent:false, side:THREE.DoubleSide, roughness:0.6, metalness:0.2}),
+  laser: std({color:0xff2020, emissive:0xff2020, emissiveIntensity:0.9}), alu: std({color:0xb9bcbd, roughness:0.45, metalness:0.85}),
+  mat: std({color:0x8a8f92, roughness:0.55, metalness:0.65}), noir2: std({color:0x2a2d30, roughness:0.5, metalness:0.3}),
+};
+M.grille.map.wrapS = M.grille.map.wrapT = THREE.ClampToEdgeWrapping;
+
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), M.sol); floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+let root = new THREE.Group(); scene.add(root);
+function box(w, h, d, x, y, z, mat, o = {}){ const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = o.cast !== false; m.receiveShadow = true; if(o.rot) m.rotation.set(...o.rot); (o.parent || root).add(m); return m; }
+function cyl(r, l, x, y, z, mat, axis = 'y', seg = 24, parent){ const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, seg), mat); if(axis === 'x') m.rotation.z = Math.PI/2; if(axis === 'z') m.rotation.x = Math.PI/2; m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; (parent || root).add(m); return m; }
+function plane(w, h, mat, x, y, z, ry = 0, parent){ const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true; (parent || root).add(m); return m; }
+/* profil (z, y) extrudé le long de X, de x0 à x0 + L */
+function profilXh(pts, holes, L, x0, mat, parent){ const s = new THREE.Shape(); pts.forEach(([u, v], i) => i ? s.lineTo(-u, v) : s.moveTo(-u, v)); holes.forEach(h => { const q = new THREE.Path(); h.forEach(([u, v], i) => i ? q.lineTo(-u, v) : q.moveTo(-u, v)); s.holes.push(q); }); const g = new THREE.ExtrudeGeometry(s, {depth:L, bevelEnabled:false}); const m = new THREE.Mesh(g, mat); m.rotation.y = Math.PI/2; m.position.x = x0; m.castShadow = m.receiveShadow = true; (parent || root).add(m); return m; } /* points en coordonnées monde (z, y), évidements compris (V338) */
+function profilX(pts, L, x0, mat, parent){ const s = new THREE.Shape(); pts.forEach(([u, v], i) => i ? s.lineTo(u, v) : s.moveTo(u, v)); const g = new THREE.ExtrudeGeometry(s, {depth:L, bevelEnabled:false}); const m = new THREE.Mesh(g, mat); m.rotation.y = Math.PI/2; m.position.x = x0; m.castShadow = m.receiveShadow = true; (parent || root).add(m); return m; }
+/* note : rotation.y = +90° : local x (u) → monde −z ; on passe donc −z dans les profils */
+
+/* mâchoire porte-outil (V343, photos de Pep vue de côté) : la queue du poinçon est AU MILIEU de la mâchoire, serrée entre le corps
+   en acier (derrière) et le bloc noir à levier (devant) ; vue de face : bloc supérieur noir chanfreiné (2 vis CHC), plaque de serrage
+   en acier à lumière et vis, bloc inférieur noir à 2 vis CHC et levier de serrage rapide. zt = axe de la queue (coordonnée z monde) */
+const vis = (x, y, z, parent) => { cyl(0.0068, 0.004, x, y, z, M.acier, 'z', 16, parent); cyl(0.0032, 0.005, x, y, z + 0.001, M.noir, 'z', 6, parent); };
+const QUEUE = 0.0065, DP = 0.044; /* demi-largeur de la queue (13 mm), demi-profondeur de la mâchoire */
+function pince(x, w, parent, zt){
+  const zf = zt + DP;
+  profilX([[zt - DP, 0.165], [zf - 0.014, 0.165], [zf, 0.151], [zf, 0.120], [zt - DP, 0.120]].map(([u, v]) => [-u, v]), w, x - w/2, M.noir, parent); /* bloc supérieur chanfreiné */
+  vis(x - 0.046, 0.141, zf - 0.005, parent); vis(x + 0.046, 0.141, zf - 0.005, parent);
+  box(w, 0.075, zf - 0.016 - (zt - DP + 0.004), x, 0.0825, (zf - 0.016 + zt - DP + 0.004)/2, M.mat, {parent});   /* corps en acier, derrière la plaque */
+  box(w - 0.012, 0.075, 0.016, x, 0.0825, zf - 0.008, M.mat, {parent});                 /* plaque de serrage en acier, en retrait */
+  box(0.008, 0.026, 0.002, x + 0.028, 0.104, zf + 0.0005, M.noir, {parent});            /* lumière de la plaque */
+  cyl(0.0095, 0.010, x + 0.028, 0.104, zf + 0.004, M.chrome, 'z', 6, parent); cyl(0.012, 0.002, x + 0.028, 0.104, zf + 0.0005, M.chrome, 'z', 18, parent); /* vis de serrage + rondelle */
+  vis(x - 0.040, 0.098, zf + 0.001, parent);
+  box(w, 0.045, zt - QUEUE - (zt - DP + 0.004), x, 0.0225, (zt - QUEUE + zt - DP + 0.004)/2, M.mat, {parent}); /* mors arrière (corps) : derrière la queue */
+  box(w, 0.045, zf - (zt + QUEUE), x, 0.0225, (zf + zt + QUEUE)/2, M.noir, {parent});  /* mors avant noir : devant la queue */
+  vis(x - 0.050, 0.022, zf + 0.001, parent); vis(x + 0.050, 0.022, zf + 0.001, parent);
+  cyl(0.009, 0.010, x - 0.004, 0.034, zf + 0.004, M.noir, 'z', 16, parent);            /* axe du levier */
+  const lv = new THREE.Group(); lv.position.set(x - 0.004, 0.034, zf + 0.009); lv.rotation.z = -1.35; parent.add(lv); /* levier couché vers la gauche, dans la hauteur de la mâchoire : une aile pliée à 90° passe dessous */
+  box(0.010, 0.050, 0.008, 0, -0.024, 0, M.noir, {parent:lv}); box(0.015, 0.018, 0.011, 0, -0.050, 0.001, M.noir, {parent:lv}); /* levier et sa poignée */
+}
+const NPINCE = {'60': 10, '40': 6}; /* comptées sur les photos : 10 mâchoires sur la 60 t, 6 sur la 40 t (pas ≈ 210 mm) */
+/* bras supports de tôle modulables : position le long du rail, sortie, hauteur fine */
+const SUP = {};
+function supDef(k){ const Lp = MODELS[k].Lp; return {g:-Math.round(Lp*300), d:Math.round(Lp*300), s:0, h:0}; } /* mm */
+const R801 = e => 1 + e/2; /* V801 : butée normale R1 = 75 + e/2 (e en mm) ; 0 sur le dessin = R1 à 74 */
+const BUT = {}; /* butée arrière réglée à la main (V340), mm : X, R, doigts Z1 (g) et Z2 (d) */
+function butDef(k){ const Lp = MODELS[k].Lp; return {X:121, R:R801(E*1000), g:-Math.round(Lp*220), d:Math.round(Lp*220)}; }
+function setBut(){ const o = BUT[S.k], P = S.P; if(!P.doigts) return; P.butee.position.z = -o.X/1000 - P.doigtZ0; P.butR.position.y = o.R/1000; P.doigts[0].position.x = o.g/1000; P.doigts[1].position.x = o.d/1000; }
+function setSup(){ const o = SUP[S.k], B = S.P.bras; if(!B) return; [o.g, o.d].forEach((x, i) => { B[i].g.position.x = x/1000; B[i].g.position.y = o.h/1000; B[i].bar.position.z = o.s/1000; }); }
+let S = null; /* état de la presse construite */
+function build(k){
+  const m = MODELS[k], Lp = m.Lp, xF = Lp/2 + 0.16, tP = 0.05;
+  scene.remove(root); root.traverse(o => { if(o.geometry) o.geometry.dispose(); }); root = new THREE.Group(); scene.add(root);
+  const P = {}; S = {k, m, P, xF}; const VE = OUT.v === 'plat' ? PLAT767 : VES.find(o => o.V === OUT.v) || VES[2], PO = POI[OUT.pz] || POI.p1027, yM = DIE_TOP - VE.H/1000; /* yM : dessous de la matrice */
+  /* bâti en C : deux flasques (col de cygne entre la table et le haut) */
+  /* en coordonnées monde (z, y) : arrière à z = −0,95, avant à z = +0,12, col de cygne ouvert vers l'avant jusqu'à z = −0,30 */
+  const flasque = [[-0.95, 0], [0.12, 0], [0.12, 0.92], [-0.30, 0.92], [-0.30, 1.62], [0.12, 1.62], [0.12, 2.26], [-0.95, 2.26]];
+  [-1, 1].forEach(sx => profilX(flasque.map(([u, w]) => [-u, w]), tP, sx*xF - tP/2, M.gris));
+  /* traverse arrière haute et socle */
+  box(2*xF, 0.22, 0.20, 0, 2.15, -0.80, M.gris); box(2*xF + 0.12, 0.06, 1.25, 0, 0.03, -0.35, M.gris);
+  /* tablier inférieur (table) : tôle avant crème, rail des bras supports */
+  box(Lp + 0.16, 0.86, 0.12, 0, 0.47, 0.02, M.creme); box(Lp + 0.16, yM - 0.90, 0.10, 0, (0.90 + yM)/2, -0.01, M.acier); /* porte-matrice : jusqu'au dessous de la matrice */
+  box(Lp + 0.10, 0.035, 0.03, 0, 0.80, 0.095, M.chrome); /* rail linéaire */
+  /* matrice choisie (V340) : profil réel de la matrice à tenon ou du bloc 2034 à 4 vés */
+  const LT = Math.min(Lp, window.LT521 || Lp), LX = LT < Lp ? (window.LX521 || 0) : 0;   /* V570 : longueur d'outils (mode figure : longueur utile de la pièce) */
+  const PO607 = window.PO607 && window.PO607.length ? window.PO607 : [[-LT/2 + LX, LT/2 + LX]];   /* V607 : postes d'outils côte à côte (demi-socle : un poste par pli), sinon un seul outil */
+  /* V608 : segments réels de l'atelier, joint de 0,4 mm entre deux segments ; sans composition (ou si la somme ne tombe pas juste), outil d'une pièce */
+  const SEG608 = (a, b, L) => { if(!L || L.length < 2 || Math.abs(L.reduce((q, v) => q + v, 0)/1000 - (b - a)) > 0.001) return [[a, b]]; let x = a; return L.map((v, i) => { const q = [x + (i ? 0.0002 : 0), x + v/1000 - (i < L.length - 1 ? 0.0002 : 0)]; x += v/1000; return q; }); };
+  const PS608 = PO607.flatMap(([a, b, L]) => SEG608(a, b, L || window.LT521S));
+  const DM757 = (window.LT521M || []).reduce((q, v) => q + v, 0)/2000;   /* matrices d'une autre longueur que le poinçon, au même milieu */
+  (DM757 ? SEG608(LX - DM757, LX + DM757, window.LT521M) : PS608).forEach(([a, b]) => profilX(matPts(VE).map(([u, v]) => [-u, v]), b - a, a, M.outil));
+  /* coulisseau (tablier supérieur) : panneau avant crème avec le logo, pinces, poinçon P1027 */
+  const ram = new THREE.Group(); root.add(ram); P.ram = ram;
+  const ramH = 0.92, ramW = Lp + 0.14, logo = std({map:logoTex(m), roughness:0.6});
+  box(ramW, ramH, 0.10, 0, CLAMP + ramH/2, 0.03, [M.creme, M.creme, M.creme, M.creme, logo, M.creme], {parent:ram});
+  box(ramW - 0.04, 0.05, 0.08, 0, CLAMP + 0.025, 0.03, M.acier, {parent:ram});
+  /* pinces intermédiaires à serrage rapide (d'après les photos) : bloc supérieur chanfreiné à deux vis, plaque de serrage en acier
+     avec sa vis centrale, mâchoire basse qui tient la queue du poinçon, levier de serrage incliné */
+  const nP = NPINCE[k], pas = Lp / nP;
+  const ORp = PO.or || OR; /* sens propre au poinçon : P1084 dans l'autre sens que les cols de cygne (Pep, V344) */
+  const hz = PO.poly.filter(([, y]) => y >= PO.H - 0.01).map(([x]) => ORp*x/1000), zq = PO.xq != null ? ORp*PO.xq/1000 : (Math.min(...hz) + Math.max(...hz))/2; P.zq = zq; /* axe de la queue = milieu de l'épaulement du poinçon (V343) */
+  for(let i = 0; i < nP; i++) pince(-Lp/2 + (i + 0.5) * pas, 0.150, ram, zq);
+  box(Lp + 0.02, 0.055, 0.04, 0, CLAMP - 0.035, zq, M.acier, {parent:ram}); /* semelle du coulisseau visible entre les mâchoires */
+  for(let i = 0; i <= nP; i++) vis(-Lp/2 + i * pas, CLAMP - 0.020, zq + 0.021, ram);
+  PS608.forEach(([a, b]) => box(b - a, 0.035, 2*QUEUE, (a + b)/2, 0.0175, zq, M.outil, {parent:ram})); /* V607 : une queue par poste ; queue du poinçon, serrée au milieu des mâchoires (V343) */
+  /* poinçon P1027 (col de cygne, H 67 mm) */
+  /* flancs de la pointe à 50° (avant) et 60° (arrière) de l'horizontale : les ailes pliées à 90° (45° chacune) ne traversent pas le poinçon */
+  PS608.forEach(([a, b]) => profilX(PO.poly.map(([x, y]) => [-ORp*x/1000, -PUNCH + y/1000]), b - a, a, M.outil, ram));   /* V607 : un poinçon par poste */
+  /* V602 : second poste (pliage en bord d'outil) : matrice et segment de poinçon avec une corne au bout (Pep, 13/12/2026) */
+  /* V606 : segment à corne d'après le croquis de Pep (14/12/2026) : segment de 100 mm dont la corne dépasse de 20 mm au niveau de la pointe ;
+     au bout de la corne, 9 mm de haut depuis la pointe, puis congé R 25 qui rejoint le flanc du segment (tangent au flanc, 33,5 mm au-dessus
+     de la pointe). Le reste du poste B (100 mm) est un segment droit du même poinçon. Le segment est construit par tranches horizontales :
+     chaque tranche du profil du poinçon commence là où le croquis met la matière (tranches de 2° du congé, marche < 1 mm). */
+  const CORNE606 = {L:0.100, hl:0.020, h:0.009, R:0.025};
+  if(window.ST602){ const B = window.ST602, L = B.x1 - B.x0, C = CORNE606, lo = B.horn === 'lo', mm = PO.poly.map(([x, y]) => [-ORp*x/1000, -PUNCH + y/1000]);
+    const clip = (P, yc, below) => { const R = []; for(let i = 0; i < P.length; i++){ const a = P[i], c = P[(i + 1) % P.length], ia = below ? a[1] <= yc : a[1] >= yc, ic = below ? c[1] <= yc : c[1] >= yc;
+        if(ia) R.push(a); if(ia !== ic){ const u = (yc - a[1])/(c[1] - a[1]); R.push([a[0] + u*(c[0] - a[0]), yc]); } } return R; };
+    const band = (P, y0, y1) => clip(clip(P, y1, true), y0, false);
+    const cy = C.h + Math.sqrt(C.R*C.R - (C.R - C.hl)*(C.R - C.hl)), cx = C.hl - C.R; /* centre du congé (au-dessus de la corne, côté vide) */
+    const xl = y => y <= C.h ? 0 : y >= cy ? C.hl : cx + Math.sqrt(Math.max(0, C.R*C.R - (y - cy)*(y - cy))); /* début de la matière à la hauteur y (depuis le bout de la corne) */
+    const LC = Math.min(L, C.L), seg = (y0, y1, s) => { const pr = band(mm, -PUNCH + y0, -PUNCH + y1); if(pr.length < 3) return; const l = LC - s; profilX(pr, l, lo ? B.x0 + s : B.x1 - LC, M.outil, ram); };   /* V608 : le segment à corne seul (100 mm), le reste du poste en segments droits */
+    if(L > LC + 0.001) SEG608(lo ? B.x0 + LC : B.x0, lo ? B.x1 : B.x1 - LC, (B.lts || []).slice(1)).forEach(([a, b]) => { const a2 = lo ? a + 0.0004 : a, b2 = lo ? b : b - 0.0004; profilX(mm, b2 - a2, a2, M.outil, ram); box(b2 - a2, 0.035, 2*QUEUE, (a2 + b2)/2, 0.0175, zq, M.outil, {parent:ram}); });
+    seg(-0.001, C.h, 0);                                                        /* pointe et bas de la corne : toute la longueur */
+    const a0 = Math.atan2(C.h - cy, -cx), n = 40; for(let i = 0; i < n; i++){ const t0 = a0*(1 - i/n), t1 = a0*(1 - (i + 1)/n), y0 = cy + C.R*Math.sin(t0), y1 = cy + C.R*Math.sin(t1); seg(y0, y1, xl((y0 + y1)/2)); } /* congé R 25 */
+    seg(cy, PO.H/1000 + 0.001, C.hl);                                         /* corps du segment, en retrait de la corne */
+    (B.mat ? SEG608(B.mat[0], B.mat[1], B.mat[2]) : [[B.x0 - 0.02, B.x1 + 0.02]]).forEach(([a, b]) => profilX(matPts(VE).map(([u, v]) => [-u, v]), b - a, a, M.outil));
+    box(LC - C.hl, 0.035, 2*QUEUE, (lo ? B.x0 + C.hl : B.x1 - LC) + (LC - C.hl)/2, 0.0175, zq, M.outil, {parent:ram}); window.__corne606 = {C, cy, xl}; }
+  /* V598 : plus de repères noirs aux joints des segments (Pep : « enlève les picots ») ; segments gardés (V570) */ /* poinçon choisi (V340) : profil réel */
+  /* carters des vérins Y1 / Y2 (fixes) */
+  const cY = std({color:0x3b4146, roughness:0.55, metalness:0.2});
+  [-1, 1].forEach((sx, i) => { const x = sx*(Lp/2 - 0.06); profilX([[0.10, 1.55], [0.30, 1.62], [0.30, 2.40], [0.10, 2.40]].map(([u, v]) => [-u, v]), 0.22, x - 0.11, cY);
+    plane(0.09, 0.045, std({map:etiquette(i ? 'Y2' : 'Y1')}), x + sx*0.04, 1.72, 0.303); });
+  box(2*xF - 0.2, 0.14, 0.45, 0, 2.33, -0.45, M.grisClair); /* groupe hydraulique (réservoir) */
+  /* portes de sécurité latérales (V343, photos de Pep sur l'APHS 125040) : de chaque côté, à l'extérieur du flasque, devant le col de
+     cygne, un panneau fixe anthracite (arrière) et une porte anthracite à hublot vertical étroit (avant), du sol à 1,90 m ;
+     charnières sur le bord arrière de la porte, ouverture vers l'extérieur (bouton « Portes », vue « Pliage de côté ») */
+  const anth = std({color:0x434a50, roughness:0.62, metalness:0.15}), hub = std({color:0x4a4f9a, roughness:0.08, metalness:0.1, transparent:true, opacity:0.38, side:THREE.DoubleSide, depthWrite:false});
+  const ybP = 0.12, yhP = 1.90, hP = yhP - ybP, eP = 0.025;
+  [-1, 1].forEach(sx => box(eP, hP, 0.30, sx*(xF + 0.025 + 0.004 + eP/2), ybP + hP/2, -0.255, anth)); /* panneaux fixes */
+  P.portes = [-1, 1].map(sx => { const h = new THREE.Group(); h.position.set(sx*(xF + 0.025 + 0.008 + eP + eP/2), ybP + hP/2, -0.115); h.userData.sx = sx; root.add(h);
+    const lw = 0.24, zw = 0.165, ww = 0.055, wh = 1.30, ys = 0.08; /* largeur de la porte, hublot : position, largeur, hauteur */
+    [[0, zw - ww/2], [zw + ww/2, lw]].forEach(([z0, z1]) => box(eP, hP, z1 - z0, 0, 0, (z0 + z1)/2, anth, {parent:h}));            /* montants de la porte */
+    box(eP, (hP - wh)/2 + ys, ww, 0, -hP/2 + ((hP - wh)/2 + ys)/2, zw, anth, {parent:h});                                       /* traverse basse */
+    box(eP, (hP - wh)/2 - ys, ww, 0, hP/2 - ((hP - wh)/2 - ys)/2, zw, anth, {parent:h});                                        /* traverse haute */
+    const g = box(0.006, wh, ww, 0, ys, zw, hub, {parent:h, cast:false}); g.renderOrder = 2;                                       /* hublot en polycarbonate teinté */
+    [-0.55, 0.55].forEach(y => cyl(0.012, 0.07, -sx*0.006, y, 0, M.noir, 'y', 12, h));                                           /* charnières */
+    return h; });
+  porte();
+  /* butée arrière : traverse, deux doigts mobiles (X, R) */
+  /* architecture Baykal APHS (photos de l'atelier + annonce d'une APHS 125040 identique) : au centre, sous le col de cygne, un socle
+     nervuré guide un chariot central (axe X, profondeur) ; ce chariot porte une traverse basse et deux colonnes rondes (axe R, hauteur) ;
+     les colonnes soutiennent la traverse principale, rail linéaire sur l'arête avant, butées de fin de course rouges aux deux bouts ;
+     les doigts glissent sur ce rail (photo de Pep : chariot à vis latérales et molette, bras long vers le vé, écrou-pivot, poignée ronde
+     arrière, bouts en escalier à deux étages). Le socle reste fixe ; tout le reste recule avec l'axe X (animation). */
+  /* V337, d'après les photos de la butée de Pep : la traverse est juste derrière la matrice, poutre noire à face avant chanfreinée,
+     rail linéaire dessus ; chaque doigt est un patin vert (joints rouges) sur le rail, un corps noir, un écrou-pivot à rondelle en
+     laiton sur le côté (axe du nez) et un nez en escalier de trois plaques d'acier empilées, en porte-à-faux vers le vé : plaque basse
+     la plus longue (appui de la tôle), plaque du milieu en retrait, plaque haute à trois vis fraisées, puis plaque à lumière et bloc
+     supérieur. Le nez peut pivoter (relevé à la verticale pour les grandes hauteurs) ; ici les deux nez sont à plat. */
+  const zf = -0.121, yb = DIE_TOP - 0.075, zt = zf - 0.215, Lt = Lp + 0.08, xc = Math.max(0.22, Lp*0.24); /* zf : face d'appui des doigts, yb : dessus de la traverse */
+  /* socle nervuré fixe (au centre, vers l'arrière) */
+  box(0.42, 0.40, 0.12, 0, 0.20, -0.86, M.gris); box(0.44, 0.03, 0.78, 0, 0.415, -0.58, M.noir2);
+  for(let z = -0.95; z <= -0.22; z += 0.065) box(0.42, 0.022, 0.012, 0, 0.441, z, M.noir);
+  [-0.2, 0.2].forEach(sx => box(0.025, 0.04, 0.78, sx, 0.45, -0.58, M.noir));
+  box(0.05, 0.05, 0.55, 0.26, 0.45, -0.62, M.noir2); /* chaîne porte-câbles */
+  const bg = new THREE.Group(); root.add(bg); P.butee = bg;
+  /* chariot central (axe X), traverse basse, colonnes R (plaque en bronze en tête) */
+  const vPat = std({color:0x1f8a3c, roughness:0.45}), laiton = std({color:0xb48a3c, roughness:0.35, metalness:0.7}), acierN = std({color:0x8f9398, roughness:0.3, metalness:0.85});
+  box(0.30, 0.14, 0.30, 0, 0.54, zt - 0.02, M.noir, {parent:bg}); box(0.22, 0.05, 0.22, 0, 0.635, zt - 0.02, M.noir2, {parent:bg});
+  box(2*xc + 0.14, 0.08, 0.12, 0, 0.70, zt, M.noir, {parent:bg});
+  const yc0 = 0.74, yc1 = yb - 0.142;
+  const hb = new THREE.Group(); bg.add(hb); P.butR = hb; /* axe R (V340) : traverse, rail et doigts montent sur des tiges chromées sortant des colonnes */
+  [-1, 1].forEach(sx => { cyl(0.032, yc1 - yc0, sx*xc, (yc0 + yc1)/2, zt, M.acier, 'y', 24, bg); cyl(0.046, 0.03, sx*xc, yc0 + 0.015, zt, M.noir, 'y', 24, bg); box(0.10, 0.012, 0.08, sx*xc, yc1 + 0.006, zt, laiton, {parent:hb}); cyl(0.022, 0.13, sx*xc, yc1 - 0.065, zt, M.chrome, 'y', 20, hb); });
+  /* traverse principale : poutre noire à face avant chanfreinée, rail linéaire dessus, butées de fin de course rouges */
+  profilX([[zt + 0.07, yb], [zt - 0.08, yb], [zt - 0.08, yb - 0.13], [zt - 0.02, yb - 0.13], [zt + 0.07, yb - 0.05]].map(([u, v]) => [-u, v]), Lt, -Lt/2, M.noir, hb);
+  const zr = zt + 0.015;
+  box(Lt - 0.04, 0.016, 0.024, 0, yb + 0.008, zr, M.chrome, {parent:hb});
+  for(let x = -Lt/2 + 0.04; x <= Lt/2 - 0.04; x += 0.06) cyl(0.0055, 0.002, x, yb + 0.0165, zr, M.noir, 'y', 12, hb);
+  [-1, 1].forEach(sx => cyl(0.012, 0.035, sx*(Lt/2 - 0.03), yb + 0.03, zr, M.rouge, 'y', 16, hb));
+  /* doigts */
+  P.doigts = []; [-0.22, 0.22].forEach(f => { const d = new THREE.Group(); d.position.set(f*Lp, 0, 0); hb.add(d); P.doigts.push(d);
+    const yN = DIE_TOP - 0.006, yB = yb + 0.042;                                                                       /* yN : dessous du nez */
+    box(0.062, 0.026, 0.07, 0, yb + 0.029, zr, M.noir2, {parent:d}); box(0.064, 0.005, 0.072, 0, yb + 0.0185, zr, vPat, {parent:d}); [-1, 1].forEach(sg => box(0.004, 0.022, 0.05, sg*0.033, yb + 0.029, zr, M.rouge, {parent:d})); /* patin sur le rail, joints rouges */
+    box(0.074, yN - yB, 0.09, 0, (yN + yB)/2, zf - 0.165, M.noir, {parent:d});                                       /* corps */
+    box(0.074, 0.020, 0.05, 0, yN + 0.010, zf - 0.185, M.noir, {parent:d});
+    box(0.066, 0.010, 0.160, 0, yN + 0.005, zf - 0.080, acierN, {parent:d});                                        /* plaque basse : appui de la tôle */
+    box(0.066, 0.01035, 0.1302, 0, yN + 0.015175, zf - 0.0949, acierN, {parent:d});                                       /* plaque du milieu */
+    box(0.066, 0.00765, 0.09535, 0, yN + 0.024175, zf - 0.112325, acierN, {parent:d});                                        /* plaque haute */
+    [-0.02, 0, 0.02].forEach(x => cyl(0.0045, 0.0012, x, yN + 0.0283, zf - 0.11, M.noir, 'y', 16, d));             /* trois vis fraisées */
+    box(0.066, 0.008, 0.05, 0, yN + 0.024, zf - 0.185, M.noir2, {parent:d}); box(0.044, 0.0015, 0.028, 0, yN + 0.0285, zf - 0.185, M.noir, {parent:d}); /* plaque à lumière */
+    box(0.058, 0.022, 0.04, 0, yN + 0.039, zf - 0.225, M.noir, {parent:d}); cyl(0.005, 0.001, 0, yN + 0.0505, zf - 0.225, M.noir2, 'y', 16, d); /* bloc supérieur */
+    cyl(0.0125, 0.0025, 0.0383, yN - 0.012, zf - 0.14, laiton, 'x', 24, d); cyl(0.0085, 0.009, 0.0440, yN - 0.012, zf - 0.14, M.acier, 'x', 6, d); /* écrou-pivot du nez, rondelle en laiton */
+  });
+  P.doigtZ0 = zf;
+  /* bras supports avant (V338, d'après les photos de Pep) : chariot sur le rail linéaire du tablier, console en tôle épaisse anthracite
+     à deux évidements (trapèze en haut, triangle en bas), molette étoile de réglage en hauteur sous la console, bouton de blocage sur le
+     côté ; dessus, semelle à liseré rouge et barre en T de deux plats d'acier à rainure, bout de la barre contre le porte-matrice */
+  const cAnt = std({color:0x30353a, roughness:0.55, metalness:0.15}), aBrut = std({color:0x8d9295, roughness:0.5, metalness:0.35}), yT = DIE_TOP - 0.058; /* acier brut peu métallique ; couleurs converties par linear() comme les autres */
+  P.bras = [0, 1].map(() => { const g = new THREE.Group(); root.add(g);
+    box(0.06, 0.035, 0.02, 0, 0.80, 0.12, M.acier, {parent:g});                                   /* patin sur le rail */
+    box(0.08, 0.20, 0.02, 0, 0.79, 0.135, aBrut, {parent:g}); [-0.025, 0.025].forEach(x => [0.71, 0.87].forEach(y => cyl(0.006, 0.004, x, y, 0.147, M.noir, 'z', 12, g))); /* plaque du chariot, 4 vis */
+    profilXh([[0.145, 0.62], [0.18, 0.62], [0.50, yT - 0.04], [0.50, yT], [0.145, yT]],
+      [[[0.20, 0.875], [0.37, 0.875], [0.41, 0.905], [0.41, 0.94], [0.20, 0.94]], [[0.19, 0.70], [0.19, 0.845], [0.32, 0.845]]], 0.016, -0.008, cAnt, g); /* console ajourée */
+    cyl(0.008, 0.07, 0, 0.585, 0.165, M.acier, 'y', 10, g); cyl(0.012, 0.015, 0, 0.61, 0.165, M.acier, 'y', 6, g); cyl(0.03, 0.02, 0, 0.545, 0.165, M.noir, 'y', 7, g); /* molette étoile de hauteur */
+    cyl(0.02, 0.022, 0.019, 0.80, 0.175, M.noir, 'x', 20, g);                                     /* bouton de blocage */
+    const bar = new THREE.Group(); g.add(bar);
+    box(0.075, 0.012, 0.56, 0, yT + 0.006, 0.39, cAnt, {parent:bar}); [-1, 1].forEach(sx => box(0.003, 0.012, 0.56, sx*0.039, yT + 0.006, 0.39, M.rouge, {parent:bar})); /* semelle à liseré rouge */
+    [-1, 1].forEach(sx => box(0.022, 0.045, 0.60, sx*0.018, yT + 0.0345, 0.39, aBrut, {parent:bar}));  /* barre en T : deux plats d'acier, dessus au niveau de la matrice */
+    box(0.014, 0.008, 0.60, 0, yT + 0.016, 0.39, M.noir, {parent:bar});                            /* fond de la rainure */
+    cyl(0.014, 0.012, 0.035, DIE_TOP - 0.02, 0.14, M.noir, 'x', 18, bar);                           /* bouton de blocage de la barre */
+    return {g, bar}; });
+  if(!SUP[k]) SUP[k] = supDef(k); if(!BUT[k]) BUT[k] = butDef(k);
+  /* pupitre à pédale mobile (V338, d'après les photos de Pep) : colonne en U ouverte vers l'opérateur, boîtier de commande en tête
+     (arrêt d'urgence sur disque jaune, boutons I, O, RESET et bouton vert du cycle), poignée noire, embase à double pédale Bernstein
+     (descente, montée) sous capot strié, deux roulettes à l'avant, câble vers la machine */
+  const pp = new THREE.Group(); pp.position.set(-Lp*0.42, 0, 1.00); pp.rotation.y = 0.12; root.add(pp); const cP = std({color:m.pup, roughness:0.62});
+  box(0.22, 0.80, 0.012, 0, 0.44, -0.164, cP, {parent:pp}); [-1, 1].forEach(sx => box(0.012, 0.80, 0.17, sx*0.104, 0.44, -0.085, cP, {parent:pp})); /* colonne en U */
+  box(0.26, 0.15, 0.20, 0, 0.905, -0.075, cP, {parent:pp}); box(0.25, 0.006, 0.19, 0, 0.983, -0.075, M.noir2, {parent:pp}); /* boîtier, plaque noire */
+  cyl(0.034, 0.003, -0.07, 0.9875, -0.08, M.jaune, 'y', 24, pp); cyl(0.015, 0.02, -0.07, 0.996, -0.08, M.rouge, 'y', 16, pp); cyl(0.024, 0.014, -0.07, 1.013, -0.08, M.rouge, 'y', 24, pp); /* arrêt d'urgence */
+  [[0.005, -0.13, M.vert], [0.07, -0.13, M.vert], [0.005, -0.04, M.rouge], [0.07, -0.04, M.vert]].forEach(([x, z, mm]) => { cyl(0.017, 0.006, x, 0.989, z, M.noir, 'y', 18, pp); cyl(0.013, 0.008, x, 0.993, z, mm, 'y', 18, pp); }); /* I, cycle, O, RESET */
+  [-0.09, 0.09].forEach(x => cyl(0.011, 0.07, x, 0.88, 0.06, M.noir, 'z', 12, pp)); cyl(0.011, 0.20, 0, 0.88, 0.095, M.noir, 'x', 12, pp); /* poignée */
+  box(0.30, 0.012, 0.44, 0, 0.032, 0.05, cP, {parent:pp}); [-1, 1].forEach(sx => box(0.012, 0.10, 0.30, sx*0.144, 0.088, 0.11, cP, {parent:pp})); /* embase */
+  box(0.20, 0.10, 0.15, 0, 0.09, 0.02, cP, {parent:pp});                                         /* boîtier de la double pédale */
+  [-1, 1].forEach(sx => { const pi = plane(0.045, 0.035, std({map:picto(sx > 0), roughness:0.4}), sx*0.05, 0.1405, 0.0, 0, pp); pi.rotation.x = -Math.PI/2; }); /* pictogrammes : descente à gauche, montée à droite */
+  /* deux pédales côte à côte (V339, demande de Pep) : pédale de gauche = descente, pédale de droite = montée ; pivot à l'arrière */
+  P.ped = [-1, 1].map(sx => { const g = new THREE.Group(); g.position.set(sx*0.052, 0.072, 0.095); g.rotation.x = 0.14; pp.add(g);
+    box(0.088, 0.012, 0.13, 0, 0, 0.065, M.noir, {parent:g}); for(let i = 0; i < 7; i++) box(0.07, 0.003, 0.004, 0, 0.0075, 0.02 + i*0.0155, M.noir2, {parent:g}); /* pédale striée */
+    return g; });
+  box(0.012, 0.06, 0.14, 0, 0.07, 0.165, cP, {parent:pp});                                      /* séparation entre les deux pédales */
+  const hd = new THREE.Group(); hd.position.set(0, 0.13, 0.16); hd.rotation.x = 0.25; pp.add(hd);
+  box(0.21, 0.008, 0.14, 0, 0, 0, cP, {parent:hd}); for(let i = 0; i < 9; i++) box(0.15, 0.003, 0.004, 0, 0.0055, -0.05 + i*0.0125, cP, {parent:hd}); /* capot strié, ouvert devant pour le pied */
+  [-1, 1].forEach(sx => box(0.008, 0.07, 0.14, sx*0.101, 0.09, 0.16, cP, {parent:pp}));         /* joues du capot */
+  [-1, 1].forEach(sx => { cyl(0.035, 0.02, sx*0.165, 0.035, 0.25, M.noir, 'x', 18, pp); cyl(0.012, 0.024, sx*0.165, 0.035, 0.25, M.acier, 'x', 12, pp); }); /* roulettes */
+  cyl(0.01, 0.50, 0, 0.02, -0.42, M.noir, 'z', 10, pp);                                         /* câble */
+  /* commande numérique ESA */
+  const cn = new THREE.Group(); root.add(cn);
+  /* les deux commandes sont sur un bras pivotant fixé en haut du bâti, côté gauche (V340, relevé de Pep) */
+  { const xb = -(xF + 0.12), s630 = m.cn === 'S630'; cyl(0.06, 0.30, xb, 2.20, -0.35, M.creme, 'y', 24, cn); box(0.10, 0.10, 0.95, xb, 2.32, 0.10, M.creme, {parent:cn}); cyl(0.05, s630 ? 0.50 : 0.36, xb, s630 ? 2.05 : 2.12, 0.55, M.creme, 'y', 24, cn);
+    const habit = s630 ? M.noir : M.grisClair, eMat = std({map:ecran(m.cn), roughness:0.35, emissive:0x000000});
+    const scr = box(s630 ? 0.48 : 0.40, s630 ? 0.42 : 0.56, 0.07, xb, s630 ? 1.62 : 1.66, 0.58, [habit, habit, habit, habit, eMat, habit], {parent:cn}); scr.name = 'ecranCN'; P.ecran = scr; P.ecranMat = eMat;
+    cyl(0.012, 0.44, xb, s630 ? 1.39 : 1.36, 0.62, M.chrome, 'x', 14, cn); }
+  /* barrière immatérielle Fiessler AKAS (40 t) : émetteur et récepteur montés sur le coulisseau */
+  if(m.laser){ [-1, 1].forEach(sx => { const x = sx*(Lp/2 + 0.10); box(0.03, 0.55, 0.03, x, 0.10, 0.16, M.alu, {parent:ram}); box(0.12, 0.13, 0.09, x, -0.10, 0.17, M.jaune, {parent:ram}); });
+    const b = cyl(0.0015, Lp + 0.2, 0, -PUNCH - 0.006, 0.012, M.laser, 'x', 6, ram); b.castShadow = false; P.laser = b; }
+  /* armoire électrique (côté gauche de la plieuse, relevé de Pep) */
+  box(0.30, 1.75, 0.55, -(xF + 0.18), 0.90, -0.62, M.grisClair); box(0.01, 1.4, 0.45, -(xF + 0.335), 0.95, -0.62, M.gris); cyl(0.02, 0.03, -(xF + 0.345), 1.20, -0.45, M.noir, 'x', 14);
+  /* pictogrammes et documents sur le coulisseau */
+  const dg = std({map:danger(), transparent:true}); plane(0.07, 0.06, dg, 0, CLAMP + 0.09, 0.082, 0, ram);
+  /* tôle de l'animation */
+  /* profil refait à chaque image (setTole) ; groupe tôle (déplacement) > pivot (rotation autour du centre de la pièce) > maillage */
+  const tole = new THREE.Group(); tole.visible = false; root.add(tole); P.tole = tole;
+  const piv = new THREE.Group(); tole.add(piv); const tm = new THREE.Mesh(new THREE.BufferGeometry(), M.tole); tm.rotation.y = Math.PI/2; tm.castShadow = tm.receiveShadow = true; piv.add(tm);
+  P.piv = piv; P.tm = tm; P.tW = 0.44*Lp + 0.16; P.tx = 0; P.tKey = ''; /* pièce centrée, plus longue que l'écart des doigts (± 0,22 Lp) : en appui sur les deux doigts de butée (V336) */
+  /* fiche de sécurité au poste FSP 003 affichée au milieu de la machine, sur le coulisseau (relevé de Pep) */
+  try { FSP149.plaque({n:'003', THREE, root, camera, canvas, renderer, parent:ram, pos:[Lp*0.20, CLAMP + 0.60, 0.082], rot:[0, 0, 0]}); } catch(e) {}
+  pose(0); setSup();
+  return S;
+}
+
+/* ---------- position du coulisseau et de la tôle ---------- */
+function setRam(tipY){ S.P.ram.position.y = tipY + PUNCH; S.tipY = tipY; } /* pointe du poinçon à tipY */
+function pose(t){ /* t = 0 : ouvert, sans tôle */ setRam(DIE_TOP + OPEN); S.P.tole.visible = false; setBut(); if(S.P.laser) S.P.laser.visible = true; }
+
+/* ---------- animation : chéneau à trois plis, avec retournement et demi-tour (V335) ----------
+   La tôle est un vrai profil d'épaisseur E (faces intérieure et extérieure, plis en arc de rayon intérieur lu au calculateur THIBIER de l'appli (V554 ; sinon 1,5 × e), longueur de la
+   fibre moyenne conservée), refait à chaque image : plus d'ailes qui se chevauchent. Pendant le pliage en l'air, le pli est centré sur
+   le vé, les deux ailes symétriques, la face extérieure posée sur les épaulements de la matrice ; la pointe du poinçon touche la face
+   intérieure. Entre deux plis, on sort la pièce vers l'avant, on la lève, on la tourne (retournement autour de la longueur ou
+   demi-tour à plat), on la repose et on la pousse contre les doigts ; la butée prend la cote X du pli suivant.
+   V336 (retours de Pep) : la pièce est centrée et appuie sur les deux doigts ; les bras supports avant sont écartés aux bouts de la
+   presse (inutiles pour une pièce courte, ils gêneraient le retournement) ; ordre des plis choisi pour que l'opérateur tienne
+   toujours la grande partie de la pièce, côté avant (jamais une petite partie en main avec le gros de la pièce derrière). */
+const riV554 = v => { try { const f = window.parent && window.parent !== window && window.parent.riOf549; if (typeof f === 'function') { const r = +f(Math.round(E * 1000), Math.round(v * 1000)); if (r > 0) return r / 1000; } } catch (e) { } return 1.5 * E; }; /* V554 : Ri du calculateur THIBIER de l'appli, sinon 1,5 × e */
+const PIECE = {L:[0.035, 0.050, 0.180, 0.050], s:[-1, 1, 1], ri:riV554(V), a:Math.PI/2}; /* ailes (m) dans l'ordre de la tôle, sens des plis */
+const SEQ = [{b:0, d:1}, {b:2, d:-1}, {b:1, d:1}]; /* pli à faire ; d = +1 : le début de la tôle est contre la butée.
+   Pli 1 : bord tombé de 35 derrière, 280 mm tenus devant ; pli 2 : aile de 50 du bout derrière, 265 mm tenus devant ;
+   pli 3 : aile de 50 et bord tombé derrière, fond de 180 et aile relevée tenus devant. Avec un fond de 90, l'aile relevée
+   touchait les leviers des mâchoires au pli 3 (contrôle de collision) : fond de 180 mm. */
+/* V468 : pièce passée dans l'adresse par un cours (#pliage&p=60,100,40&s=1,1&q=1-,0-&v=25&n=…) : ailes en mm, sens des plis,
+   ordre des plis (indice du pli, + : début de la tôle contre la butée, - : fin), vé en mm, x = butées de l'outil (affichées).
+   Ailes en cotes extérieures, ramenées à la fibre moyenne de la maquette. Sans p, la démonstration du chéneau reste. */
+const HP468 = (() => { const h = decodeURIComponent(location.hash || ''), g = k => { const m = h.match(new RegExp('[#&]' + k + '=([^&]*)')); return m ? m[1] : null; }, p = g('p'); if(!p) return null;
+  const L = p.split(',').map(Number), s = (g('s') || '').split(',').map(Number), q = (g('q') || '').split(','), v = +g('v') || 0, n = (g('n') || '').slice(0, 60);
+  if(L.length < 2 || L.length > 5 || L.some(x => !(x > 0 && x < 1500)) || s.length !== L.length - 1 || q.length !== L.length - 1) return null;
+  const sq = q.map(x => ({b:parseInt(x, 10), d:/-$/.test(x) ? -1 : 1})); if(sq.some(x => !(x.b >= 0 && x.b < L.length - 1)) || new Set(sq.map(x => x.b)).size !== sq.length) return null;
+  const xb = (g('x') || '').split(',').filter(Boolean).map(Number), ne = i => (i > 0 ? 1 : 0) + (i < L.length - 1 ? 1 : 0);
+  PIECE.L.splice(0, PIECE.L.length, ...L.map((x, i) => (x - E*1000/2*ne(i))/1000)); PIECE.s.splice(0, PIECE.s.length, ...s.map(x => x < 0 ? -1 : 1)); SEQ.splice(0, SEQ.length, ...sq);
+  return {v, n, ext:L, x:xb.length === sq.length && xb.every(x => x > 0 && x < 1500) ? xb : null}; })();
+const xb468 = (k, st) => HP468 && HP468.x ? String(HP468.x[k]).replace('.', ',') : mm(st.X);
+const ease = k => k < 0.5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2)/2, lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k)), Q0 = new THREE.Quaternion();
+function prof(al){ /* profil dans son repère : faces gauche / droite, centres des plis */
+  const Rm = PIECE.ri + E/2, n = PIECE.L.length, nr = h => [-Math.sin(h), Math.cos(h)], Lf = [], Rf = [], B = [];
+  const red = i => (i > 0 ? Rm*Math.abs(al[i - 1])/2 : 0) + (i < n - 1 ? Rm*Math.abs(al[i])/2 : 0);
+  const push = (q, h) => { const v = nr(h); Lf.push([q[0] + v[0]*E/2, q[1] + v[1]*E/2]); Rf.push([q[0] - v[0]*E/2, q[1] - v[1]*E/2]); };
+  let p = [0, 0], h = 0; push(p, h);
+  for(let i = 0; i < n; i++){
+    const l = Math.max(0, PIECE.L[i] - red(i)); p = [p[0] + Math.cos(h)*l, p[1] + Math.sin(h)*l]; push(p, h);
+    if(i === n - 1) break;
+    const a = al[i], sg = PIECE.s[i], v = nr(h), c = [p[0] + v[0]*Rm*sg, p[1] + v[1]*Rm*sg]; B.push({c, h0:h, h1:h + a});
+    if(Math.abs(a) > 1e-7){ const N = Math.max(2, Math.ceil(Math.abs(a)/0.1)); for(let k = 1; k <= N; k++){ const w = nr(h + a*k/N); p = [c[0] - w[0]*Rm*sg, c[1] - w[1]*Rm*sg]; push(p, h + a*k/N); } }
+    h += a; }
+  return {Lf, Rf, B};
+}
+function place(al, j, d){ /* profil posé sur la matrice, pli j au milieu du vé (z = 0) ; contour en (z, y) et hauteur de la pointe du poinçon */
+  const P = prof(al), ys = PIECE.s[j], b = P.B[j], mir = q => [d*q[0], ys*q[1]];
+  const hb = d > 0 ? Math.atan2(ys*Math.sin(b.h0), Math.cos(b.h0)) : Math.atan2(-ys*Math.sin(b.h1), Math.cos(b.h1));
+  const beta = Math.abs(al[j])/2, ro = PIECE.ri + E, yc = DIE_TOP + 0.0003 + (ro - (V/2)*Math.sin(beta))/Math.cos(beta);
+  const rho = -beta - hb, cr = Math.cos(rho), sr = Math.sin(rho), cm = mir(b.c);
+  const T = q => { const m = mir(q), x = m[0] - cm[0], y = m[1] - cm[1]; return [x*cr - y*sr, x*sr + y*cr + yc]; };
+  const w = 0.0012, ri = PIECE.ri; /* demi-largeur du plat de la pointe : ses coins touchent la face intérieure */
+  const tip0 = ri*Math.sin(beta) >= w ? yc - Math.sqrt(ri*ri - w*w) : yc - ri/Math.cos(beta) + w*Math.tan(beta);
+  return {pts:[...P.Lf.map(T), ...P.Rf.slice().reverse().map(T)], tip:Math.max(tip0, tip554(beta, yc, ri))};
+}
+/* V554 : hauteur mini de la pointe pour qu'aucun sommet du profil du poinçon ne rentre dans la face intérieure (pli de rayon ri, ailes tangentes) */
+function tip554(beta, yc, ri){ const po = ((POI[OUT.pz] || {}).poly || []).filter(q => q[1] < 15).map(q => [q[0]/1000, q[1]/1000]); const ok = t => po.every(([x0, y]) => [x0, -x0].every(x => { const dx = x, dy = t + y - yc, ph = Math.atan2(dx, -dy); if(Math.abs(ph) <= beta) return Math.hypot(dx, dy) <= ri + 1e-6; const s = ph > 0 ? 1 : -1; return dx*s*Math.sin(beta) - dy*Math.cos(beta) <= ri + 1e-6; })); let lo = yc - ri - 0.02, hi = yc + 0.05; if(!po.length || ok(lo)) return lo; for(let i = 0; i < 40; i++){ const m = (lo + hi)/2; if(ok(m)) hi = m; else lo = m; } return hi + 0.00005; }
+const cen = pts => pts.reduce((a, p) => [a[0] + p[0]/pts.length, a[1] + p[1]/pts.length], [0, 0]);
+const zmin = pts => Math.min(...pts.filter(p => p[1] < DIE_TOP + 0.035).map(p => p[0]));
+const hang = pts => Math.max(0, DIE_TOP - Math.min(...pts.map(p => p[1])));
+function quatAB(Pa, Pb){ /* rotation 3D qui amène le profil Pa (centré) sur Pb (centré) : autour de X si c'est une rotation dans le plan, demi-tour sinon */
+  const c = cen(Pa), c2 = cen(Pb), i2 = Math.floor(Pa.length/3), u1 = [Pa[0][0] - c[0], Pa[0][1] - c[1]], u2 = [Pa[i2][0] - c[0], Pa[i2][1] - c[1]];
+  const w1 = [Pb[0][0] - c2[0], Pb[0][1] - c2[1]], w2 = [Pb[i2][0] - c2[0], Pb[i2][1] - c2[1]], dt = u1[0]*u2[1] - u2[0]*u1[1];
+  const iv = [[u2[1]/dt, -u2[0]/dt], [-u1[1]/dt, u1[0]/dt]];
+  const A00 = w1[0]*iv[0][0] + w2[0]*iv[1][0], A01 = w1[0]*iv[0][1] + w2[0]*iv[1][1], A10 = w1[1]*iv[0][0] + w2[1]*iv[1][0], A11 = w1[1]*iv[0][1] + w2[1]*iv[1][1];
+  const q = new THREE.Quaternion();
+  if(A00*A11 - A01*A10 > 0) q.setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.atan2(A10, A00));
+  else { const g = Math.atan2(A10, A00)/2; q.setFromAxisAngle(new THREE.Vector3(0, Math.sin(g), Math.cos(g)), Math.PI); }
+  return {q, c, c2};
+}
+let PRE = null;
+function pre(){ const n = PIECE.L.length, R = []; let al = new Array(n - 1).fill(0);
+  SEQ.forEach(s => { const a0 = al.slice(), a1 = al.slice(); a1[s.b] = PIECE.s[s.b]*PIECE.a; const g0 = place(a0, s.b, s.d), g1 = place(a1, s.b, s.d);
+    R.push({s, a0, a1, g0, g1, X:-zmin(g0.pts), ys:PIECE.s[s.b]}); al = a1; });
+  R.forEach((st, k) => { const nx = R[k + 1]; if(!nx) return; st.tr = quatAB(st.g1.pts, nx.g0.pts);
+    st.tr.nom = nx.s.d !== st.s.d && nx.ys !== st.ys ? 'ret' : nx.s.d !== st.s.d ? 'demi' : 'bascule'; });
+  return R; }
+const TL = [['in', 2.4, 0]];
+SEQ.forEach((s, k) => { TL.push(['desc', 1.0, k], ['pli', 2.4, k], ['pmb', 0.5, k], ['mont', 1.1, k]); if(k < SEQ.length - 1) TL.push(['trans', 4.6, k]); });
+TL.push(['out', 2.8, SEQ.length - 1]);
+const TA = TL.reduce((a, p) => a + p[1], 0); let A = null;
+function setTole(key, pts, off, q, c){ const P = S.P;
+  if(P.tKey !== key){ P.tKey = key; const s = new THREE.Shape(); pts.forEach(([z, y], i) => i ? s.lineTo(-z, y) : s.moveTo(-z, y)); s.closePath();
+    const g = new THREE.ExtrudeGeometry(s, {depth:P.tW, bevelEnabled:false, curveSegments:1}); P.tm.geometry.dispose(); P.tm.geometry = g; }
+  c = c || cen(pts); P.piv.position.set(0, c[1], c[0]); P.tm.position.set(-P.tW/2, -c[1], -c[0]); P.piv.quaternion.copy(q || Q0);
+  P.tole.position.set(P.tx, off[0], off[1]); P.tole.visible = true; }
+const mm = x => Math.round(x*1000);
+function texte(ph, k, st){ const n = k + 1, X = xb468(k, st), e = mm(E), Lb = (HP468 ? HP468.ext : PIECE.L.map(mm)).join(' / ');
+  if(ph === 'in') return `${HP468 && HP468.n ? HP468.n : 'Chéneau à 3 plis'} de ${mm(S.P.tW)} mm de long (ailes ${Lb} mm, tôle de ${e} mm, poinçon ${POI[OUT.pz].ref}, vé de ${mm(V)}). Les bras supports sont écartés aux bouts : inutiles pour cette pièce, ils gêneraient le retournement. On pose la tôle sur la matrice et on la pousse contre les deux doigts de la butée : X = ${X} mm pour le pli 1.`;
+  if(ph === 'desc') return `Pli ${n} : pédale de descente (à gauche) enfoncée, le coulisseau descend en vitesse rapide jusqu'au changement de vitesse.`;
+  if(ph === 'pli') return `Pli ${n} : pliage à vitesse lente, le poinçon enfonce la tôle dans le vé ; les deux ailes montent, l'opérateur accompagne la pièce en la tenant par la grande partie, devant ; la butée recule pour libérer la tôle.`;
+  if(ph === 'pmb') return `Pli ${n} : point mort bas (P.M.B.), pli à 90° ; maintien.`;
+  if(ph === 'mont') return `Pli ${n} : pédale de montée (à droite), remontée du coulisseau au point mort haut (P.M.H.).`;
+  if(ph === 'trans'){ const nx = PRE[k + 1], X2 = xb468(k + 1, nx);
+    if(st.tr.nom === 'ret') return `Retournement : on sort la pièce, on la retourne autour de sa longueur (le pli ${n + 1} est dans l'autre sens), on la repose et on la pousse contre la butée : X = ${X2} mm.`;
+    if(st.tr.nom === 'demi') return `Demi-tour : on sort la pièce, on la fait pivoter d'un demi-tour à plat (les bords déjà pliés restent en haut), on la repose contre la butée : X = ${X2} mm.`;
+    return `Basculement : on sort la pièce, on la bascule bout pour bout, on la repose contre la butée : X = ${X2} mm.`; }
+  return `Pièce terminée (${SEQ.length} plis à 90°) : on la sort de la presse.`; }
+function animate(now){
+  if(!PRE) PRE = pre();
+  const el = A.fix != null ? A.fix : (now - A.s)/1000, loop = Math.floor(el/TA); let t = el - loop*TA, i = 0;
+  while(i < TL.length - 1 && t > TL[i][1]){ t -= TL[i][1]; i++; }
+  const [ph, dur, k] = TL[i], u = Math.min(1, t/dur), st = PRE[k], P = S.P, PMH = DIE_TOP + OPEN;
+  const seg = (a, b) => ease(Math.max(0, Math.min(1, (t - a)/(b - a)))), sh = s => -s.X - P.doigtZ0 - 0.0005, last = PRE[PRE.length - 1];
+  let tip = PMH, but = sh(st), laser = true;
+  if(ph === 'in'){ setTole('g0_0', st.g0.pts, [0.10*(1 - seg(0.7, 2.1)), 0.40*(1 - seg(0.7, 2.1))]); but = lerp(loop ? sh(last) - 0.03 : -BUT[S.k].X/1000 - P.doigtZ0, sh(st), seg(0, 1.6)); }
+  else if(ph === 'desc'){ setTole('g0_' + k, st.g0.pts, [0, 0]); tip = lerp(PMH, st.g0.tip + 0.0015, ease(u)); laser = u < 0.8; }
+  else if(ph === 'pli'){ const e = ease(u), al = st.a0.slice(); al[st.s.b] = st.a1[st.s.b]*e; const g = place(al, st.s.b, st.s.d);
+    setTole('p' + k + '_' + e.toFixed(5), g.pts, [0, 0]); tip = g.tip; but = sh(st) - 0.03*seg(0, 0.6); laser = false; }
+  else if(ph === 'pmb'){ setTole('g1_' + k, st.g1.pts, [0, 0]); tip = st.g1.tip; but = sh(st) - 0.03; laser = false; }
+  else if(ph === 'mont'){ setTole('g1_' + k, st.g1.pts, [0, 0]); tip = lerp(st.g1.tip, PMH, ease(u)); but = sh(st) - 0.03; laser = u > 0.3; }
+  else if(ph === 'trans'){ const nx = PRE[k + 1], H = 0.16, Z = Math.max(0.45, P.tW/2 + 0.20), lo = 0.02 + hang(st.g1.pts), li = 0.02 + hang(nx.g0.pts), tr = st.tr;
+    but = lerp(sh(st) - 0.03, sh(nx), seg(0.6, 3.6));
+    if(t < 1.3) setTole('g1_' + k, st.g1.pts, [t < 0.9 ? lo*seg(0, 0.3) : lerp(lo, H, seg(0.9, 1.3)), Z*seg(0.3, 0.9)]);
+    else if(t < 2.9) setTole('g1_' + k, st.g1.pts, [H, Z], Q0.clone().slerp(tr.q, seg(1.3, 2.9)), tr.c);
+    else { const o = [H + tr.c[1] - tr.c2[1], Z + tr.c[0] - tr.c2[0]];
+      const off = t < 3.5 ? [lerp(o[0], li, seg(2.9, 3.5)), lerp(o[1], Z, seg(2.9, 3.5))] : t < 4.2 ? [li, Z*(1 - seg(3.5, 4.2))] : [li*(1 - seg(4.2, 4.6)), 0];
+      setTole('g0_' + (k + 1), nx.g0.pts, off); } }
+  else { const lo = 0.02 + hang(st.g1.pts); setTole('g1_' + k, st.g1.pts, [lo*seg(0, 0.3), 0.40*seg(0.3, 1.4)]); but = sh(st) - 0.03; }
+  setRam(tip); P.butee.position.z = but; P.butR.position.y = R801(E*1000)/1000; P.doigts.forEach((d, i) => { d.position.x = (i ? 1 : -1)*0.22*S.m.Lp; }); /* doigts du programme pendant l'animation */ bras(ph === 'in' && !loop ? seg(0, 0.6) : 1); pedale(ph === 'desc' || ph === 'pli' || ph === 'pmb' ? 0 : ph === 'mont' ? 1 : -1);
+  const tx = texte(ph, k, st); if(A.last !== tx){ A.last = tx; stepEl.textContent = tx; }
+  if(P.laser) P.laser.visible = laser;
+}
+function pedale(j){ (S.P.ped || []).forEach((g, i) => { g.rotation.x = 0.14 + (i === j ? 0.08 : 0); }); } /* pédale enfoncée : 0 descente (gauche), 1 montée (droite) (V339) */
+function bras(k){ const o = SUP[S.k], xE = S.m.Lp/2 - 0.06; S.P.bras.forEach((B, i) => { B.g.position.x = lerp((i ? o.d : o.g)/1000, (i ? 1 : -1)*xE, k); }); } /* bras supports écartés aux bouts (V336) */
+const stepEl = document.getElementById('step'), btnAnim = document.getElementById('t-anim');
+btnAnim.addEventListener('click', () => { if(A){ A = null; pose(0); setSup(); pedale(-1); btnAnim.setAttribute('aria-pressed', 'false'); btnAnim.textContent = '▶ Pliage'; stepEl.hidden = true; }
+  else { A = {s:performance.now()}; btnAnim.setAttribute('aria-pressed', 'true'); btnAnim.textContent = '■ Arrêter'; stepEl.hidden = false; const [p, t] = VIEWS.pliage; flyTo(new THREE.Vector3(...p), t.clone()); } });
+
+/* ---------- nomenclature ---------- */
+const labels = document.getElementById('labels'), nom = document.getElementById('nom');
+let tags = []; const R_ = id => document.getElementById(id);
+function reperes(){
+  const {m, xF} = S, Lp = m.Lp, R = [
+    ['Coulisseau (tablier supérieur), mobile, piloté par les vérins Y1 et Y2', [-Lp*0.25, DIE_TOP + OPEN + 0.55, 0.09]],
+    ['Carters des vérins hydrauliques Y1 (gauche) et Y2 (droite)', [-(Lp/2 - 0.06), 1.95, 0.31]],
+    [`Mâchoires porte-outil à serrage rapide (${NPINCE[S.k]} sur cette presse)`, [-Lp/2 + 1.5*Lp/NPINCE[S.k], DIE_TOP + OPEN + PUNCH + 0.10, 0.10]],
+    [`Poinçon ${POI[OUT.pz].lib}, hauteur ${String(POI[OUT.pz].H).replace('.', ',')} mm (bouton « Poinçon / matrice »)`, [Lp*0.30, DIE_TOP + OPEN + 0.03, 0.02]],
+    [`Matrice : vé de ${OUT.v} mm ouvert à 60°, ${(VES.find(o => o.V === OUT.v) || VES[2]).ref}, sur le porte-matrice`, [Lp*0.32, DIE_TOP - 0.01, 0.04]],
+    ['Tablier inférieur (table)', [-Lp*0.20, 0.55, 0.09]],
+    ['Butée arrière : chariot central X (profondeur) sur socle nervuré, colonnes R (hauteur), traverse à rail linéaire, doigts à nez en escalier (trois plaques) pivotant sur un écrou à rondelle en laiton ; X, R et doigts réglables (bouton « Butée »)', [Lp*0.22, DIE_TOP + 0.04, -0.25]],
+    ['Bras supports avant : console ajourée sur le rail du tablier, barre en T à deux plats, molette étoile de hauteur ; position, sortie, hauteur (bouton « Supports »)', [SUP[S.k].d/1000, DIE_TOP + 0.03, 0.55]],
+    ['Bâti en C (flasques) et col de cygne', [-xF, 1.30, -0.30]],
+    ['Portes de sécurité latérales : panneau fixe et porte à hublot vertical de chaque côté ; bouton « Portes » pour les ouvrir et voir le pliage de côté', [xF + 0.06, 1.70, 0.05]],
+    ['Pupitre mobile : deux pédales Bernstein côte à côte (gauche : descente, droite : montée) sous capot, arrêt d\'urgence, boutons I, O, RESET, poignée et roulettes', [-Lp*0.42 - 0.07, 1.05, 0.93]],
+    [`Commande numérique ESA ${m.cn} sur bras pivotant, côté gauche : toucher l'écran pour programmer une pièce pliée`, [-(xF + 0.12), 1.92, 0.63]],
+    ['Armoire électrique (côté gauche)', [-(xF + 0.34), 1.30, -0.62]],
+    ['Groupe hydraulique (réservoir, pompe)', [0, 2.42, -0.45], 'à confirmer'],
+    ['Fiche de sécurité FSP 003, au milieu de la machine', [Lp*0.20, DIE_TOP + OPEN + PUNCH + CLAMP + 0.60, 0.10]],
+  ];
+  if(m.laser) R.splice(12, 0, ['Barrière immatérielle Fiessler AKAS (protection des doigts), montée sur le coulisseau', [Lp/2 + 0.10, DIE_TOP + OPEN + PUNCH - 0.08, 0.22]]);
+  labels.innerHTML = ''; nom.innerHTML = '';
+  tags = R.map(([name, p, conf], i) => {
+    const t = document.createElement('div'); t.className = 'tag'; t.textContent = i + 1; t.title = name; labels.appendChild(t);
+    const li = document.createElement('li'); li.innerHTML = `<span>${String(i + 1).padStart(2, '0')}</span><div>${name}${conf ? ` <em>(${conf})</em>` : ''}</div>`;
+    const on = v => { t.classList.toggle('on', v); li.classList.toggle('on', v); };
+    li.addEventListener('mouseenter', () => on(true)); li.addEventListener('mouseleave', () => on(false)); t.addEventListener('mouseenter', () => on(true)); t.addEventListener('mouseleave', () => on(false));
+    const P = new THREE.Vector3(...p);
+    li.addEventListener('click', () => { if(name.startsWith('Fiche de sécurité FSP')) { window.FSP149 && FSP149.open('003'); return; } flyTo(P.clone().add(new THREE.Vector3(0.9, 0.35, 1.3)), P); });
+    t.addEventListener('click', () => { if(name.startsWith('Fiche de sécurité FSP')) window.FSP149 && FSP149.open('003'); });
+    nom.appendChild(li); return {el:t, p:P};
+  });
+}
+let showTags = true; const btnRep = document.getElementById('t-rep');
+btnRep.addEventListener('click', () => { showTags = !showTags; btnRep.setAttribute('aria-pressed', showTags); labels.hidden = !showTags; });
+
+/* ---------- cartouche et choix de la machine ---------- */
+function cartouche(){
+  const m = S.m; document.getElementById('titre').textContent = m.nom; document.title = m.nom;
+  document.getElementById('cart').innerHTML = [['Type', m.type], ['Année', m.an], ['Force', m.F], ['Masse', m.masse], ['Longueur de pliage', (m.Lp*1000).toLocaleString('fr-FR') + ' mm'], ['Course', m.course + ' mm'], ['Encombrement', `${(m.L*1000).toLocaleString('fr-FR')} × ${(m.D*1000).toLocaleString('fr-FR')} × ${(m.H*1000).toLocaleString('fr-FR')} mm`], ['Commande', 'ESA ' + m.cn]].map(([a, b]) => `<div><b>${a}</b>${b}</div>`).join('');
+  document.getElementById('note').textContent = `Cotes hors tout (${(m.L*1000).toLocaleString('fr-FR')} × ${(m.D*1000).toLocaleString('fr-FR')} × ${(m.H*1000).toLocaleString('fr-FR')} mm), force, course, masse, puissance (${m.kw}) et pression (${m.bar}) : plaque constructeur relevée sur la machine. Bâti, hauteur de travail, outillage (poinçon ${POI[OUT.pz].ref}, vé de ${OUT.v} mm ; profils réels de l'atelier), butée arrière, bras et pupitre : relevés sur photos, à ±10 % près. L'animation montre le pliage en l'air d'un chéneau à 3 plis à 90° dans une tôle de 3 mm, avec retournement et demi-tour de la pièce entre les plis ; les vitesses sont ralenties. Pour la vraie machine, la fiche FSP 003 et la notice ESA priment.`;
+}
+function choose(k){ if(!MODELS[k]) k = '60'; if(A){ btnAnim.click(); } build(k); linear(); reperes(); cartouche(); if(!supEl.hidden) supUI(); if(!butEl.hidden) butUI(); outUI(); document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === k)); views(); fit(); }
+document.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => choose(b.dataset.m)));
+
+/* ---------- bras supports : réglages ---------- */
+const supEl = document.getElementById('sup'), btnSup = document.getElementById('t-sup');
+function supUI(){ const o = SUP[S.k], half = Math.round(S.m.Lp*500) - 60;
+  R_('r-g').min = -half; R_('r-g').max = -80; R_('r-d').min = 80; R_('r-d').max = half;
+  R_('r-g').value = o.g; R_('r-d').value = o.d; R_('r-s').value = o.s; R_('r-h').value = o.h;
+  R_('o-g').textContent = `x = ${o.g} mm`; R_('o-d').textContent = `x = ${o.d} mm`; R_('o-s').textContent = `${o.s} mm`; R_('o-h').textContent = `${o.h > 0 ? '+' : ''}${String(o.h).replace('.', ',')} mm`; }
+btnSup.addEventListener('click', () => { const on = panneau('sup'); if(on){ supUI(); const P = new THREE.Vector3(0, DIE_TOP, 0.35); flyTo(new THREE.Vector3(0.6, 2.0, 2.2 + S.m.Lp*0.5), P); } });
+[['r-g', 'g'], ['r-d', 'd'], ['r-s', 's'], ['r-h', 'h']].forEach(([id, k]) => R_(id).addEventListener('input', e => { SUP[S.k][k] = +e.target.value; setSup(); supUI(); }));
+R_('sup0').addEventListener('click', () => { SUP[S.k] = supDef(S.k); setSup(); supUI(); });
+
+/* ---------- panneaux (V340) : un seul ouvert à la fois ---------- */
+const PANS = [['t-out', 'outl'], ['t-but', 'but'], ['t-sup', 'sup']];
+function panneau(id){ PANS.forEach(([b, p]) => { const on = p === id && R_(p).hidden; if(p === id || !R_(p).hidden){ R_(p).hidden = !on; R_(b).setAttribute('aria-pressed', on); } }); return !R_(id).hidden; }
+/* ---------- outillage : poinçon et matrice ---------- */
+const outEl = R_('outl');
+R_('s-pz').innerHTML = Object.entries(POI).filter(([, o]) => !o.fig).map(([k, o]) => `<option value="${k}">${o.lib} · H ${String(o.H).replace('.', ',')} mm</option>`).join('');
+R_('s-ve').innerHTML = VES.map(o => `<option value="${o.V}">Vé ${o.V} mm · ${o.ref}</option>`).join('');
+function outUI(){ if(OUT.v === 'plat') return; const ve = VES.find(o => o.V === OUT.v), r = V/E, c = COL340[S.k + '|' + OUT.pz + '|' + OUT.v];
+  R_('s-pz').value = OUT.pz; R_('s-ve').value = OUT.v;
+  R_('o-out').textContent = `Vé de ${OUT.v} mm (${ve.ref}, hauteur ${ve.H} mm) : ${String(r.toFixed(1)).replace('.', ',')} × e pour la tôle de 3 mm de l'animation (règle de l'atelier : premier vé à partir de 8 × e, soit 25 mm).`;
+  const o = R_('o-col'); o.className = c ? 'ko' : ''; o.textContent = c === undefined ? '' : c ? `Avec cet outillage, le chéneau de l'animation touche ${c} : outillage à éviter pour cette pièce.` : 'Contrôle 3D : le chéneau de l\'animation passe sans toucher l\'outillage.'; }
+function outil(pz, v){ if(A) btnAnim.click(); OUT.pz = POI[pz] ? pz : 'p1027'; OUT.v = v === 'plat' ? v : VES.some(o => o.V === +v) ? +v : 16; PUNCH = POI[OUT.pz].H/1000; if(v !== 'plat') V = OUT.v/1000; PIECE.ri = riV554(V); PRE = null;
+  build(S.k); linear(); reperes(); cartouche(); outUI(); }
+R_('s-pz').addEventListener('change', e => outil(e.target.value, OUT.v)); R_('s-ve').addEventListener('change', e => outil(OUT.pz, e.target.value));
+R_('t-out').addEventListener('click', () => { if(panneau('outl')){ outUI(); const [p, t] = VIEWS.outils; flyTo(new THREE.Vector3(...p), t.clone()); } });
+/* ---------- butée arrière : réglages à la main ---------- */
+const butEl = R_('but');
+function butUI(){ const o = BUT[S.k], half = Math.round(S.m.Lp*500) - 40;
+  R_('r-z1').min = -half; R_('r-z1').max = -40; R_('r-z2').min = 40; R_('r-z2').max = half;
+  R_('r-x').value = o.X; R_('r-r').value = o.R; R_('r-z1').value = o.g; R_('r-z2').value = o.d;
+  R_('o-x').textContent = `${o.X} mm`; R_('o-r').textContent = `R1 = ${String(74 + o.R).replace('.', ',')} mm`; R_('o-z1').textContent = `x = ${o.g} mm`; R_('o-z2').textContent = `x = ${o.d} mm`; }
+R_('t-but').addEventListener('click', () => { if(panneau('but')){ butUI(); flyTo(new THREE.Vector3(1.1 + 0.2*S.m.Lp, 1.75, -1.6), new THREE.Vector3(0, DIE_TOP - 0.05, -0.25)); } });
+[['r-x', 'X'], ['r-r', 'R'], ['r-z1', 'g'], ['r-z2', 'd']].forEach(([id, k]) => R_(id).addEventListener('input', e => { if(A) btnAnim.click(); BUT[S.k][k] = +e.target.value; setBut(); butUI(); }));
+R_('but0').addEventListener('click', () => { if(A) btnAnim.click(); BUT[S.k] = butDef(S.k); setBut(); butUI(); });
+/* ---------- portes de sécurité ---------- */
+const DO = {v:0, to:0}, btnPor = R_('t-por');
+function porte(){ const e = ease(DO.v); (S && S.P.portes || []).forEach(h => { h.rotation.y = h.userData.sx*1.75*e; }); }
+function portes(on){ DO.to = on ? 1 : 0; btnPor.setAttribute('aria-pressed', on); btnPor.textContent = on ? 'Fermer les portes' : 'Portes'; if(matchMedia('(prefers-reduced-motion: reduce)').matches){ DO.v = DO.to; porte(); } }
+btnPor.addEventListener('click', () => portes(!DO.to));
+
+/* ---------- écran de la commande numérique : vers la programmation des pièces pliées ---------- */
+function cn(){
+  if(window.parent !== window){ try { parent.postMessage({t:'cn331', k:S.k}, '*'); } catch(e) {} stepEl.hidden = false; stepEl.textContent = `Ouverture de la programmation : Atelier pliage › Programme et fiche, presse ${S.k} t…`; }
+  else { stepEl.hidden = false; stepEl.textContent = 'Dans L\'Apprenti Chaudro, l\'écran de la commande ouvre Outils › Atelier pliage › Programme et fiche (programmation de la pièce pliée, export ESA).'; }
+}
+document.getElementById('t-cn').addEventListener('click', cn);
+{ const ray = new THREE.Raycaster(), p = new THREE.Vector2(); let dn = null, t0 = 0, sur = false;
+  const hitCN = e => { if(!S || !S.P.ecran) return false; const r = canvas.getBoundingClientRect(); p.set(((e.clientX - r.left)/r.width)*2 - 1, -((e.clientY - r.top)/r.height)*2 + 1); ray.setFromCamera(p, camera); const h = ray.intersectObject(root, true).find(x => x.object.visible && x.object.material !== M.grille); return !!h && h.object === S.P.ecran; };
+  canvas.addEventListener('pointerdown', e => { dn = [e.clientX, e.clientY]; });
+  canvas.addEventListener('pointerup', e => { if(dn && Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) < 6 && hitCN(e)) cn(); dn = null; });
+  canvas.addEventListener('pointermove', e => { if(e.buttons) return; const n = performance.now(); if(n - t0 < 80) return; t0 = n; const on = hitCN(e); if(on === sur) return; sur = on; canvas.classList.toggle('cn', on); if(S.P.ecranMat){ S.P.ecranMat.emissive.setHex(on ? 0x1a3a5a : 0x000000); } canvas.title = on ? 'Écran de la commande : programmer une pièce pliée' : ''; });
+}
+
+/* ---------- vues ---------- */
+let VIEWS = {}; const seen = new Set();
+function views(){ const w = S.xF; const C = new THREE.Vector3(0, 1.15, 0);
+  VIEWS = { '34':[[w + 2.4, 2.4, 3.6 + w], C], face:[[0, 1.35, 4.4 + 1.4*w], C], outils:[[S.m.Lp/2 + 0.05, 1.12, 0.30], new THREE.Vector3(S.m.Lp/2 - 0.40, DIE_TOP + 0.04, -0.02)], cote:[[w + 2.9, 1.5, 0.3], C], arriere:[[-1.2, 2.1, -3.4], C], pliage:[[0.45 + 0.10*S.m.Lp, DIE_TOP + 0.55, 1.35 + 0.25*S.m.Lp], new THREE.Vector3(0, DIE_TOP + 0.02, 0)], cotep:[[w + 0.45, DIE_TOP + 0.18, 0.10], new THREE.Vector3(0.15*S.m.Lp, DIE_TOP + 0.02, -0.03)] }; } /* cotep : pliage vu de côté, portes ouvertes (V340) */
+let anim = null;
+function flyTo(pos, tgt){ if(matchMedia('(prefers-reduced-motion: reduce)').matches){ camera.position.copy(pos); controls.target.copy(tgt); return; } anim = {p0:camera.position.clone(), t0:controls.target.clone(), p1:pos, t1:tgt, s:performance.now()}; }
+document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('[data-v]').forEach(o => o.setAttribute('aria-pressed', o === b)); const [p, t] = VIEWS[b.dataset.v]; if(b.dataset.v === 'cotep') portes(true); flyTo(new THREE.Vector3(...p), t.clone()); }));
+function fit(){ const [p, t] = VIEWS['34']; camera.position.set(...p); controls.target.copy(t); }
+
+/* ---------- rendu ---------- */
+function resize(){ const r = canvas.parentElement.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(canvas.parentElement); resize();
+const v = new THREE.Vector3(), ray = new THREE.Raycaster(); let tick = 0;
+function frame(now){
+  if(anim){ const k = Math.min(1, (now - anim.s) / (window.A11d ? A11d(900) : 900)), e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3)/2; camera.position.lerpVectors(anim.p0, anim.p1, e); controls.target.lerpVectors(anim.t0, anim.t1, e); if(k >= 1) anim = null; }
+  if(A) animate(now);
+  if(DO.v !== DO.to){ DO.v = DO.to > DO.v ? Math.min(DO.to, DO.v + 0.025) : Math.max(DO.to, DO.v - 0.025); porte(); }
+  tick++; controls.update(); renderer.render(scene, camera);
+  if(showTags){ const w = canvas.clientWidth, h = canvas.clientHeight;
+    for(const t of tags){ v.copy(t.p).project(camera); let vis = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
+      if(vis && tick % 6 === 0){ const dir = t.p.clone().sub(camera.position), dist = dir.length(); ray.set(camera.position, dir.normalize()); ray.far = dist - 0.05; t.hid = ray.intersectObject(root, true).some(x => x.object.visible && x.object.material !== M.grille); }
+      if(t.hid) vis = false; t.el.style.display = vis ? '' : 'none'; if(vis) t.el.style.transform = `translate(${(v.x*.5+.5)*w - 11}px,${(-v.y*.5+.5)*h - 11}px)`; } }
+  requestAnimationFrame(frame);
+}
+function linear(){ root.traverse(o => { if(o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mm => { mm.envMapIntensity = 0.6; if(!seen.has(mm)){ seen.add(mm); if(!mm.map && mm.color) mm.color.convertSRGBToLinear(); if(mm.emissive && !mm.map) mm.emissive.convertSRGBToLinear(); } }); }); }
+FSP149.ctx = {camera, controls, canvas};
+choose(/^#40(&|$)/.test(location.hash) ? '40' : '60'); /* V468 : « 40 » seul en tête d'adresse (une pièce p=…,40 ne choisit plus la 40 t) */
+if(HP468 && HP468.v) outil(OUT.pz, HP468.v);
+document.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', linear));
+if(/pliage/.test(location.hash)) setTimeout(() => btnAnim.click(), 600);
+requestAnimationFrame(frame);
+/* V596 : mode « vraie tôle » (#fig596&k=<clé>) : tôle du STEP, programme ESA, opérateur qui fait les gestes ; code dans fig596.js */
+if(/fig596/.test(location.hash)){ VUE2.init({renderer, scene, camera, stage:document.getElementById('stage')}); window.__p596 = {get S(){ return S; }, get root(){ return root; }, get V(){ return V; }, get PUNCH(){ return PUNCH; }, DIE_TOP, OPEN, scene, camera, controls, BUT, setBut, setRam, outil, pedale, noAnim(){ anim = null; }};
+  const s596 = document.createElement('script'); s596.src = 'fig596.js?v=71fbb0be26'; document.body.appendChild(s596); }
+/* ---------- V521 : mode figure « croquage » (gamme animée d'une pièce) : #fig521&k=<clé> ----------
+   Travail lu dans window.parent.FIG521[clé] = {TT, BB (bouts des lignes dans le développé, mm : côté rond, côté carré), dv (déviation de chaque
+   ligne 1..n, degrés), e (mm), order (lignes dans l'ordre de pliage), pz, v, nom}. Tôle à facettes : la facette i est entre les lignes i et i+1 ;
+   chaque pli tourne les facettes de droite autour de sa ligne (pli vif, pas de rayon). Pour chaque pli, la tôle est tournée pour que la ligne soit
+   sous le poinçon, au milieu du vé ; la face supérieure devient l'intérieur de la trémie.
+   V527 : J.half = rang du pli où la tôle fait un demi-tour à plat (Pep : plis 1 à 8 de l'extérieur vers l'intérieur, demi-tour, puis 16 à 9) ;
+   le calcul d'une image est dans frame(t) (exposé : window.__fig521.at, pour les contrôles). */
+if(/fig521/.test(location.hash)) (function(){
+  const key = (location.hash.match(/[&#]k=([\w-]+)/) || [])[1]; let J = null;
+  try { J = window.parent && window.parent !== window && window.parent.FIG521 ? window.parent.FIG521[key] : null; } catch(e){}
+  if(!J) try { J = JSON.parse(localStorage.getItem('ac_fig521_' + key) || 'null'); } catch(e){}
+  if(!J) return;
+  /* V595 : J.chain = opérations d'une même pièce, jouées l'une après l'autre (page rechargée sur la suivante) */
+  const CH595 = J.chain && J.chain.length ? J.chain : null, CI595 = CH595 ? (+((location.hash.match(/[&#]i=(\d+)/) || [])[1] || 0)) % CH595.length : 0;
+  if(CH595){ let Jc = null; try { Jc = window.parent.FIG521[CH595[CI595]]; } catch(e){} if(!Jc) return; J = Object.assign({}, Jc, {nom: (Jc.nom || '') + ' (' + (CI595 + 1) + '/' + CH595.length + ')'}); }
+  document.documentElement.classList.add('fig521');
+  const st = document.createElement('style'); st.textContent = `
+html.fig521,html.fig521 body{margin:0;height:100%;overflow:hidden}
+html.fig521 header,html.fig521 aside,html.fig521 .views,html.fig521 .pan,html.fig521 #labels,html.fig521 .hint,html.fig521 #step,html.fig521 [class*="a11"]{display:none!important}
+html.fig521 main{display:block!important;position:fixed!important;inset:0!important;margin:0!important;padding:0!important;grid-template-columns:none!important}
+html.fig521 #stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;margin:0!important;border:0!important;border-radius:0!important}
+html.fig521 #stage canvas{width:100%!important;height:100%!important;display:block}
+#ro521{position:fixed;left:8px;top:8px;max-width:min(560px,calc(100vw - 16px));background:rgba(250,250,247,.93);padding:6px 9px;border-radius:7px;box-shadow:0 1px 3px rgba(0,0,0,.2);font:600 12.5px/1.35 system-ui,"Segoe UI",sans-serif;color:#15181b;pointer-events:none}
+#ro521 span{display:block;font-weight:500}
+@media (max-width:520px){#ro521{font-size:10.5px}}`;
+  document.head.appendChild(st);
+  const ro = document.createElement('div'); ro.id = 'ro521'; ro.innerHTML = '<b></b><span></span>'; document.body.appendChild(ro);
+  const roB = ro.querySelector('b'), roS = ro.querySelector('span');
+  const f1 = v => (Math.round(v*10)/10).toLocaleString('fr-FR');
+  window.LT521 = J.lt ? J.lt/1000 : null; window.LT521S = J.lts || null; window.LX521 = (J.dx || 0)/1000;   /* V570 : poinçon et matrice de la longueur utile (segments), au milieu de la presse */
+  try { outil(J.pz || 'p1027', J.v || 16); } catch(e){}
+  try { BUT[S.k].X = 500; BUT[S.k].R = R801(J.e || 2); setBut(); } catch(e){}
+  if(J.hum) fetch('../../img/r/humain.json').then(r => r.ok ? r.json() : null).then(j => { if(!j) return;   /* V595 : opérateur en EPI */
+    const t = atob(j.b64), u = new Uint8Array(t.length); for(let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); const buf = u.buffer, dv = new DataView(buf), nm = dv.getUint32(0, true), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, nm)));
+    let off = 4 + nm; const P = meta.parts.map(p => { const a = new Uint16Array(buf.slice(off, off + p.v*6)); off += p.v*6; return a; }), I = meta.parts.map(p => { const len = p.t*3, a = new Uint16Array(buf.slice(off, off + len*2)); off += (len + len % 2)*2; return a; });
+    const C = {casquette:0x1d3a5f, lunettes:0xbfe3f5, tete:0xe0b08c, torse:0x1f4e8c, bras:0x1f4e8c, main:0xc9a24d, jambe:0x1b4279, chaussure:0x1e1e21}, mn = meta.mn, mx = meta.mx, sc = mx.map((v, i) => (v - mn[i])/65535/1000), g = new THREE.Group();
+    meta.parts.forEach((p, k) => { const q = P[k], pos = new Float32Array(p.v*3); for(let i = 0; i < p.v; i++){ pos[3*i] = mn[1]/1000 + q[3*i + 1]*sc[1]; pos[3*i + 1] = q[3*i + 2]*sc[2]; pos[3*i + 2] = mn[0]/1000 + q[3*i]*sc[0]; }
+      const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.BufferAttribute(pos, 3)); ge.setIndex(new THREE.BufferAttribute(I[k], 1)); ge.computeVertexNormals();
+      const m = new THREE.Mesh(ge, new THREE.MeshStandardMaterial({color: C[p.k] || 0x888888, metalness: 0, roughness: p.k === 'lunettes' ? .2 : .85, transparent: p.k === 'lunettes', opacity: p.k === 'lunettes' ? .55 : 1})); m.userData.hum595 = 1; g.add(m); });
+    g.position.set(J.hum[0], 0, J.hum[1]); g.rotation.y = Math.PI; g.userData.hum595 = 1; scene.add(g); window.__hum595 = g; }).catch(() => {});   /* butée reculée : les lignes sont tracées, on ne pousse pas contre les doigts */
+  const e = (J.e || 2)/1000, n = J.dv.length, mm = q => new THREE.Vector3(q[0]/1000, q[1]/1000, 0);
+  const TT = J.TT.map(mm), BB = J.BB.map(mm), DV = J.dv.map(d => d*Math.PI/180);
+  const XE521 = window.LT521 ? window.LT521/2 : (() => { try { const v = (S.P.tW - 0.16)/0.44/2; return v > 0.3 ? v : 1.05; } catch(err){ return 1.05; } })();   /* demi-longueur du poinçon (V525) */
+  /* facettes 0..n (entre les lignes i et i+1, la ligne 0 et la ligne n+1 étant les bords de soudure) */
+  const mat = (S.P.tm && S.P.tm.material) || new THREE.MeshStandardMaterial({color:0x9aa1a7, metalness:0.6, roughness:0.45});
+  const G = new THREE.Group(); root.add(G);
+  const FAC = [];
+  for(let i = 0; i <= n; i++){ const raw = [TT[i], TT[i + 1], BB[i + 1], BB[i]], pts = raw.filter((p, j) => j === 0 || p.distanceTo(raw[j - 1]) > 1e-6).filter((p, j, a) => j < a.length - 1 || p.distanceTo(a[0]) > 1e-6);
+    const sh = new THREE.Shape(); pts.forEach((p, j) => j ? sh.lineTo(p.x, p.y) : sh.moveTo(p.x, p.y)); sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, {depth:e, bevelEnabled:false, curveSegments:1}); g.translate(0, 0, -e/2);
+    const m = new THREE.Mesh(g, mat); m.castShadow = true; m.matrixAutoUpdate = false; m.userData.demo = true; G.add(m); FAC.push({m, pts}); }
+  /* sens de chaque ligne : la facette de droite monte (vallée vue du dessus) */
+  const LS = []; for(let i = 1; i <= n; i++){ const u = TT[i].clone().sub(BB[i]).normalize(), c = FAC[i].pts.reduce((s, p) => s.add(p), new THREE.Vector3()).multiplyScalar(1/FAC[i].pts.length).sub(BB[i]); LS[i] = Math.sign(new THREE.Vector3().crossVectors(u, c).z) || 1; }
+  const rotL = (i, a) => { const u = TT[i].clone().sub(BB[i]).normalize(), p = BB[i]; return new THREE.Matrix4().makeTranslation(p.x, p.y, 0).multiply(new THREE.Matrix4().makeRotationAxis(u, a)).multiply(new THREE.Matrix4().makeTranslation(-p.x, -p.y, 0)); };
+  function shape(al){ const T = [new THREE.Matrix4()]; for(let j = 1; j <= n; j++) T[j] = T[j - 1].clone().multiply(rotL(j, LS[j]*al[j])); return T; }
+  const ZUP = new THREE.Vector3(0, 0, 1);
+  function poseFor(T, k, al){ /* ligne k sous le poinçon, bissectrice des deux facettes vers le haut, hauteur sur les épaulements du vé */
+    const A = BB[k].clone().applyMatrix4(T[k]), B = TT[k].clone().applyMatrix4(T[k]), x = B.clone().sub(A).normalize();
+    const n1 = ZUP.clone().transformDirection(T[k - 1]), n2 = ZUP.clone().transformDirection(T[k]), up = n1.add(n2).normalize(); if(DV[k - 1] < 0) up.negate();   /* V593 : pli en sens inverse : tôle retournée */
+    const y = up.clone().addScaledVector(x, -up.dot(x)).normalize(), z = new THREE.Vector3().crossVectors(x, y);
+    const mid = A.clone().add(B).multiplyScalar(0.5);
+    /* V525 : J.back = 'lo' : le côté du début de la tôle (facettes avant la ligne k) va vers la butée (arrière, − z) */
+    const bk = J.back && typeof J.back === 'object' ? J.back[k] : J.back;   /* V570 : 'hi' = le côté d'après la ligne va contre la butée */
+    if(bk === 'hi'){ const c = FAC[k].pts.reduce((s, p) => s.add(p.clone()), new THREE.Vector3()).multiplyScalar(1/FAC[k].pts.length).applyMatrix4(T[k]).sub(mid); if(c.dot(z) > 0){ x.negate(); z.negate(); } }
+    if(bk === 'lo' || J.back === 'lo'){ const c = FAC[k - 1].pts.reduce((s, p) => s.add(p.clone()), new THREE.Vector3()).multiplyScalar(1/FAC[k - 1].pts.length).applyMatrix4(T[k - 1]).sub(mid); if(c.dot(z) > 0){ x.negate(); z.negate(); } }
+    /* V525 : J.bout : croquage en bout de poinçon. Les lignes d'un éventail partent du même coin (BB) : la partie déjà croquée dépasse le bout
+       de la ligne de ce côté et passerait dans le poinçon, continu sur toute la presse. L'éventail est tourné vers l'arrière (creux du col de cygne) et son coin placé au bout de l'outil, 4 mm au-delà : la
+       partie formée dépasse dans le vide. */
+    if(J.cg){ let a = 0; const g = new THREE.Vector3(); FAC.forEach((F, i) => { const P = F.pts.map(p => p.clone().applyMatrix4(T[i])); for(let j = 1; j < P.length - 1; j++){ const s = new THREE.Vector3().crossVectors(P[j].clone().sub(P[0]), P[j + 1].clone().sub(P[0])).length()/2; a += s; g.addScaledVector(P[0].clone().add(P[j]).add(P[j + 1]), s/3); } });
+      if(a > 0 && (J.cg > 0 ? 1 : -1)*g.multiplyScalar(1/a).sub(mid).dot(z) < 0){ x.negate(); z.negate(); } }   /* V570 : la plus grande partie devant (z > 0), comme à la cisaille : rien ne bascule dans le vide derrière */
+    let sx = (J.dx || 0)/1000; if(J.bout || J.fan){ const fk = k <= n/2 ? k - 1 : k, c = FAC[fk].pts.reduce((s, p) => s.add(p.clone()), new THREE.Vector3()).multiplyScalar(1/FAC[fk].pts.length).applyMatrix4(T[fk]).sub(mid);
+      if(c.dot(z) > 0){ x.negate(); z.negate(); }   /* éventail vers l'arrière, côté du col de cygne du poinçon */
+      if(J.bout){ const xa = A.clone().sub(mid).dot(x); sx = Math.sign(xa)*(XE521 + (J.bx || 0.008)) - xa + (window.LX521 || 0); } }   /* V569 : J.fan = croquage au milieu de la machine, éventail vers le col de cygne (Pep : poinçon P-12.043 au milieu) */   /* V527 : 8 mm au-delà (à 4 mm, le coin de la demi-transformation entrait de 0,8 mm sous la bride de serrage du bout, plis 8 et 9) */
+    const R = new THREE.Matrix4().makeBasis(x, y, z).transpose(), b = Math.abs(al[k])/2;
+    const yl = DIE_TOP - (V/2)*Math.tan(b) + (e/2)/Math.cos(b);
+    const W = new THREE.Matrix4().makeTranslation(sx, yl, 0).multiply(R).multiply(new THREE.Matrix4().makeTranslation(-mid.x, -mid.y, -mid.z));
+    return {W, tip:yl + (e/2)/Math.cos(b)}; }
+  function draw(W, T){ FAC.forEach((F, i) => { F.m.matrix.copy(W).multiply(T[i]); F.m.matrixWorldNeedsUpdate = true; }); }
+  const decompose = M => { const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(); M.decompose(p, q, s); return {p, q}; };
+  const order = (J.order && J.order.length ? J.order : Array.from({length:n}, (_, i) => i + 1));
+  /* chronologie : pour chaque pli, transfert (tôle sortie, tournée, reposée), descente, pliage, remontée */
+  const D = {tr:2.0, de:0.7, pl:1.6, mo:0.7}, CY = D.tr + D.de + D.pl + D.mo, TOT = order.length*CY + 3.5;
+  const PMH = DIE_TOP + 0.195, PMH20 = J.pmh ? DIE_TOP + e + J.pmh/1000 : null;   /* V570 */
+  const pm570 = s => PMH20 && s >= 1 && s < order.length && !(J.half && s === J.half) ? PMH20 : PMH;   /* V525 : coulisseau bien ouvert entre deux plis (avant : + 0,12, les ailes déjà pliées touchaient le poinçon) */
+  const ease = u => u < .5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2)/2;
+  function state(t){
+    const al = new Array(n + 1).fill(0); let s = Math.min(order.length - 1, Math.floor(t/CY)), u = t - s*CY; if(t >= order.length*CY){ s = order.length; u = 0; }
+    for(let j = 0; j < Math.min(s, order.length); j++) al[order[j]] = DV[order[j] - 1];
+    return {s, u, al}; }
+  /* V574 : doigts de butée posés derrière le bord de la tôle qui va contre la butée (Pep : la pièce doit toucher la butée).
+     Bord de 180 mm et plus : un doigt à 45 mm de chaque bout ; bord plus court (prisme 130 mm) : un seul doigt au milieu du bord, l'autre reste à sa place */
+  const G574 = (() => { try { return {g: BUT[S.k].g, d: BUT[S.k].d}; } catch(e){ return {g: -462, d: 462}; } })();
+  function doigts574(S2){ const s = Math.min(S2.s, order.length - 1), k = order[s], al = new Array(n + 1).fill(0);
+    for(let j = 0; j < s; j++) al[order[j]] = DV[order[j] - 1];
+    const T = shape(al), W = poseFor(T, k, al).W, P = []; FAC.forEach((F, i) => F.pts.forEach(p => P.push(p.clone().applyMatrix4(T[i]).applyMatrix4(W))));
+    const z0 = Math.min(...P.map(p => p.z)), E = P.filter(p => p.z < z0 + 0.0015), a = Math.min(...E.map(p => p.x))*1000, b = Math.max(...E.map(p => p.x))*1000, m = (a + b)/2;
+    if(b - a >= 180) return {g: Math.round(a + 45), d: Math.round(b - 45)};
+    return m <= 0 ? {g: Math.round(m), d: G574.d} : {g: G574.g, d: Math.round(m)}; }
+  /* V727 : butée et doigts vont à leur nouvelle place pendant que la tôle est devant la machine (ils sautaient d'une image à l'autre, 446 mm sur le prisme du Conduit) */
+  const REG727 = []; const reg727 = s => REG727[s] || (REG727[s] = Object.assign({X: J.X[Math.min(s, J.X.length - 1)]}, doigts574({s})));
+  function butee727(S2){ const s = Math.min(S2.s, order.length - 1), B = reg727(s); if(S2.s >= order.length || S2.u >= D.tr) return B;
+    const A = reg727(s ? s - 1 : order.length - 1) /* au premier pli : retour du dernier réglage */, g = ease(Math.max(0, Math.min(1, s ? (S2.u/D.tr - 0.30)/0.35 : S2.u/D.tr/0.60))), v = k => A[k] + (B[k] - A[k])*g; return {X: v('X'), g: v('g'), d: v('d')}; }
+  let lastX572 = null; let off = false, lastS = -1, man521 = 0, tr727 = false, clk = 0, lastN = performance.now(), SEL = null, neuf = true;
+  /* V614 : pli seul (adresse &pli=n, ou message {t:'sel614', i}, -1 = tout), rejoué en boucle */
+  const win614 = () => SEL == null ? [0, TOT] : [SEL*CY, (SEL + 1)*CY];
+  const sel614 = i => { SEL = !CH595 && i >= 0 && i < order.length ? i : null; clk = win614()[0]; neuf = true; }; sel614(+((location.hash.match(/[&#]pli=(\d+)/) || [])[1] || 0) - 1);
+   try { controls.addEventListener('start', () => { man521 = performance.now(); }); } catch(err){}
+  addEventListener('message', ev => { const d = ev.data; if(!d) return; if(d.t === 'vis516') off = !d.on; else if(d.t === 'sel614') sel614(d.i); });
+  /* V728 : deuxième vue, de profil dans l'axe du pli (fenêtre déplaçable) */
+  VUE2.init({renderer, scene, camera, stage:document.getElementById('stage')});
+  function profil728(){ const x = J.bout ? XE521 - 0.04 : 0, p = window.__pr728 || [0.5, 0.09, 0.12, 0.02, 0.05]; VUE2.montre('De profil', new THREE.Vector3(x + p[0], DIE_TOP + p[1], p[2]), new THREE.Vector3(x, DIE_TOP + p[3], p[4]), 21); }
+  function step(now){
+    profil728(); requestAnimationFrame(step); const dt = Math.max(0, Math.min(0.1, (now - lastN)/1000)); lastN = now; if(off && !neuf) return; neuf = false; if(!off) clk += dt;
+    if(CH595 && clk >= TOT + 1.5 && !window.__hold595){ const h = location.hash.replace(/&i=\d+/, '') + '&i=' + ((CI595 + 1) % CH595.length); location.replace(location.pathname + location.search + h); location.reload(); return; }   /* V595 */
+    const [a, b] = win614(); if(!CH595 && clk >= b + (SEL == null ? 0 : 0.6)) clk = a;
+    frame(CH595 ? clk % TOT : Math.min(clk, b - 0.001));
+  }
+  /* V700 : sortie du demi-cône avant le demi-tour. Tirée droit, la partie courbée touche le poinçon : elle glisse sur le vé en suivant sa courbe (lignes déjà pliées, de la dernière à la première). */
+  function sortie700(T, al, s, A, B, r, cl){
+    const K = [{p: A.p, q: A.q}]; for(let j = s - 2; j >= 0; j--) K.push(decompose(poseFor(T, order[j], al).W));
+    const L = K[K.length - 1], O = new THREE.Vector3(0, 0.03, J.tz || 0.25), UP = new THREE.Vector3(0, 0.006, 0);
+    if(r < 0.38){ const v = ease(cl(r/0.38))*(K.length - 1), i = Math.min(K.length - 2, Math.floor(v)), g = v - i; return {q: K[i].q.clone().slerp(K[i + 1].q, g), p: K[i].p.clone().lerp(K[i + 1].p, g).add(UP.clone().multiplyScalar(cl(r/0.04)))}; }
+    if(r < 0.5){ const g = ease((r - 0.38)/0.12); return {q: L.q, p: L.p.clone().add(UP.clone().lerp(O, g))}; }
+    if(r < 0.8){ const g = ease((r - 0.5)/0.3); return {q: L.q.clone().slerp(B.q, g), p: L.p.clone().lerp(B.p, g).add(O)}; }
+    const g = ease(cl((r - 0.8)/0.16)), h = ease(cl((r - 0.92)/0.08)); return {q: B.q, p: B.p.clone().add(new THREE.Vector3(0, O.y*(1 - h), O.z*(1 - g)))};
+  }
+  function frame(t){
+    const S2 = state(t), k = S2.s < order.length ? order[S2.s] : order[order.length - 1];
+    /* V525 : butée réglée pli par pli (J.X, mm) ; sinon reculée */
+    if(J.X && (S2.s !== lastS || (S2.s < order.length && S2.u < D.tr) || tr727)){ lastS = S2.s; tr727 = S2.s < order.length && S2.u < D.tr; try { Object.assign(BUT[S.k], butee727(S2)); setBut(); lastX572 = null; } catch(e){} }
+    let al = S2.al.slice(), tip = PMH, ph = 'fin';
+    if(S2.s < order.length){
+      const u = S2.u, a1 = DV[k - 1];
+      if(u < D.tr){ ph = 'tr';
+        const T = shape(al), P1 = poseFor(T, k, al);
+        if(S2.s === 0){ const g = ease(Math.min(1, u/D.tr)), A = decompose(P1.W); const W = new THREE.Matrix4().compose(A.p.clone().add(new THREE.Vector3(0, 0.10*(1 - g), 0.35*(1 - g))), A.q, new THREE.Vector3(1, 1, 1)); draw(W, T); }
+        else { /* V525 : la tôle est tirée vers l'opérateur (0,25 m), tournée devant la machine, puis repoussée sous le poinçon : les parties déjà
+                  pliées ne passent plus à travers le poinçon resté en haut */
+          const kp = order[S2.s - 1], P0 = poseFor(T, kp, al), A = decompose(P0.W), B = decompose(P1.W), r = u/D.tr, OFF = pm570(S2.s) < PMH - 1e-6 ? new THREE.Vector3(0, 0.004, 0) : new THREE.Vector3(0, 0.03, J.tz || 0.25);   /* V593 : J.tz */   /* V570 : PMH de 20 : la tôle glisse et tourne sur la matrice, sans sortir */
+          const cl = v => Math.max(0, Math.min(1, v)), up = (a, b) => ease(cl((r - a)/(b - a)));   /* soulever d'abord (sortir du vé), puis tirer ; à l'aller, l'inverse */
+          let q, p; const ro7 = J.roul && J.half && S2.s === J.half ? sortie700(T, al, S2.s, A, B, r, cl) : null; if(ro7){ q = ro7.q; p = ro7.p; } /* V700 */
+          else if(r < 0.3){ q = A.q; p = A.p.clone().add(new THREE.Vector3(0, OFF.y*up(0, 0.1), OFF.z*up(0.06, 0.3))); }
+          else if(r < 0.7){ const g = ease((r - 0.3)/0.4); q = A.q.clone().slerp(B.q, g); p = A.p.clone().lerp(B.p, g).add(OFF); }
+          else { q = B.q; p = B.p.clone().add(new THREE.Vector3(0, OFF.y*(1 - up(0.9, 1)), OFF.z*(1 - up(0.7, 0.94)))); }
+          draw(new THREE.Matrix4().compose(p, q, new THREE.Vector3(1, 1, 1)), T); }
+        tip = pm570(S2.s); }
+      else { const T0 = shape(al), P0 = poseFor(T0, k, al);
+        if(u < D.tr + D.de){ ph = 'de'; tip = pm570(S2.s) + (P0.tip + 0.001 - pm570(S2.s))*ease((u - D.tr)/D.de); draw(P0.W, T0); }
+        else if(u < D.tr + D.de + D.pl){ ph = 'pl'; al[k] = a1*ease((u - D.tr - D.de)/D.pl); const T = shape(al), P = poseFor(T, k, al); draw(P.W, T); tip = P.tip; }
+        else { ph = 'mo'; al[k] = a1; const T = shape(al), P = poseFor(T, k, al); draw(P.W, T); tip = P.tip + (pm570(S2.s + 1) - P.tip)*ease((u - D.tr - D.de - D.pl)/D.mo); } }
+    } else { const T = shape(al), P = poseFor(T, k, al); draw(P.W, T); }
+    setRam(tip);
+    /* V525 : en bout de poinçon, la caméra suit la tôle d'un bout à l'autre de l'outil (sauf geste de l'élève depuis moins de 6 s) */
+    if(J.bout && performance.now() - man521 > 6000){ const tx = FAC[Math.floor(n/2)].m.matrix.elements[12], d = (tx - controls.target.x)*0.06; controls.target.x += d; camera.position.x += d; }
+    const i = Math.min(order.length, S2.s + 1), pair = (J.pairs || {})[k];
+    const xb = J.X ? J.X[Math.min(S2.s, J.X.length - 1)] : null;
+    if(ph === 'fin'){ roB.textContent = `${J.nom || 'Pièce'} ${J.fait || 'croquée'} : ${n} plis`; roS.textContent = J.fin || 'Les déviations s\'additionnent : la demi-trémie prend sa forme, on la contrôle au gabarit.'; }
+    else { const hf = J.half && S2.s === J.half;   /* V527 : demi-tour à plat avant la deuxième moitié */
+      roB.textContent = `Pli ${i} / ${order.length} · ligne ${k} · ${f1(180 - J.dv[k - 1])}° (plan)${xb ? ` · butée X = ${f1(xb)} mm` : ''}`; roS.textContent = ph === 'tr' && hf ? `Lignes 1 à ${J.half} faites. Demi-tour à plat de la tôle (même face dessus) : on attaque l'autre moitié par son bord extérieur, ligne ${k}${pair ? ` (même réglage que la ligne ${pair})` : ''}.` : ph === 'tr' ? (xb ? (S2.s === 0 ? `Tôle posée sur la matrice, poussée contre les doigts de butée (X = ${f1(xb)} mm) : la ligne 1 est sous le poinçon.` : `On retourne la pièce et on la repousse contre la butée, réglée à ${f1(xb)} mm : la ligne ${k} vient sous le poinçon.`) : S2.s === 0 ? 'Tôle posée sur la matrice, la ligne 1 sous le poinçon.' : `${pm570(S2.s) < PMH - 1e-6 ? 'On tourne la tôle sur la matrice, sans la sortir' : 'On sort la tôle et on la tourne'} : la ligne ${k} vient sous le poinçon${pair ? ` (même réglage que la ligne ${pair})` : ''}.`) : ph === 'de' ? 'Descente du coulisseau jusqu\'à la tôle.' : ph === 'pl' ? `${J.mot || 'Croquage'} : le poinçon enfonce la tôle dans le vé de ${f1(V*1000)} mm, ${f1(J.dv[k - 1])}° de déviation.` : 'Remontée du coulisseau.'; }
+    if(J.cue){ roS.textContent = ph === 'fin' ? (J.ctl || roS.textContent) : ph === 'tr' ? (J.cue[S2.s] || '') : ph === 'mo' ? 'Remontée du coulisseau' : (J.sec || 'Mains hors de la zone du poinçon'); }   /* V595 */
+    /* V572 : la butée recule dès que la tôle est tenue (descente, pliage, remontée), puis revient à sa cote */
+    if(J.X && J.rc !== 0 && S2.s < order.length){ const x0 = butee727(S2).X, rc = J.rc || Math.max(20, x0), u = S2.u,
+      g = ph === 'de' ? ease(Math.min(1, (u - D.tr)/D.de)) : ph === 'pl' ? 1 : ph === 'mo' ? 1 - ease(Math.min(1, (u - D.tr - D.de - D.pl)/D.mo)) : 0, xt = Math.round((x0 + rc*g)*10)/10;
+      if(xt !== lastX572){ lastX572 = xt; try { BUT[S.k].X = xt; setBut(); } catch(e){} } }
+    return {s:S2.s, k, ph, tip};
+  }
+  setTimeout(() => { anim = null; const cx = J.bout ? XE521 - 0.04 : 0; if(J.hum){ camera.position.set(1.0, DIE_TOP + 0.85, 2.9); controls.target.set(-0.25, DIE_TOP - 0.1, 0.2); } else { camera.position.set(cx + 0.30, DIE_TOP + 0.62, 0.52); controls.target.set(cx, DIE_TOP, -0.02); } controls.update(); lastN = performance.now(); requestAnimationFrame(step); }, 600);   /* V595 : vue large avec l'opérateur */
+  window.__fig521 = {va:t => { clk = t % TOT; neuf = true; }, J, CY, sel:sel614, get etat(){ return {SEL, clk, off}; }, shape, poseFor, state, order, LS, FAC, TOT, at:t => { off = true; return frame(t); }, play:() => { off = false; }};
+  window.__lec = {get D(){ const [a, b] = win614(); return b - a; }, get t(){ const [a, b] = win614(); return Math.min(clk, b) - a; }, va(x){ const [a, b] = win614(); clk = Math.max(a, Math.min(b - 0.001, a + x)); neuf = true; }};   /* barre de l'étape : durée, instant courant, aller à un instant (s) */
+})();
+
+window.__presse = { outil, portes, get but(){ return BUT[S.k]; }, setBut(o){ Object.assign(BUT[S.k], o); setBut(); }, get scene(){ return scene; }, get rend(){ return renderer; }, get cam(){ return camera; }, choose, vue(p, t){ camera.position.set(...p); controls.target.set(...t); anim = null; }, get etat(){ return S && {k:S.k, tipY:S.tipY, ram:S.P.ram.position.y, but:S.P.butee.position.z, tx:S.P.tx, tW:S.P.tW}; }, calc(s){ if(!A) btnAnim.click(); A.fix = s; animate(performance.now()); S.P.tole.updateMatrixWorld(true); return S.P.tm; }, start(){ if(!A) btnAnim.click(); }, stop(){ if(A) btnAnim.click(); }, figer(s){ if(!A) btnAnim.click(); A.fix = s; anim = null; }, duree:TA, get pre(){ return PRE; } };
+window.__modeleGLB = () => new Promise(res => new THREE.GLTFExporter().parse(root, r => res(r), {binary:true, maxTextureSize:2048}));
+/* V386 : point d'accès de l'atelier 3D (atelier.html, liste machines/maquettes.js). objet(k) rend {root, skip} : la maquette
+   telle qu'elle est dessinée ici (mètres, Y vers le haut, sol à y = 0) ; skip(o) écarte ce qui n'est pas la machine. */
+window.__maq3d = {v:1, modeles:{'60':'Plieuse Jean Perrot 60 t', '40':'Plieuse Jean Perrot 40 t'},
+  objet(k){ choose(MODELS[k] ? k : '60'); return Promise.resolve({root, skip:o => o.isSprite || o === S.P.tole}); }};
+})();
+</script>
+
+</body></html>
